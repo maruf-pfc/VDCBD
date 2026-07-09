@@ -96,41 +96,41 @@ export function AiChatbot() {
       {!isOpen && (
         <button
           onClick={() => setIsOpen(true)}
-          className="w-14 h-14 rounded-full flex items-center justify-center text-white bg-gradient-to-tr from-[#135c7c] to-[#39c2e3] shadow-lg hover:shadow-cyan-500/25 hover:scale-105 active:scale-95 transition-all duration-300 relative group animate-bounce"
+          className="w-14 h-14 rounded-full flex items-center justify-center text-primary-foreground bg-primary shadow-md hover:opacity-90 hover:scale-105 active:scale-95 transition-all duration-300 relative group"
           title="VDCBD AI Support"
         >
           <RiChatSmile3Line className="text-2xl" />
-          <span className="absolute -top-1 -right-1 w-3.5 h-3.5 bg-green-500 border-2 border-white rounded-full" />
+          <span className="absolute -top-0.5 -right-0.5 w-3.5 h-3.5 bg-green-500 border-2 border-background rounded-full" />
         </button>
       )}
 
       {/* Expanded Chat Dialog */}
       {isOpen && (
-        <div className="w-80 sm:w-96 h-[500px] rounded-3xl border border-border/80 bg-card shadow-2xl flex flex-col overflow-hidden animate-in fade-in slide-in-from-bottom-5 duration-200">
+        <div className="w-80 sm:w-96 h-[500px] rounded-md border border-border bg-card shadow-lg flex flex-col overflow-hidden animate-in fade-in slide-in-from-bottom-5 duration-200 technical-card">
           {/* Header */}
-          <div className="px-5 py-4 bg-gradient-to-r from-[#135c7c] to-[#39c2e3] text-white flex items-center justify-between shrink-0">
+          <div className="px-5 py-4 bg-muted/40 border-b border-border text-foreground flex items-center justify-between shrink-0">
             <div className="flex items-center gap-3">
-              <div className="w-9 h-9 rounded-xl bg-white/10 flex items-center justify-center">
-                <RiRobotLine className="text-xl text-white" />
+              <div className="w-8 h-8 rounded bg-primary/10 flex items-center justify-center">
+                <RiRobotLine className="text-lg text-primary" />
               </div>
               <div>
-                <h4 className="font-bold text-xs sm:text-sm tracking-wide">Victory AI Support</h4>
+                <h4 className="font-heading font-bold text-xs sm:text-sm tracking-wide text-heading">Victory AI Support</h4>
                 <div className="flex items-center gap-1.5 mt-0.5">
-                  <span className="w-1.5 h-1.5 bg-green-400 rounded-full animate-pulse" />
-                  <span className="text-[10px] text-white/80">Online & Ready</span>
+                  <span className="w-1.5 h-1.5 bg-green-500 rounded-full animate-pulse" />
+                  <span className="text-[10px] text-muted-foreground font-mono">Online</span>
                 </div>
               </div>
             </div>
             <button
               onClick={() => setIsOpen(false)}
-              className="p-1 hover:bg-white/15 rounded-lg transition-all text-white/90 hover:text-white"
+              className="p-1 hover:bg-muted rounded border border-border/80 transition-all text-muted-foreground hover:text-foreground"
             >
-              <RiCloseLine className="text-xl" />
+              <RiCloseLine className="text-lg" />
             </button>
           </div>
 
           {/* Messages Area */}
-          <div className="flex-1 overflow-y-auto p-4 space-y-4 bg-slate-50/50 dark:bg-zinc-950/20">
+          <div className="flex-1 overflow-y-auto p-4 space-y-4 bg-background">
             {messages.map((m, idx) => (
               <div
                 key={idx}
@@ -139,15 +139,15 @@ export function AiChatbot() {
                 }`}
               >
                 {m.role === "assistant" && (
-                  <div className="w-7 h-7 rounded-lg bg-primary/10 border border-primary/20 flex items-center justify-center shrink-0 mt-0.5">
+                  <div className="w-7 h-7 rounded bg-primary/10 border border-primary/20 flex items-center justify-center shrink-0 mt-0.5">
                     <RiRobotLine className="text-sm text-primary" />
                   </div>
                 )}
                 <div
-                  className={`rounded-2xl px-3.5 py-2 text-xs leading-relaxed shadow-sm ${
+                  className={`rounded-md px-3.5 py-2 text-xs leading-relaxed border ${
                     m.role === "user"
-                      ? "bg-primary text-primary-foreground rounded-tr-none"
-                      : "bg-white dark:bg-zinc-900 border border-border text-foreground rounded-tl-none"
+                      ? "bg-primary text-primary-foreground border-primary"
+                      : "bg-muted/30 border-border text-foreground"
                   }`}
                   style={{ whiteSpace: "pre-line" }}
                 >
@@ -158,10 +158,10 @@ export function AiChatbot() {
 
             {isTyping && (
               <div className="flex gap-2 mr-auto max-w-[85%]">
-                <div className="w-7 h-7 rounded-lg bg-primary/10 border border-primary/20 flex items-center justify-center shrink-0 mt-0.5">
+                <div className="w-7 h-7 rounded bg-primary/10 border border-primary/20 flex items-center justify-center shrink-0 mt-0.5">
                   <RiRobotLine className="text-sm text-primary" />
                 </div>
-                <div className="bg-white dark:bg-zinc-900 border border-border rounded-2xl rounded-tl-none px-4 py-3 flex items-center gap-1.5 shadow-sm shrink-0">
+                <div className="bg-muted/30 border border-border rounded-md px-4 py-3 flex items-center gap-1.5 shrink-0">
                   <span className="w-1.5 h-1.5 bg-primary/60 rounded-full animate-bounce" style={{ animationDelay: "0ms" }} />
                   <span className="w-1.5 h-1.5 bg-primary/60 rounded-full animate-bounce" style={{ animationDelay: "150ms" }} />
                   <span className="w-1.5 h-1.5 bg-primary/60 rounded-full animate-bounce" style={{ animationDelay: "300ms" }} />
@@ -173,20 +173,20 @@ export function AiChatbot() {
           </div>
 
           {/* Form Input Area */}
-          <form onSubmit={handleSend} className="p-3 border-t border-border bg-card flex gap-2 items-center shrink-0">
+          <form onSubmit={handleSend} className="p-3 border-t border-border bg-muted/20 flex gap-2 items-center shrink-0">
             <input
               type="text"
               value={input}
               onChange={(e) => setInput(e.target.value)}
               placeholder="Ask a question..."
-              className="flex-1 px-3.5 py-2 rounded-xl border border-border bg-background text-xs focus:outline-none focus:ring-2 focus:ring-primary/20 text-foreground"
+              className="flex-1 px-3 py-2 rounded border border-border/80 bg-background text-xs focus:outline-none focus:ring-1 focus:ring-primary/25 text-foreground font-sans"
             />
             <button
               type="submit"
               disabled={!input.trim() || isTyping}
-              className="w-8 h-8 rounded-lg bg-primary text-primary-foreground flex items-center justify-center hover:opacity-90 active:scale-95 transition-all disabled:opacity-50"
+              className="w-8 h-8 rounded bg-primary text-primary-foreground flex items-center justify-center hover:opacity-90 active:scale-95 transition-all disabled:opacity-50"
             >
-              <RiSendPlane2Fill className="text-sm" />
+              <RiSendPlane2Fill className="text-xs" />
             </button>
           </form>
         </div>
