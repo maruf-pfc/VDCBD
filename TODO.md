@@ -1,17 +1,27 @@
-# 📝 vdcbd Implementation Roadmap & TODO Tracker
+# 📝 VDCBD Implementation Roadmap & TODO Tracker
 
-This file tracks the completed, ongoing, and pending features of the Victory Technologies and Construction Ltd (vdcbd) platform.
+This file tracks the completed, ongoing, and pending features of the Victory Design and Construction Ltd (VDCBD) platform.
 
 ## 🟩 COMPLETED FEATURES
 
-*   **💳 SSLCommerz Sandbox API Integration**:
-    *   Initiation service generating secure gateway session pages redirecting user.
-    *   Form-urlencoded callback handling for success/fail/cancel redirect workflows.
-    *    validator/api validationserverAPI transaction verification securing enrollment activation and automated student role upgrades.
 *   **🔒 Auth System & Session Management**:
     *   JWT-based registration, login, and profile fetching.
     *   Persistent Zustand store (`auth.store.ts`) for auth tokens.
     *   Axios dynamic interceptor invalidating tokens strictly on expiration (preventing false logouts).
+    *   **Hydration-Safe Auth Hook**: Designed a custom `useAuth` hook wrappers to prevent SSR/Client UI mismatches.
+*   **🤖 Chatbot Intelligence & Context Fallbacks**:
+    *   Unified prompts, regex keyword filters, and paragraph search heuristics into a shared `chat-utils.ts` module.
+    *   Fully integrated offline local intelligence responses for inquiries about branches, course catalogs, services, and contacts.
+*   **🎓 Enhanced Course Curriculum Editor**:
+    *   Decoupled curriculum sub-states and nested CRUD mutations out of `admin/courses/page.tsx` into a modular `useCurriculumManager` hook.
+    *   Allows seamless creation, deletion, and updates of Course Modules, Video Lessons, and Handouts.
+*   **🛡️ Dependency Vulnerability Mitigation (Security Hardening)**:
+    *   Mitigated Dependabot CVE warnings by upgrading Hono to `4.12.28`, PostCSS to `8.5.16`, JS-YAML to `5.2.1`, and form-data to `4.0.6`.
+    *   Fixed Leaflet MapOptions TypeScript compilation warning by deprecating the iOS tap delay option.
+*   **💳 SSLCommerz Sandbox API Integration**:
+    *   Initiation service generating secure gateway session pages redirecting user.
+    *   Form-urlencoded callback handling for success/fail/cancel redirect workflows.
+    *   Validator/api validationserverAPI transaction verification securing enrollment activation and automated student role upgrades.
 *   **📂 Multi-stage Docker Containerization**:
     *   Production-ready frontend and backend Dockerfiles.
     *   `docker-compose.yml` leveraging local `.env` variables to avoid credential leakage.
@@ -43,8 +53,6 @@ This file tracks the completed, ongoing, and pending features of the Victory Tec
     *   GSAP integrations on the homepage (sliders, dynamic statistcs ticker, testimonial transitions).
 *   **📊 Rich Admin Dashboard Analytics**:
     *   Visualization widgets detailing payments throughput, active enrollment trends, project completions ratios, and student signups.
-*   **🎓 Enhanced Course Curriculum Editor**:
-    *   Interactive Course Edit mode allowing full nested CRUD controls over Course Modules, Video Lessons, and downloadable PDF/Zip resources without shifting contexts.
 *   **🌐 CMS Website Page Overhauls**:
     *   *Home Page*: GSAP Banner Slider, Statistics Counter, Featured Courses, Featured Services cards (with dynamic modals), and Feedbacks/Partners carousels.
     *   *About Page*: Building Modern Spaces... Vision, Mission, Core Values, and Service outlines.

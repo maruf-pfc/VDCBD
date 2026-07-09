@@ -1,6 +1,6 @@
-# 🏗️ VTCLBD
+# 🏗️ VDCBD (Victory Design & Construction Ltd)
 
-VTCLBD is a state-of-the-art construction, consultancy, and technical training platform engineered to empower design and civil engineering professionals across Bangladesh. It offers immersive video courses, interactive course progress tracking, automated certified credentials, and an advanced administrative panel to monitor student lifecycle, payments, and page copy (CMS) dynamically.
+VDCBD is a state-of-the-art construction, structural engineering, architectural design, and technical training platform engineered to empower civil engineering and design professionals across Bangladesh. It offers immersive video courses, interactive course progress tracking, automated certified credentials, and an advanced administrative panel to monitor student lifecycle, payments, and page copy (CMS) dynamically.
 
 ---
 
@@ -11,6 +11,7 @@ VTCLBD is a state-of-the-art construction, consultancy, and technical training p
 *   **💳 BKash/SSLCommerz Payment Flow**: Real-time payment requests and an admin approval interface linked to course auto-enrollment.
 *   **🛠️ Admin Control Suite**: Full role management (User ⇄ Admin), real-time user deletion, manual course enroll/unenroll, showcase project publishing, and inline live copies configuration (CMS).
 *   **🎨 Premium frosted-glass design**: Clean responsive layouts built with modern CSS variables, glassmorphism UI, smooth hover animations, and high accessibility ratios.
+*   **🤖 Smart Chatbot Integration**: Fully integrated customer support chatbot using unified prompt formatting and regex-based fallbacks for context-aware branch and course inquiries.
 
 ---
 
@@ -26,8 +27,10 @@ graph TD
 ### Frontend Client
 *   **Framework**: Next.js 16 (App Router)
 *   **Styling**: Modern CSS variables & Tailwind CSS
-*   **State & Querying**: `@tanstack/react-query` & `Axios`
+*   **State & Querying**: `@tanstack/react-query`, `Zustand` & `Axios`
 *   **Form Management**: `react-hook-form` & `Zod`
+*   **Hydration Architecture**: Protected `useAuth` hook wrappers to eliminate SSR/Client state mismatches.
+*   **Modularity**: Decoupled `useCurriculumManager` hook isolates curriculum queries and nested module mutations from dashboard page layouts.
 
 ### Backend Server
 *   **Runtime**: .NET Core 10.0
@@ -49,7 +52,7 @@ graph TD
 2.  Set up your local Connection String inside `appsettings.json` (or `.env.local`):
     ```json
     "ConnectionStrings": {
-      "DefaultConnection": "Host=localhost;Database=vtclbd_academy;Username=postgres;Password=yourpassword"
+      "DefaultConnection": "Host=localhost;Database=vdcbd_academy;Username=postgres;Password=yourpassword"
     }
     ```
 3.  Apply entity migrations and seed initial demo data:
@@ -91,14 +94,14 @@ The application is fully containerized using multi-stage build files. To protect
 1.  Create a `.env` file in the root directory:
     ```env
     # Database Configurations
-    DB_NAME=vtclbd_academy
-    DB_USER=vtclbd_admin
-    DB_PASSWORD=vtclbd_secure_password_2026
+    DB_NAME=vdcbd_academy
+    DB_USER=vdcbd_admin
+    DB_PASSWORD=vdcbd_secure_password_2026
 
     # JWT Security Credentials
-    JWT_KEY=VTCLBD_SuperSecretPremiumJWTKey_2026_SecureSecurityKey
-    JWT_ISSUER=VTCLBD
-    JWT_AUDIENCE=VTCLBD_Students
+    JWT_KEY=VDCBD_SuperSecretPremiumJWTKey_2026_SecureSecurityKey
+    JWT_ISSUER=VDCBD
+    JWT_AUDIENCE=VDCBD_Students
 
     # API Endpoint Configurations
     NEXT_PUBLIC_API_URL=http://localhost:5237/api
@@ -122,8 +125,8 @@ The database comes fully populated with rich demo courses, modules, videos, proj
 
 | Role | Username / Email | Password |
 | :--- | :--- | :--- |
-| **Administrator** | `admin@vtclbd.com` | `Admin@123` |
-| **Student** | `student@vtclbd.com` | `Student@123` |
+| **Administrator** | `admin@vdcbd.com` | `Admin@123` |
+| **Student** | `student@vdcbd.com` | `Student@123` |
 
 ---
 
