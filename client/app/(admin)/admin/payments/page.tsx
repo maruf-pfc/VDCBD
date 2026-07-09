@@ -173,7 +173,8 @@ export default function AdminPaymentsPage() {
           </div>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full text-left border-collapse text-xs">
+            {/* Desktop Table View */}
+            <table className="w-full text-left border-collapse text-xs hidden md:table">
               <thead>
                 <tr className="border-b border-border bg-muted/30 text-muted-foreground uppercase font-bold tracking-wider">
                   <th className="p-4">Student Details</th>
@@ -210,7 +211,7 @@ export default function AdminPaymentsPage() {
 
                     {/* Method & Phone */}
                     <td className="p-4 space-y-1">
-                      <span className="px-2.5 py-0.5 rounded bg-primary/10 border border-primary/20 text-[10px] font-bold text-primary">
+                      <span className="px-2.5 py-0.5 rounded bg-primary/10 border border-primary/20 text-[10px] font-mono font-bold text-primary">
                         {payment.paymentMethod}
                       </span>
                       <div className="flex items-center gap-1 text-[10px] text-muted-foreground mt-1">
@@ -236,7 +237,7 @@ export default function AdminPaymentsPage() {
                           <button
                             disabled={approveMutation.isPending}
                             onClick={() => approveMutation.mutate(payment.id)}
-                            className="px-4 py-2 rounded-xl bg-primary text-primary-foreground font-bold hover:bg-primary/95 transition-all shadow-sm shadow-primary/15 disabled:opacity-60 flex items-center gap-1"
+                            className="px-4 py-2 rounded bg-primary text-primary-foreground font-heading font-bold text-xs hover:opacity-90 transition-opacity disabled:opacity-60 flex items-center gap-1 shadow-sm"
                           >
                             {approveMutation.isPending && (
                               <RiLoader2Line className="animate-spin text-sm" />
@@ -254,7 +255,7 @@ export default function AdminPaymentsPage() {
                                 refundMutation.mutate(payment.id);
                               }
                             }}
-                            className="px-4 py-2 rounded-xl bg-red-500 hover:bg-red-600 text-white font-bold transition-all shadow-sm disabled:opacity-60 flex items-center gap-1"
+                            className="px-4 py-2 rounded bg-red-500 hover:opacity-90 text-white font-heading font-bold text-xs transition-opacity disabled:opacity-60 flex items-center gap-1 shadow-sm"
                           >
                             {refundMutation.isPending && (
                               <RiLoader2Line className="animate-spin text-sm" />
@@ -273,6 +274,84 @@ export default function AdminPaymentsPage() {
                 ))}
               </tbody>
             </table>
+
+            {/* Mobile Cards View */}
+            <div className="grid grid-cols-1 gap-4 p-4 md:hidden">
+              {filteredPayments.map((payment: any) => (
+                <div key={payment.id} className="technical-card p-4 rounded-md space-y-3 flex flex-col justify-between">
+                  <div className="flex justify-between items-start">
+                    <div className="space-y-1">
+                      <div className="flex items-center gap-1.5 font-bold text-foreground">
+                        <RiUserLine className="text-primary text-sm shrink-0" />
+                        {payment.userFullName || "Student Partner"}
+                      </div>
+                      <div className="flex items-center gap-1.5 text-[10px] text-muted-foreground font-mono">
+                        <RiMailLine className="text-muted-foreground shrink-0 text-xs" />
+                        {payment.userEmail || "N/A"}
+                      </div>
+                    </div>
+                    {getStatusBadge(payment.status)}
+                  </div>
+                  
+                  <div className="border-t border-border/60 pt-2 space-y-2">
+                    <div className="flex justify-between text-xs">
+                      <span className="text-muted-foreground">Course:</span>
+                      <span className="font-medium text-heading text-right">{payment.courseTitle || "Professional Training"}</span>
+                    </div>
+                    <div className="flex justify-between text-xs">
+                      <span className="text-muted-foreground">Method:</span>
+                      <span className="font-mono text-primary font-bold">{payment.paymentMethod} ({payment.phoneNumber || "N/A"})</span>
+                    </div>
+                    <div className="flex justify-between text-xs">
+                      <span className="text-muted-foreground">Txn ID:</span>
+                      <span className="font-mono font-bold text-heading uppercase">{payment.transactionId}</span>
+                    </div>
+                    <div className="flex justify-between text-xs items-center">
+                      <span className="text-muted-foreground">Amount:</span>
+                      <span className="font-mono font-bold text-heading">{formatPrice(payment.amount || 0)}</span>
+                    </div>
+                  </div>
+
+                  <div className="border-t border-border/60 pt-3 flex justify-end gap-2">
+                    {payment.status?.toLowerCase() === "pending" && (
+                      <button
+                        disabled={approveMutation.isPending}
+                        onClick={() => approveMutation.mutate(payment.id)}
+                        className="w-full px-4 py-2.5 rounded bg-primary text-primary-foreground font-heading font-bold text-xs hover:opacity-90 transition-opacity disabled:opacity-60 flex items-center justify-center gap-1"
+                      >
+                        {approveMutation.isPending && (
+                          <RiLoader2Line className="animate-spin text-sm" />
+                        )}
+                        Approve Payment
+                      </button>
+                    )}
+
+                    {(payment.status?.toLowerCase() === "success" ||
+                      payment.status?.toLowerCase() === "approved") && (
+                      <button
+                        disabled={refundMutation.isPending}
+                        onClick={() => {
+                          if (confirm("Are you sure you want to mark this transaction as refunded? This will revoke the student's course access.")) {
+                            refundMutation.mutate(payment.id);
+                          }
+                        }}
+                        className="w-full px-4 py-2.5 rounded bg-red-500 hover:opacity-90 text-white font-heading font-bold text-xs transition-opacity disabled:opacity-60 flex items-center justify-center gap-1"
+                      >
+                        {refundMutation.isPending && (
+                          <RiLoader2Line className="animate-spin text-sm" />
+                        )}
+                        <RiArrowGoBackLine className="text-sm" />
+                        Refund Transaction
+                      </button>
+                    )}
+
+                    {payment.status?.toLowerCase() === "refunded" && (
+                      <span className="text-xs text-muted-foreground font-medium italic w-full text-center py-1">Refunded</span>
+                    )}
+                  </div>
+                </div>
+              ))}
+            </div>
           </div>
         )}
       </div>

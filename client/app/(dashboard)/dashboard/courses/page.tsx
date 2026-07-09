@@ -33,21 +33,21 @@ function CourseCard({ course }: { course: CourseResponseDto }) {
   const pct = Math.round(progress?.progressPercentage ?? 0);
 
   return (
-    <div className="rounded-2xl border border-border bg-background p-6 flex flex-col md:flex-row gap-5 items-start md:items-center justify-between hover:border-primary/40 hover:shadow-md transition-all group">
+    <div className="technical-card p-6 flex flex-col md:flex-row gap-5 items-start md:items-center justify-between rounded-md group hover:border-primary/50 transition-colors">
       <div className="flex gap-4 items-center">
         <ProgressRing pct={pct} />
         <div className="min-w-0 space-y-1">
-          <h3 className="font-semibold text-base leading-snug line-clamp-2 group-hover:text-primary transition-colors">
+          <h3 className="font-heading font-bold text-base leading-snug line-clamp-2 group-hover:text-primary transition-colors">
             {course.title}
           </h3>
-          <p className="text-sm text-muted-foreground">{course.instructorName}</p>
-          <div className="flex items-center gap-3 pt-1 text-xs text-muted-foreground">
+          <p className="text-xs text-muted-foreground font-sans">{course.instructorName}</p>
+          <div className="flex items-center gap-3 pt-1 text-xs text-muted-foreground font-mono">
             <span className="flex items-center gap-1">
               <RiTimeLine className="text-primary" />
               {progress ? `${progress.completedLessons}/${progress.totalLessons} lessons` : "—"}
             </span>
             {progress?.isCourseCompleted && (
-              <span className="flex items-center gap-1 text-green-500 font-medium">
+              <span className="flex items-center gap-1 text-green-500 font-bold">
                 <RiTrophyLine /> Completed
               </span>
             )}
@@ -57,7 +57,7 @@ function CourseCard({ course }: { course: CourseResponseDto }) {
       
       <Link
         href={`/learn/${course.id}`}
-        className="w-full md:w-auto px-5 py-2.5 text-center rounded-xl bg-primary text-primary-foreground text-sm font-semibold hover:bg-primary/90 transition-all shadow-md shadow-primary/10 hover:shadow-primary/20 flex items-center justify-center gap-1"
+        className="w-full md:w-auto px-5 py-2.5 text-center rounded bg-primary text-primary-foreground text-xs font-heading font-bold hover:opacity-90 transition-opacity flex items-center justify-center gap-1 shadow-sm"
       >
         {pct === 0 ? "Start Course" : pct === 100 ? "Review Material" : "Continue Learning"} <RiArrowRightLine />
       </Link>
@@ -74,10 +74,10 @@ export default function MyCoursesPage() {
   const courses: CourseResponseDto[] = coursesData?.data ?? [];
 
   return (
-    <div className="p-6 lg:p-8 space-y-8">
+    <div className="p-6 lg:p-8 space-y-8 bg-background min-h-screen">
       <div>
-        <h1 className="text-2xl font-bold">My Enrolled Courses</h1>
-        <p className="text-muted-foreground text-sm mt-1">
+        <h1 className="font-heading text-2xl font-bold text-heading">My Enrolled Courses</h1>
+        <p className="text-muted-foreground text-sm mt-1 font-sans">
           Track your progress and access your learning materials.
         </p>
       </div>
@@ -85,7 +85,7 @@ export default function MyCoursesPage() {
       {isLoading ? (
         <div className="space-y-4">
           {[1, 2, 3].map(i => (
-            <div key={i} className="rounded-2xl border border-border p-6 flex gap-4 animate-pulse">
+            <div key={i} className="border border-border p-6 flex gap-4 rounded-md animate-pulse bg-card">
               <div className="w-[68px] h-[68px] rounded-full bg-muted shrink-0" />
               <div className="flex-1 space-y-2">
                 <div className="h-4 bg-muted rounded w-3/4" />
@@ -95,11 +95,11 @@ export default function MyCoursesPage() {
           ))}
         </div>
       ) : courses.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-border p-12 text-center max-w-lg mx-auto mt-10">
+        <div className="border border-dashed border-border p-12 text-center max-w-lg mx-auto mt-10 rounded-md bg-card">
           <RiBookOpenLine className="text-5xl text-muted-foreground/30 mx-auto mb-4" />
-          <h3 className="font-semibold text-lg mb-1">No active enrollments</h3>
-          <p className="text-sm text-muted-foreground mb-6">Explore our expert-led courses to start learning.</p>
-          <Link href="/courses" className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-primary text-primary-foreground font-semibold hover:bg-primary/90 transition-all">
+          <h3 className="font-heading font-bold text-base text-heading mb-1">No active enrollments</h3>
+          <p className="text-sm text-muted-foreground mb-6 font-sans">Explore our expert-led courses to start learning.</p>
+          <Link href="/courses" className="inline-flex items-center gap-2 px-6 py-3 rounded bg-primary text-primary-foreground font-heading font-bold text-xs hover:opacity-90 transition-opacity">
             Browse Courses <RiArrowRightLine />
           </Link>
         </div>

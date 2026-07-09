@@ -34,27 +34,27 @@ function EnrolledCourseCard({ course }: { course: CourseResponseDto }) {
   const pct = Math.round(progress?.progressPercentage ?? 0);
 
   return (
-    <div className="rounded-2xl border border-border bg-background p-5 flex gap-4 hover:border-primary/40 hover:shadow-md transition-all group">
+    <div className="technical-card p-5 flex gap-4 rounded-md group hover:border-primary/50 transition-colors">
       <ProgressRing pct={pct} />
       <div className="flex-1 min-w-0 space-y-1">
-        <h3 className="font-semibold text-sm leading-snug line-clamp-2 group-hover:text-primary transition-colors">
+        <h3 className="font-heading font-bold text-sm leading-snug line-clamp-2 group-hover:text-primary transition-colors">
           {course.title}
         </h3>
-        <p className="text-xs text-muted-foreground">{course.instructorName}</p>
-        <div className="flex items-center gap-3 pt-1 text-xs text-muted-foreground">
+        <p className="text-xs text-muted-foreground font-sans">{course.instructorName}</p>
+        <div className="flex items-center gap-3 pt-1 text-xs text-muted-foreground font-mono">
           <span className="flex items-center gap-1">
             <RiTimeLine className="text-primary" />
             {progress ? `${progress.completedLessons}/${progress.totalLessons} lessons` : "—"}
           </span>
           {progress?.isCourseCompleted && (
-            <span className="flex items-center gap-1 text-green-500 font-medium">
+            <span className="flex items-center gap-1 text-green-500 font-bold">
               <RiTrophyLine /> Completed
             </span>
           )}
         </div>
         <Link
           href={`/learn/${course.id}`}
-          className="inline-flex items-center gap-1 text-xs font-semibold text-primary mt-2 hover:gap-2 transition-all"
+          className="inline-flex items-center gap-1 text-xs font-heading font-bold text-primary mt-2 uppercase tracking-wider"
         >
           {pct === 0 ? "Start Learning" : pct === 100 ? "Review Course" : "Continue"} <RiArrowRightLine />
         </Link>
@@ -74,13 +74,13 @@ export default function DashboardPage() {
   const courses: CourseResponseDto[] = coursesData?.data ?? [];
 
   return (
-    <div className="p-6 lg:p-8 space-y-8">
+    <div className="p-6 lg:p-8 space-y-8 bg-background min-h-screen">
       {/* Header */}
       <div>
-        <h1 className="text-2xl font-bold">
+        <h1 className="font-heading text-2xl font-bold text-heading">
           Good morning, {user?.fullName?.split(" ")[0]} 👋
         </h1>
-        <p className="text-muted-foreground text-sm mt-1">
+        <p className="text-muted-foreground text-sm mt-1 font-sans">
           Pick up where you left off or explore new courses.
         </p>
       </div>
@@ -92,9 +92,9 @@ export default function DashboardPage() {
           { label: "Lessons Done", value: "2", icon: RiTimeLine, color: "text-cyan-500" },
           { label: "Certificates", value: "0", icon: RiMedalLine, color: "text-amber-500" },
         ].map(({ label, value, icon: Icon, color }) => (
-          <div key={label} className="rounded-2xl border border-border bg-background p-5">
-            <div className={`text-2xl font-bold ${color}`}>{value}</div>
-            <div className="flex items-center gap-1.5 mt-1 text-sm text-muted-foreground">
+          <div key={label} className="technical-card p-5 rounded-md">
+            <div className={`text-2xl font-heading font-bold ${color}`}>{value}</div>
+            <div className="flex items-center gap-1.5 mt-1 text-xs font-sans text-muted-foreground">
               <Icon className={color} />
               {label}
             </div>
@@ -104,16 +104,16 @@ export default function DashboardPage() {
 
       {/* Enrolled Courses */}
       <div>
-        <div className="flex items-center justify-between mb-4">
-          <h2 className="text-lg font-semibold">My Courses</h2>
-          <Link href="/dashboard/courses" className="text-xs text-primary hover:underline underline-offset-4 flex items-center gap-1">
+        <div className="flex items-center justify-between mb-4 border-b border-border/80 pb-2">
+          <h2 className="font-heading text-base font-bold text-heading uppercase tracking-wider">My Courses</h2>
+          <Link href="/dashboard/courses" className="text-xs font-heading font-bold text-primary hover:underline flex items-center gap-1">
             View all <RiArrowRightLine />
           </Link>
         </div>
         {isLoading ? (
           <div className="space-y-3">
             {[1, 2].map(i => (
-              <div key={i} className="rounded-2xl border border-border p-5 flex gap-4 animate-pulse">
+              <div key={i} className="border border-border p-5 flex gap-4 rounded-md animate-pulse bg-card">
                 <div className="w-[68px] h-[68px] rounded-full bg-muted shrink-0" />
                 <div className="flex-1 space-y-2">
                   <div className="h-4 bg-muted rounded w-3/4" />
@@ -123,10 +123,10 @@ export default function DashboardPage() {
             ))}
           </div>
         ) : courses.length === 0 ? (
-          <div className="rounded-2xl border border-dashed border-border p-10 text-center">
+          <div className="border border-dashed border-border p-10 text-center rounded-md bg-card">
             <RiBookOpenLine className="text-4xl text-muted-foreground/30 mx-auto mb-3" />
-            <p className="text-sm text-muted-foreground mb-4">You haven&apos;t enrolled in any courses yet.</p>
-            <Link href="/courses" className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-primary text-primary-foreground text-sm font-semibold hover:bg-primary/90 transition-all">
+            <p className="text-sm text-muted-foreground mb-4 font-sans">You haven&apos;t enrolled in any courses yet.</p>
+            <Link href="/courses" className="inline-flex items-center gap-2 px-5 py-2.5 rounded bg-primary text-primary-foreground text-xs font-heading font-bold hover:opacity-90 transition-opacity">
               Browse Courses <RiArrowRightLine />
             </Link>
           </div>

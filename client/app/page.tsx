@@ -280,10 +280,10 @@ export default function HomePage() {
                         )}
                       </div>
 
-                      <div className="flex gap-2 sm:gap-3 pt-1 sm:pt-2 perspective-container">
+                      <div className="flex gap-2 sm:gap-3 pt-1 sm:pt-2">
                         <Link
                           href="/courses"
-                          className="btn-3d-primary inline-flex items-center gap-1.5 sm:gap-2 px-4 py-2 sm:px-6 sm:py-3 rounded-xl bg-primary text-primary-foreground text-xs sm:text-sm font-bold transition-all"
+                          className="inline-flex items-center gap-1.5 sm:gap-2 px-5 py-2.5 rounded bg-primary text-primary-foreground text-xs sm:text-sm font-heading font-bold transition-all hover:opacity-90 active:scale-98 shadow-sm"
                         >
                           Explore Courses
                           <RiArrowRightLine className="text-xs sm:text-sm" />
@@ -291,7 +291,7 @@ export default function HomePage() {
 
                         <Link
                           href="/contact"
-                          className="btn-3d-secondary inline-flex items-center gap-1.5 sm:gap-2 px-4 py-2 sm:px-6 sm:py-3 rounded-xl border border-white/20 bg-white/10 backdrop-blur-md text-white text-xs sm:text-sm font-semibold transition-all"
+                          className="inline-flex items-center gap-1.5 sm:gap-2 px-5 py-2.5 rounded border border-white/20 bg-white/10 backdrop-blur-md text-white text-xs sm:text-sm font-heading font-bold transition-all hover:bg-white/20 active:scale-98"
                         >
                           Contact Us
                         </Link>
@@ -346,17 +346,17 @@ export default function HomePage() {
         {/* ── Stats Section ─────────────────────────────────────────────────── */}
         <section ref={statsRef} className="py-12 border-y border-border bg-muted/20">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="grid grid-cols-2 md:grid-cols-5 gap-4 perspective-container">
+            <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
               {stats.map(({ label, value, icon: Icon }) => (
                 <div
                   key={label}
-                  className="card-3d hover-border-glow stat-card flex flex-col items-center text-center p-5 rounded-2xl border border-border bg-card shadow-sm transition-all duration-300"
+                  className="technical-card stat-card flex flex-col items-center text-center p-5 rounded-md"
                 >
-                  <div className="card-3d-content w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center mb-3">
+                  <div className="w-10 h-10 rounded-md bg-primary/10 flex items-center justify-center mb-3">
                     <Icon className="text-primary text-xl" />
                   </div>
-                  <div className="card-3d-content text-2xl font-bold text-heading">{value}</div>
-                  <div className="card-3d-content text-[11px] font-semibold text-muted-foreground mt-0.5">{label}</div>
+                  <div className="text-2xl font-heading font-bold text-heading">{value}</div>
+                  <div className="text-[11px] font-sans font-semibold text-muted-foreground mt-0.5">{label}</div>
                 </div>
               ))}
             </div>
@@ -367,26 +367,28 @@ export default function HomePage() {
         <section className="py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 border-b border-border">
           <div className="text-center max-w-2xl mx-auto mb-12">
             <p className="text-primary text-xs font-semibold uppercase tracking-wider mb-2">Our Capabilities</p>
-            <h2 className="text-3xl font-bold text-heading">Professional Consultancy Services</h2>
-            <p className="text-sm text-muted-foreground mt-2">
+            <h2 className="text-3xl font-heading font-bold text-heading">Professional Consultancy Services</h2>
+            <p className="text-sm text-muted-foreground mt-2 font-sans">
               From detailed structural planning to bespoke interior design solutions, we deliver precision-guided engineering designs.
             </p>
           </div>
           
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 perspective-container">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {services.map((service, idx) => (
               <div
                 key={idx}
-                className="card-3d hover-border-glow group rounded-3xl border border-border/80 bg-card p-6 shadow-sm relative overflow-hidden transition-all duration-300"
+                className="technical-card group p-6 rounded-md relative overflow-hidden flex flex-col justify-between"
               >
-                <div className="card-3d-content w-10 h-10 rounded-xl bg-secondary/15 flex items-center justify-center mb-4 text-secondary">
-                  <RiServiceLine className="text-lg" />
+                <div>
+                  <div className="w-10 h-10 rounded-md bg-secondary/15 flex items-center justify-center mb-4 text-secondary">
+                    <RiServiceLine className="text-lg" />
+                  </div>
+                  <h3 className="font-heading font-bold text-sm text-heading mb-2 group-hover:text-primary transition-colors">{service.title}</h3>
+                  <p className="text-xs text-muted-foreground leading-relaxed mb-4 line-clamp-3 font-sans">{service.description}</p>
                 </div>
-                <h3 className="card-3d-content font-bold text-sm text-heading mb-2 group-hover:text-primary transition-colors">{service.title}</h3>
-                <p className="card-3d-content text-xs text-muted-foreground leading-relaxed mb-4 line-clamp-2">{service.description}</p>
                 <button
                   onClick={() => setSelectedService(service)}
-                  className="card-3d-content text-xs font-semibold text-primary hover:underline flex items-center gap-1 mt-auto"
+                  className="text-xs font-heading font-bold text-primary hover:underline flex items-center gap-1 mt-auto pt-2"
                 >
                   Learn Details <RiArrowRightLine className="text-xs group-hover:translate-x-0.5 transition-transform" />
                 </button>
@@ -417,38 +419,38 @@ export default function HomePage() {
                 <p className="text-xs text-muted-foreground font-semibold">No active training courses found. Please check back later.</p>
               </div>
             ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 perspective-container">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
               {courses.map((course) => (
                 <Link
                   key={course.id}
                   href={`/courses/${course.id}`}
-                  className="card-3d hover-border-glow group rounded-3xl border border-border bg-card overflow-hidden transition-all duration-300 flex flex-col"
+                  className="technical-card group overflow-hidden flex flex-col rounded-md"
                 >
                   {/* Thumbnail */}
-                  <div className="card-3d-content h-44 relative overflow-hidden bg-muted shrink-0">
+                  <div className="h-44 relative overflow-hidden bg-muted shrink-0">
                     <img
                       src={getCourseImage(course.title)}
                       alt={course.title}
-                      className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                      className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-103"
                     />
-                    <div className="absolute inset-0 bg-black/10 group-hover:bg-black/25 transition-colors duration-300" />
+                    <div className="absolute inset-0 bg-black/10 group-hover:bg-black/20 transition-colors duration-200" />
                     <div className="absolute top-3 right-3 z-10">
-                      <span className="px-2.5 py-1 rounded-full bg-primary/95 text-primary-foreground text-[10px] font-bold shadow-md">
+                      <span className="px-2.5 py-1 rounded bg-primary/95 text-primary-foreground text-[10px] font-mono font-bold shadow-sm">
                         {formatPrice(course.price)}
                       </span>
                     </div>
                   </div>
-                  <div className="card-3d-content p-5 flex-1 flex flex-col justify-between space-y-4">
+                  <div className="p-5 flex-1 flex flex-col justify-between space-y-4">
                     <div className="space-y-2">
-                      <span className="text-[10px] text-muted-foreground font-bold uppercase">{course.instructorName || "Victory Design & Construction Team"}</span>
-                      <h3 className="font-bold text-xs sm:text-sm text-heading leading-snug group-hover:text-primary transition-colors line-clamp-1">
+                      <span className="text-[10px] text-muted-foreground font-mono font-bold uppercase">{course.instructorName || "Victory Design & Construction Team"}</span>
+                      <h3 className="font-heading font-bold text-sm text-heading leading-snug group-hover:text-primary transition-colors line-clamp-2">
                         {course.title}
                       </h3>
-                      <p className="text-xs text-muted-foreground leading-relaxed line-clamp-2">{course.description}</p>
+                      <p className="text-xs text-muted-foreground leading-relaxed line-clamp-2 font-sans">{course.description}</p>
                     </div>
                     <div className="flex items-center justify-between border-t border-border/60 pt-3">
-                      <span className="font-extrabold text-xs text-primary">{formatPrice(course.price)}</span>
-                      <span className="inline-flex items-center gap-1 text-[10px] text-primary font-bold">
+                      <span className="font-mono font-bold text-xs text-heading">{formatPrice(course.price)}</span>
+                      <span className="inline-flex items-center gap-1 text-[10px] text-primary font-heading font-bold uppercase tracking-wider">
                         Get Enrolled <RiArrowRightLine />
                       </span>
                     </div>
@@ -530,9 +532,9 @@ export default function HomePage() {
                 </div>
               </div>
 
-              <div className="min-h-[160px] rounded-3xl border border-border bg-card p-6 relative flex flex-col justify-between shadow-sm">
-                <RiDoubleQuotesL className="text-3xl text-secondary/30 absolute top-4 left-4" />
-                <p className="text-xs text-muted-foreground leading-relaxed italic pt-4 pl-4 relative z-10">
+              <div className="min-h-[160px] rounded-md border border-border bg-card p-6 relative flex flex-col justify-between">
+                <RiDoubleQuotesL className="text-3xl text-secondary/20 absolute top-4 left-4" />
+                <p className="text-xs text-muted-foreground leading-relaxed italic pt-4 pl-4 relative z-10 font-sans">
                   {clientFeedbacks[clientFeedbackIdx].text}
                 </p>
                 <div className="flex items-center gap-3 border-t border-border/60 pt-4 mt-4">
@@ -540,8 +542,8 @@ export default function HomePage() {
                     {clientFeedbacks[clientFeedbackIdx].name.charAt(0)}
                   </div>
                   <div>
-                    <h5 className="font-bold text-xs text-heading">{clientFeedbacks[clientFeedbackIdx].name}</h5>
-                    <p className="text-[10px] text-muted-foreground">{clientFeedbacks[clientFeedbackIdx].role}</p>
+                    <h5 className="font-heading font-bold text-xs text-heading">{clientFeedbacks[clientFeedbackIdx].name}</h5>
+                    <p className="text-[10px] text-muted-foreground font-mono">{clientFeedbacks[clientFeedbackIdx].role}</p>
                   </div>
                 </div>
               </div>
@@ -552,27 +554,27 @@ export default function HomePage() {
               <div className="flex items-center justify-between border-b border-border pb-3">
                 <div>
                   <p className="text-primary text-[10px] font-bold uppercase tracking-wider">LMS Academy Reviews</p>
-                  <h3 className="text-lg font-bold text-heading">Student Success Stories</h3>
+                  <h3 className="font-heading text-lg font-bold text-heading">Student Success Stories</h3>
                 </div>
                 <div className="flex gap-1.5">
                   <button
                     onClick={() => setStudentFeedbackIdx((prev) => (prev - 1 + displayStudentFeedbacks.length) % displayStudentFeedbacks.length)}
-                    className="p-1.5 rounded-lg border border-border hover:bg-muted text-xs transition-all"
+                    className="p-1.5 rounded border border-border hover:bg-muted text-xs transition-all"
                   >
                     <RiArrowLeftLine />
                   </button>
                   <button
                     onClick={() => setStudentFeedbackIdx((prev) => (prev + 1) % displayStudentFeedbacks.length)}
-                    className="p-1.5 rounded-lg border border-border hover:bg-muted text-xs transition-all"
+                    className="p-1.5 rounded border border-border hover:bg-muted text-xs transition-all"
                   >
                     <RiArrowRightLine />
                   </button>
                 </div>
               </div>
 
-              <div className="min-h-[160px] rounded-3xl border border-border bg-card p-6 relative flex flex-col justify-between shadow-sm">
-                <RiDoubleQuotesL className="text-3xl text-primary/30 absolute top-4 left-4" />
-                <p className="text-xs text-muted-foreground leading-relaxed italic pt-4 pl-4 relative z-10">
+              <div className="min-h-[160px] rounded-md border border-border bg-card p-6 relative flex flex-col justify-between">
+                <RiDoubleQuotesL className="text-3xl text-primary/20 absolute top-4 left-4" />
+                <p className="text-xs text-muted-foreground leading-relaxed italic pt-4 pl-4 relative z-10 font-sans">
                   {displayStudentFeedbacks[studentFeedbackIdx]?.text}
                 </p>
                 <div className="flex items-center gap-3 border-t border-border/60 pt-4 mt-4">
@@ -580,8 +582,8 @@ export default function HomePage() {
                     {displayStudentFeedbacks[studentFeedbackIdx]?.name.charAt(0)}
                   </div>
                   <div>
-                    <h5 className="font-bold text-xs text-heading">{displayStudentFeedbacks[studentFeedbackIdx]?.name}</h5>
-                    <p className="text-[10px] text-muted-foreground">{displayStudentFeedbacks[studentFeedbackIdx]?.role}</p>
+                    <h5 className="font-heading font-bold text-xs text-heading">{displayStudentFeedbacks[studentFeedbackIdx]?.name}</h5>
+                    <p className="text-[10px] text-muted-foreground font-mono">{displayStudentFeedbacks[studentFeedbackIdx]?.role}</p>
                   </div>
                 </div>
               </div>
@@ -593,7 +595,7 @@ export default function HomePage() {
         {/* ── Call to Action Section ─────────────────────────────────────────── */}
         <section className="py-24 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div
-            className="relative rounded-[40px] overflow-hidden border border-primary/25 bg-gradient-to-tr from-primary/10 via-primary/5 to-transparent p-8 sm:p-16 text-center shadow-xl"
+            className="relative rounded-lg overflow-hidden border border-primary/25 bg-card/65 p-8 sm:p-16 text-center"
           >
             <div
               className="absolute inset-0 opacity-[0.04] pointer-events-none"
@@ -603,20 +605,20 @@ export default function HomePage() {
               }}
             />
             <div className="relative z-10 max-w-xl mx-auto space-y-6">
-              <h2 className="text-3xl sm:text-4xl font-extrabold text-heading">Start Your Next Design or Course With Confidence</h2>
-              <p className="text-muted-foreground text-sm sm:text-base leading-relaxed">
+              <h2 className="text-3xl sm:text-4xl font-heading font-bold text-heading">Start Your Next Design or Course With Confidence</h2>
+              <p className="text-muted-foreground text-sm sm:text-base leading-relaxed font-sans">
                 Victory Design & Construction (VDCBD) is committed to delivering state-of-the-art engineering plans, structural validations, and professional career courses.
               </p>
               <div className="flex flex-wrap justify-center gap-4 pt-2">
                 <Link
                   href="/auth/register"
-                  className="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-primary text-primary-foreground font-bold text-xs hover:bg-primary/95 transition-all shadow-md shadow-primary/15"
+                  className="inline-flex items-center gap-2 px-6 py-3 rounded bg-primary text-primary-foreground font-heading font-bold text-xs hover:opacity-90 transition-opacity"
                 >
                   Join Academy Now <RiArrowRightLine />
                 </Link>
                 <Link
                   href="/contact"
-                  className="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl border border-border bg-card text-foreground font-semibold text-xs hover:bg-muted transition-all"
+                  className="inline-flex items-center gap-2 px-6 py-3 rounded border border-border bg-card text-foreground font-heading font-bold text-xs hover:bg-muted transition-colors"
                 >
                   Contact Main Branch
                 </Link>
@@ -630,32 +632,32 @@ export default function HomePage() {
       {/* ── Details Modals for Services ────────────────────────────────────── */}
       {selectedService && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 overflow-y-auto">
-          <div className="rounded-3xl border border-border bg-card p-6 md:p-8 space-y-4 shadow-2xl w-full max-w-lg animate-in fade-in zoom-in-95 duration-200 relative text-foreground">
+          <div className="rounded-lg border border-border bg-card p-6 md:p-8 space-y-4 shadow-xl w-full max-w-lg animate-in fade-in zoom-in-95 duration-150 relative text-foreground">
             <button
               onClick={() => setSelectedService(null)}
-              className="absolute top-4 right-4 p-2 text-muted-foreground hover:text-foreground rounded-lg hover:bg-muted transition-all"
+              className="absolute top-4 right-4 p-2 text-muted-foreground hover:text-foreground rounded hover:bg-muted transition-colors"
             >
               <RiCloseLine className="text-xl" />
             </button>
             
-            <div className="w-12 h-12 rounded-2xl bg-primary/10 text-primary flex items-center justify-center font-bold mb-4">
+            <div className="w-12 h-12 rounded bg-primary/10 text-primary flex items-center justify-center font-bold mb-4">
               <RiServiceLine className="text-2xl" />
             </div>
 
-            <h3 className="font-extrabold text-lg text-heading border-b border-border/80 pb-2">{selectedService.title}</h3>
+            <h3 className="font-heading font-bold text-base text-heading border-b border-border/85 pb-2">{selectedService.title}</h3>
             
-            <p className="text-xs text-muted-foreground font-semibold leading-relaxed">
+            <p className="text-xs text-muted-foreground font-sans leading-relaxed">
               {selectedService.description}
             </p>
             
-            <div className="rounded-2xl bg-muted/30 p-4 border border-border/60 text-xs leading-relaxed text-muted-foreground">
+            <div className="rounded bg-muted/40 p-4 border border-border/60 text-xs leading-relaxed text-muted-foreground font-sans">
               {selectedService.details}
             </div>
 
             <div className="flex justify-end pt-3">
               <button
                 onClick={() => setSelectedService(null)}
-                className="px-6 py-2.5 rounded-xl bg-primary text-primary-foreground text-xs font-bold hover:bg-primary/95 transition-all"
+                className="px-5 py-2.5 rounded bg-primary text-primary-foreground text-xs font-heading font-bold hover:opacity-90 transition-opacity"
               >
                 Got It, Thanks
               </button>

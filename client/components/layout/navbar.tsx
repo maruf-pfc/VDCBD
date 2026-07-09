@@ -117,43 +117,77 @@ export function Navbar() {
 
           {/* Mobile Toggle */}
           <button
-            className="lg:hidden p-2 rounded-lg hover:bg-muted transition-colors"
-            onClick={() => setMenuOpen(!menuOpen)}
+            className="lg:hidden p-2 rounded-md hover:bg-muted text-foreground transition-colors"
+            onClick={() => setMenuOpen(true)}
+            aria-label="Open navigation menu"
           >
-            {menuOpen ? <RiCloseLine className="text-xl" /> : <RiMenuLine className="text-xl" />}
+            <RiMenuLine className="text-xl" />
           </button>
         </div>
       </div>
 
-      {/* Mobile Menu */}
-      {menuOpen && (
-        <div className="lg:hidden border-t border-border bg-background/95 backdrop-blur-md px-4 py-4 space-y-1">
-          {navLinks.map((link) => (
-            <Link
-              key={link.href}
-              href={link.href}
-              onClick={() => setMenuOpen(false)}
-              className={cn(
-                "block px-4 py-2.5 rounded-lg text-sm font-medium transition-all",
-                pathname === link.href
-                  ? "text-primary bg-primary/10"
-                  : "text-muted-foreground hover:text-foreground hover:bg-muted"
-              )}
-            >
-              {link.label}
-            </Link>
-          ))}
-          <div className="pt-2 flex flex-col gap-2">
+      {/* High-Fidelity Mobile Side Drawer */}
+      <div
+        className={cn(
+          "fixed inset-0 z-50 transition-opacity duration-300 lg:hidden pointer-events-none",
+          menuOpen ? "opacity-100 pointer-events-auto" : "opacity-0"
+        )}
+      >
+        {/* Overlay backdrop */}
+        <div
+          className="absolute inset-0 bg-black/60 backdrop-blur-sm"
+          onClick={() => setMenuOpen(false)}
+        />
+        
+        {/* Drawer container */}
+        <div
+          className={cn(
+            "absolute top-0 right-0 bottom-0 w-72 bg-background border-l border-border p-6 flex flex-col justify-between shadow-xl transition-transform duration-300 ease-out",
+            menuOpen ? "translate-x-0" : "translate-x-full"
+          )}
+        >
+          <div className="space-y-6">
+            <div className="flex justify-between items-center pb-4 border-b border-border/80">
+              <span className="font-heading font-bold text-base text-heading">NAVIGATION</span>
+              <button
+                className="p-1.5 rounded-md hover:bg-muted text-foreground transition-colors"
+                onClick={() => setMenuOpen(false)}
+                aria-label="Close navigation menu"
+              >
+                <RiCloseLine className="text-lg" />
+              </button>
+            </div>
+            
+            <nav className="flex flex-col gap-1">
+              {navLinks.map((link) => (
+                <Link
+                  key={link.href}
+                  href={link.href}
+                  onClick={() => setMenuOpen(false)}
+                  className={cn(
+                    "block px-4 py-2.5 rounded-md text-sm font-medium transition-colors",
+                    pathname === link.href
+                      ? "text-primary bg-primary/10 font-bold"
+                      : "text-muted-foreground hover:text-foreground hover:bg-muted"
+                  )}
+                >
+                  {link.label}
+                </Link>
+              ))}
+            </nav>
+          </div>
+
+          <div className="pt-6 border-t border-border/80 flex flex-col gap-3">
             {isAuthenticated ? (
               <>
-                <div className="px-4 py-1 text-[11px] font-bold text-muted-foreground uppercase tracking-wider">
-                  Logged in as {user?.fullName}
+                <div className="px-4 text-[10px] font-mono text-muted-foreground uppercase tracking-wider">
+                  USER: {user?.fullName?.split(" ")[0]}
                 </div>
                 {user?.role === "Admin" ? (
                   <Link
                     href="/admin"
                     onClick={() => setMenuOpen(false)}
-                    className="block px-4 py-2.5 rounded-lg bg-primary text-primary-foreground text-sm font-medium text-center hover:bg-primary/90 transition-all"
+                    className="block w-full py-2.5 rounded-md bg-primary text-primary-foreground text-xs font-bold text-center hover:opacity-90 transition-opacity"
                   >
                     Admin Panel
                   </Link>
@@ -161,14 +195,14 @@ export function Navbar() {
                   <Link
                     href="/dashboard"
                     onClick={() => setMenuOpen(false)}
-                    className="block px-4 py-2.5 rounded-lg bg-primary text-primary-foreground text-sm font-medium text-center hover:bg-primary/90 transition-all"
+                    className="block w-full py-2.5 rounded-md bg-primary text-primary-foreground text-xs font-bold text-center hover:opacity-90 transition-opacity"
                   >
-                    Dashboard
+                    Student Dashboard
                   </Link>
                 )}
                 <button
                   onClick={() => { logout(); setMenuOpen(false); }}
-                  className="w-full px-4 py-2.5 rounded-lg border border-border text-sm font-medium text-center hover:bg-muted transition-all"
+                  className="w-full py-2.5 rounded-md border border-border text-xs font-bold text-center hover:bg-muted transition-colors"
                 >
                   Logout
                 </button>
@@ -178,14 +212,14 @@ export function Navbar() {
                 <Link
                   href="/auth/login"
                   onClick={() => setMenuOpen(false)}
-                  className="block px-4 py-2.5 rounded-lg text-sm font-medium text-center border border-border hover:bg-muted transition-all"
+                  className="block w-full py-2.5 rounded-md border border-border text-xs font-bold text-center hover:bg-muted transition-colors"
                 >
                   Login
                 </Link>
                 <Link
                   href="/auth/register"
                   onClick={() => setMenuOpen(false)}
-                  className="block px-4 py-2.5 rounded-lg bg-primary text-primary-foreground text-sm font-medium text-center hover:bg-primary/90 transition-all"
+                  className="block w-full py-2.5 rounded-md bg-primary text-primary-foreground text-xs font-bold text-center hover:opacity-90 transition-opacity"
                 >
                   Get Started
                 </Link>
@@ -193,7 +227,7 @@ export function Navbar() {
             )}
           </div>
         </div>
-      )}
+      </div>
     </nav>
   );
 }
