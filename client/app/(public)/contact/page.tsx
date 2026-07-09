@@ -101,7 +101,7 @@ export default function ContactPage() {
                   <h4 className="font-bold text-sm text-heading mb-1">Office Locations</h4>
                   <CmsContent
                     identifier="contact-office-address"
-                    fallback={`Main Branch: Eastern Kamalapur Complex, 2nd Floor, Room No 206, Kamalapur, Dhaka 1000.\nCumilla Branch: Madhya Bazar, Chandina, Cumilla.`}
+                    fallback={`Main Branch: Eastern Kamalapur Complex, 2nd Floor, Office No 206, Kamalapur, Dhaka 1000.\nCumilla Branch: Madhya Bazar, Chandina, Cumilla.`}
                     className="text-xs sm:text-sm text-muted-foreground leading-relaxed whitespace-pre-line"
                     as="div"
                   />

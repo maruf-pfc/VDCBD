@@ -170,6 +170,14 @@ export default function HomePage() {
       cta: "Get Consultation",
       link: "/contact",
       bgGradient: "from-[#135c7c]/25 via-emerald-500/5 to-transparent",
+    },
+    {
+      badge: "VDCBD Professional Academy",
+      title: "Advance Your Career with BIM & CAD Tech",
+      subtitle: "Gain practical skills in Revit, AutoCAD, and Structural Analysis from seasoned industry experts.",
+      cta: "Browse Curriculum",
+      link: "/courses",
+      bgGradient: "from-[#135c7c]/30 via-blue-500/10 to-transparent",
     }
   ];
 
@@ -191,6 +199,12 @@ export default function HomePage() {
     title: "Sustainable Structural Engineering",
     subtitle:
       "From concepts to completion with precision and transparency.",
+  },
+  {
+    image: "/hero_training.png",
+    title: "VDCBD Professional Engineering Academy",
+    subtitle:
+      "Advance your career with industry-recognized certifications in modern CAD/BIM technologies.",
   },
 ];
 
