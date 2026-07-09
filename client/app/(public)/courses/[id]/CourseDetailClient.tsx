@@ -75,6 +75,7 @@ export default function CourseDetailClient({ id, initialCourse }: { id: string; 
   const router = useRouter();
   const { isAuthenticated, user } = useAuthStore();
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [previewLesson, setPreviewLesson] = useState<any | null>(null);
 
   const { data: courseData, isLoading } = useQuery({
     queryKey: ["course", id],
@@ -316,20 +317,43 @@ export default function CourseDetailClient({ id, initialCourse }: { id: string; 
                 </div>
                 {module.videoLessons.length > 0 && (
                   <ul className="divide-y divide-border/40">
-                    {module.videoLessons.map((lesson) => (
-                      <li
-                        key={lesson.id}
-                        className="flex items-center justify-between px-6 py-3 hover:bg-muted/10 transition-colors"
-                      >
-                        <div className="flex items-center gap-3">
-                          <RiLockLine className="text-muted-foreground/50 text-sm shrink-0" />
-                          <span className="text-xs font-sans text-foreground font-medium">{lesson.title}</span>
-                        </div>
-                        <span className="text-xs text-muted-foreground font-mono shrink-0 ml-4">
-                          {formatDuration(lesson.durationInSeconds)}
-                        </span>
-                      </li>
-                    ))}
+                    {module.videoLessons.map((lesson) => {
+                      const isFreePreview = idx === 0;
+                      return (
+                        <li
+                          key={lesson.id}
+                          onClick={() => {
+                            if (isFreePreview) {
+                              setPreviewLesson(lesson);
+                            }
+                          }}
+                          className={`flex items-center justify-between px-6 py-3 hover:bg-muted/10 transition-colors ${
+                            isFreePreview ? "cursor-pointer group" : ""
+                          }`}
+                        >
+                          <div className="flex items-center gap-3">
+                            {isFreePreview ? (
+                              <RiPlayCircleLine className="text-primary text-base shrink-0 group-hover:scale-110 transition-transform" />
+                            ) : (
+                              <RiLockLine className="text-muted-foreground/50 text-sm shrink-0" />
+                            )}
+                            <span className={`text-xs font-sans text-foreground font-medium ${
+                              isFreePreview ? "group-hover:text-primary transition-colors" : ""
+                            }`}>
+                              {lesson.title}
+                            </span>
+                            {isFreePreview && (
+                              <span className="px-2 py-0.5 rounded-full bg-primary/10 border border-primary/20 text-primary text-[9px] font-mono font-bold uppercase tracking-wider ml-1">
+                                Free Preview
+                              </span>
+                            )}
+                          </div>
+                          <span className="text-xs text-muted-foreground font-mono shrink-0 ml-4">
+                            {formatDuration(lesson.durationInSeconds)}
+                          </span>
+                        </li>
+                      );
+                    })}
                   </ul>
                 )}
                 {module.resourceLinks.length > 0 && (
@@ -590,6 +614,37 @@ export default function CourseDetailClient({ id, initialCourse }: { id: string; 
                 )}
               </div>
             </form>
+          </div>
+        </div>
+      )}
+
+      {/* Video Preview Modal */}
+      {previewLesson && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-md p-4 animate-in fade-in duration-200">
+          <div className="relative w-full max-w-4xl bg-card rounded-2xl border border-border shadow-2xl overflow-hidden flex flex-col">
+            {/* Header */}
+            <div className="flex items-center justify-between p-4 border-b border-border bg-background">
+              <div>
+                <span className="text-[10px] font-bold text-primary uppercase tracking-widest">Free Preview Lesson</span>
+                <h3 className="font-heading font-bold text-sm text-heading">{previewLesson.title}</h3>
+              </div>
+              <button
+                onClick={() => setPreviewLesson(null)}
+                className="p-1.5 rounded-lg border border-border text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
+              >
+                <RiCloseLine className="text-xl" />
+              </button>
+            </div>
+            
+            {/* Video Container */}
+            <div className="aspect-video bg-black relative">
+              <video
+                src={previewLesson.videoUrl}
+                controls
+                autoPlay
+                className="w-full h-full object-contain"
+              />
+            </div>
           </div>
         </div>
       )}

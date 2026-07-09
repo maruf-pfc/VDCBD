@@ -17,6 +17,7 @@ import {
   RiStarFill,
   RiStarLine,
   RiCloseLine,
+  RiLockLine,
 } from "react-icons/ri";
 import { courseService } from "@/services/course.service";
 import { progressService } from "@/services/progress.service";
@@ -73,9 +74,16 @@ export default function LearnPage() {
     enabled: !!courseId,
   });
 
+  const { data: enrolledCoursesRes, isLoading: enrolledLoading } = useQuery({
+    queryKey: ["enrolled-courses"],
+    queryFn: () => courseService.getEnrolled(),
+  });
+
   const course = courseRes?.data;
   const modules = modulesRes?.data ?? [];
   const progress = progressRes?.data;
+  const enrolledCourses = enrolledCoursesRes?.data ?? [];
+  const isEnrolled = enrolledCourses.some((c: any) => c.id === courseId);
 
   // Flatten lessons for navigation
   const allLessons = modules.flatMap((m) => m.videoLessons);
@@ -101,7 +109,7 @@ export default function LearnPage() {
     },
   });
 
-  if (courseLoading || modulesLoading || progressLoading) {
+  if (courseLoading || modulesLoading || progressLoading || enrolledLoading) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-background">
         <div className="flex flex-col items-center gap-3">
@@ -176,6 +184,21 @@ export default function LearnPage() {
       </header>
 
       {/* Main split dashboard layout */}
+      {!isEnrolled && (
+        <div className="bg-amber-500/10 border-b border-amber-500/20 px-6 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-amber-600 dark:text-amber-400 shrink-0">
+          <div className="flex items-center gap-2 text-xs sm:text-sm font-medium">
+            <span className="w-2.5 h-2.5 rounded-full bg-amber-500 animate-pulse shrink-0" />
+            <span><strong>Preview Mode:</strong> You are viewing the free 1st module. To unlock the entire curriculum, track progress, and earn certificates, please enroll.</span>
+          </div>
+          <Link
+            href={`/courses/${courseId}`}
+            className="text-xs font-bold px-3 py-1.5 rounded-lg bg-amber-500 text-white hover:bg-amber-600 transition-colors w-fit shadow-sm shrink-0"
+          >
+            Enroll Now
+          </Link>
+        </div>
+      )}
+
       <div className="flex-1 flex flex-col lg:flex-row lg:overflow-hidden min-h-0">
         
         {/* Left: Video Player & Details */}
@@ -195,27 +218,36 @@ export default function LearnPage() {
                   <span className="text-xs font-semibold text-primary uppercase tracking-widest">Lesson {activeLesson.order}</span>
                   <h2 className="text-xl sm:text-2xl font-bold mt-1">{activeLesson.title}</h2>
                 </div>
-                <button
-                  disabled={isLessonCompleted || completeMutation.isPending}
-                  onClick={() => completeMutation.mutate(activeLesson.id)}
-                  className={`px-5 py-3 rounded-xl font-semibold text-sm transition-all flex items-center justify-center gap-2 ${
-                    isLessonCompleted
-                      ? "bg-green-500/10 text-green-600 border border-green-500/20 cursor-default"
-                      : "bg-primary text-primary-foreground hover:bg-primary/90 shadow-md shadow-primary/10 hover:shadow-primary/20"
-                  }`}
-                >
-                  {isLessonCompleted ? (
-                    <>
-                      <RiCheckboxCircleLine className="text-base" /> Completed
-                    </>
-                  ) : completeMutation.isPending ? (
-                    "Saving..."
-                  ) : (
-                    <>
-                      Mark as Complete
-                    </>
-                  )}
-                </button>
+                {!isEnrolled ? (
+                  <Link
+                    href={`/courses/${courseId}`}
+                    className="px-5 py-3 rounded-xl font-semibold text-sm transition-all flex items-center justify-center gap-2 bg-primary text-primary-foreground hover:bg-primary/90 shadow-md shadow-primary/10 hover:shadow-primary/20"
+                  >
+                    Enroll to Track Progress
+                  </Link>
+                ) : (
+                  <button
+                    disabled={isLessonCompleted || completeMutation.isPending}
+                    onClick={() => completeMutation.mutate(activeLesson.id)}
+                    className={`px-5 py-3 rounded-xl font-semibold text-sm transition-all flex items-center justify-center gap-2 ${
+                      isLessonCompleted
+                        ? "bg-green-500/10 text-green-600 border border-green-500/20 cursor-default"
+                        : "bg-primary text-primary-foreground hover:bg-primary/90 shadow-md shadow-primary/10 hover:shadow-primary/20"
+                    }`}
+                  >
+                    {isLessonCompleted ? (
+                      <>
+                        <RiCheckboxCircleLine className="text-base" /> Completed
+                      </>
+                    ) : completeMutation.isPending ? (
+                      "Saving..."
+                    ) : (
+                      <>
+                        Mark as Complete
+                      </>
+                    )}
+                  </button>
+                )}
               </div>
 
               {/* Description & Resources */}
@@ -278,22 +310,35 @@ export default function LearnPage() {
                   {module.videoLessons.map((lesson) => {
                     const isCompleted = completedLessonIds.includes(lesson.id);
                     const isActive = lesson.id === activeLessonId;
+                    const isLocked = !isEnrolled && mIdx > 0;
 
                     return (
                       <li key={lesson.id}>
                         <button
-                          onClick={() => setActiveLessonId(lesson.id)}
+                          onClick={() => {
+                            if (isLocked) {
+                              toast.info("This module is locked. Please enroll to unlock the full course.");
+                            } else {
+                              setActiveLessonId(lesson.id);
+                            }
+                          }}
                           className={`w-full text-left p-2.5 rounded-lg text-xs font-medium flex items-center justify-between gap-3 border transition-all ${
                             isActive
                               ? "bg-background border-primary text-primary shadow-sm"
+                              : isLocked
+                              ? "border-transparent text-muted-foreground/45 cursor-not-allowed"
                               : "border-transparent text-muted-foreground hover:text-foreground hover:bg-background/40"
                           }`}
                         >
                           <div className="flex items-center gap-2 min-w-0">
-                            <RiPlayCircleLine className="text-sm shrink-0" />
+                            {isLocked ? (
+                              <RiLockLine className="text-sm shrink-0" />
+                            ) : (
+                              <RiPlayCircleLine className="text-sm shrink-0" />
+                            )}
                             <span className="truncate">{lesson.title}</span>
                           </div>
-                          {isCompleted ? (
+                          {isLocked ? null : isCompleted ? (
                             <RiCheckboxCircleLine className="text-green-500 text-sm shrink-0" />
                           ) : (
                             <RiCheckboxBlankCircleLine className="text-muted-foreground/30 text-sm shrink-0" />

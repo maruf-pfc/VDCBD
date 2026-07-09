@@ -146,10 +146,50 @@ namespace VTCLBD.API.Data
                 studentUser = await userManager.FindByEmailAsync(studentEmail);
             }
 
-            // ── Skip rest if already seeded ───────────────────────────────────────
-            if (await context.Courses.AnyAsync()) return;
-
+            // ── Revit Course Seed (If not present) ────────────────────────────────
             const string videoUrl = "https://res.cloudinary.com/dniosv5ot/video/upload/v1779370284/engineers_roeyve.mp4";
+
+            var hasRevit = await context.Courses.AnyAsync(c => c.Title == "Revit for Building Information Modeling");
+            if (!hasRevit)
+            {
+                var revitCourseId = Guid.NewGuid();
+                var revitCourse = new Course
+                {
+                    Id = revitCourseId,
+                    Title = "Revit for Building Information Modeling",
+                    Description = "Learn Autodesk Revit for Building Information Modeling (BIM). Master 3D architectural modeling, structural elements, family creation, annotations, and coordination workflows to deliver professional-grade BIM projects.",
+                    Price = 6500,
+                    VideoUrl = videoUrl,
+                    InstructorName = "Engr. Maruf Rahman",
+                    IsPublished = true,
+                    CreatedAt = DateTime.UtcNow
+                };
+                context.Courses.Add(revitCourse);
+
+                var rm1 = Guid.NewGuid();
+                var rm2 = Guid.NewGuid();
+
+                var revitModules = new List<CourseModule>
+                {
+                    new() { Id = rm1, CourseId = revitCourseId, Title = "Introduction to BIM & Revit Interface", Description = "Understand BIM concepts and navigate the Revit workspace.", Order = 1, IsPublished = true, CreatedAt = DateTime.UtcNow },
+                    new() { Id = rm2, CourseId = revitCourseId, Title = "Modeling Architectural Elements", Description = "Learn to create walls, doors, windows, floors, and roofs.", Order = 2, IsPublished = true, CreatedAt = DateTime.UtcNow }
+                };
+                context.CourseModules.AddRange(revitModules);
+
+                var revitLessons = new List<VideoLesson>
+                {
+                    new() { Id = Guid.NewGuid(), ModuleId = rm1, Title = "BIM Concepts & Revit Overview", VideoUrl = videoUrl, DurationInSeconds = 520, Order = 1, IsPublished = true, CreatedAt = DateTime.UtcNow },
+                    new() { Id = Guid.NewGuid(), ModuleId = rm1, Title = "Revit UI Tour & Navigation", VideoUrl = videoUrl, DurationInSeconds = 640, Order = 2, IsPublished = true, CreatedAt = DateTime.UtcNow },
+                    new() { Id = Guid.NewGuid(), ModuleId = rm2, Title = "Creating Walls & Openings", VideoUrl = videoUrl, DurationInSeconds = 800, Order = 1, IsPublished = true, CreatedAt = DateTime.UtcNow },
+                    new() { Id = Guid.NewGuid(), ModuleId = rm2, Title = "Placing Doors & Windows", VideoUrl = videoUrl, DurationInSeconds = 710, Order = 2, IsPublished = true, CreatedAt = DateTime.UtcNow }
+                };
+                context.VideoLessons.AddRange(revitLessons);
+                
+                await context.SaveChangesAsync();
+            }
+
+            // ── Skip rest if already seeded ───────────────────────────────────────
+            if (await context.Courses.AnyAsync(c => c.Title == "Modern Interior Design Mastery")) return;
 
             // ── Trainings (Courses) ───────────────────────────────────────────────
             var course1Id = Guid.NewGuid();
