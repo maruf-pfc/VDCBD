@@ -42,7 +42,6 @@ export default function ContactMap({ center, zoom = 14, activeBranch }: ContactM
         zoomControl: false,
         scrollWheelZoom: true,
         dragging: true,
-        tap: true,
       }).setView(center, zoom);
 
       // Add default tile layer

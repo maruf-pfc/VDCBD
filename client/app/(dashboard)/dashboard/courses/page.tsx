@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
-import { useAuthStore } from "@/stores/auth.store";
 import { courseService } from "@/services/course.service";
 import { progressService } from "@/services/progress.service";
 import { RiArrowRightLine, RiBookOpenLine, RiTimeLine, RiTrophyLine } from "react-icons/ri";

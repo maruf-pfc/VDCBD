@@ -10,7 +10,7 @@ import { toast } from "sonner";
 import { useState } from "react";
 import { RiMailLine, RiLockLine, RiUserLine, RiEyeLine, RiEyeOffLine, RiGraduationCapLine } from "react-icons/ri";
 import { authService } from "@/services/auth.service";
-import { useAuthStore } from "@/stores/auth.store";
+import { useAuth } from "@/hooks/use-auth";
 
 const schema = z.object({
   fullName: z.string().min(2, "Full name must be at least 2 characters"),
@@ -31,7 +31,7 @@ type FormData = z.infer<typeof schema>;
 
 export default function RegisterPage() {
   const router = useRouter();
-  const { login } = useAuthStore();
+  const { login } = useAuth();
   const [showPass, setShowPass] = useState(false);
 
   const {

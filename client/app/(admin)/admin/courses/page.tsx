@@ -21,6 +21,7 @@ import {
 } from "react-icons/ri";
 import { courseService } from "@/services/course.service";
 import type { CourseResponseDto, ModuleResponseDto } from "@/types";
+import { useCurriculumManager } from "@/hooks/use-curriculum-manager";
 
 // Validation schema for basic course details
 const courseSchema = z.object({
@@ -41,12 +42,6 @@ export default function AdminCoursesPage() {
   const [editingCourse, setEditingCourse] = useState<CourseResponseDto | null>(null);
   const [activeTab, setActiveTab] = useState<"details" | "curriculum">("details");
 
-  // Curriculum sub-states
-  const [expandedModule, setExpandedModule] = useState<string | null>(null);
-  const [editingModule, setEditingModule] = useState<{ id?: string; title: string; description?: string; order: number; isPublished: boolean } | null>(null);
-  const [editingLesson, setEditingLesson] = useState<{ id?: string; moduleId: string; title: string; videoUrl?: string; order: number; durationInSeconds: number; isPublished: boolean } | null>(null);
-  const [editingResource, setEditingResource] = useState<{ id?: string; moduleId: string; title: string; url: string; type: string } | null>(null);
-
   const { register, handleSubmit, reset, setValue, formState: { errors } } = useForm<CourseForm>({
     resolver: zodResolver(courseSchema),
     defaultValues: { isPublished: false }
@@ -60,14 +55,25 @@ export default function AdminCoursesPage() {
 
   const courses: CourseResponseDto[] = coursesRes?.data ?? [];
 
-  // Query Modules for the selected course
-  const { data: modulesRes, refetch: refetchModules } = useQuery({
-    queryKey: ["admin-course-modules", editingCourse?.id],
-    queryFn: () => (editingCourse ? courseService.getModules(editingCourse.id) : Promise.resolve({ success: true, message: "", data: [] as ModuleResponseDto[] })),
-    enabled: !!editingCourse && activeTab === "curriculum",
-  });
-
-  const modules: ModuleResponseDto[] = modulesRes?.data ?? [];
+  // Use Custom hook to handle curriculum module operations
+  const {
+    modules,
+    refetchModules,
+    expandedModule,
+    setExpandedModule,
+    editingModule,
+    setEditingModule,
+    editingLesson,
+    setEditingLesson,
+    editingResource,
+    setEditingResource,
+    saveModule,
+    deleteModule,
+    saveLesson,
+    deleteLesson,
+    addResource,
+    deleteResource,
+  } = useCurriculumManager(editingCourse, activeTab);
 
   // Create Course Mutation
   const createMutation = useMutation({
@@ -98,75 +104,6 @@ export default function AdminCoursesPage() {
     onSuccess: () => {
       toast.success("Course deleted successfully!");
       queryClient.invalidateQueries({ queryKey: ["admin-courses"] });
-    },
-    onError: (err: Error) => toast.error(err.message),
-  });
-
-  // ── Curriculum Mutations ───────────────────────────────────────────
-  
-  const saveModuleMutation = useMutation({
-    mutationFn: (payload: any) => {
-      if (payload.id) {
-        return courseService.updateModule(payload.id, payload);
-      }
-      return courseService.createModule({ ...payload, courseId: editingCourse!.id });
-    },
-    onSuccess: () => {
-      toast.success("Module saved successfully!");
-      refetchModules();
-      setEditingModule(null);
-    },
-    onError: (err: Error) => toast.error(err.message),
-  });
-
-  const deleteModuleMutation = useMutation({
-    mutationFn: (id: string) => courseService.deleteModule(id),
-    onSuccess: () => {
-      toast.success("Module removed!");
-      refetchModules();
-    },
-    onError: (err: Error) => toast.error(err.message),
-  });
-
-  const saveLessonMutation = useMutation({
-    mutationFn: (payload: any) => {
-      if (payload.id) {
-        return courseService.updateLesson(payload.id, payload);
-      }
-      return courseService.addLesson(payload);
-    },
-    onSuccess: () => {
-      toast.success("Lesson video class saved!");
-      refetchModules();
-      setEditingLesson(null);
-    },
-    onError: (err: Error) => toast.error(err.message),
-  });
-
-  const deleteLessonMutation = useMutation({
-    mutationFn: (id: string) => courseService.deleteLesson(id),
-    onSuccess: () => {
-      toast.success("Lesson deleted!");
-      refetchModules();
-    },
-    onError: (err: Error) => toast.error(err.message),
-  });
-
-  const addResourceMutation = useMutation({
-    mutationFn: (payload: any) => courseService.addResourceLink(payload),
-    onSuccess: () => {
-      toast.success("Attachment resource added!");
-      refetchModules();
-      setEditingResource(null);
-    },
-    onError: (err: Error) => toast.error(err.message),
-  });
-
-  const deleteResourceMutation = useMutation({
-    mutationFn: (id: string) => courseService.deleteResourceLink(id),
-    onSuccess: () => {
-      toast.success("Attachment resource removed!");
-      refetchModules();
     },
     onError: (err: Error) => toast.error(err.message),
   });
@@ -456,7 +393,7 @@ export default function AdminCoursesPage() {
                                 <button
                                   onClick={() => {
                                     if (confirm("Delete this module and all its classes?")) {
-                                      deleteModuleMutation.mutate(m.id);
+                                      deleteModule(m.id);
                                     }
                                   }}
                                   className="p-1 hover:text-destructive hover:bg-destructive/5 rounded border border-border transition-all"
@@ -507,7 +444,7 @@ export default function AdminCoursesPage() {
                                             <button
                                               onClick={() => {
                                                 if (confirm("Delete this video lesson?")) {
-                                                  deleteLessonMutation.mutate(l.id);
+                                                  deleteLesson(l.id);
                                                 }
                                               }}
                                               className="p-1 hover:text-destructive transition-all text-xs"
@@ -551,7 +488,7 @@ export default function AdminCoursesPage() {
                                             <button
                                               onClick={() => {
                                                 if (confirm("Remove this attachment?")) {
-                                                  deleteResourceMutation.mutate(r.id);
+                                                  deleteResource(r.id);
                                                 }
                                               }}
                                               className="p-1 hover:text-destructive transition-all text-xs"
@@ -654,7 +591,7 @@ export default function AdminCoursesPage() {
                 Cancel
               </button>
               <button
-                onClick={() => saveModuleMutation.mutate(editingModule)}
+                onClick={() => saveModule(editingModule)}
                 disabled={!editingModule.title.trim()}
                 className="px-3 py-1.5 text-[10px] font-bold rounded-lg bg-primary text-primary-foreground hover:opacity-90"
               >
@@ -735,7 +672,7 @@ export default function AdminCoursesPage() {
                 Cancel
               </button>
               <button
-                onClick={() => saveLessonMutation.mutate(editingLesson)}
+                onClick={() => saveLesson(editingLesson)}
                 disabled={!editingLesson.title.trim()}
                 className="px-3 py-1.5 text-[10px] font-bold rounded-lg bg-primary text-primary-foreground hover:opacity-90"
               >
@@ -796,7 +733,7 @@ export default function AdminCoursesPage() {
                 Cancel
               </button>
               <button
-                onClick={() => addResourceMutation.mutate(editingResource)}
+                onClick={() => addResource(editingResource)}
                 disabled={!editingResource.title.trim() || !editingResource.url.trim()}
                 className="px-3 py-1.5 text-[10px] font-bold rounded-lg bg-primary text-primary-foreground hover:opacity-90"
               >

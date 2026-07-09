@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
-import { useAuthStore } from "@/stores/auth.store";
+import { useAuth } from "@/hooks/use-auth";
 import { courseService } from "@/services/course.service";
 import { progressService } from "@/services/progress.service";
 import { RiArrowRightLine, RiBookOpenLine, RiMedalLine, RiTimeLine, RiTrophyLine } from "react-icons/ri";
@@ -64,7 +64,7 @@ function EnrolledCourseCard({ course }: { course: CourseResponseDto }) {
 }
 
 export default function DashboardPage() {
-  const { user } = useAuthStore();
+  const { user } = useAuth();
 
   const { data: coursesData, isLoading } = useQuery({
     queryKey: ["enrolled-courses"],

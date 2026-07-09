@@ -10,7 +10,7 @@ import { toast } from "sonner";
 import { RiMailLine, RiLockLine, RiEyeLine, RiEyeOffLine, RiGraduationCapLine, RiGoogleFill } from "react-icons/ri";
 import { useState } from "react";
 import { authService } from "@/services/auth.service";
-import { useAuthStore } from "@/stores/auth.store";
+import { useAuth } from "@/hooks/use-auth";
 
 const schema = z.object({
   email: z.string().email("Invalid email address"),
@@ -21,7 +21,7 @@ type FormData = z.infer<typeof schema>;
 
 export default function LoginPage() {
   const router = useRouter();
-  const { login } = useAuthStore();
+  const { login } = useAuth();
   const [showPass, setShowPass] = useState(false);
 
   const {

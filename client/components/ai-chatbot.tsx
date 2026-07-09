@@ -8,6 +8,7 @@ import {
   RiSendPlane2Fill,
   RiChatSmile3Line,
 } from "react-icons/ri";
+import { getSystemPrompt, getLocalFallbackResponse } from "@/lib/chat-utils";
 
 interface Message {
   role: "user" | "assistant";
@@ -60,12 +61,7 @@ export function AiChatbot() {
     setIsTyping(true);
 
     try {
-      const promptText = `You are a helpful customer support chatbot for Victory Design & Construction (VDCBD), an architectural and structural engineering consultancy company. Use the following context to answer questions about the company, branches, pricing, and courses. Be professional, concise, and helpful. If you do not know the answer, politely ask them to call customer care at +88 01779481486.
-
-Context:
-${systemContext}
-
-User Question: ${userText}`;
+      const promptText = getSystemPrompt(systemContext, userText);
 
       const response = await axios.post("/api/chat", {
         prompt: promptText,
@@ -80,14 +76,7 @@ User Question: ${userText}`;
     } catch (error) {
       console.error("AI Chatbot Error:", error);
       // Secondary local fallback if the API endpoint itself is unreachable
-      let fallbackMsg = "Victory Design & Construction (VDCBD) is a leading architectural design and structural consultancy firm in Bangladesh.\n\nFor direct assistance, please contact us at +88 01779481486 or email victorydesign72@gmail.com.";
-      
-      const normalizedQuery = userText.toLowerCase();
-      if (normalizedQuery.includes("course") || normalizedQuery.includes("learn") || normalizedQuery.includes("training")) {
-        fallbackMsg = "We offer professional courses in structural engineering, interior design, and site supervision. Check out our Training page or call +88 01779481486 for details.";
-      } else if (normalizedQuery.includes("branch") || normalizedQuery.includes("office") || normalizedQuery.includes("location")) {
-        fallbackMsg = "Our offices are located at:\n- Main Branch: Eastern Kamalapur Complex, 2nd Floor, Room No 206, Kamalapur, Dhaka.\n- Branch Office: Madhya Bazar, Chandina, Cumilla.";
-      }
+      const fallbackMsg = getLocalFallbackResponse(userText, systemContext);
       
       setMessages((prev) => [
         ...prev,
