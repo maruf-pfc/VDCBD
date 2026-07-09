@@ -9,13 +9,28 @@ import { cn } from "@/lib/utils";
 
 const navLinks = [
   { label: "Home", href: "/" },
-  { label: "Projects", href: "/projects" },
-  { label: "Interior", href: "/interior" },
+  {
+    label: "Projects",
+    href: "/projects",
+    dropdownItems: [
+      { label: "Design Projects", href: "/projects?category=design" },
+      { label: "Construction Projects", href: "/projects?category=construction" },
+    ],
+  },
+  {
+    label: "Interior",
+    href: "/interior",
+    dropdownItems: [
+      { label: "Design Projects", href: "/interior?category=design" },
+      { label: "Construction Projects", href: "/interior?category=construction" },
+    ],
+  },
   { label: "Trainings", href: "/courses" },
   { label: "Career", href: "/career" },
   { label: "About", href: "/about" },
   { label: "Contact", href: "/contact" },
 ];
+
 
 export function Navbar() {
   const pathname = usePathname();
@@ -52,20 +67,58 @@ export function Navbar() {
 
           {/* Desktop Links */}
           <div className="hidden lg:flex items-center gap-0.5 xl:gap-1.5">
-            {navLinks.map((link) => (
-              <Link
-                key={link.href}
-                href={link.href}
-                className={cn(
-                  "px-2 xl:px-3 py-2 rounded-lg text-xs xl:text-sm font-semibold transition-all duration-200",
-                  pathname === link.href
-                    ? "text-primary bg-primary/10"
-                    : "text-muted-foreground hover:text-foreground hover:bg-muted"
-                )}
-              >
-                {link.label}
-              </Link>
-            ))}
+            {navLinks.map((link) => {
+              if (link.dropdownItems) {
+                return (
+                  <div key={link.label} className="relative group py-2">
+                    <button
+                      className={cn(
+                        "px-2 xl:px-3 py-2 rounded-lg text-xs xl:text-sm font-semibold transition-all duration-200 flex items-center gap-1",
+                        pathname.startsWith(link.href)
+                          ? "text-primary bg-primary/10"
+                          : "text-muted-foreground hover:text-foreground hover:bg-muted"
+                      )}
+                    >
+                      {link.label}
+                      <svg
+                        className="w-3.5 h-3.5 opacity-60 transition-transform duration-200 group-hover:rotate-180"
+                        fill="none"
+                        viewBox="0 0 24 24"
+                        stroke="currentColor"
+                      >
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+                      </svg>
+                    </button>
+                    {/* Dropdown Menu */}
+                    <div className="absolute left-0 mt-1.5 w-48 rounded-xl border border-border bg-card shadow-lg opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto transition-all duration-200 flex flex-col p-1.5 z-50">
+                      {link.dropdownItems.map((item) => (
+                        <Link
+                          key={item.href}
+                          href={item.href}
+                          className="px-3 py-2 rounded-lg text-xs font-semibold text-muted-foreground hover:text-foreground hover:bg-muted transition-all"
+                        >
+                          {item.label}
+                        </Link>
+                      ))}
+                    </div>
+                  </div>
+                );
+              }
+              return (
+                <Link
+                  key={link.href}
+                  href={link.href}
+                  className={cn(
+                    "px-2 xl:px-3 py-2 rounded-lg text-xs xl:text-sm font-semibold transition-all duration-200",
+                    pathname === link.href
+                      ? "text-primary bg-primary/10"
+                      : "text-muted-foreground hover:text-foreground hover:bg-muted"
+                  )}
+                >
+                  {link.label}
+                </Link>
+              );
+            })}
           </div>
 
           {/* Auth Buttons */}
@@ -159,21 +212,49 @@ export function Navbar() {
             </div>
             
             <nav className="flex flex-col gap-1">
-              {navLinks.map((link) => (
-                <Link
-                  key={link.href}
-                  href={link.href}
-                  onClick={() => setMenuOpen(false)}
-                  className={cn(
-                    "block px-4 py-2.5 rounded-md text-sm font-medium transition-colors",
-                    pathname === link.href
-                      ? "text-primary bg-primary/10 font-bold"
-                      : "text-muted-foreground hover:text-foreground hover:bg-muted"
-                  )}
-                >
-                  {link.label}
-                </Link>
-              ))}
+              {navLinks.map((link) => {
+                if (link.dropdownItems) {
+                  return (
+                    <div key={link.label} className="flex flex-col">
+                      <span className="block px-4 py-1.5 text-[10px] font-bold text-muted-foreground uppercase tracking-widest mt-2">
+                        {link.label}
+                      </span>
+                      <div className="pl-3 border-l border-border ml-4 flex flex-col gap-1 my-1">
+                        {link.dropdownItems.map((item) => (
+                          <Link
+                            key={item.href}
+                            href={item.href}
+                            onClick={() => setMenuOpen(false)}
+                            className={cn(
+                              "block px-4 py-2 rounded-md text-xs font-semibold transition-colors",
+                              pathname === item.href
+                                ? "text-primary bg-primary/10 font-bold"
+                                : "text-muted-foreground hover:text-foreground hover:bg-muted"
+                            )}
+                          >
+                            {item.label}
+                          </Link>
+                        ))}
+                      </div>
+                    </div>
+                  );
+                }
+                return (
+                  <Link
+                    key={link.href}
+                    href={link.href}
+                    onClick={() => setMenuOpen(false)}
+                    className={cn(
+                      "block px-4 py-2.5 rounded-md text-sm font-medium transition-colors",
+                      pathname === link.href
+                        ? "text-primary bg-primary/10 font-bold"
+                        : "text-muted-foreground hover:text-foreground hover:bg-muted"
+                    )}
+                  >
+                    {link.label}
+                  </Link>
+                );
+              })}
             </nav>
           </div>
 

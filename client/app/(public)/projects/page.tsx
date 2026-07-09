@@ -1,16 +1,30 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect, Suspense } from "react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 
 import { useQuery } from "@tanstack/react-query";
 import { RiArrowRightLine, RiBuildingLine, RiSearchLine, RiMapPinLine, RiHammerLine, RiPaintBrushLine } from "react-icons/ri";
 import { projectService } from "@/services/project.service";
 import type { ProjectResponseDto } from "@/types";
 
-export default function ProjectsPage() {
+function ProjectsContent() {
   const [search, setSearch] = useState("");
   const [activeTab, setActiveTab] = useState<"Design" | "Construction">("Design");
+  const searchParams = useSearchParams();
+  const categoryParam = searchParams.get("category");
+
+  useEffect(() => {
+    if (categoryParam) {
+      const normalized = categoryParam.toLowerCase();
+      if (normalized === "construction") {
+        setActiveTab("Construction");
+      } else if (normalized === "design") {
+        setActiveTab("Design");
+      }
+    }
+  }, [categoryParam]);
 
   const { data, isLoading } = useQuery({
     queryKey: ["projects"],
@@ -28,6 +42,7 @@ export default function ProjectsPage() {
       (p.location ?? "").toLowerCase().includes(search.toLowerCase());
     return matchesTab && matchesSearch;
   });
+
 
 
 
@@ -61,49 +76,30 @@ export default function ProjectsPage() {
           </p>
         </div>
 
-        {/* Search and Tabs controls */}
-        <div className="mt-12 flex flex-col md:flex-row gap-6 justify-between items-start md:items-center">
-          {/* Tabs */}
-          <div className="flex p-1 bg-muted/60 backdrop-blur-sm rounded-xl border border-border/60 max-w-md w-full sm:w-auto">
-            <button
-              onClick={() => {
-                setActiveTab("Design");
-                setSearch("");
-              }}
-              className={`flex-1 sm:flex-initial flex items-center justify-center gap-2 px-6 py-2.5 rounded-lg text-sm font-semibold transition-all duration-300 ${
-                activeTab === "Design"
-                  ? "bg-background text-foreground shadow-sm"
-                  : "text-muted-foreground hover:text-foreground"
-              }`}
-            >
-              <RiPaintBrushLine className="text-lg" />
-              Design Projects
-            </button>
-            <button
-              onClick={() => {
-                setActiveTab("Construction");
-                setSearch("");
-              }}
-              className={`flex-1 sm:flex-initial flex items-center justify-center gap-2 px-6 py-2.5 rounded-lg text-sm font-semibold transition-all duration-300 ${
-                activeTab === "Construction"
-                  ? "bg-background text-foreground shadow-sm"
-                  : "text-muted-foreground hover:text-foreground"
-              }`}
-            >
-              <RiHammerLine className="text-lg" />
-              Construction Projects
-            </button>
-          </div>
-
+        {/* Search controls */}
+        <div className="mt-12 flex flex-col sm:flex-row gap-6 justify-between items-start sm:items-center border-b border-border pb-6">
+          <h2 className="text-xl font-bold text-foreground flex items-center gap-2">
+            {activeTab === "Design" ? (
+              <>
+                <RiPaintBrushLine className="text-primary" />
+                Design Showcases
+              </>
+            ) : (
+              <>
+                <RiHammerLine className="text-primary" />
+                Construction Showcases
+              </>
+            )}
+          </h2>
           {/* Search bar */}
-          <div className="relative w-full md:max-w-sm">
+          <div className="relative w-full sm:max-w-xs">
             <RiSearchLine className="absolute left-3.5 top-1/2 -translate-y-1/2 text-muted-foreground/80 text-base" />
             <input
               type="text"
               placeholder={`Search ${activeTab.toLowerCase()} projects...`}
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-border/80 bg-background text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all"
+              className="w-full pl-10 pr-4 py-2 rounded-lg border border-border bg-background text-xs focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all"
             />
           </div>
         </div>
@@ -206,5 +202,13 @@ export default function ProjectsPage() {
         )}
       </div>
     </div>
+  );
+}
+
+export default function ProjectsPage() {
+  return (
+    <Suspense fallback={<div className="min-h-screen pt-24 flex items-center justify-center">Loading...</div>}>
+      <ProjectsContent />
+    </Suspense>
   );
 }
