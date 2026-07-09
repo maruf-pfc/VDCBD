@@ -48,7 +48,7 @@ graph TD
 *   PostgreSQL running locally (or via Docker)
 
 ### 1. Setting Up the Database & Backend
-1.  Navigate to the `server/VTCLBD.API` folder.
+1.  Navigate to the `server/VDCBD.API` folder.
 2.  Set up your local Connection String inside `appsettings.json` (or `.env.local`):
     ```json
     "ConnectionStrings": {

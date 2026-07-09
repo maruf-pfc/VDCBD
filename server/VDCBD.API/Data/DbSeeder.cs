@@ -40,7 +40,7 @@ namespace VDCBD.API.Data
                 {
                     Id = Guid.NewGuid(),
                     Identifier = "ai-chatbot-context",
-                    Content = "Victory Design & Construction (VTCLBD) is a leading architectural design and structural consultancy firm in Bangladesh.\n\nBranches:\n- Main Branch: Eastern Kamalapur Complex, 2nd Floor, Office No 206, Kamalapur, Dhaka 1000.\n- Branch Office: Madhya Bazar, Chandina, Cumilla.\n\nContacts:\n- Phone: +88 01779481486, +88 01868785980\n- Email: victorydesign72@gmail.com\n\nServices Offered:\n1. Architectural Design\n2. Structural Design\n3. Interior Design\n4. Construction Management\n5. Engineering Consultancy\n6. Project Supervision\n7. Estimation & Costing\n8. Renovation & Space Planning\n\nAcademy Courses:\n- Modern Interior Design Mastery (BDT 4,999) - Learn residential and commercial design, AutoCAD, 3ds Max, V-Ray, and site management.\n- Structural Engineering & Revit (BDT 5,999) - Revit workflows, ETABS analysis, and structural detailing.\n- Site Engineering and Supervision (BDT 3,500) - Field supervision, calculations, and safety rules.",
+                    Content = "Victory Design & Construction (VDCBD) is a leading architectural design and structural consultancy firm in Bangladesh.\n\nBranches:\n- Main Branch: Eastern Kamalapur Complex, 2nd Floor, Office No 206, Kamalapur, Dhaka 1000.\n- Branch Office: Madhya Bazar, Chandina, Cumilla.\n\nContacts:\n- Phone: +88 01779481486, +88 01868785980\n- Email: victorydesign72@gmail.com\n\nServices Offered:\n1. Architectural Design\n2. Structural Design\n3. Interior Design\n4. Construction Management\n5. Engineering Consultancy\n6. Project Supervision\n7. Estimation & Costing\n8. Renovation & Space Planning\n\nAcademy Courses:\n- Modern Interior Design Mastery (BDT 4,999) - Learn residential and commercial design, AutoCAD, 3ds Max, V-Ray, and site management.\n- Structural Engineering & Revit (BDT 5,999) - Revit workflows, ETABS analysis, and structural detailing.\n- Site Engineering and Supervision (BDT 3,500) - Field supervision, calculations, and safety rules.",
                     Type = "Text",
                     IsActive = true,
                     CreatedAt = DateTime.UtcNow
@@ -85,7 +85,7 @@ namespace VDCBD.API.Data
                 {
                     Id = Guid.NewGuid(),
                     Identifier = "academy-training-tagline",
-                    Content = "VTCLBD Academy empowers next-generation engineers, architects, and designers with hands-on professional courses in Revit, interior design, and site supervision.",
+                    Content = "VDCBD Academy empowers next-generation engineers, architects, and designers with hands-on professional courses in Revit, interior design, and site supervision.",
                     Type = "Text",
                     IsActive = true,
                     CreatedAt = DateTime.UtcNow
@@ -312,7 +312,7 @@ namespace VDCBD.API.Data
                     CompletionDate = DateTime.UtcNow.AddMonths(-9),
                     Status = "Completed",
                     VideoUrl = videoUrl,
-                    ClientReview = "VTCLBD exceeded our expectations. The blend of heritage aesthetics with modern amenities was masterfully executed.",
+                    ClientReview = "VDCBD exceeded our expectations. The blend of heritage aesthetics with modern amenities was masterfully executed.",
                     ClientReviewerName = "Kamal Hossain, CEO",
                     SecondaryImages = "https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?w=800,https://images.unsplash.com/photo-1631049307264-da0ec9d70304?w=800",
                     IsPublished = true,
@@ -419,7 +419,7 @@ namespace VDCBD.API.Data
                 new() { Id = Guid.NewGuid(), Identifier = "home-hero-title", Content = "Building Excellence, Engineering Trust", Type = "Text", IsActive = true, CreatedAt = DateTime.UtcNow },
                 new() { Id = Guid.NewGuid(), Identifier = "home-hero-subtitle", Content = "Professional training, design & construction services — delivering projects with integrity across Bangladesh.", Type = "Text", IsActive = true, CreatedAt = DateTime.UtcNow },
                 new() { Id = Guid.NewGuid(), Identifier = "home-hero-cta", Content = "Browse Trainings", Type = "Text", IsActive = true, CreatedAt = DateTime.UtcNow },
-                new() { Id = Guid.NewGuid(), Identifier = "about-us-text", Content = "VTCLBD is Bangladesh's premier training and construction platform for design and engineering professionals. Founded in 2020, we have trained over 2,000 students and delivered more than 50 landmark projects across the country.", Type = "Html", IsActive = true, CreatedAt = DateTime.UtcNow },
+                new() { Id = Guid.NewGuid(), Identifier = "about-us-text", Content = "VDCBD is Bangladesh's premier training and construction platform for design and engineering professionals. Founded in 2020, we have trained over 2,000 students and delivered more than 50 landmark projects across the country.", Type = "Html", IsActive = true, CreatedAt = DateTime.UtcNow },
                 new() { Id = Guid.NewGuid(), Identifier = "footer-tagline", Content = "Build Knowledge. Build Futures.", Type = "Text", IsActive = true, CreatedAt = DateTime.UtcNow },
                 new() { Id = Guid.NewGuid(), Identifier = "contact-email", Content = "contact@vtclbd.com", Type = "Text", IsActive = true, CreatedAt = DateTime.UtcNow },
                 new() { Id = Guid.NewGuid(), Identifier = "contact-phone", Content = "+880 1700-000000", Type = "Text", IsActive = true, CreatedAt = DateTime.UtcNow },
@@ -428,7 +428,7 @@ namespace VDCBD.API.Data
                 new() { Id = Guid.NewGuid(), Identifier = "stats-courses", Content = "15+", Type = "Text", IsActive = true, CreatedAt = DateTime.UtcNow },
                 new() { Id = Guid.NewGuid(), Identifier = "stats-projects", Content = "50+", Type = "Text", IsActive = true, CreatedAt = DateTime.UtcNow },
                 new() { Id = Guid.NewGuid(), Identifier = "stats-instructors", Content = "10+", Type = "Text", IsActive = true, CreatedAt = DateTime.UtcNow },
-                new() { Id = Guid.NewGuid(), Identifier = "ai-chatbot-context", Content = "Victory Design & Construction (VTCLBD) is a leading architectural design and structural consultancy firm in Bangladesh.\n\nBranches:\n- Main Branch: Eastern Kamalapur Complex, 2nd Floor, Office No 206, Kamalapur, Dhaka 1000.\n- Branch Office: Madhya Bazar, Chandina, Cumilla.\n\nContacts:\n- Phone: +88 01779481486, +88 01868785980\n- Email: victorydesign72@gmail.com\n\nServices Offered:\n1. Architectural Design\n2. Structural Design\n3. Interior Design\n4. Construction Management\n5. Engineering Consultancy\n6. Project Supervision\n7. Estimation & Costing\n8. Renovation & Space Planning\n\nAcademy Courses:\n- Modern Interior Design Mastery (BDT 4,999) - Learn residential and commercial design, AutoCAD, 3ds Max, V-Ray, and site management.\n- Structural Engineering & Revit (BDT 5,999) - Revit workflows, ETABS analysis, and structural detailing.\n- Site Engineering and Supervision (BDT 3,500) - Field supervision, calculations, and safety rules.", Type = "Text", IsActive = true, CreatedAt = DateTime.UtcNow },
+                new() { Id = Guid.NewGuid(), Identifier = "ai-chatbot-context", Content = "Victory Design & Construction (VDCBD) is a leading architectural design and structural consultancy firm in Bangladesh.\n\nBranches:\n- Main Branch: Eastern Kamalapur Complex, 2nd Floor, Office No 206, Kamalapur, Dhaka 1000.\n- Branch Office: Madhya Bazar, Chandina, Cumilla.\n\nContacts:\n- Phone: +88 01779481486, +88 01868785980\n- Email: victorydesign72@gmail.com\n\nServices Offered:\n1. Architectural Design\n2. Structural Design\n3. Interior Design\n4. Construction Management\n5. Engineering Consultancy\n6. Project Supervision\n7. Estimation & Costing\n8. Renovation & Space Planning\n\nAcademy Courses:\n- Modern Interior Design Mastery (BDT 4,999) - Learn residential and commercial design, AutoCAD, 3ds Max, V-Ray, and site management.\n- Structural Engineering & Revit (BDT 5,999) - Revit workflows, ETABS analysis, and structural detailing.\n- Site Engineering and Supervision (BDT 3,500) - Field supervision, calculations, and safety rules.", Type = "Text", IsActive = true, CreatedAt = DateTime.UtcNow },
             });
 
             await context.SaveChangesAsync();

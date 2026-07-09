@@ -1,9 +1,9 @@
 using QuestPDF.Fluent;
 using QuestPDF.Helpers;
 using QuestPDF.Infrastructure;
-using VTCLBD.API.Models;
+using VDCBD.API.Models;
 
-namespace VTCLBD.API.Services
+namespace VDCBD.API.Services
 {
     public interface ICertificateService
     {
@@ -153,7 +153,7 @@ namespace VTCLBD.API.Services
                                 row.RelativeItem().AlignCenter().Column(cc =>
                                 {
                                     cc.Item().AlignCenter()
-                                        .Text("★   VTCLBD   ★")
+                                        .Text("★   VDCBD   ★")
                                         .FontSize(11)
                                         .Bold()
                                         .FontColor("#c9a84c");
