@@ -2,9 +2,9 @@ using System;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
-using VTCLBD.API.DTOs.Course;
+using VDCBD.API.DTOs.Course;
 
-namespace VTCLBD.API.Interfaces
+namespace VDCBD.API.Interfaces
 {
     public interface ICourseService
     {

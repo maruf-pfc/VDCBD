@@ -1,12 +1,12 @@
 using System.Security.Claims;
-using VTCLBD.API.Common;
-using VTCLBD.API.DTOs.Progress;
-using VTCLBD.API.Interfaces;
-using VTCLBD.API.Services;
+using VDCBD.API.Common;
+using VDCBD.API.DTOs.Progress;
+using VDCBD.API.Interfaces;
+using VDCBD.API.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
-namespace VTCLBD.API.Controllers
+namespace VDCBD.API.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]

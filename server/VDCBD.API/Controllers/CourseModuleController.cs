@@ -1,11 +1,11 @@
-using VTCLBD.API.Common;
-using VTCLBD.API.DTOs.Lesson;
-using VTCLBD.API.DTOs.Module;
-using VTCLBD.API.Interfaces;
+using VDCBD.API.Common;
+using VDCBD.API.DTOs.Lesson;
+using VDCBD.API.DTOs.Module;
+using VDCBD.API.Interfaces;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
-namespace VTCLBD.API.Controllers
+namespace VDCBD.API.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]

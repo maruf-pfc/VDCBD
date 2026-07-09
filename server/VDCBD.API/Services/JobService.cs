@@ -3,13 +3,13 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.EntityFrameworkCore;
-using VTCLBD.API.Common.Exceptions;
-using VTCLBD.API.Configs;
-using VTCLBD.API.DTOs.Job;
-using VTCLBD.API.Interfaces;
-using VTCLBD.API.Models;
+using VDCBD.API.Common.Exceptions;
+using VDCBD.API.Configs;
+using VDCBD.API.DTOs.Job;
+using VDCBD.API.Interfaces;
+using VDCBD.API.Models;
 
-namespace VTCLBD.API.Services
+namespace VDCBD.API.Services
 {
     public class JobService : IJobService
     {

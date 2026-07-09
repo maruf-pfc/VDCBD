@@ -1,4 +1,4 @@
-namespace VTCLBD.API.DTOs.Project
+namespace VDCBD.API.DTOs.Project
 {
     public class UpdateProjectDto
     {

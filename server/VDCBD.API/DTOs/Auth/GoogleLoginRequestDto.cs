@@ -1,4 +1,4 @@
-namespace VTCLBD.API.DTOs.Auth
+namespace VDCBD.API.DTOs.Auth
 {
     public class GoogleLoginRequestDto
     {

@@ -1,6 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 
-namespace VTCLBD.API.Models
+namespace VDCBD.API.Models
 {
     public class Project
     {

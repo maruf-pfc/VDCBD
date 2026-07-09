@@ -1,7 +1,7 @@
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 
-namespace VTCLBD.API.Models
+namespace VDCBD.API.Models
 {
     public class CourseFeedback
     {

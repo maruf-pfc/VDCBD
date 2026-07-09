@@ -1,10 +1,10 @@
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Text;
-using VTCLBD.API.Models;
+using VDCBD.API.Models;
 using Microsoft.IdentityModel.Tokens;
 
-namespace VTCLBD.API.Helpers
+namespace VDCBD.API.Helpers
 {
     public class JwtHelper
     {

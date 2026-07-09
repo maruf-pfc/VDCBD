@@ -1,4 +1,4 @@
-namespace VTCLBD.API.Configs
+namespace VDCBD.API.Configs
 {
     public class CloudinarySettings
     {

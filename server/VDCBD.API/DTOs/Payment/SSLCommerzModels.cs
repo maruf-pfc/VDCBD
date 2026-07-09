@@ -1,4 +1,4 @@
-namespace VTCLBD.API.DTOs.Payment
+namespace VDCBD.API.DTOs.Payment
 {
     public class SSLCommerzSessionResponse
     {

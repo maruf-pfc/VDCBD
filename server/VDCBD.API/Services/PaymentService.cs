@@ -1,14 +1,14 @@
-using VTCLBD.API.Common.Exceptions;
-using VTCLBD.API.Configs;
-using VTCLBD.API.DTOs.Payment;
-using VTCLBD.API.Interfaces;
-using VTCLBD.API.Models;
+using VDCBD.API.Common.Exceptions;
+using VDCBD.API.Configs;
+using VDCBD.API.DTOs.Payment;
+using VDCBD.API.Interfaces;
+using VDCBD.API.Models;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Configuration;
 using System.Net.Http;
 
-namespace VTCLBD.API.Services
+namespace VDCBD.API.Services
 {
     public class PaymentService : IPaymentService
     {

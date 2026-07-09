@@ -1,6 +1,6 @@
-using VTCLBD.API.DTOs.Auth;
+using VDCBD.API.DTOs.Auth;
 
-namespace VTCLBD.API.Interfaces
+namespace VDCBD.API.Interfaces
 {
     public interface IAuthService
     {

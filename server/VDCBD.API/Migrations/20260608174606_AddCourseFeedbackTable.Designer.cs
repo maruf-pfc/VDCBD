@@ -5,11 +5,11 @@ using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Migrations;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
-using VTCLBD.API.Configs;
+using VDCBD.API.Configs;
 
 #nullable disable
 
-namespace VTCLBD.API.Migrations
+namespace VDCBD.API.Migrations
 {
     [DbContext(typeof(AppDbContext))]
     [Migration("20260608174606_AddCourseFeedbackTable")]
@@ -157,7 +157,7 @@ namespace VTCLBD.API.Migrations
                     b.ToTable("AspNetUserTokens", (string)null);
                 });
 
-            modelBuilder.Entity("VTCLBD.API.Models.ApplicationUser", b =>
+            modelBuilder.Entity("VDCBD.API.Models.ApplicationUser", b =>
                 {
                     b.Property<string>("Id")
                         .HasColumnType("text");
@@ -241,7 +241,7 @@ namespace VTCLBD.API.Migrations
                     b.ToTable("AspNetUsers", (string)null);
                 });
 
-            modelBuilder.Entity("VTCLBD.API.Models.Certificate", b =>
+            modelBuilder.Entity("VDCBD.API.Models.Certificate", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -274,7 +274,7 @@ namespace VTCLBD.API.Migrations
                     b.ToTable("Certificates");
                 });
 
-            modelBuilder.Entity("VTCLBD.API.Models.ContentBlock", b =>
+            modelBuilder.Entity("VDCBD.API.Models.ContentBlock", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -308,7 +308,7 @@ namespace VTCLBD.API.Migrations
                     b.ToTable("ContentBlocks");
                 });
 
-            modelBuilder.Entity("VTCLBD.API.Models.Course", b =>
+            modelBuilder.Entity("VDCBD.API.Models.Course", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -348,7 +348,7 @@ namespace VTCLBD.API.Migrations
                     b.ToTable("Courses");
                 });
 
-            modelBuilder.Entity("VTCLBD.API.Models.CourseFeedback", b =>
+            modelBuilder.Entity("VDCBD.API.Models.CourseFeedback", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -384,7 +384,7 @@ namespace VTCLBD.API.Migrations
                     b.ToTable("CourseFeedbacks");
                 });
 
-            modelBuilder.Entity("VTCLBD.API.Models.CourseModule", b =>
+            modelBuilder.Entity("VDCBD.API.Models.CourseModule", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -420,7 +420,7 @@ namespace VTCLBD.API.Migrations
                     b.ToTable("CourseModules");
                 });
 
-            modelBuilder.Entity("VTCLBD.API.Models.Enrollment", b =>
+            modelBuilder.Entity("VDCBD.API.Models.Enrollment", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -448,7 +448,7 @@ namespace VTCLBD.API.Migrations
                     b.ToTable("Enrollments");
                 });
 
-            modelBuilder.Entity("VTCLBD.API.Models.JobPost", b =>
+            modelBuilder.Entity("VDCBD.API.Models.JobPost", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -502,7 +502,7 @@ namespace VTCLBD.API.Migrations
                     b.ToTable("JobPosts");
                 });
 
-            modelBuilder.Entity("VTCLBD.API.Models.LessonProgress", b =>
+            modelBuilder.Entity("VDCBD.API.Models.LessonProgress", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -534,7 +534,7 @@ namespace VTCLBD.API.Migrations
                     b.ToTable("LessonProgresses");
                 });
 
-            modelBuilder.Entity("VTCLBD.API.Models.PaymentRecord", b =>
+            modelBuilder.Entity("VDCBD.API.Models.PaymentRecord", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -579,7 +579,7 @@ namespace VTCLBD.API.Migrations
                     b.ToTable("Payments");
                 });
 
-            modelBuilder.Entity("VTCLBD.API.Models.Project", b =>
+            modelBuilder.Entity("VDCBD.API.Models.Project", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -641,7 +641,7 @@ namespace VTCLBD.API.Migrations
                     b.ToTable("Projects");
                 });
 
-            modelBuilder.Entity("VTCLBD.API.Models.ResourceLink", b =>
+            modelBuilder.Entity("VDCBD.API.Models.ResourceLink", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -674,7 +674,7 @@ namespace VTCLBD.API.Migrations
                     b.ToTable("ResourceLinks");
                 });
 
-            modelBuilder.Entity("VTCLBD.API.Models.VideoLesson", b =>
+            modelBuilder.Entity("VDCBD.API.Models.VideoLesson", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -728,7 +728,7 @@ namespace VTCLBD.API.Migrations
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserClaim<string>", b =>
                 {
-                    b.HasOne("VTCLBD.API.Models.ApplicationUser", null)
+                    b.HasOne("VDCBD.API.Models.ApplicationUser", null)
                         .WithMany()
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -737,7 +737,7 @@ namespace VTCLBD.API.Migrations
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserLogin<string>", b =>
                 {
-                    b.HasOne("VTCLBD.API.Models.ApplicationUser", null)
+                    b.HasOne("VDCBD.API.Models.ApplicationUser", null)
                         .WithMany()
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -752,7 +752,7 @@ namespace VTCLBD.API.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("VTCLBD.API.Models.ApplicationUser", null)
+                    b.HasOne("VDCBD.API.Models.ApplicationUser", null)
                         .WithMany()
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -761,22 +761,22 @@ namespace VTCLBD.API.Migrations
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserToken<string>", b =>
                 {
-                    b.HasOne("VTCLBD.API.Models.ApplicationUser", null)
+                    b.HasOne("VDCBD.API.Models.ApplicationUser", null)
                         .WithMany()
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });
 
-            modelBuilder.Entity("VTCLBD.API.Models.Certificate", b =>
+            modelBuilder.Entity("VDCBD.API.Models.Certificate", b =>
                 {
-                    b.HasOne("VTCLBD.API.Models.Course", "Course")
+                    b.HasOne("VDCBD.API.Models.Course", "Course")
                         .WithMany()
                         .HasForeignKey("CourseId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("VTCLBD.API.Models.ApplicationUser", "User")
+                    b.HasOne("VDCBD.API.Models.ApplicationUser", "User")
                         .WithMany()
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -787,15 +787,15 @@ namespace VTCLBD.API.Migrations
                     b.Navigation("User");
                 });
 
-            modelBuilder.Entity("VTCLBD.API.Models.CourseFeedback", b =>
+            modelBuilder.Entity("VDCBD.API.Models.CourseFeedback", b =>
                 {
-                    b.HasOne("VTCLBD.API.Models.Course", "Course")
+                    b.HasOne("VDCBD.API.Models.Course", "Course")
                         .WithMany()
                         .HasForeignKey("CourseId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("VTCLBD.API.Models.ApplicationUser", "User")
+                    b.HasOne("VDCBD.API.Models.ApplicationUser", "User")
                         .WithMany()
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -806,9 +806,9 @@ namespace VTCLBD.API.Migrations
                     b.Navigation("User");
                 });
 
-            modelBuilder.Entity("VTCLBD.API.Models.CourseModule", b =>
+            modelBuilder.Entity("VDCBD.API.Models.CourseModule", b =>
                 {
-                    b.HasOne("VTCLBD.API.Models.Course", "Course")
+                    b.HasOne("VDCBD.API.Models.Course", "Course")
                         .WithMany("Modules")
                         .HasForeignKey("CourseId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -817,15 +817,15 @@ namespace VTCLBD.API.Migrations
                     b.Navigation("Course");
                 });
 
-            modelBuilder.Entity("VTCLBD.API.Models.Enrollment", b =>
+            modelBuilder.Entity("VDCBD.API.Models.Enrollment", b =>
                 {
-                    b.HasOne("VTCLBD.API.Models.Course", "Course")
+                    b.HasOne("VDCBD.API.Models.Course", "Course")
                         .WithMany()
                         .HasForeignKey("CourseId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("VTCLBD.API.Models.ApplicationUser", "User")
+                    b.HasOne("VDCBD.API.Models.ApplicationUser", "User")
                         .WithMany()
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -836,15 +836,15 @@ namespace VTCLBD.API.Migrations
                     b.Navigation("User");
                 });
 
-            modelBuilder.Entity("VTCLBD.API.Models.LessonProgress", b =>
+            modelBuilder.Entity("VDCBD.API.Models.LessonProgress", b =>
                 {
-                    b.HasOne("VTCLBD.API.Models.VideoLesson", "Lesson")
+                    b.HasOne("VDCBD.API.Models.VideoLesson", "Lesson")
                         .WithMany()
                         .HasForeignKey("LessonId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("VTCLBD.API.Models.ApplicationUser", "User")
+                    b.HasOne("VDCBD.API.Models.ApplicationUser", "User")
                         .WithMany()
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -855,15 +855,15 @@ namespace VTCLBD.API.Migrations
                     b.Navigation("User");
                 });
 
-            modelBuilder.Entity("VTCLBD.API.Models.PaymentRecord", b =>
+            modelBuilder.Entity("VDCBD.API.Models.PaymentRecord", b =>
                 {
-                    b.HasOne("VTCLBD.API.Models.Course", "Course")
+                    b.HasOne("VDCBD.API.Models.Course", "Course")
                         .WithMany()
                         .HasForeignKey("CourseId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("VTCLBD.API.Models.ApplicationUser", "User")
+                    b.HasOne("VDCBD.API.Models.ApplicationUser", "User")
                         .WithMany()
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -874,9 +874,9 @@ namespace VTCLBD.API.Migrations
                     b.Navigation("User");
                 });
 
-            modelBuilder.Entity("VTCLBD.API.Models.ResourceLink", b =>
+            modelBuilder.Entity("VDCBD.API.Models.ResourceLink", b =>
                 {
-                    b.HasOne("VTCLBD.API.Models.CourseModule", "Module")
+                    b.HasOne("VDCBD.API.Models.CourseModule", "Module")
                         .WithMany("ResourceLinks")
                         .HasForeignKey("ModuleId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -885,9 +885,9 @@ namespace VTCLBD.API.Migrations
                     b.Navigation("Module");
                 });
 
-            modelBuilder.Entity("VTCLBD.API.Models.VideoLesson", b =>
+            modelBuilder.Entity("VDCBD.API.Models.VideoLesson", b =>
                 {
-                    b.HasOne("VTCLBD.API.Models.CourseModule", "Module")
+                    b.HasOne("VDCBD.API.Models.CourseModule", "Module")
                         .WithMany("VideoLessons")
                         .HasForeignKey("ModuleId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -896,12 +896,12 @@ namespace VTCLBD.API.Migrations
                     b.Navigation("Module");
                 });
 
-            modelBuilder.Entity("VTCLBD.API.Models.Course", b =>
+            modelBuilder.Entity("VDCBD.API.Models.Course", b =>
                 {
                     b.Navigation("Modules");
                 });
 
-            modelBuilder.Entity("VTCLBD.API.Models.CourseModule", b =>
+            modelBuilder.Entity("VDCBD.API.Models.CourseModule", b =>
                 {
                     b.Navigation("ResourceLinks");
 

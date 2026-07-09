@@ -1,4 +1,4 @@
-namespace VTCLBD.API.Models
+namespace VDCBD.API.Models
 {
     public class CertificateRequestDto
     {

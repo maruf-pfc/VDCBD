@@ -1,8 +1,8 @@
-using VTCLBD.API.Models;
+using VDCBD.API.Models;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 
-namespace VTCLBD.API.Configs
+namespace VDCBD.API.Configs
 {
     public class AppDbContext : IdentityDbContext<ApplicationUser>
     {

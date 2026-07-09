@@ -20,7 +20,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\VTCLBD.API\VTCLBD.API.csproj" />
+    <ProjectReference Include="..\VDCBD.API\VDCBD.API.csproj" />
   </ItemGroup>
 
 </Project>

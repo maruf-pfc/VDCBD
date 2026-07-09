@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
-using VTCLBD.API.DTOs.Job;
+using VDCBD.API.DTOs.Job;
 
-namespace VTCLBD.API.Interfaces
+namespace VDCBD.API.Interfaces
 {
     public interface IJobService
     {

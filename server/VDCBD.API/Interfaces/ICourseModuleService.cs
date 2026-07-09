@@ -1,7 +1,7 @@
-using VTCLBD.API.DTOs.Lesson;
-using VTCLBD.API.DTOs.Module;
+using VDCBD.API.DTOs.Lesson;
+using VDCBD.API.DTOs.Module;
 
-namespace VTCLBD.API.Interfaces
+namespace VDCBD.API.Interfaces
 {
     public interface ICourseModuleService
     {

@@ -2,15 +2,15 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
-using VTCLBD.API.Common.Exceptions;
-using VTCLBD.API.Configs;
-using VTCLBD.API.DTOs.User;
-using VTCLBD.API.Interfaces;
-using VTCLBD.API.Models;
+using VDCBD.API.Common.Exceptions;
+using VDCBD.API.Configs;
+using VDCBD.API.DTOs.User;
+using VDCBD.API.Interfaces;
+using VDCBD.API.Models;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
-namespace VTCLBD.API.Services
+namespace VDCBD.API.Services
 {
     public class UserService : IUserService
     {

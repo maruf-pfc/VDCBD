@@ -1,6 +1,6 @@
 using System.Text.Json.Serialization;
 
-namespace VTCLBD.API.Common
+namespace VDCBD.API.Common
 {
     public class ApiResponse<T>
     {

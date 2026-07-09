@@ -3,11 +3,11 @@ using System.Collections.Generic;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using VTCLBD.API.Common;
-using VTCLBD.API.DTOs.Job;
-using VTCLBD.API.Interfaces;
+using VDCBD.API.Common;
+using VDCBD.API.DTOs.Job;
+using VDCBD.API.Interfaces;
 
-namespace VTCLBD.API.Controllers
+namespace VDCBD.API.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]

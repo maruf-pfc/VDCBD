@@ -1,12 +1,12 @@
-using VTCLBD.API.Common.Exceptions;
-using VTCLBD.API.Configs;
-using VTCLBD.API.DTOs.Lesson;
-using VTCLBD.API.DTOs.Module;
-using VTCLBD.API.Interfaces;
-using VTCLBD.API.Models;
+using VDCBD.API.Common.Exceptions;
+using VDCBD.API.Configs;
+using VDCBD.API.DTOs.Lesson;
+using VDCBD.API.DTOs.Module;
+using VDCBD.API.Interfaces;
+using VDCBD.API.Models;
 using Microsoft.EntityFrameworkCore;
 
-namespace VTCLBD.API.Services
+namespace VDCBD.API.Services
 {
     public class CourseModuleService : ICourseModuleService
     {

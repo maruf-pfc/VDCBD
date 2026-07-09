@@ -1,11 +1,11 @@
 using System.Security.Claims;
-using VTCLBD.API.Common;
-using VTCLBD.API.DTOs.Payment;
-using VTCLBD.API.Interfaces;
+using VDCBD.API.Common;
+using VDCBD.API.DTOs.Payment;
+using VDCBD.API.Interfaces;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
-namespace VTCLBD.API.Controllers
+namespace VDCBD.API.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]

@@ -1,4 +1,4 @@
-namespace VTCLBD.API.Common.Exceptions
+namespace VDCBD.API.Common.Exceptions
 {
     public class NotFoundException : Exception
     {

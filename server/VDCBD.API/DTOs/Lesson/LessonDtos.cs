@@ -1,7 +1,7 @@
 using System.ComponentModel.DataAnnotations;
-using VTCLBD.API.DTOs.Module;
+using VDCBD.API.DTOs.Module;
 
-namespace VTCLBD.API.DTOs.Lesson
+namespace VDCBD.API.DTOs.Lesson
 {
     public class CreateLessonDto
     {

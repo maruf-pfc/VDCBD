@@ -4,16 +4,16 @@ using System.Linq;
 using System.Security.Claims;
 using System.Threading;
 using System.Threading.Tasks;
-using VTCLBD.API.Common;
-using VTCLBD.API.Configs;
-using VTCLBD.API.DTOs.Course;
-using VTCLBD.API.Models;
+using VDCBD.API.Common;
+using VDCBD.API.Configs;
+using VDCBD.API.DTOs.Course;
+using VDCBD.API.Models;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
-namespace VTCLBD.API.Controllers
+namespace VDCBD.API.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]

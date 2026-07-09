@@ -1,6 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 
-namespace VTCLBD.API.DTOs.Payment
+namespace VDCBD.API.DTOs.Payment
 {
     public class InitiatePaymentDto
     {

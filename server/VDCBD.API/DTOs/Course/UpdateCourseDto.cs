@@ -1,4 +1,4 @@
-namespace VTCLBD.API.DTOs.Course
+namespace VDCBD.API.DTOs.Course
 {
     public sealed record UpdateCourseDto
     {

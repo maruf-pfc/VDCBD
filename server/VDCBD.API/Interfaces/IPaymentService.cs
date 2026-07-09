@@ -1,6 +1,6 @@
-using VTCLBD.API.DTOs.Payment;
+using VDCBD.API.DTOs.Payment;
 
-namespace VTCLBD.API.Interfaces
+namespace VDCBD.API.Interfaces
 {
     public interface IPaymentService
     {

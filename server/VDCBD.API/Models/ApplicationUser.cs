@@ -1,6 +1,6 @@
 using Microsoft.AspNetCore.Identity;
 
-namespace VTCLBD.API.Models
+namespace VDCBD.API.Models
 {
     public class ApplicationUser : IdentityUser
     {

@@ -1,6 +1,6 @@
-using VTCLBD.API.DTOs.Cms;
+using VDCBD.API.DTOs.Cms;
 
-namespace VTCLBD.API.Interfaces
+namespace VDCBD.API.Interfaces
 {
     public interface ICmsService
     {

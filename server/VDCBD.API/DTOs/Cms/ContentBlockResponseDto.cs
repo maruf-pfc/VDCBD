@@ -1,4 +1,4 @@
-namespace VTCLBD.API.DTOs.Cms
+namespace VDCBD.API.DTOs.Cms
 {
     public class ContentBlockResponseDto
     {

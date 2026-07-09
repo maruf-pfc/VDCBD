@@ -1,6 +1,6 @@
-using VTCLBD.API.DTOs.Progress;
+using VDCBD.API.DTOs.Progress;
 
-namespace VTCLBD.API.Interfaces
+namespace VDCBD.API.Interfaces
 {
     public interface IProgressService
     {

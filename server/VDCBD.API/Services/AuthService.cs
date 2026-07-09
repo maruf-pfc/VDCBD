@@ -1,11 +1,11 @@
-using VTCLBD.API.Common.Exceptions;
-using VTCLBD.API.DTOs.Auth;
-using VTCLBD.API.Helpers;
-using VTCLBD.API.Interfaces;
-using VTCLBD.API.Models;
+using VDCBD.API.Common.Exceptions;
+using VDCBD.API.DTOs.Auth;
+using VDCBD.API.Helpers;
+using VDCBD.API.Interfaces;
+using VDCBD.API.Models;
 using Microsoft.AspNetCore.Identity;
 
-namespace VTCLBD.API.Services
+namespace VDCBD.API.Services
 {
     public class AuthService : IAuthService
     {

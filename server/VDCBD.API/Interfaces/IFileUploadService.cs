@@ -1,6 +1,6 @@
-using VTCLBD.API.DTOs.Common;
+using VDCBD.API.DTOs.Common;
 
-namespace VTCLBD.API.Interfaces
+namespace VDCBD.API.Interfaces
 {
     public interface IFileUploadService
     {

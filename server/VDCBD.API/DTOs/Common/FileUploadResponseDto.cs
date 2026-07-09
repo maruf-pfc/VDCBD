@@ -1,4 +1,4 @@
-namespace VTCLBD.API.DTOs.Common
+namespace VDCBD.API.DTOs.Common
 {
     public class FileUploadResponseDto
     {

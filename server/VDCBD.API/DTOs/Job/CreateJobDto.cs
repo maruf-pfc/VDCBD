@@ -1,6 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 
-namespace VTCLBD.API.DTOs.Job
+namespace VDCBD.API.DTOs.Job
 {
     public class CreateJobDto
     {

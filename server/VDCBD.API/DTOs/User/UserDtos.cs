@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace VTCLBD.API.DTOs.User
+namespace VDCBD.API.DTOs.User
 {
     public class UserDetailDto
     {

@@ -2,7 +2,7 @@
 
 #nullable disable
 
-namespace VTCLBD.API.Migrations
+namespace VDCBD.API.Migrations
 {
     /// <inheritdoc />
     public partial class AddProjectEnhancedFields : Migration

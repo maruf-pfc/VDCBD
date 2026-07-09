@@ -1,9 +1,9 @@
-using VTCLBD.API.Common;
-using VTCLBD.API.Common.Exceptions;
+using VDCBD.API.Common;
+using VDCBD.API.Common.Exceptions;
 using System.Net;
 using System.Text.Json;
 
-namespace VTCLBD.API.Middlewares
+namespace VDCBD.API.Middlewares
 {
     public class ExceptionMiddleware
     {

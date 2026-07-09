@@ -1,4 +1,4 @@
-namespace VTCLBD.API.DTOs.Progress
+namespace VDCBD.API.DTOs.Progress
 {
     public class MarkLessonCompleteDto
     {

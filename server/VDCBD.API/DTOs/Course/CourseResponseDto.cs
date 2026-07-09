@@ -1,6 +1,6 @@
 using System;
 
-namespace VTCLBD.API.DTOs.Course
+namespace VDCBD.API.DTOs.Course
 {
     public sealed record CourseResponseDto(
         Guid Id,

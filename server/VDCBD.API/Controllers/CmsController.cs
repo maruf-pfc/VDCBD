@@ -1,10 +1,10 @@
-using VTCLBD.API.Common;
-using VTCLBD.API.DTOs.Cms;
-using VTCLBD.API.Interfaces;
+using VDCBD.API.Common;
+using VDCBD.API.DTOs.Cms;
+using VDCBD.API.Interfaces;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
-namespace VTCLBD.API.Controllers
+namespace VDCBD.API.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
@@ -32,7 +32,7 @@ namespace VTCLBD.API.Controllers
                 var result = await _cmsService.GetContentBlockByIdentifierAsync(identifier);
                 return Ok(ApiResponse<ContentBlockResponseDto>.SuccessResponse(result));
             }
-            catch (VTCLBD.API.Common.Exceptions.NotFoundException)
+            catch (VDCBD.API.Common.Exceptions.NotFoundException)
             {
                 return Ok(ApiResponse<ContentBlockResponseDto?>.SuccessResponse(null));
             }

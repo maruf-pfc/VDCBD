@@ -3,7 +3,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 
 #nullable disable
 
-namespace VTCLBD.API.Migrations
+namespace VDCBD.API.Migrations
 {
     /// <inheritdoc />
     public partial class AddPaymentAndEnrollmentEntities : Migration

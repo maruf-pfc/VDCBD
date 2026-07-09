@@ -1,10 +1,10 @@
 using System.Text;
-using VTCLBD.API.Configs;
-using VTCLBD.API.Helpers;
-using VTCLBD.API.Interfaces;
-using VTCLBD.API.Middlewares;
-using VTCLBD.API.Models;
-using VTCLBD.API.Services;
+using VDCBD.API.Configs;
+using VDCBD.API.Helpers;
+using VDCBD.API.Interfaces;
+using VDCBD.API.Middlewares;
+using VDCBD.API.Models;
+using VDCBD.API.Services;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
@@ -52,7 +52,7 @@ builder.Services.AddControllers()
                 .SelectMany(v => v.Errors)
                 .Select(e => e.ErrorMessage);
 
-            var response = VTCLBD.API.Common.ApiResponse<object>.FailureResponse("Validation failed", errors);
+            var response = VDCBD.API.Common.ApiResponse<object>.FailureResponse("Validation failed", errors);
             return new Microsoft.AspNetCore.Mvc.BadRequestObjectResult(response);
         };
     });
@@ -155,7 +155,7 @@ using (var scope = app.Services.CreateScope())
     {
         var context = services.GetRequiredService<AppDbContext>();
         await context.Database.MigrateAsync();
-        await VTCLBD.API.Data.DbSeeder.SeedAsync(services);
+        await VDCBD.API.Data.DbSeeder.SeedAsync(services);
     }
     catch (Exception ex)
     {

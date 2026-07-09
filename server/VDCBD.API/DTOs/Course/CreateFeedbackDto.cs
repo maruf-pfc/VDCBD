@@ -1,7 +1,7 @@
 using System;
 using System.ComponentModel.DataAnnotations;
 
-namespace VTCLBD.API.DTOs.Course
+namespace VDCBD.API.DTOs.Course
 {
     public sealed record CreateFeedbackDto
     {

@@ -1,12 +1,12 @@
-using VTCLBD.API.Common.Exceptions;
-using VTCLBD.API.Configs;
-using VTCLBD.API.DTOs.Common;
-using VTCLBD.API.Interfaces;
+using VDCBD.API.Common.Exceptions;
+using VDCBD.API.Configs;
+using VDCBD.API.DTOs.Common;
+using VDCBD.API.Interfaces;
 using CloudinaryDotNet;
 using CloudinaryDotNet.Actions;
 using Microsoft.Extensions.Options;
 
-namespace VTCLBD.API.Services
+namespace VDCBD.API.Services
 {
     public class FileUploadService : IFileUploadService
     {

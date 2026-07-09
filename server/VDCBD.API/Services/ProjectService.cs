@@ -1,11 +1,11 @@
-using VTCLBD.API.Common.Exceptions;
-using VTCLBD.API.Configs;
-using VTCLBD.API.DTOs.Project;
-using VTCLBD.API.Interfaces;
-using VTCLBD.API.Models;
+using VDCBD.API.Common.Exceptions;
+using VDCBD.API.Configs;
+using VDCBD.API.DTOs.Project;
+using VDCBD.API.Interfaces;
+using VDCBD.API.Models;
 using Microsoft.EntityFrameworkCore;
 
-namespace VTCLBD.API.Services
+namespace VDCBD.API.Services
 {
     public class ProjectService : IProjectService
     {

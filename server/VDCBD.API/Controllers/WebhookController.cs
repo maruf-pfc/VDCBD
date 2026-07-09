@@ -2,10 +2,10 @@ using System.Net.Http.Headers;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using Microsoft.AspNetCore.Mvc;
-using VTCLBD.API.Common;
-using VTCLBD.API.Interfaces;
+using VDCBD.API.Common;
+using VDCBD.API.Interfaces;
 
-namespace VTCLBD.API.Controllers
+namespace VDCBD.API.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]

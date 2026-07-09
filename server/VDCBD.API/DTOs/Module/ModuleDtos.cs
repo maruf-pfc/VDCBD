@@ -1,6 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 
-namespace VTCLBD.API.DTOs.Module
+namespace VDCBD.API.DTOs.Module
 {
     public class CreateModuleDto
     {

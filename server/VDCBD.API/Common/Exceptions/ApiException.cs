@@ -1,6 +1,6 @@
 using System.Globalization;
 
-namespace VTCLBD.API.Common.Exceptions
+namespace VDCBD.API.Common.Exceptions
 {
     public class ApiException : Exception
     {

@@ -1,6 +1,6 @@
 using System;
 
-namespace VTCLBD.API.DTOs.Job
+namespace VDCBD.API.DTOs.Job
 {
     public class JobResponseDto
     {

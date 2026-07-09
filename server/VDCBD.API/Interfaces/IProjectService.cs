@@ -1,6 +1,6 @@
-using VTCLBD.API.DTOs.Project;
+using VDCBD.API.DTOs.Project;
 
-namespace VTCLBD.API.Interfaces
+namespace VDCBD.API.Interfaces
 {
     public interface IProjectService
     {

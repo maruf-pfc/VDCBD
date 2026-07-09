@@ -1,6 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 
-namespace VTCLBD.API.DTOs.Cms
+namespace VDCBD.API.DTOs.Cms
 {
     public class CreateContentBlockDto
     {
