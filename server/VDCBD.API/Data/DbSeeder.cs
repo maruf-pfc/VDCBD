@@ -1,9 +1,9 @@
-using VTCLBD.API.Configs;
-using VTCLBD.API.Models;
+using VDCBD.API.Configs;
+using VDCBD.API.Models;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
-namespace VTCLBD.API.Data
+namespace VDCBD.API.Data
 {
     public static class DbSeeder
     {

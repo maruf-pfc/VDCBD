@@ -5,14 +5,14 @@ using System.Threading.Tasks;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Configuration;
 using Moq;
-using VTCLBD.API.Common.Exceptions;
-using VTCLBD.API.DTOs.Auth;
-using VTCLBD.API.Helpers;
-using VTCLBD.API.Models;
-using VTCLBD.API.Services;
+using VDCBD.API.Common.Exceptions;
+using VDCBD.API.DTOs.Auth;
+using VDCBD.API.Helpers;
+using VDCBD.API.Models;
+using VDCBD.API.Services;
 using Xunit;
 
-namespace VTCLBD.Tests
+namespace VDCBD.Tests
 {
     public class AuthServiceTests
     {
@@ -39,8 +39,8 @@ namespace VTCLBD.Tests
             // Mock Configuration for JwtHelper
             var inMemorySettings = new Dictionary<string, string> {
                 {"Jwt:Key", "SuperSecretKeyForVictoryTechnologiesAndConstructionLtd123!"},
-                {"Jwt:Issuer", "VTCLBD.API"},
-                {"Jwt:Audience", "VTCLBD.Client"},
+                {"Jwt:Issuer", "VDCBD.API"},
+                {"Jwt:Audience", "VDCBD.Client"},
                 {"Jwt:ExpireDays", "7"}
             };
             IConfiguration configuration = new ConfigurationBuilder()
