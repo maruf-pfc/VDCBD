@@ -43,31 +43,35 @@ export default function AdminChatbotContextPage() {
   });
 
   return (
-    <div className="p-6 lg:p-8 space-y-8 max-w-5xl mx-auto">
-      {/* Title block */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-border pb-6">
-        <div className="space-y-1">
-          <h1 className="text-2xl font-bold text-heading flex items-center gap-2">
-            <RiRobotLine className="text-primary text-2xl" />
-            <span>AI Chatbot Knowledge Context</span>
-          </h1>
-          <p className="text-muted-foreground text-sm">
-            Set the source-of-truth instructions and reference material used by the Victory AI Support bot.
-          </p>
-        </div>
-        
-        <div className="flex items-center gap-2">
-          {isLoading ? (
-            <span className="h-6 w-16 bg-muted rounded animate-pulse" />
-          ) : data?.data?.isActive ? (
-            <span className="px-3 py-1 rounded bg-green-500/10 border border-green-500/25 text-green-500 text-xs font-bold flex items-center gap-1.5 animate-pulse">
-              <RiCheckboxCircleLine /> Context Live
+    <div className="px-5 py-6 lg:px-6 space-y-8 max-w-5xl bg-[#FAFAFA] min-h-screen">
+      <div className="relative rounded-2xl overflow-hidden border border-primary/25 bg-gradient-to-br from-primary/5 via-secondary/5 to-transparent p-6 sm:p-8 blueprint-corners">
+        <div className="blueprint-corners-inner" />
+        <div className="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="space-y-1">
+            <span className="inline-flex px-2 py-0.5 rounded bg-primary/10 border border-primary/20 text-primary text-[10px] font-mono font-bold uppercase tracking-wider">
+              Chatbot Intelligence
             </span>
-          ) : (
-            <span className="px-3 py-1 rounded bg-amber-500/10 border border-amber-500/25 text-amber-500 text-xs font-bold flex items-center gap-1.5">
-              <RiErrorWarningLine /> No Active Context
-            </span>
-          )}
+            <h1 className="font-heading text-xl sm:text-2xl font-extrabold text-heading flex items-center gap-2">
+              <RiRobotLine className="text-primary text-2xl" />
+              <span>AI Chatbot Knowledge Context</span>
+            </h1>
+            <p className="text-muted-foreground text-xs font-sans">
+              Set the source-of-truth instructions and reference material used by the Victory AI Support bot.
+            </p>
+          </div>
+          <div className="flex items-center gap-2 shrink-0">
+            {isLoading ? (
+              <span className="h-6 w-16 bg-muted rounded animate-pulse" />
+            ) : data?.data?.isActive ? (
+              <span className="px-3 py-1 rounded bg-green-500/10 border border-green-500/25 text-green-500 text-xs font-bold flex items-center gap-1.5 animate-pulse">
+                <RiCheckboxCircleLine /> Context Live
+              </span>
+            ) : (
+              <span className="px-3 py-1 rounded bg-amber-500/10 border border-amber-500/25 text-amber-500 text-xs font-bold flex items-center gap-1.5">
+                <RiErrorWarningLine /> No Active Context
+              </span>
+            )}
+          </div>
         </div>
       </div>
 

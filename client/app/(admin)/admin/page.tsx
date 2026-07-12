@@ -109,19 +109,31 @@ export default function AdminDashboardPage() {
   ];
 
   return (
-    <div className="p-6 lg:p-8 space-y-8 bg-[#FAFAFA] min-h-screen">
+    <div className="px-5 py-6 lg:px-6 space-y-8 bg-[#FAFAFA] min-h-screen">
       <title>{language === "en" ? "Dashboard Overview | VDCBD Admin" : "ড্যাশবোর্ড ওভারভিউ | অ্যাডমিন প্যানেল"}</title>
 
-      {/* Header */}
-      <div>
-        <h1 className="font-heading text-lg sm:text-xl font-bold text-heading">
-          {language === "en" ? "Admin Analytics & System Overview" : "অ্যাডমিন অ্যানালিটিক্স ও সিস্টেম ওভারভিউ"}
-        </h1>
-        <p className="text-muted-foreground text-xs mt-1 font-sans">
-          {language === "en" 
-            ? "Detailed metrics, financial reconciliations, career openings telemetry, and project completions status."
-            : "বিস্তারিত পরিসংখ্যান, পেমেন্ট ট্র্যাকিং, নিয়োগ বিজ্ঞপ্তি এবং প্রজেক্টের সামগ্রিক অবস্থা।"}
-        </p>
+      {/* Header Welcome Banner */}
+      <div className="relative rounded-2xl overflow-hidden border border-primary/25 bg-gradient-to-br from-primary/5 via-secondary/5 to-transparent p-6 sm:p-8 blueprint-corners">
+        <div className="blueprint-corners-inner" />
+        <div className="relative z-10 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+          <div className="space-y-1">
+            <span className="inline-flex px-2 py-0.5 rounded bg-primary/10 border border-primary/20 text-primary text-[10px] font-mono font-bold uppercase tracking-wider">
+              {language === "en" ? "System Control Center" : "সিস্টেম কন্ট্রোল সেন্টার"}
+            </span>
+            <h1 className="font-heading text-xl sm:text-2xl font-extrabold text-heading">
+              {language === "en" ? "Admin Analytics & System Overview" : "অ্যাডমিন অ্যানালিটিক্স ও সিস্টেম ওভারভিউ"}
+            </h1>
+            <p className="text-muted-foreground text-xs font-sans mt-0.5">
+              {language === "en" 
+                ? "Detailed metrics, financial reconciliations, career openings telemetry, and project completions status."
+                : "বিস্তারিত পরিসংখ্যান, পেমেন্ট ট্র্যাকিং, নিয়োগ বিজ্ঞপ্তি এবং প্রজেক্টের সামগ্রিক অবস্থা।"}
+            </p>
+          </div>
+          <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-card border border-border text-xs font-mono font-bold text-muted-foreground shadow-sm">
+            <span className="w-2 h-2 rounded-full bg-green-500 animate-ping" />
+            <span>{language === "en" ? "API GATEWAY: ONLINE" : "এপিআই গেটওয়ে: অনলাইন"}</span>
+          </div>
+        </div>
       </div>
 
       {/* Stats Cards Row */}
@@ -129,20 +141,20 @@ export default function AdminDashboardPage() {
         {stats.map(({ label, value, loading, icon: Icon, color }) => (
           <div
             key={label}
-            className="rounded border border-border bg-card p-6 space-y-4 hover:border-primary/30 transition-all duration-300 relative blueprint-corners"
+            className="rounded-xl border border-border/80 bg-card p-6 hover:border-primary/40 hover:scale-[1.02] hover:shadow-md transition-all duration-300 relative blueprint-corners group"
           >
             <div className="blueprint-corners-inner" />
             <div className="flex items-center justify-between relative z-10">
-              <span className="text-[10px] font-heading font-bold uppercase tracking-wider text-muted-foreground">{label}</span>
-              <div className={`w-8 h-8 rounded flex items-center justify-center shrink-0 border ${color}`}>
-                <Icon className="text-base" />
+              <span className="text-[10px] font-heading font-extrabold uppercase tracking-wider text-muted-foreground group-hover:text-primary transition-colors">{label}</span>
+              <div className={`w-9 h-9 rounded-lg flex items-center justify-center shrink-0 border ${color} transition-all duration-300 group-hover:scale-110`}>
+                <Icon className="text-lg" />
               </div>
             </div>
-            <div className="relative z-10">
+            <div className="relative z-10 pt-2">
               {loading ? (
                 <div className="h-6 w-16 bg-muted rounded animate-pulse" />
               ) : (
-                <span className="text-lg font-mono font-bold tracking-tight text-heading">{value}</span>
+                <span className="text-xl font-mono font-bold tracking-tight text-heading">{value}</span>
               )}
             </div>
           </div>
@@ -153,10 +165,10 @@ export default function AdminDashboardPage() {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
         
         {/* Course Popularity & Registry Metrics */}
-        <div className="rounded border border-border bg-card p-6 space-y-6 relative blueprint-corners">
+        <div className="rounded-2xl border border-border bg-card p-6 space-y-6 relative blueprint-corners shadow-sm">
           <div className="blueprint-corners-inner" />
           <h3 className="font-heading font-bold text-xs text-heading border-b border-border/60 pb-3 flex items-center gap-2 relative z-10 uppercase tracking-wider">
-            <RiBookOpenLine className="text-primary text-base" />
+            <RiBookOpenLine className="text-primary text-base animate-pulse" />
             <span>{language === "en" ? "Course Enrollments & Inventory" : "কোর্স এনরোলমেন্ট ও তালিকা"}</span>
           </h3>
 
@@ -182,7 +194,7 @@ export default function AdminDashboardPage() {
                       <span className="text-heading truncate max-w-[70%] font-heading font-bold text-[11px] uppercase tracking-wide">{course.title}</span>
                       <span className="text-muted-foreground font-mono text-[10px]">{count} {language === "en" ? "Enrolled" : "এনরোলকৃত"}</span>
                     </div>
-                    <div className="w-full bg-muted h-1.5 rounded overflow-hidden">
+                    <div className="w-full bg-muted h-2 rounded overflow-hidden">
                       <div
                         className="bg-primary h-full rounded transition-all duration-500"
                         style={{
@@ -198,32 +210,32 @@ export default function AdminDashboardPage() {
         </div>
 
         {/* Operational Assets Summary */}
-        <div className="rounded border border-border bg-card p-6 space-y-6 relative blueprint-corners">
+        <div className="rounded-2xl border border-border bg-card p-6 space-y-6 relative blueprint-corners shadow-sm">
           <div className="blueprint-corners-inner" />
           <h3 className="font-heading font-bold text-xs text-heading border-b border-border/60 pb-3 flex items-center gap-2 relative z-10 uppercase tracking-wider">
-            <RiShieldCheckLine className="text-primary text-base" />
+            <RiShieldCheckLine className="text-primary text-base animate-pulse" />
             <span>{language === "en" ? "Operational Assets Summary" : "অপারেশনাল অ্যাসেট সামারি"}</span>
           </h3>
 
           <div className="grid grid-cols-2 gap-4 relative z-10">
-            <div className="rounded border border-border bg-muted/20 p-4 space-y-0.5">
+            <div className="rounded-xl border border-border bg-muted/10 p-4 space-y-0.5 hover:border-primary/20 transition-all duration-300">
               <span className="text-[10px] font-heading font-bold text-muted-foreground uppercase tracking-wider">{language === "en" ? "Total Courses" : "মোট কোর্স"}</span>
-              <p className="text-base font-mono font-bold text-heading">{courses.length}</p>
+              <p className="text-lg font-mono font-bold text-heading">{courses.length}</p>
             </div>
 
-            <div className="rounded border border-border bg-muted/20 p-4 space-y-0.5">
+            <div className="rounded-xl border border-border bg-muted/10 p-4 space-y-0.5 hover:border-primary/20 transition-all duration-300">
               <span className="text-[10px] font-heading font-bold text-muted-foreground uppercase tracking-wider">{language === "en" ? "Careers Postings" : "নিয়োগ বিজ্ঞপ্তি"}</span>
-              <p className="text-base font-mono font-bold text-heading">{jobs.length}</p>
+              <p className="text-lg font-mono font-bold text-heading">{jobs.length}</p>
             </div>
 
-            <div className="rounded border border-border bg-muted/20 p-4 space-y-0.5">
+            <div className="rounded-xl border border-border bg-muted/10 p-4 space-y-0.5 hover:border-primary/20 transition-all duration-300">
               <span className="text-[10px] font-heading font-bold text-muted-foreground uppercase tracking-wider">{language === "en" ? "Chatbot Context" : "চ্যাটবট কনটেক্সট"}</span>
-              <p className="text-base font-heading font-bold text-heading">{chatbotLoading ? "..." : chatbotActive}</p>
+              <p className="text-sm font-heading font-bold text-heading pt-1">{chatbotLoading ? "..." : chatbotActive}</p>
             </div>
 
-            <div className="rounded border border-border bg-muted/20 p-4 space-y-0.5">
+            <div className="rounded-xl border border-border bg-muted/10 p-4 space-y-0.5 hover:border-primary/20 transition-all duration-300">
               <span className="text-[10px] font-heading font-bold text-muted-foreground uppercase tracking-wider">{language === "en" ? "Admin Staff" : "অ্যাডমিন স্টাফ"}</span>
-              <p className="text-base font-heading font-bold text-heading">
+              <p className="text-sm font-heading font-bold text-heading pt-1">
                 {adminUsers} {language === "en" ? (adminUsers !== 1 ? "Accounts" : "Account") : "টি অ্যাকাউন্ট"}
               </p>
             </div>
@@ -234,11 +246,11 @@ export default function AdminDashboardPage() {
               {language === "en" ? "Payment Verification Pipeline" : "পেমেন্ট ভেরিফিকেশন পাইপলাইন"}
             </h4>
             <div className="flex gap-4">
-              <span className="px-3 py-1 rounded bg-green-500/10 border border-green-500/25 text-green-500 text-[10px] font-mono font-bold flex items-center gap-1">
-                <RiCheckboxCircleLine /> {language === "en" ? "Approved: " : "অনুমোদিত: "} {approvedPayments}
+              <span className="px-3.5 py-1.5 rounded-lg bg-green-500/10 border border-green-500/25 text-green-500 text-[10px] font-mono font-bold flex items-center gap-1.5">
+                <RiCheckboxCircleLine className="text-xs" /> {language === "en" ? "Approved: " : "অনুমোদিত: "} {approvedPayments}
               </span>
-              <span className="px-3 py-1 rounded bg-amber-500/10 border border-amber-500/25 text-amber-500 text-[10px] font-mono font-bold flex items-center gap-1">
-                <RiTimeLine /> {language === "en" ? "Pending: " : "যাচাইাধীন: "} {pendingPayments}
+              <span className="px-3.5 py-1.5 rounded-lg bg-amber-500/10 border border-amber-500/25 text-amber-500 text-[10px] font-mono font-bold flex items-center gap-1.5 animate-pulse">
+                <RiTimeLine className="text-xs" /> {language === "en" ? "Pending: " : "যাচাইাধীন: "} {pendingPayments}
               </span>
             </div>
           </div>
@@ -247,7 +259,7 @@ export default function AdminDashboardPage() {
       </div>
 
       {/* System Status section */}
-      <div className="rounded border border-border bg-card p-6 relative blueprint-corners">
+      <div className="rounded-2xl border border-border bg-card p-6 relative blueprint-corners shadow-sm">
         <div className="blueprint-corners-inner" />
         <h2 className="font-heading font-bold text-xs uppercase tracking-wider text-heading mb-4 relative z-10">
           {language === "en" ? "System Status & Environment" : "সিস্টেম স্ট্যাটাস ও পরিবেশ"}
@@ -255,7 +267,7 @@ export default function AdminDashboardPage() {
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 divide-y md:divide-y-0 md:divide-x divide-border/60 relative z-10">
           <div className="space-y-1">
             <span className="text-[9px] font-mono font-bold text-muted-foreground uppercase tracking-wider">{language === "en" ? "Gateway Base URL" : "গেটওয়ে বেস URL"}</span>
-            <p className="text-xs font-mono text-primary font-medium truncate">http://localhost:5237/api</p>
+            <p className="text-xs font-mono text-primary font-bold truncate">http://localhost:5237/api</p>
           </div>
           <div className="space-y-1 md:pl-6 pt-4 md:pt-0">
             <span className="text-[9px] font-mono font-bold text-muted-foreground uppercase tracking-wider">{language === "en" ? "Storage Engine" : "স্টোরেজ ইঞ্জিন"}</span>

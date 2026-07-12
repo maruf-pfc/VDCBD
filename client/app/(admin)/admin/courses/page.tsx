@@ -22,6 +22,7 @@ import {
 import { courseService } from "@/services/course.service";
 import type { CourseResponseDto, ModuleResponseDto } from "@/types";
 import { useCurriculumManager } from "@/hooks/use-curriculum-manager";
+import { useTranslation } from "@/hooks/useTranslation";
 
 // Validation schema for basic course details
 const courseSchema = z.object({
@@ -36,6 +37,7 @@ type CourseForm = z.infer<typeof courseSchema>;
 
 export default function AdminCoursesPage() {
   const queryClient = useQueryClient();
+  const { language } = useTranslation();
   
   // Dialog visibility states
   const [showAddForm, setShowAddForm] = useState(false);
@@ -119,25 +121,35 @@ export default function AdminCoursesPage() {
   };
 
   return (
-    <div className="p-6 lg:p-8 space-y-8">
-      {/* Title block */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold text-heading">Manage Courses</h1>
-          <p className="text-muted-foreground text-sm mt-1">
-            Create courses, design curriculum modules, assign classes, and link download resources.
-          </p>
+    <div className="px-5 py-6 lg:px-6 space-y-8 bg-[#FAFAFA] min-h-screen">
+      {/* Title Header welcome banner */}
+      <div className="relative rounded-2xl overflow-hidden border border-primary/25 bg-gradient-to-br from-primary/5 via-secondary/5 to-transparent p-6 sm:p-8 blueprint-corners">
+        <div className="blueprint-corners-inner" />
+        <div className="relative z-10 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+          <div className="space-y-1">
+            <span className="inline-flex px-2 py-0.5 rounded bg-primary/10 border border-primary/20 text-primary text-[10px] font-mono font-bold uppercase tracking-wider">
+              {language === "en" ? "Course Manager" : "কোর্স ম্যানেজার"}
+            </span>
+            <h1 className="font-heading text-xl sm:text-2xl font-extrabold text-heading">
+              {language === "en" ? "Manage Courses" : "কোর্সসমূহ নিয়ন্ত্রণ"}
+            </h1>
+            <p className="text-muted-foreground text-xs font-sans mt-0.5">
+              {language === "en"
+                ? "Create courses, design curriculum modules, assign classes, and link download resources."
+                : "নতুন কোর্স তৈরি করুন, সিলেবাস মডিউল ও ক্লাস সাজান এবং ডাউনলোড হ্যান্ডআউট লিঙ্ক করুন।"}
+            </p>
+          </div>
+          <button
+            onClick={() => {
+              setShowAddForm(true);
+              setEditingCourse(null);
+              reset();
+            }}
+            className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-primary text-primary-foreground text-xs font-bold hover:bg-primary/90 transition-all shadow-md shadow-primary/10 shrink-0 cursor-pointer"
+          >
+            <RiAddLine /> {language === "en" ? "Create Course" : "নতুন কোর্স"}
+          </button>
         </div>
-        <button
-          onClick={() => {
-            setShowAddForm(true);
-            setEditingCourse(null);
-            reset();
-          }}
-          className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-primary text-primary-foreground text-xs font-bold hover:bg-primary/90 transition-all shadow-md shadow-primary/10"
-        >
-          <RiAddLine /> Create Course
-        </button>
       </div>
 
       {/* Basic Create Course Popup */}

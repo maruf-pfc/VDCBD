@@ -124,13 +124,19 @@ export default function AdminUsersPage() {
   };
 
   return (
-    <div className="p-6 lg:p-8 space-y-8">
-      {/* Title Block */}
-      <div>
-        <h1 className="text-2xl font-bold">User & Student Management</h1>
-        <p className="text-muted-foreground text-sm mt-1">
-          Review registrants, assign Student or Administrator roles, manage manual course enrollments, and toggle user active states.
-        </p>
+    <div className="px-5 py-6 lg:px-6 space-y-8 bg-[#FAFAFA] min-h-screen">
+      {/* Title Header welcome banner */}
+      <div className="relative rounded-2xl overflow-hidden border border-primary/25 bg-gradient-to-br from-primary/5 via-secondary/5 to-transparent p-6 sm:p-8 blueprint-corners">
+        <div className="blueprint-corners-inner" />
+        <div className="relative z-10">
+          <span className="inline-flex px-2 py-0.5 rounded bg-primary/10 border border-primary/20 text-primary text-[10px] font-mono font-bold uppercase tracking-wider">
+            User Manager
+          </span>
+          <h1 className="font-heading text-xl sm:text-2xl font-extrabold text-heading mt-1">User & Student Management</h1>
+          <p className="text-muted-foreground text-xs font-sans mt-0.5">
+            Review registrants, assign Student or Administrator roles, manage manual course enrollments, and toggle user active states.
+          </p>
+        </div>
       </div>
 
       {loadingUsers ? (

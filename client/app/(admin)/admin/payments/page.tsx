@@ -16,12 +16,14 @@ import {
   RiLoader2Line,
 } from "react-icons/ri";
 import { paymentService } from "@/services/progress.service";
+import { useTranslation } from "@/hooks/useTranslation";
 
 type TabType = "pending" | "approved" | "refunded";
 
 export default function AdminPaymentsPage() {
   const queryClient = useQueryClient();
   const [activeTab, setActiveTab] = useState<TabType>("pending");
+  const { language } = useTranslation();
 
   // Fetch all payment records for verification
   const { data, isLoading } = useQuery({
@@ -38,6 +40,7 @@ export default function AdminPaymentsPage() {
 
   // Mutation to approve enrollment payment
   const approveMutation = useMutation({
+    queryKey: ["approve-payment"],
     mutationFn: (id: string) => paymentService.approvePayment(id),
     onSuccess: (res) => {
       toast.success(res.message || "Payment verified & Student enrolled successfully!");
@@ -50,6 +53,7 @@ export default function AdminPaymentsPage() {
 
   // Mutation to refund payment
   const refundMutation = useMutation({
+    queryKey: ["refund-payment"],
     mutationFn: (id: string) => paymentService.refundPayment(id),
     onSuccess: (res) => {
       toast.success(res.message || "Payment status marked as Refunded and enrollment removed.");
@@ -105,22 +109,32 @@ export default function AdminPaymentsPage() {
   });
 
   return (
-    <div className="p-6 lg:p-8 space-y-8 bg-[#FAFAFA] min-h-screen">
-      {/* Title */}
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-        <div>
-          <h1 className="text-2xl font-bold text-[#1A1A1A]">Payment & Enrollment Management</h1>
-          <p className="text-muted-foreground text-sm mt-1">
-            Review manual transactions, verify student course fees, and manage refunds.
-          </p>
-        </div>
-        <div className="p-2.5 rounded-xl bg-primary/10 border border-primary/20 text-primary font-bold text-xs flex items-center gap-1.5 shadow-sm">
-          <RiShieldCheckLine className="text-base" /> Secure CMS Admin Gate
+    <div className="px-5 py-6 lg:px-6 space-y-8 bg-[#FAFAFA] min-h-screen">
+      {/* Title Header welcome banner */}
+      <div className="relative rounded-2xl overflow-hidden border border-primary/25 bg-gradient-to-br from-primary/5 via-secondary/5 to-transparent p-6 sm:p-8 blueprint-corners">
+        <div className="blueprint-corners-inner" />
+        <div className="relative z-10 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+          <div className="space-y-1">
+            <span className="inline-flex px-2 py-0.5 rounded bg-primary/10 border border-primary/20 text-primary text-[10px] font-mono font-bold uppercase tracking-wider">
+              {language === "en" ? "Finance & Verification" : "ফাইন্যান্স ও ভেরিফিকেশন"}
+            </span>
+            <h1 className="font-heading text-xl sm:text-2xl font-extrabold text-heading">
+              {language === "en" ? "Payment & Enrollment Management" : "পেমেন্ট ও এনরোলমেন্ট ম্যানেজমেন্ট"}
+            </h1>
+            <p className="text-muted-foreground text-xs font-sans mt-0.5">
+              {language === "en"
+                ? "Review manual transactions, verify student course fees, and manage refunds."
+                : "ম্যানুয়াল ট্রানজেকশন পর্যালোচনা, শিক্ষার্থীদের ফি যাচাইকরণ এবং রিফান্ড পরিচালনা করুন।"}
+            </p>
+          </div>
+          <div className="p-2.5 rounded-xl bg-card border border-border text-primary font-bold text-xs flex items-center gap-1.5 shadow-sm shrink-0">
+            <RiShieldCheckLine className="text-base animate-pulse" /> Secure CMS Admin Gate
+          </div>
         </div>
       </div>
 
       {/* Tabs Switcher */}
-      <div className="flex border-b border-border gap-6">
+      <div className="flex gap-2 p-1 bg-muted/40 rounded-xl border border-border/80 w-fit max-w-full overflow-x-auto shrink-0">
         {(["pending", "approved", "refunded"] as TabType[]).map((tab) => {
           const count = sortedPayments.filter((p) => {
             const status = p.status?.toLowerCase();
@@ -130,20 +144,21 @@ export default function AdminPaymentsPage() {
             return false;
           }).length;
 
+          const isActive = activeTab === tab;
           return (
             <button
               key={tab}
               onClick={() => setActiveTab(tab)}
-              className={`pb-4 px-1 text-sm font-bold border-b-2 transition-all capitalize flex items-center gap-2 ${
-                activeTab === tab
-                  ? "border-primary text-primary"
-                  : "border-transparent text-muted-foreground hover:text-foreground"
+              className={`px-4 py-2 text-xs font-heading font-extrabold uppercase tracking-wider rounded-lg transition-all flex items-center gap-2 cursor-pointer shrink-0 ${
+                isActive
+                  ? "bg-card text-primary shadow-sm border border-border/50"
+                  : "text-muted-foreground hover:text-foreground"
               }`}
             >
-              <span>{tab === "pending" ? "Pending Approval" : tab}</span>
+              <span>{tab === "pending" ? (language === "en" ? "Pending Approval" : "যাচাইাধীন") : tab}</span>
               <span
-                className={`text-xs px-2 py-0.5 rounded-full ${
-                  activeTab === tab
+                className={`text-[10px] font-mono font-bold px-2 py-0.5 rounded-full ${
+                  isActive
                     ? "bg-primary/10 text-primary"
                     : "bg-muted text-muted-foreground"
                 }`}

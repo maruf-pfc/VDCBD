@@ -96,27 +96,32 @@ export default function AdminProjectsPage() {
   };
 
   return (
-    <div className="p-6 lg:p-8 space-y-8">
-      {/* Title */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold">Manage Showcase Projects</h1>
-          <p className="text-muted-foreground text-sm mt-1">
-            Publish site showcase projects, manage descriptions, clients, and specifications.
-          </p>
+    <div className="px-5 py-6 lg:px-6 space-y-8 bg-[#FAFAFA] min-h-screen">
+      {/* Title Header welcome banner */}
+      <div className="relative rounded-2xl overflow-hidden border border-primary/25 bg-gradient-to-br from-primary/5 via-secondary/5 to-transparent p-6 sm:p-8 blueprint-corners">
+        <div className="blueprint-corners-inner" />
+        <div className="relative z-10 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+          <div className="space-y-1">
+            <span className="inline-flex px-2 py-0.5 rounded bg-primary/10 border border-primary/20 text-primary text-[10px] font-mono font-bold uppercase tracking-wider">
+              Portfolio Manager
+            </span>
+            <h1 className="font-heading text-xl sm:text-2xl font-extrabold text-heading">Manage Showcase Projects</h1>
+            <p className="text-muted-foreground text-xs font-sans mt-0.5">
+              Publish site showcase projects, manage descriptions, clients, and specifications.
+            </p>
+          </div>
+          <button
+            onClick={() => {
+              setShowAddForm(!showAddForm);
+              setEditingProject(null);
+              reset();
+            }}
+            className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-primary text-primary-foreground text-xs font-bold hover:bg-primary/90 transition-all shadow-md shadow-primary/10 shrink-0 cursor-pointer"
+          >
+            <RiAddLine /> Create Project
+          </button>
         </div>
-        <button
-          onClick={() => {
-            setShowAddForm(!showAddForm);
-            setEditingProject(null);
-            reset();
-          }}
-          className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-primary text-primary-foreground text-xs font-bold hover:bg-primary/90 transition-all shadow-md shadow-primary/10"
-        >
-          <RiAddLine /> Create Project
-        </button>
       </div>
-
       {/* Create / Edit Form Modal */}
       {(showAddForm || editingProject) && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 overflow-y-auto">
