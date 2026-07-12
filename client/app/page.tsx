@@ -30,6 +30,71 @@ if (typeof window !== "undefined") {
   gsap.registerPlugin(ScrollTrigger);
 }
 
+function AnimatedCounter({ value }: { value: string }) {
+  const numericString = value.replace(/[^0-9]/g, "");
+  const target = parseInt(numericString, 10) || 0;
+  const suffix = value.replace(/[0-9,]/g, "");
+  const [count, setCount] = useState(0);
+  const elementRef = useRef<HTMLSpanElement>(null);
+
+  useEffect(() => {
+    let observer: IntersectionObserver | null = null;
+    let animationFrameId: number;
+
+    const startAnimation = () => {
+      const duration = 1800; // 1.8 seconds kinetic easing duration
+      const startTime = performance.now();
+
+      const updateCount = (now: number) => {
+        const elapsed = now - startTime;
+        const progress = Math.min(elapsed / duration, 1);
+        
+        // Decelerating easeOutQuad formula
+        const easeProgress = progress * (2 - progress);
+        const currentCount = Math.floor(easeProgress * target);
+        setCount(currentCount);
+
+        if (progress < 1) {
+          animationFrameId = requestAnimationFrame(updateCount);
+        } else {
+          setCount(target);
+        }
+      };
+
+      animationFrameId = requestAnimationFrame(updateCount);
+    };
+
+    if (elementRef.current) {
+      observer = new IntersectionObserver(
+        (entries) => {
+          if (entries[0].isIntersecting) {
+            startAnimation();
+            if (observer) observer.disconnect();
+          }
+        },
+        { threshold: 0.1 }
+      );
+      observer.observe(elementRef.current);
+    }
+
+    return () => {
+      if (observer) observer.disconnect();
+      cancelAnimationFrame(animationFrameId);
+    };
+  }, [target]);
+
+  const formattedCount = value.includes(",")
+    ? new Intl.NumberFormat("en-US").format(count)
+    : count.toString();
+
+  return (
+    <span ref={elementRef}>
+      {formattedCount}
+      {suffix}
+    </span>
+  );
+}
+
 function formatPrice(price: number) {
   return "৳" + new Intl.NumberFormat("en-BD", {
     maximumFractionDigits: 0,
@@ -540,7 +605,9 @@ export default function HomePage() {
                   <div className="w-10 h-10 rounded-md bg-primary/10 flex items-center justify-center mb-3">
                     <Icon className="text-primary text-xl" />
                   </div>
-                  <div className="text-2xl font-heading font-bold text-heading">{value}</div>
+                  <div className="text-2xl font-heading font-bold text-heading">
+                    <AnimatedCounter value={value} />
+                  </div>
                   <div className="text-[11px] font-sans font-semibold text-muted-foreground mt-0.5">{getTranslatedStatLabel(label)}</div>
                 </div>
               ))}
