@@ -8,19 +8,16 @@ export function Footer() {
   const { language } = useTranslation();
 
   const getFooterLinks = () => ({
-    [language === "en" ? "Platform" : "প্ল্যাটফর্ম"]: [
+    [language === "en" ? "Explore" : "এক্সপ্লোর"]: [
       { label: language === "en" ? "Home" : "হোম", href: "/" },
       { label: language === "en" ? "Projects" : "প্রজেক্টস", href: "/projects" },
       { label: language === "en" ? "Interior" : "ইন্টেরিয়র", href: "/interior" },
       { label: language === "en" ? "Trainings" : "ট্রেনিং", href: "/courses" },
+    ],
+    [language === "en" ? "Company" : "প্রতিষ্ঠান"]: [
       { label: language === "en" ? "Career" : "ক্যারিয়ার", href: "/career" },
       { label: language === "en" ? "About" : "আমাদের সম্পর্কে", href: "/about" },
       { label: language === "en" ? "Contact" : "যোগাযোগ", href: "/contact" },
-    ],
-    [language === "en" ? "Account" : "অ্যাকাউন্ট"]: [
-      { label: language === "en" ? "Login" : "লগইন", href: "/auth/login" },
-      { label: language === "en" ? "Register" : "নিবন্ধন", href: "/auth/register" },
-      { label: language === "en" ? "Dashboard" : "ড্যাশবোর্ড", href: "/dashboard" },
     ],
     [language === "en" ? "Legal" : "আইনি"]: [
       { label: language === "en" ? "Privacy Policy" : "গোপনীয়তার নীতি", href: "/privacy" },
