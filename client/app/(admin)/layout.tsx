@@ -62,7 +62,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   return (
     <div className="flex min-h-screen bg-[#FAFAFA] text-foreground font-sans">
       {/* Admin Sidebar (Desktop/Tablet) */}
-      <aside className="hidden md:flex w-64 flex-col fixed inset-y-0 border-r border-white/5 bg-[#0B1E29] text-zinc-300 z-40 blueprint-corners">
+      <aside className="hidden md:flex w-64 flex-col sticky top-0 h-screen self-start shrink-0 border-r border-white/5 bg-[#0B1E29] text-zinc-300 z-40 blueprint-corners">
         <div className="blueprint-corners-inner" />
         {/* Logo */}
         <div className="h-16 flex items-center px-6 border-b border-white/5 shrink-0 relative z-10">
@@ -254,8 +254,8 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
       </aside>
 
       {/* Main content viewport */}
-      <div className="flex-1 md:ml-64">
-        <div className="pt-14 md:pt-0 pb-8 md:pb-0 min-h-screen">
+      <div className="flex-1 min-w-0">
+        <div className="pt-14 md:pt-0 min-h-screen">
           {children}
         </div>
       </div>
