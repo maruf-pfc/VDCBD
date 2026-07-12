@@ -729,10 +729,10 @@ export default function HomePage() {
 
             <div className="relative overflow-hidden">
               {/* fade left */}
-              <div className="absolute left-0 top-0 z-10 h-full w-20 bg-gradient-to-r from-white dark:from-zinc-950 to-transparent pointer-events-none" />
+              <div className="absolute left-0 top-0 z-10 h-full w-20 bg-gradient-to-r from-background to-transparent pointer-events-none" />
 
               {/* fade right */}
-              <div className="absolute right-0 top-0 z-10 h-full w-20 bg-gradient-to-l from-white dark:from-zinc-950 to-transparent pointer-events-none" />
+              <div className="absolute right-0 top-0 z-10 h-full w-20 bg-gradient-to-l from-background to-transparent pointer-events-none" />
 
               <div className="flex items-center gap-20 animate-marquee whitespace-nowrap">
                 {partners.concat(partners).map((partner, idx) => (
@@ -859,7 +859,7 @@ export default function HomePage() {
         </section>
 
         {/* ── Call to Action Section ─────────────────────────────────────────── */}
-        <section className="py-24 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <section className="py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div
             className="relative rounded-lg overflow-hidden border border-primary/25 bg-card/65 p-8 sm:p-16 text-center blueprint-corners engineering-dots"
           >
