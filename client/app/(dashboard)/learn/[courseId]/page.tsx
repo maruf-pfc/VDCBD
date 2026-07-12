@@ -22,11 +22,13 @@ import {
 import { courseService } from "@/services/course.service";
 import { progressService } from "@/services/progress.service";
 import { VideoPlayer } from "@/components/video-player";
+import { useTranslation } from "@/hooks/useTranslation";
 
 export default function LearnPage() {
   const { courseId } = useParams<{ courseId: string }>();
   const router = useRouter();
   const queryClient = useQueryClient();
+  const { language } = useTranslation();
 
   const [activeLessonId, setActiveLessonId] = useState<string | null>(null);
   
@@ -43,7 +45,7 @@ export default function LearnPage() {
         comment: data.comment,
       }),
     onSuccess: (res) => {
-      toast.success(res.message || "Thank you! Your feedback is pending verification.");
+      toast.success(language === "en" ? (res.message || "Thank you! Your feedback is pending verification.") : "ধন্যবাদ! আপনার মতামতটি জমা নেওয়া হয়েছে এবং পর্যালোচনার অপেক্ষায় রয়েছে।");
       setIsFeedbackModalOpen(false);
       setComment("");
       setRating(5);
@@ -100,21 +102,23 @@ export default function LearnPage() {
   const completeMutation = useMutation({
     mutationFn: (lessonId: string) => progressService.markComplete(lessonId),
     onSuccess: (res) => {
-      toast.success("Progress saved!");
+      toast.success(language === "en" ? "Progress saved!" : "অগ্রগতি সংরক্ষিত হয়েছে!");
       queryClient.invalidateQueries({ queryKey: ["progress", courseId] });
       queryClient.invalidateQueries({ queryKey: ["certificate", courseId] });
     },
     onError: (err: Error) => {
-      toast.error(err.message || "Failed to save progress");
+      toast.error(language === "en" ? (err.message || "Failed to save progress") : "অগ্রগতি সংরক্ষণ করা সম্ভব হয়নি");
     },
   });
 
   if (courseLoading || modulesLoading || progressLoading || enrolledLoading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-background">
+      <div className="min-h-screen flex items-center justify-center bg-[#FAFAFA]">
         <div className="flex flex-col items-center gap-3">
           <div className="w-10 h-10 rounded-full border-2 border-primary border-t-transparent animate-spin" />
-          <p className="text-sm text-muted-foreground">Loading classrooms...</p>
+          <p className="text-xs font-mono font-bold uppercase tracking-wider text-muted-foreground">
+            {language === "en" ? "Loading classrooms..." : "ক্লাসরুম লোড হচ্ছে..."}
+          </p>
         </div>
       </div>
     );
@@ -122,10 +126,12 @@ export default function LearnPage() {
 
   if (!course) {
     return (
-      <div className="min-h-screen flex flex-col items-center justify-center bg-background text-center px-4">
-        <h2 className="text-2xl font-bold mb-2">Classroom Not Found</h2>
-        <Link href="/dashboard" className="text-primary hover:underline flex items-center gap-2">
-          <RiArrowLeftLine /> Back to Dashboard
+      <div className="min-h-screen flex flex-col items-center justify-center bg-[#FAFAFA] text-center px-4">
+        <h2 className="text-base font-bold font-heading text-heading uppercase tracking-wider mb-2">
+          {language === "en" ? "Classroom Not Found" : "ক্লাসরুম খুঁজে পাওয়া যায়নি"}
+        </h2>
+        <Link href="/dashboard" className="text-xs font-heading font-bold text-primary hover:underline flex items-center gap-1.5 uppercase tracking-wider">
+          <RiArrowLeftLine /> {language === "en" ? "Back to Dashboard" : "ড্যাশবোর্ডে ফিরে যান"}
         </Link>
       </div>
     );
@@ -136,24 +142,31 @@ export default function LearnPage() {
   const isLessonCompleted = activeLessonId ? completedLessonIds.includes(activeLessonId) : false;
 
   return (
-    <div className="min-h-screen flex flex-col bg-background">
+    <div className="min-h-screen flex flex-col bg-[#FAFAFA] text-foreground">
+      <title>{course.title} | {language === "en" ? "Classroom Player" : "ক্লাসরুম প্লেয়ার"}</title>
+      
       {/* Header Bar */}
-      <header className="h-16 border-b border-border bg-background px-6 flex items-center justify-between z-30 shrink-0 sticky top-0">
-        <div className="flex items-center gap-4">
-          <Link href="/dashboard" className="p-2 rounded-lg hover:bg-muted transition-colors text-muted-foreground hover:text-foreground">
-            <RiArrowLeftLine className="text-xl" />
+      <header className="h-16 border-b border-border bg-card px-6 flex items-center justify-between z-30 shrink-0 sticky top-0 blueprint-corners">
+        <div className="blueprint-corners-inner" />
+        <div className="flex items-center gap-4 relative z-10">
+          <Link href="/dashboard" className="p-2 rounded border border-border hover:bg-muted transition-colors text-muted-foreground hover:text-foreground cursor-pointer bg-background">
+            <RiArrowLeftLine className="text-base" />
           </Link>
           <div className="min-w-0">
-            <h1 className="font-bold text-sm sm:text-base truncate">{course.title}</h1>
-            <p className="text-xs text-muted-foreground hidden sm:block">Learning Dashboard</p>
+            <h1 className="font-heading font-bold text-xs sm:text-sm truncate uppercase tracking-wider text-heading">{course.title}</h1>
+            <p className="text-[10px] font-mono text-muted-foreground hidden sm:block uppercase tracking-wider">
+              {language === "en" ? "Learning Dashboard" : "লার্নিং ড্যাশবোর্ড"}
+            </p>
           </div>
         </div>
 
         {/* Progress Bar & Actions */}
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-4 relative z-10">
           <div className="hidden md:flex flex-col items-end gap-1">
-            <span className="text-xs font-semibold">{Math.round(progress?.progressPercentage ?? 0)}% Complete</span>
-            <div className="w-36 h-2 bg-muted rounded-full overflow-hidden">
+            <span className="text-[10px] font-mono font-bold text-heading">
+              {Math.round(progress?.progressPercentage ?? 0)}% {language === "en" ? "Complete" : "সম্পন্ন"}
+            </span>
+            <div className="w-32 h-1 bg-muted rounded-full overflow-hidden">
               <div
                 className="h-full bg-primary transition-all duration-500"
                 style={{ width: `${progress?.progressPercentage ?? 0}%` }}
@@ -164,37 +177,43 @@ export default function LearnPage() {
           {progress?.isCourseCompleted ? (
             <Link
               href="/dashboard/certificates"
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-amber-500 text-white text-xs font-bold hover:bg-amber-600 transition-all shadow-md shadow-amber-500/10 animate-bounce"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded bg-amber-500 text-white text-[10px] font-heading font-bold uppercase tracking-wider hover:bg-amber-600 transition-colors shadow-sm animate-bounce cursor-pointer"
             >
-              <RiMedalLine className="text-sm" /> Claim Certificate
+              <RiMedalLine className="text-xs" /> {language === "en" ? "Claim Certificate" : "সার্টিফিকেট দাবি করুন"}
             </Link>
           ) : (
-            <div className="text-xs text-muted-foreground border border-border px-3 py-1.5 rounded-lg bg-muted/40 font-medium">
-              {progress?.completedLessons}/{progress?.totalLessons} Completed
+            <div className="text-[10px] font-mono text-muted-foreground border border-border px-2.5 py-1 rounded bg-muted/40 font-bold uppercase tracking-wider">
+              {progress?.completedLessons}/{progress?.totalLessons} {language === "en" ? "Completed" : "সম্পন্ন"}
             </div>
           )}
 
           <button
             onClick={() => setIsFeedbackModalOpen(true)}
-            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl border border-border bg-card hover:bg-muted text-xs font-bold text-foreground transition-all shadow-sm shrink-0"
+            className="inline-flex items-center gap-1 px-3 py-1.5 rounded border border-border bg-card hover:bg-muted text-[10px] font-heading font-bold uppercase tracking-wider text-foreground transition-all shadow-sm shrink-0 cursor-pointer"
           >
-            <RiStarFill className="text-amber-500" /> Share Feedback
+            <RiStarFill className="text-amber-500 text-xs" /> {language === "en" ? "Feedback" : "মতামত দিন"}
           </button>
         </div>
       </header>
 
       {/* Main split dashboard layout */}
       {!isEnrolled && (
-        <div className="bg-amber-500/10 border-b border-amber-500/20 px-6 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-amber-600 dark:text-amber-400 shrink-0">
-          <div className="flex items-center gap-2 text-xs sm:text-sm font-medium">
-            <span className="w-2.5 h-2.5 rounded-full bg-amber-500 animate-pulse shrink-0" />
-            <span><strong>Preview Mode:</strong> You are viewing the free 1st module. To unlock the entire curriculum, track progress, and earn certificates, please enroll.</span>
+        <div className="bg-amber-500/10 border-b border-amber-500/20 px-6 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-amber-600 shrink-0 z-10 blueprint-corners">
+          <div className="blueprint-corners-inner" />
+          <div className="flex items-center gap-2 text-xs font-sans relative z-10">
+            <span className="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse shrink-0" />
+            <span>
+              <strong>{language === "en" ? "Preview Mode:" : "প্রিভিউ মোড:"}</strong>{" "}
+              {language === "en" 
+                ? "You are viewing the free 1st module. To unlock the entire curriculum, track progress, and earn certificates, please enroll."
+                : "আপনি প্রথম ফ্রী মডিউলটি দেখছেন। সম্পূর্ণ কোর্সটি আনলক করতে ও সার্টিফিকেট অর্জন করতে এনরোল করুন।"}
+            </span>
           </div>
           <Link
             href={`/courses/${courseId}`}
-            className="text-xs font-bold px-3 py-1.5 rounded-lg bg-amber-500 text-white hover:bg-amber-600 transition-colors w-fit shadow-sm shrink-0"
+            className="text-[10px] font-heading font-bold uppercase tracking-wider px-3.5 py-1.5 rounded bg-amber-500 text-white hover:bg-amber-600 transition-colors w-fit shadow-sm shrink-0 relative z-10 cursor-pointer"
           >
-            Enroll Now
+            {language === "en" ? "Enroll Now" : "এখনই এনরোল করুন"}
           </Link>
         </div>
       )}
@@ -215,36 +234,36 @@ export default function LearnPage() {
               {/* Title & mark complete button */}
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-border pb-6">
                 <div>
-                  <span className="text-xs font-semibold text-primary uppercase tracking-widest">Lesson {activeLesson.order}</span>
-                  <h2 className="text-xl sm:text-2xl font-bold mt-1">{activeLesson.title}</h2>
+                  <span className="text-[10px] font-mono font-bold text-primary uppercase tracking-widest">
+                    {language === "en" ? "Lesson" : "লেসন"} {activeLesson.order}
+                  </span>
+                  <h2 className="text-lg font-bold font-heading text-heading uppercase tracking-wide mt-1">{activeLesson.title}</h2>
                 </div>
                 {!isEnrolled ? (
                   <Link
                     href={`/courses/${courseId}`}
-                    className="px-5 py-3 rounded-xl font-semibold text-sm transition-all flex items-center justify-center gap-2 bg-primary text-primary-foreground hover:bg-primary/90 shadow-md shadow-primary/10 hover:shadow-primary/20"
+                    className="px-5 py-2.5 rounded font-heading font-bold text-xs uppercase tracking-wider transition-all flex items-center justify-center gap-2 bg-primary text-primary-foreground hover:opacity-90 shadow-sm cursor-pointer"
                   >
-                    Enroll to Track Progress
+                    {language === "en" ? "Enroll to Track Progress" : "এনরোল করতে ক্লিক করুন"}
                   </Link>
                 ) : (
                   <button
                     disabled={isLessonCompleted || completeMutation.isPending}
                     onClick={() => completeMutation.mutate(activeLesson.id)}
-                    className={`px-5 py-3 rounded-xl font-semibold text-sm transition-all flex items-center justify-center gap-2 ${
+                    className={`px-5 py-2.5 rounded font-heading font-bold text-xs uppercase tracking-wider transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
                       isLessonCompleted
                         ? "bg-green-500/10 text-green-600 border border-green-500/20 cursor-default"
-                        : "bg-primary text-primary-foreground hover:bg-primary/90 shadow-md shadow-primary/10 hover:shadow-primary/20"
+                        : "bg-primary text-primary-foreground hover:opacity-90 shadow-sm"
                     }`}
                   >
                     {isLessonCompleted ? (
                       <>
-                        <RiCheckboxCircleLine className="text-base" /> Completed
+                        <RiCheckboxCircleLine className="text-base" /> {language === "en" ? "Completed" : "সম্পন্ন"}
                       </>
                     ) : completeMutation.isPending ? (
-                      "Saving..."
+                      language === "en" ? "Saving..." : "সংরক্ষণ হচ্ছে..."
                     ) : (
-                      <>
-                        Mark as Complete
-                      </>
+                      language === "en" ? "Mark as Complete" : "সম্পন্ন চিহ্নিত করুন"
                     )}
                   </button>
                 )}
@@ -253,26 +272,33 @@ export default function LearnPage() {
               {/* Description & Resources */}
               <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
                 <div className="lg:col-span-2 space-y-4">
-                  <h3 className="font-bold text-lg">About this lesson</h3>
-                  <p className="text-muted-foreground text-sm leading-relaxed">
-                    Welcome to this module. In this section, we study core workflows, expert blueprints, and practical execution checklists for the topic.
+                  <h3 className="font-heading font-bold text-xs uppercase tracking-wider text-heading">
+                    {language === "en" ? "About this lesson" : "লেসন সম্পর্কে বিস্তারিত"}
+                  </h3>
+                  <p className="text-muted-foreground text-xs leading-relaxed font-sans">
+                    {language === "en"
+                      ? "Welcome to this module. In this section, we study core workflows, expert blueprints, and practical execution checklists for the topic."
+                      : "এই মডিউলে আপনাকে স্বাগতম। এখানে আমরা মূল কাজের ধারা, ব্লুপ্রিন্ট ও বাস্তব নকশা প্রণয়ন সম্পর্কে জানবো।"}
                   </p>
                 </div>
 
                 {/* Resource Materials list */}
-                <div className="rounded-2xl border border-border p-5 bg-muted/20 space-y-4 h-fit">
-                  <h4 className="font-semibold text-sm">Downloadable Resources</h4>
-                  <div className="space-y-2">
+                <div className="rounded border border-border p-5 bg-card space-y-4 h-fit blueprint-corners">
+                  <div className="blueprint-corners-inner" />
+                  <h4 className="font-heading font-bold text-xs uppercase tracking-wider text-heading relative z-10">
+                    {language === "en" ? "Downloadable Resources" : "ডাউনলোডযোগ্য রিসোর্স"}
+                  </h4>
+                  <div className="space-y-2 relative z-10">
                     {[
-                      { title: "Course Blueprint.pdf", type: "PDF" },
-                      { title: "Reference Blueprint.dwg", type: "CAD" },
+                      { title: language === "en" ? "Course Blueprint.pdf" : "কোর্স ব্লুপ্রিন্ট.pdf", type: "PDF" },
+                      { title: language === "en" ? "Reference Blueprint.dwg" : "রেফারেন্স ব্লুপ্রিন্ট.dwg", type: "CAD" },
                     ].map((res, i) => (
-                      <div key={i} className="flex items-center justify-between p-2.5 rounded-lg bg-background border border-border hover:border-primary/30 transition-colors cursor-pointer group">
+                      <div key={i} className="flex items-center justify-between p-2.5 rounded bg-background border border-border hover:border-primary/30 transition-colors cursor-pointer group">
                         <div className="flex items-center gap-2 min-w-0">
                           {res.type === "PDF" ? <RiFileTextLine className="text-primary shrink-0" /> : <RiLinkM className="text-primary shrink-0" />}
-                          <span className="text-xs font-medium truncate group-hover:text-primary transition-colors">{res.title}</span>
+                          <span className="text-[10px] font-mono font-bold uppercase tracking-wider truncate group-hover:text-primary transition-colors">{res.title}</span>
                         </div>
-                        <RiArrowRightLine className="text-muted-foreground text-sm shrink-0" />
+                        <RiArrowRightLine className="text-muted-foreground text-xs shrink-0" />
                       </div>
                     ))}
                   </div>
@@ -280,29 +306,34 @@ export default function LearnPage() {
               </div>
             </>
           ) : (
-            <div className="h-full flex items-center justify-center text-muted-foreground text-sm">
-              Please select a lesson to start learning.
+            <div className="h-full flex items-center justify-center text-muted-foreground text-xs font-mono uppercase tracking-wider">
+              {language === "en" ? "Please select a lesson to start learning." : "শিখতে শুরু করতে একটি লেসন নির্বাচন করুন।"}
             </div>
           )}
         </div>
 
         {/* Right: Curriculum Navigation Sidebar */}
-        <div className="w-full lg:w-96 border-t lg:border-t-0 lg:border-l border-border bg-muted/10 lg:overflow-y-auto shrink-0 flex flex-col h-auto">
-          <div className="p-4 border-b border-border bg-background shrink-0">
-            <h3 className="font-bold text-sm">Course Curriculum</h3>
-            <p className="text-xs text-muted-foreground mt-0.5">{allLessons.length} lessons inside modules</p>
+        <div className="w-full lg:w-96 border-t lg:border-t-0 lg:border-l border-border bg-card lg:overflow-y-auto shrink-0 flex flex-col h-auto blueprint-corners">
+          <div className="blueprint-corners-inner" />
+          <div className="p-4 border-b border-border bg-[#FAFAFA] shrink-0 relative z-10">
+            <h3 className="font-heading font-bold text-xs uppercase tracking-wider text-heading">
+              {language === "en" ? "Course Curriculum" : "কোর্স কারিকুলাম"}
+            </h3>
+            <p className="text-[10px] text-muted-foreground mt-0.5 font-mono">
+              {allLessons.length} {language === "en" ? "lessons inside modules" : "টি লেসন মডিউলের অন্তর্ভুক্ত"}
+            </p>
           </div>
 
-          <div className="flex-1 divide-y divide-border/60">
+          <div className="flex-1 divide-y divide-border/60 relative z-10">
             {modules.map((module, mIdx) => (
               <div key={module.id} className="p-4 space-y-3">
                 <div className="flex items-start gap-2">
-                  <div className="w-5 h-5 rounded bg-primary/10 text-primary text-[10px] font-bold flex items-center justify-center shrink-0 mt-0.5">
+                  <div className="w-5 h-5 rounded bg-primary/10 text-primary text-[10px] font-mono font-bold flex items-center justify-center shrink-0 mt-0.5">
                     {mIdx + 1}
                   </div>
                   <div>
-                    <h4 className="font-semibold text-xs leading-tight">{module.title}</h4>
-                    {module.description && <p className="text-[10px] text-muted-foreground leading-normal mt-0.5">{module.description}</p>}
+                    <h4 className="font-heading font-bold text-[11px] leading-tight text-heading uppercase tracking-wide">{module.title}</h4>
+                    {module.description && <p className="text-[10px] text-muted-foreground leading-normal mt-0.5 font-sans">{module.description}</p>}
                   </div>
                 </div>
 
@@ -317,16 +348,16 @@ export default function LearnPage() {
                         <button
                           onClick={() => {
                             if (isLocked) {
-                              toast.info("This module is locked. Please enroll to unlock the full course.");
+                              toast.info(language === "en" ? "This module is locked. Please enroll to unlock the full course." : "এই মডিউলটি লক করা আছে। সম্পূর্ণ কোর্সটি আনলক করতে অনুগ্রহ করে এনরোল করুন।");
                             } else {
                               setActiveLessonId(lesson.id);
                             }
                           }}
-                          className={`w-full text-left p-2.5 rounded-lg text-xs font-medium flex items-center justify-between gap-3 border transition-all ${
+                          className={`w-full text-left p-2.5 rounded text-[10px] font-heading font-bold uppercase tracking-wider flex items-center justify-between gap-3 border transition-all cursor-pointer ${
                             isActive
                               ? "bg-background border-primary text-primary shadow-sm"
                               : isLocked
-                              ? "border-transparent text-muted-foreground/45 cursor-not-allowed"
+                              ? "border-transparent text-muted-foreground/30 cursor-not-allowed"
                               : "border-transparent text-muted-foreground hover:text-foreground hover:bg-background/40"
                           }`}
                         >
@@ -358,28 +389,32 @@ export default function LearnPage() {
       {/* Feedback Submission Modal */}
       {isFeedbackModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4 overflow-y-auto">
-          <div className="relative w-full max-w-md bg-background rounded-3xl border border-border shadow-2xl p-6 sm:p-8 animate-in fade-in zoom-in-95 duration-200">
+          <div className="relative w-full max-w-sm bg-card rounded border border-border shadow-lg p-6 sm:p-8 blueprint-corners">
+            <div className="blueprint-corners-inner" />
+            
             {/* Close Button */}
             <button
               onClick={() => setIsFeedbackModalOpen(false)}
-              className="absolute right-4 top-4 p-1.5 rounded-lg border border-border text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
+              className="absolute right-4 top-4 p-1 rounded border border-border text-muted-foreground hover:text-foreground hover:bg-muted cursor-pointer"
             >
-              <RiCloseLine className="text-xl" />
+              <RiCloseLine className="text-lg" />
             </button>
 
             {/* Modal Header */}
-            <div className="mb-6 space-y-1.5">
-              <h3 className="text-lg font-bold text-heading">Course Feedback</h3>
-              <p className="text-xs text-muted-foreground">
-                We'd love to hear your thoughts on <span className="font-semibold text-foreground">{course.title}</span>.
+            <div className="mb-6 space-y-1 relative z-10">
+              <h3 className="font-heading font-bold text-sm text-heading uppercase tracking-wider">
+                {language === "en" ? "Course Feedback" : "কোর্স সংক্রান্ত মতামত"}
+              </h3>
+              <p className="text-[10px] text-muted-foreground font-sans">
+                {language === "en" ? "We'd love to hear your thoughts on" : "কোর্সটি সম্পর্কে আপনার মতামত জানান"} <span className="font-bold text-foreground">{course.title}</span>.
               </p>
             </div>
 
             {/* Star Selector */}
-            <div className="space-y-4">
+            <div className="space-y-4 relative z-10">
               <div>
-                <label className="block text-xs font-bold text-muted-foreground uppercase tracking-wider mb-2">
-                  Overall Rating
+                <label className="block text-[10px] font-mono font-bold text-muted-foreground uppercase tracking-wider mb-2">
+                  {language === "en" ? "Overall Rating" : "সার্বিক রেটিং"}
                 </label>
                 <div className="flex gap-2">
                   {[1, 2, 3, 4, 5].map((star) => (
@@ -387,7 +422,7 @@ export default function LearnPage() {
                       key={star}
                       type="button"
                       onClick={() => setRating(star)}
-                      className="text-2xl transition-transform hover:scale-110"
+                      className="text-xl transition-transform hover:scale-110 cursor-pointer"
                     >
                       {star <= rating ? (
                         <RiStarFill className="text-amber-500" />
@@ -401,15 +436,15 @@ export default function LearnPage() {
 
               {/* Comment text-area */}
               <div>
-                <label className="block text-xs font-bold text-muted-foreground uppercase tracking-wider mb-2">
-                  Your Review / Comment
+                <label className="block text-[10px] font-mono font-bold text-muted-foreground uppercase tracking-wider mb-2">
+                  {language === "en" ? "Your Review / Comment" : "আপনার রিভিউ / মন্তব্য"}
                 </label>
                 <textarea
                   value={comment}
                   onChange={(e) => setComment(e.target.value)}
-                  placeholder="Share your learning experience, what you liked, or areas for improvement..."
+                  placeholder={language === "en" ? "Share your learning experience..." : "আপনার শেখার অভিজ্ঞতা এখানে শেয়ার করুন..."}
                   rows={4}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-border/80 bg-background focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all text-xs resize-none"
+                  className="w-full px-3.5 py-2.5 rounded border border-border/80 bg-background focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all text-xs resize-none text-foreground"
                 />
               </div>
 
@@ -418,9 +453,11 @@ export default function LearnPage() {
                   type="button"
                   disabled={submitFeedbackMutation.isPending || !comment.trim()}
                   onClick={() => submitFeedbackMutation.mutate({ rating, comment })}
-                  className="w-full py-3 rounded-xl bg-primary text-primary-foreground font-bold hover:bg-primary/95 transition-all shadow-md disabled:opacity-60 text-xs"
+                  className="w-full py-2.5 rounded bg-primary text-primary-foreground font-heading font-bold hover:opacity-90 transition-opacity shadow-sm disabled:opacity-60 text-xs uppercase tracking-wider cursor-pointer"
                 >
-                  {submitFeedbackMutation.isPending ? "Submitting..." : "Submit Review"}
+                  {submitFeedbackMutation.isPending 
+                    ? (language === "en" ? "Submitting..." : "জমা দেওয়া হচ্ছে...") 
+                    : (language === "en" ? "Submit Review" : "রিভিউ জমা দিন")}
                 </button>
               </div>
             </div>

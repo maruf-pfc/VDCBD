@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useAuth } from "@/hooks/use-auth";
+import { useTranslation } from "@/hooks/useTranslation";
 import {
   RiGraduationCapLine,
   RiDashboardLine,
@@ -16,110 +17,115 @@ import {
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 
-const navItems = [
-  { label: "Overview", href: "/dashboard", icon: RiDashboardLine },
-  { label: "My Courses", href: "/dashboard/courses", icon: RiBookOpenLine },
-  { label: "Certificates", href: "/dashboard/certificates", icon: RiMedalLine },
+const getNavItems = (language: string) => [
+  { label: language === "en" ? "Overview" : "ওভারভিউ", href: "/dashboard", icon: RiDashboardLine },
+  { label: language === "en" ? "My Courses" : "আমার কোর্সসমূহ", href: "/dashboard/courses", icon: RiBookOpenLine },
+  { label: language === "en" ? "Certificates" : "সার্টিফিকেট", href: "/dashboard/certificates", icon: RiMedalLine },
 ];
 
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
   const { isAuthenticated, user, logout, mounted } = useAuth();
+  const { language } = useTranslation();
+  const navItems = getNavItems(language);
 
   useEffect(() => {
     if (mounted && !isAuthenticated) {
-      toast.error("Please log in to access your dashboard.");
+      toast.error(language === "en" ? "Please log in to access your dashboard." : "ড্যাশবোর্ড ব্যবহারের জন্য অনুগ্রহ করে লগইন করুন।");
       router.replace("/auth/login");
     }
-  }, [mounted, isAuthenticated, router]);
+  }, [mounted, isAuthenticated, router, language]);
 
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   if (!mounted || !isAuthenticated) return null;
 
   return (
-    <div className="flex min-h-screen bg-muted/20">
+    <div className="flex min-h-screen bg-[#FAFAFA] text-foreground font-sans">
       {/* Sidebar (Desktop/Tablet) */}
-      <aside className="hidden md:flex w-60 flex-col fixed inset-y-0 border-r border-border bg-background z-40">
+      <aside className="hidden md:flex w-60 flex-col fixed inset-y-0 border-r border-border bg-card z-40 blueprint-corners">
+        <div className="blueprint-corners-inner" />
         {/* Logo */}
-        <div className="h-16 flex items-center px-5 border-b border-border shrink-0">
+        <div className="h-16 flex items-center px-5 border-b border-border shrink-0 relative z-10">
           <Link href="/" className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-lg bg-primary flex items-center justify-center">
+            <div className="w-8 h-8 rounded bg-primary flex items-center justify-center">
               <RiGraduationCapLine className="text-primary-foreground text-base" />
             </div>
-            <span className="font-bold text-sm tracking-tight">
-              Victory Design &<span className="text-primary"> Construction</span>
+            <span className="font-heading font-bold text-[11px] uppercase tracking-wider text-heading leading-tight">
+              {language === "en" ? "Victory Design & Construction" : "ভিক্টরি ডিজাইন অ্যান্ড কনস্ট্রাকশন"}
             </span>
           </Link>
         </div>
 
         {/* User info */}
-        <div className="px-4 py-4 border-b border-border">
+        <div className="px-4 py-4 border-b border-border/60 relative z-10">
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-full bg-primary/10 flex items-center justify-center text-primary font-bold text-sm shrink-0">
+            <div className="w-9 h-9 rounded-full bg-primary/10 flex items-center justify-center text-primary font-bold text-sm shrink-0 border border-primary/20">
               {user?.fullName?.charAt(0).toUpperCase()}
             </div>
             <div className="min-w-0">
-              <p className="text-sm font-semibold truncate">{user?.fullName}</p>
-              <p className="text-xs text-muted-foreground truncate">{user?.email}</p>
+              <p className="text-xs font-bold text-heading truncate">{user?.fullName}</p>
+              <p className="text-[10px] text-muted-foreground truncate font-mono">{user?.email}</p>
             </div>
           </div>
         </div>
 
         {/* Nav */}
-        <nav className="flex-1 px-3 py-4 space-y-1">
+        <nav className="flex-1 px-3 py-4 space-y-1 relative z-10">
           {navItems.map(({ label, href, icon: Icon }) => (
             <Link
               key={href}
               href={href}
               className={cn(
-                "flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all",
+                "flex items-center gap-3 px-3 py-2 rounded text-xs font-heading font-bold uppercase tracking-wider transition-all",
                 pathname === href
-                  ? "bg-primary/10 text-primary"
+                  ? "bg-primary/10 text-primary border-l-2 border-primary"
                   : "text-muted-foreground hover:text-foreground hover:bg-muted"
               )}
             >
-              <Icon className="text-lg shrink-0" />
+              <Icon className="text-base shrink-0" />
               {label}
             </Link>
           ))}
         </nav>
 
         {/* Footer actions */}
-        <div className="px-3 pb-4 space-y-1 border-t border-border pt-3">
+        <div className="px-3 pb-4 space-y-1 border-t border-border/60 pt-3 relative z-10">
           <Link
             href="/"
-            className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-muted-foreground hover:text-foreground hover:bg-muted transition-all"
+            className="flex items-center gap-3 px-3 py-2 rounded text-xs font-heading font-bold uppercase tracking-wider text-muted-foreground hover:text-foreground hover:bg-muted transition-all"
           >
-            <RiHomeLine className="text-lg" /> Back to Site
+            <RiHomeLine className="text-base" /> {language === "en" ? "Back to Site" : "মূল সাইটে যান"}
           </Link>
           <button
-            onClick={() => { logout(); router.push("/"); toast.success("Logged out successfully."); }}
-            className="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-muted-foreground hover:text-destructive hover:bg-destructive/5 transition-all text-left"
+            onClick={() => { logout(); router.push("/"); toast.success(language === "en" ? "Logged out successfully." : "সফলভাবে লগআউট করা হয়েছে।"); }}
+            className="w-full flex items-center gap-3 px-3 py-2 rounded text-xs font-heading font-bold uppercase tracking-wider text-muted-foreground hover:text-destructive hover:bg-destructive/5 transition-all text-left cursor-pointer"
           >
-            <RiLogoutBoxLine className="text-lg" /> Logout
+            <RiLogoutBoxLine className="text-base" /> {language === "en" ? "Logout" : "লগআউট"}
           </button>
         </div>
       </aside>
 
       {/* Mobile top bar */}
-      <div className="md:hidden fixed top-0 inset-x-0 h-14 bg-background border-b border-border flex items-center justify-between px-4 z-40">
+      <div className="md:hidden fixed top-0 inset-x-0 h-14 bg-card border-b border-border flex items-center justify-between px-4 z-40">
         <div className="flex items-center gap-2">
           <button
             onClick={() => setMobileMenuOpen(true)}
-            className="p-2 -ml-2 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
+            className="p-2 -ml-2 rounded text-muted-foreground hover:text-foreground hover:bg-muted transition-colors cursor-pointer"
             aria-label="Open menu"
           >
-            <RiGraduationCapLine className="text-xl text-primary" />
+            <RiGraduationCapLine className="text-lg text-primary" />
           </button>
-          <span className="font-bold text-sm">VDCBD Dashboard</span>
+          <span className="font-heading font-bold text-xs uppercase tracking-wider text-heading">
+            {language === "en" ? "Dashboard" : "ড্যাশবোর্ড"}
+          </span>
         </div>
         <button
           onClick={() => { logout(); router.push("/"); }}
-          className="text-xs text-muted-foreground hover:text-foreground transition-colors px-2 py-1 rounded hover:bg-muted"
+          className="text-[10px] font-mono font-bold uppercase text-muted-foreground hover:text-foreground transition-colors px-2.5 py-1 rounded border border-border cursor-pointer bg-background"
         >
-          Logout
+          {language === "en" ? "Logout" : "লগআউট"}
         </button>
       </div>
 
@@ -127,87 +133,88 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
       {mobileMenuOpen && (
         <div
           onClick={() => setMobileMenuOpen(false)}
-          className="md:hidden fixed inset-0 bg-black/50 backdrop-blur-sm z-50 transition-opacity duration-300"
+          className="md:hidden fixed inset-0 bg-black/40 backdrop-blur-sm z-50 transition-opacity duration-300"
         />
       )}
 
       {/* Mobile Slide-Over Drawer */}
       <aside
         className={cn(
-          "md:hidden fixed inset-y-0 left-0 w-72 bg-background border-r border-border z-50 flex flex-col transition-transform duration-300 ease-in-out transform",
+          "md:hidden fixed inset-y-0 left-0 w-72 bg-card border-r border-border z-50 flex flex-col transition-transform duration-350 ease-out transform blueprint-corners",
           mobileMenuOpen ? "translate-x-0" : "-translate-x-full"
         )}
       >
+        <div className="blueprint-corners-inner" />
         {/* Drawer Header */}
-        <div className="h-16 flex items-center justify-between px-6 border-b border-border shrink-0">
+        <div className="h-16 flex items-center justify-between px-6 border-b border-border shrink-0 relative z-10">
           <Link href="/" className="flex items-center gap-2" onClick={() => setMobileMenuOpen(false)}>
-            <div className="w-8 h-8 rounded-lg bg-primary flex items-center justify-center">
+            <div className="w-8 h-8 rounded bg-primary flex items-center justify-center">
               <RiGraduationCapLine className="text-primary-foreground text-base" />
             </div>
-            <span className="font-bold text-sm tracking-tight">
-              Victory Design &<span className="text-primary"> Construction</span>
+            <span className="font-heading font-bold text-[10px] uppercase tracking-wider text-heading leading-tight">
+              {language === "en" ? "Victory Design & Construction" : "ভিক্টরি ডিজাইন অ্যান্ড কনস্ট্রাকশন"}
             </span>
           </Link>
           <button
             onClick={() => setMobileMenuOpen(false)}
-            className="p-1.5 rounded-lg border border-border text-muted-foreground hover:text-foreground hover:bg-muted"
+            className="p-1 rounded border border-border text-muted-foreground hover:text-foreground hover:bg-muted cursor-pointer"
           >
             <RiCloseLine className="text-lg" />
           </button>
         </div>
 
         {/* User Info Badge */}
-        <div className="px-6 py-4 border-b border-border bg-muted/20">
+        <div className="px-6 py-4 border-b border-border bg-muted/20 relative z-10">
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-full bg-primary/10 flex items-center justify-center text-primary font-bold text-sm shrink-0">
+            <div className="w-9 h-9 rounded-full bg-primary/10 flex items-center justify-center text-primary font-bold text-sm shrink-0 border border-primary/20">
               {user?.fullName?.charAt(0).toUpperCase()}
             </div>
             <div className="min-w-0">
-              <p className="text-sm font-semibold truncate">{user?.fullName}</p>
-              <p className="text-xs text-muted-foreground truncate">{user?.email}</p>
+              <p className="text-xs font-bold text-heading truncate">{user?.fullName}</p>
+              <p className="text-[10px] text-muted-foreground truncate font-mono">{user?.email}</p>
             </div>
           </div>
         </div>
 
         {/* Navigation */}
-        <nav className="flex-1 px-4 py-4 space-y-1 overflow-y-auto">
+        <nav className="flex-1 px-4 py-4 space-y-1 overflow-y-auto relative z-10">
           {navItems.map(({ label, href, icon: Icon }) => (
             <Link
               key={href}
               href={href}
               onClick={() => setMobileMenuOpen(false)}
               className={cn(
-                "flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all",
+                "flex items-center gap-3 px-3 py-2 rounded text-xs font-heading font-bold uppercase tracking-wider transition-all",
                 pathname === href
-                  ? "bg-primary/10 text-primary"
+                  ? "bg-primary/10 text-primary border-l-2 border-primary"
                   : "text-muted-foreground hover:text-foreground hover:bg-muted"
               )}
             >
-              <Icon className="text-lg shrink-0" />
+              <Icon className="text-base shrink-0" />
               {label}
             </Link>
           ))}
         </nav>
 
         {/* Footer actions */}
-        <div className="px-4 pb-6 space-y-1 border-t border-border pt-4">
+        <div className="px-4 pb-6 space-y-1 border-t border-border/60 pt-4 relative z-10">
           <Link
             href="/"
             onClick={() => setMobileMenuOpen(false)}
-            className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-muted-foreground hover:text-foreground hover:bg-muted transition-all"
+            className="flex items-center gap-3 px-3 py-2 rounded text-xs font-heading font-bold uppercase tracking-wider text-muted-foreground hover:text-foreground hover:bg-muted transition-all"
           >
-            <RiHomeLine className="text-lg" /> Back to Site
+            <RiHomeLine className="text-base" /> {language === "en" ? "Back to Site" : "মূল সাইটে যান"}
           </Link>
           <button
             onClick={() => {
               setMobileMenuOpen(false);
               logout();
               router.push("/");
-              toast.success("Logged out successfully.");
+              toast.success(language === "en" ? "Logged out successfully." : "সফলভাবে লগআউট করা হয়েছে।");
             }}
-            className="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-muted-foreground hover:text-destructive hover:bg-destructive/5 transition-all text-left"
+            className="w-full flex items-center gap-3 px-3 py-2 rounded text-xs font-heading font-bold uppercase tracking-wider text-muted-foreground hover:text-destructive hover:bg-destructive/5 transition-all text-left cursor-pointer"
           >
-            <RiLogoutBoxLine className="text-lg" /> Logout
+            <RiLogoutBoxLine className="text-base" /> {language === "en" ? "Logout" : "লগআউট"}
           </button>
         </div>
       </aside>

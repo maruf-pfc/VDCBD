@@ -1,44 +1,53 @@
+"use client";
+
 import Link from "next/link";
 import { RiGraduationCapLine, RiFacebookLine, RiInstagramLine, RiLinkedinLine, RiYoutubeLine } from "react-icons/ri";
-
-const footerLinks = {
-  Platform: [
-    { label: "Trainings", href: "/courses" },
-    { label: "Projects", href: "/projects" },
-    { label: "Interior", href: "/interior" },
-    { label: "About Us", href: "/about" },
-    { label: "Contact", href: "/contact" },
-    { label: "Career", href: "/career" },
-  ],
-  Account: [
-    { label: "Login", href: "/auth/login" },
-    { label: "Register", href: "/auth/register" },
-    { label: "Dashboard", href: "/dashboard" },
-  ],
-  Legal: [
-    { label: "Privacy Policy", href: "/privacy" },
-    { label: "Terms of Service", href: "/terms" },
-  ],
-};
+import { useTranslation } from "@/hooks/useTranslation";
 
 export function Footer() {
+  const { language } = useTranslation();
+
+  const getFooterLinks = () => ({
+    [language === "en" ? "Platform" : "প্ল্যাটফর্ম"]: [
+      { label: language === "en" ? "Trainings" : "প্রশিক্ষণ", href: "/courses" },
+      { label: language === "en" ? "Projects" : "প্রজেক্টসমূহ", href: "/projects" },
+      { label: language === "en" ? "Interior" : "ইন্টেরিয়র", href: "/interior" },
+      { label: language === "en" ? "About Us" : "আমাদের সম্পর্কে", href: "/about" },
+      { label: language === "en" ? "Contact" : "যোগাযোগ", href: "/contact" },
+      { label: language === "en" ? "Career" : "ক্যারিয়ার", href: "/career" },
+    ],
+    [language === "en" ? "Account" : "অ্যাকাউন্ট"]: [
+      { label: language === "en" ? "Login" : "লগইন", href: "/auth/login" },
+      { label: language === "en" ? "Register" : "নিবন্ধন", href: "/auth/register" },
+      { label: language === "en" ? "Dashboard" : "ড্যাশবোর্ড", href: "/dashboard" },
+    ],
+    [language === "en" ? "Legal" : "আইনি"]: [
+      { label: language === "en" ? "Privacy Policy" : "গোপনীয়তার নীতি", href: "/privacy" },
+      { label: language === "en" ? "Terms of Service" : "ব্যবহারের শর্তাবলী", href: "/terms" },
+    ],
+  });
+
+  const footerLinks = getFooterLinks();
+
   return (
-    <footer className="border-t border-border bg-muted/30 mt-20">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
+    <footer className="border-t border-border bg-card mt-20 relative blueprint-corners">
+      <div className="blueprint-corners-inner" />
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 relative z-10">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10">
           {/* Brand */}
           <div className="space-y-4">
-            <Link href="/" className="flex items-center gap-2">
-              <div className="w-9 h-9 rounded-lg bg-primary flex items-center justify-center">
-                <RiGraduationCapLine className="text-primary-foreground text-xl" />
+            <Link href="/" className="flex items-center gap-2 group">
+              <div className="w-8 h-8 rounded bg-primary flex items-center justify-center">
+                <RiGraduationCapLine className="text-primary-foreground text-lg" />
               </div>
-              <span className="font-bold text-lg tracking-tight">
+              <span className="font-heading font-bold text-sm tracking-tight text-heading uppercase">
                 VDC<span className="text-primary">BD</span>
               </span>
             </Link>
-            <p className="text-sm text-muted-foreground leading-relaxed">
-              Build Knowledge. Build Futures. Expert-led training in construction,
-              design, and engineering.
+            <p className="text-xs text-muted-foreground leading-relaxed font-sans font-medium">
+              {language === "en" 
+                ? "Build Knowledge. Build Futures. Expert-led training in construction, design, and engineering." 
+                : "জ্ঞান অর্জন করুন। ভবিষ্যৎ গড়ুন। কনস্ট্রাকশন, ডিজাইন এবং ইঞ্জিনিয়ারিংয়ে বিশেষজ্ঞ-পরিচালিত প্রশিক্ষণ।"}
             </p>
             <div className="flex items-center gap-3 pt-1">
               {[
@@ -50,9 +59,9 @@ export function Footer() {
                 <a
                   key={i}
                   href={href}
-                  className="w-9 h-9 rounded-lg border border-border flex items-center justify-center text-muted-foreground hover:text-foreground hover:border-primary/40 transition-all"
+                  className="w-8 h-8 rounded border border-border flex items-center justify-center text-muted-foreground hover:text-foreground hover:border-primary/45 transition-colors cursor-pointer bg-background"
                 >
-                  <Icon className="text-lg" />
+                  <Icon className="text-sm" />
                 </a>
               ))}
             </div>
@@ -61,13 +70,13 @@ export function Footer() {
           {/* Links */}
           {Object.entries(footerLinks).map(([category, links]) => (
             <div key={category} className="space-y-3">
-              <h4 className="font-semibold text-sm">{category}</h4>
+              <h4 className="font-heading font-bold text-xs uppercase tracking-wider text-heading">{category}</h4>
               <ul className="space-y-2">
                 {links.map((link) => (
                   <li key={link.href}>
                     <Link
                       href={link.href}
-                      className="text-sm text-muted-foreground hover:text-foreground transition-colors"
+                      className="text-xs text-muted-foreground hover:text-foreground transition-colors font-sans font-medium"
                     >
                       {link.label}
                     </Link>
@@ -78,9 +87,9 @@ export function Footer() {
           ))}
         </div>
 
-        <div className="mt-10 pt-6 border-t border-border flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-muted-foreground">
-          <span>© {new Date().getFullYear()} VDCBD. All rights reserved.</span>
-          <span>Dhaka, Bangladesh</span>
+        <div className="mt-10 pt-6 border-t border-border/60 flex flex-col sm:flex-row items-center justify-between gap-3 text-[10px] text-muted-foreground font-mono uppercase tracking-wider">
+          <span>© {new Date().getFullYear()} VDCBD. {language === "en" ? "All rights reserved." : "সর্বস্বত্ব সংরক্ষিত।"}</span>
+          <span>{language === "en" ? "Dhaka, Bangladesh" : "ঢাকা, বাংলাদেশ"}</span>
         </div>
       </div>
     </footer>

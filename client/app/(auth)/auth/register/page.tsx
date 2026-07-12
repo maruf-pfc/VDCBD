@@ -11,6 +11,7 @@ import { useState } from "react";
 import { RiMailLine, RiLockLine, RiUserLine, RiEyeLine, RiEyeOffLine, RiGraduationCapLine } from "react-icons/ri";
 import { authService } from "@/services/auth.service";
 import { useAuth } from "@/hooks/use-auth";
+import { useTranslation } from "@/hooks/useTranslation";
 
 const schema = z.object({
   fullName: z.string().min(2, "Full name must be at least 2 characters"),
@@ -33,6 +34,7 @@ export default function RegisterPage() {
   const router = useRouter();
   const { login } = useAuth();
   const [showPass, setShowPass] = useState(false);
+  const { language } = useTranslation();
 
   const {
     register,
@@ -46,116 +48,135 @@ export default function RegisterPage() {
     onSuccess: (res) => {
       if (!res.data) { toast.error(res.message); return; }
       login(res.data);
-      toast.success("Account created successfully! Welcome aboard 🎉");
+      toast.success(language === "en" ? "Account created successfully! Welcome aboard 🎉" : "অ্যাকাউন্ট সফলভাবে তৈরি হয়েছে! স্বাগতম 🎉");
       router.push("/dashboard");
     },
     onError: (err: Error) => toast.error(err.message),
   });
 
   return (
-    <div className="w-full max-w-md space-y-8">
-      {/* Logo (mobile only) */}
-      <div className="flex items-center gap-2 lg:hidden">
-        <div className="w-9 h-9 rounded-lg bg-primary flex items-center justify-center">
-          <RiGraduationCapLine className="text-primary-foreground text-xl" />
+    <div className="w-full max-w-sm bg-card border border-border p-8 rounded shadow-sm relative blueprint-corners">
+      <div className="blueprint-corners-inner" />
+      
+      <div className="space-y-6 relative z-10">
+        {/* Logo (mobile only) */}
+        <div className="flex items-center gap-2 lg:hidden border-b border-border/60 pb-4">
+          <div className="w-8 h-8 rounded bg-primary flex items-center justify-center">
+            <RiGraduationCapLine className="text-primary-foreground text-lg" />
+          </div>
+          <span className="font-heading font-bold text-sm text-heading">
+            {language === "en" ? "Victory Design & Construction" : "ভিক্টরি ডিজাইন অ্যান্ড কনস্ট্রাকশন"}
+          </span>
         </div>
-        <span className="font-bold text-lg">Victory<span className="text-primary">Technologies & Construction Ltd.</span></span>
-      </div>
 
-      <div>
-        <h1 className="text-3xl font-bold">Create your account</h1>
-        <p className="text-muted-foreground mt-1 text-sm">
-          Start your learning journey today — free to register
+        <div>
+          <h1 className="text-xl font-bold font-heading text-heading">
+            {language === "en" ? "Create Your Account" : "অ্যাকাউন্ট তৈরি করুন"}
+          </h1>
+          <p className="text-muted-foreground mt-1 text-xs font-sans">
+            {language === "en" ? "Start your learning journey today — free to register" : "আজই আপনার লার্নিং যাত্রা শুরু করুন — রেজিস্ট্রেশন সম্পূর্ণ বিনামূল্যে"}
+          </p>
+        </div>
+
+        <form onSubmit={handleSubmit((d) => mutation.mutate(d))} className="space-y-4">
+          {/* Full Name */}
+          <div className="space-y-1">
+            <label className="text-xs font-mono font-bold uppercase tracking-wider text-muted-foreground" htmlFor="fullName">
+              {language === "en" ? "Full Name" : "পূর্ণ নাম"}
+            </label>
+            <div className="relative">
+              <RiUserLine className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground text-sm" />
+              <input
+                id="fullName"
+                type="text"
+                placeholder="John Doe"
+                autoComplete="name"
+                {...register("fullName")}
+                className="w-full pl-9 pr-4 py-2 rounded border border-border bg-background text-xs focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all text-foreground"
+              />
+            </div>
+            {errors.fullName && <p className="text-[10px] text-destructive font-mono">{errors.fullName.message}</p>}
+          </div>
+
+          {/* Email */}
+          <div className="space-y-1">
+            <label className="text-xs font-mono font-bold uppercase tracking-wider text-muted-foreground" htmlFor="reg-email">
+              {language === "en" ? "Email Address" : "ইমেইল ঠিকানা"}
+            </label>
+            <div className="relative">
+              <RiMailLine className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground text-sm" />
+              <input
+                id="reg-email"
+                type="email"
+                placeholder="name@example.com"
+                autoComplete="email"
+                {...register("email")}
+                className="w-full pl-9 pr-4 py-2 rounded border border-border bg-background text-xs focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all text-foreground"
+              />
+            </div>
+            {errors.email && <p className="text-[10px] text-destructive font-mono">{errors.email.message}</p>}
+          </div>
+
+          {/* Password */}
+          <div className="space-y-1">
+            <label className="text-xs font-mono font-bold uppercase tracking-wider text-muted-foreground" htmlFor="reg-password">
+              {language === "en" ? "Password" : "পাসওয়ার্ড"}
+            </label>
+            <div className="relative">
+              <RiLockLine className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground text-sm" />
+              <input
+                id="reg-password"
+                type={showPass ? "text" : "password"}
+                placeholder="Min 8 chars, A-Z, 0-9, symbol"
+                autoComplete="new-password"
+                {...register("password")}
+                className="w-full pl-9 pr-9 py-2 rounded border border-border bg-background text-xs focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all text-foreground"
+              />
+              <button type="button" onClick={() => setShowPass(!showPass)} className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground cursor-pointer">
+                {showPass ? <RiEyeOffLine className="text-sm" /> : <RiEyeLine className="text-sm" />}
+              </button>
+            </div>
+            {errors.password && <p className="text-[10px] text-destructive font-mono">{errors.password.message}</p>}
+          </div>
+
+          {/* Confirm Password */}
+          <div className="space-y-1">
+            <label className="text-xs font-mono font-bold uppercase tracking-wider text-muted-foreground" htmlFor="confirmPassword">
+              {language === "en" ? "Confirm Password" : "পাসওয়ার্ড নিশ্চিত করুন"}
+            </label>
+            <div className="relative">
+              <RiLockLine className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground text-sm" />
+              <input
+                id="confirmPassword"
+                type={showPass ? "text" : "password"}
+                placeholder={language === "en" ? "Repeat password" : "পাসওয়ার্ড পুনরায় লিখুন"}
+                autoComplete="new-password"
+                {...register("confirmPassword")}
+                className="w-full pl-9 pr-4 py-2 rounded border border-border bg-background text-xs focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all text-foreground"
+              />
+            </div>
+            {errors.confirmPassword && <p className="text-[10px] text-destructive font-mono">{errors.confirmPassword.message}</p>}
+          </div>
+
+          {/* Submit */}
+          <button
+            type="submit"
+            disabled={mutation.isPending}
+            className="w-full py-2.5 rounded bg-primary text-primary-foreground font-heading font-bold text-xs uppercase tracking-wider hover:opacity-90 disabled:opacity-60 transition-opacity shadow-sm cursor-pointer"
+          >
+            {mutation.isPending 
+              ? (language === "en" ? "Creating account..." : "তৈরি হচ্ছে...") 
+              : (language === "en" ? "Create Account" : "অ্যাকাউন্ট তৈরি করুন")}
+          </button>
+        </form>
+
+        <p className="text-xs text-center text-muted-foreground border-t border-border/60 pt-4 font-sans">
+          {language === "en" ? "Already have an account?" : "ইতিমধ্যে অ্যাকাউন্ট আছে?"}{" "}
+          <Link href="/auth/login" className="text-primary font-bold hover:underline">
+            {language === "en" ? "Sign in instead" : "লগইন করুন"}
+          </Link>
         </p>
       </div>
-
-      <form onSubmit={handleSubmit((d) => mutation.mutate(d))} className="space-y-4">
-        {/* Full Name */}
-        <div className="space-y-1.5">
-          <label className="text-sm font-medium" htmlFor="fullName">Full Name</label>
-          <div className="relative">
-            <RiUserLine className="absolute left-3.5 top-1/2 -translate-y-1/2 text-muted-foreground" />
-            <input
-              id="fullName"
-              type="text"
-              placeholder="John Doe"
-              autoComplete="name"
-              {...register("fullName")}
-              className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-border bg-background text-sm focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary transition-all"
-            />
-          </div>
-          {errors.fullName && <p className="text-xs text-destructive">{errors.fullName.message}</p>}
-        </div>
-
-        {/* Email */}
-        <div className="space-y-1.5">
-          <label className="text-sm font-medium" htmlFor="reg-email">Email address</label>
-          <div className="relative">
-            <RiMailLine className="absolute left-3.5 top-1/2 -translate-y-1/2 text-muted-foreground" />
-            <input
-              id="reg-email"
-              type="email"
-              placeholder="you@example.com"
-              autoComplete="email"
-              {...register("email")}
-              className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-border bg-background text-sm focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary transition-all"
-            />
-          </div>
-          {errors.email && <p className="text-xs text-destructive">{errors.email.message}</p>}
-        </div>
-
-        {/* Password */}
-        <div className="space-y-1.5">
-          <label className="text-sm font-medium" htmlFor="reg-password">Password</label>
-          <div className="relative">
-            <RiLockLine className="absolute left-3.5 top-1/2 -translate-y-1/2 text-muted-foreground" />
-            <input
-              id="reg-password"
-              type={showPass ? "text" : "password"}
-              placeholder="Min 8 chars, uppercase, number, symbol"
-              autoComplete="new-password"
-              {...register("password")}
-              className="w-full pl-10 pr-10 py-2.5 rounded-xl border border-border bg-background text-sm focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary transition-all"
-            />
-            <button type="button" onClick={() => setShowPass(!showPass)} className="absolute right-3.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors">
-              {showPass ? <RiEyeOffLine /> : <RiEyeLine />}
-            </button>
-          </div>
-          {errors.password && <p className="text-xs text-destructive">{errors.password.message}</p>}
-        </div>
-
-        {/* Confirm Password */}
-        <div className="space-y-1.5">
-          <label className="text-sm font-medium" htmlFor="confirmPassword">Confirm Password</label>
-          <div className="relative">
-            <RiLockLine className="absolute left-3.5 top-1/2 -translate-y-1/2 text-muted-foreground" />
-            <input
-              id="confirmPassword"
-              type={showPass ? "text" : "password"}
-              placeholder="Repeat your password"
-              autoComplete="new-password"
-              {...register("confirmPassword")}
-              className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-border bg-background text-sm focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary transition-all"
-            />
-          </div>
-          {errors.confirmPassword && <p className="text-xs text-destructive">{errors.confirmPassword.message}</p>}
-        </div>
-
-        <button
-          type="submit"
-          disabled={mutation.isPending}
-          className="w-full py-3 rounded-xl bg-primary text-primary-foreground font-semibold text-sm hover:bg-primary/90 disabled:opacity-60 transition-all shadow-lg shadow-primary/20"
-        >
-          {mutation.isPending ? "Creating account..." : "Create Account"}
-        </button>
-      </form>
-
-      <p className="text-sm text-center text-muted-foreground">
-        Already have an account?{" "}
-        <Link href="/auth/login" className="text-primary font-medium hover:underline underline-offset-4">
-          Sign in instead
-        </Link>
-      </p>
     </div>
   );
 }

@@ -7,20 +7,20 @@ import { cmsService } from "@/services/cms.service";
 import { jobService } from "@/services/job.service";
 import { userService } from "@/services/user.service";
 import { paymentService } from "@/services/progress.service";
+import { useTranslation } from "@/hooks/useTranslation";
 import {
   RiBookOpenLine,
   RiBuildingLine,
-  RiSettings4Line,
   RiTeamLine,
   RiShieldCheckLine,
-  RiBriefcaseLine,
   RiCoinsLine,
   RiCheckboxCircleLine,
   RiTimeLine,
-  RiErrorWarningLine,
 } from "react-icons/ri";
 
 export default function AdminDashboardPage() {
+  const { language } = useTranslation();
+
   // Fetch telemetry datasets
   const { data: coursesRes, isLoading: coursesLoading } = useQuery({
     queryKey: ["admin-courses"],
@@ -54,7 +54,9 @@ export default function AdminDashboardPage() {
 
   const courses = coursesRes?.data || [];
   const projects = projectsRes?.data || [];
-  const chatbotActive = chatbotRes?.data?.isActive ? "Active" : "Inactive";
+  const chatbotActive = chatbotRes?.data?.isActive 
+    ? (language === "en" ? "Active" : "সক্রিয়") 
+    : (language === "en" ? "Inactive" : "নিষ্ক্রিয়");
   const jobs = jobsRes?.data || [];
   const users = usersRes?.data || [];
   const payments = paymentsRes?.data || [];
@@ -75,42 +77,50 @@ export default function AdminDashboardPage() {
 
   const stats = [
     {
-      label: "Total Revenue",
-      value: `${totalRevenue.toLocaleString()} TK`,
+      label: language === "en" ? "Total Revenue" : "মোট অর্জিত রাজস্ব",
+      value: `${totalRevenue.toLocaleString()} ৳`,
       loading: paymentsLoading,
       icon: RiCoinsLine,
-      color: "text-green-500 bg-green-500/10 border-green-500/20",
+      color: "text-green-500 bg-green-500/10 border-green-500/25",
     },
     {
-      label: "Showcase Projects",
-      value: `${completedProjects} Done / ${runningProjects} Running`,
+      label: language === "en" ? "Showcase Projects" : "শোকেস প্রজেক্ট",
+      value: language === "en" 
+        ? `${completedProjects} Done / ${runningProjects} Running`
+        : `${completedProjects} সম্পন্ন / ${runningProjects} চলমান`,
       loading: projectsLoading,
       icon: RiBuildingLine,
-      color: "text-cyan-500 bg-cyan-500/10 border-cyan-500/20",
+      color: "text-cyan-500 bg-cyan-500/10 border-cyan-500/25",
     },
     {
-      label: "Active Enrolled Students",
-      value: studentUsers,
+      label: language === "en" ? "Active Enrolled Students" : "এনরোলকৃত সক্রিয় শিক্ষার্থী",
+      value: `${studentUsers}`,
       loading: usersLoading,
       icon: RiTeamLine,
-      color: "text-primary bg-primary/10 border-primary/20",
+      color: "text-primary bg-primary/10 border-primary/25",
     },
     {
-      label: "Pending Payments",
-      value: pendingPayments,
+      label: language === "en" ? "Pending Payments" : "যাচাইাধীন পেমেন্ট",
+      value: `${pendingPayments}`,
       loading: paymentsLoading,
       icon: RiTimeLine,
-      color: "text-amber-500 bg-amber-500/10 border-amber-500/20",
+      color: "text-amber-500 bg-amber-500/10 border-amber-500/25",
     },
   ];
 
   return (
-    <div className="p-6 lg:p-8 space-y-8">
+    <div className="p-6 lg:p-8 space-y-8 bg-[#FAFAFA] min-h-screen">
+      <title>{language === "en" ? "Dashboard Overview | VDCBD Admin" : "ড্যাশবোর্ড ওভারভিউ | অ্যাডমিন প্যানেল"}</title>
+
       {/* Header */}
       <div>
-        <h1 className="text-2xl font-bold text-heading">Admin Analytics & System Overview</h1>
-        <p className="text-muted-foreground text-sm mt-1">
-          Detailed metrics, financial reconciliations, career openings telemetry, and project completions status.
+        <h1 className="font-heading text-lg sm:text-xl font-bold text-heading">
+          {language === "en" ? "Admin Analytics & System Overview" : "অ্যাডমিন অ্যানালিটিক্স ও সিস্টেম ওভারভিউ"}
+        </h1>
+        <p className="text-muted-foreground text-xs mt-1 font-sans">
+          {language === "en" 
+            ? "Detailed metrics, financial reconciliations, career openings telemetry, and project completions status."
+            : "বিস্তারিত পরিসংখ্যান, পেমেন্ট ট্র্যাকিং, নিয়োগ বিজ্ঞপ্তি এবং প্রজেক্টের সামগ্রিক অবস্থা।"}
         </p>
       </div>
 
@@ -119,19 +129,20 @@ export default function AdminDashboardPage() {
         {stats.map(({ label, value, loading, icon: Icon, color }) => (
           <div
             key={label}
-            className="rounded-2xl border border-border bg-card p-6 space-y-4 hover:border-primary/30 transition-all hover:shadow-md duration-300"
+            className="rounded border border-border bg-card p-6 space-y-4 hover:border-primary/30 transition-all duration-300 relative blueprint-corners"
           >
-            <div className="flex items-center justify-between">
-              <span className="text-sm font-semibold text-muted-foreground">{label}</span>
-              <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 border ${color}`}>
-                <Icon className="text-xl" />
+            <div className="blueprint-corners-inner" />
+            <div className="flex items-center justify-between relative z-10">
+              <span className="text-[10px] font-heading font-bold uppercase tracking-wider text-muted-foreground">{label}</span>
+              <div className={`w-8 h-8 rounded flex items-center justify-center shrink-0 border ${color}`}>
+                <Icon className="text-base" />
               </div>
             </div>
-            <div>
+            <div className="relative z-10">
               {loading ? (
-                <div className="h-8 w-16 bg-muted rounded animate-pulse" />
+                <div className="h-6 w-16 bg-muted rounded animate-pulse" />
               ) : (
-                <span className="text-2xl font-extrabold tracking-tight text-heading">{value}</span>
+                <span className="text-lg font-mono font-bold tracking-tight text-heading">{value}</span>
               )}
             </div>
           </div>
@@ -142,36 +153,38 @@ export default function AdminDashboardPage() {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
         
         {/* Course Popularity & Registry Metrics */}
-        <div className="rounded-2xl border border-border bg-card p-6 space-y-6">
-          <h3 className="font-bold text-base text-heading border-b border-border pb-3 flex items-center gap-2">
-            <RiBookOpenLine className="text-primary text-lg" />
-            <span>Course Enrollments & Inventory</span>
+        <div className="rounded border border-border bg-card p-6 space-y-6 relative blueprint-corners">
+          <div className="blueprint-corners-inner" />
+          <h3 className="font-heading font-bold text-xs text-heading border-b border-border/60 pb-3 flex items-center gap-2 relative z-10 uppercase tracking-wider">
+            <RiBookOpenLine className="text-primary text-base" />
+            <span>{language === "en" ? "Course Enrollments & Inventory" : "কোর্স এনরোলমেন্ট ও তালিকা"}</span>
           </h3>
 
           {coursesLoading ? (
-            <div className="space-y-3">
+            <div className="space-y-3 relative z-10">
               <div className="h-4 bg-muted rounded w-3/4 animate-pulse" />
               <div className="h-4 bg-muted rounded w-1/2 animate-pulse" />
             </div>
           ) : courses.length === 0 ? (
-            <p className="text-xs text-muted-foreground">No courses registered in catalog.</p>
+            <p className="text-xs text-muted-foreground font-mono relative z-10">
+              {language === "en" ? "No courses registered in catalog." : "ক্যাটালগে কোনো কোর্স পাওয়া যায়নি।"}
+            </p>
           ) : (
-            <div className="space-y-4">
+            <div className="space-y-4 relative z-10">
               {courses.map((course) => {
-                // Count students enrolled in this course
                 const count = users.filter((u) =>
                   u.enrolledCourses?.some((ec) => ec.courseId === course.id)
                 ).length;
 
                 return (
-                  <div key={course.id} className="space-y-2">
+                  <div key={course.id} className="space-y-1">
                     <div className="flex justify-between text-xs font-semibold">
-                      <span className="text-heading truncate max-w-[70%]">{course.title}</span>
-                      <span className="text-muted-foreground">{count} Enrolled</span>
+                      <span className="text-heading truncate max-w-[70%] font-heading font-bold text-[11px] uppercase tracking-wide">{course.title}</span>
+                      <span className="text-muted-foreground font-mono text-[10px]">{count} {language === "en" ? "Enrolled" : "এনরোলকৃত"}</span>
                     </div>
-                    <div className="w-full bg-muted h-2.5 rounded-full overflow-hidden">
+                    <div className="w-full bg-muted h-1.5 rounded overflow-hidden">
                       <div
-                        className="bg-primary h-full rounded-full transition-all duration-500"
+                        className="bg-primary h-full rounded transition-all duration-500"
                         style={{
                           width: `${Math.min(100, (count / Math.max(1, studentUsers)) * 100)}%`,
                         }}
@@ -184,45 +197,48 @@ export default function AdminDashboardPage() {
           )}
         </div>
 
-        {/* Financial Ratios & Registry Counts */}
-        <div className="rounded-2xl border border-border bg-card p-6 space-y-6">
-          <h3 className="font-bold text-base text-heading border-b border-border pb-3 flex items-center gap-2">
-            <RiShieldCheckLine className="text-secondary text-lg" />
-            <span>Operational Assets Summary</span>
+        {/* Operational Assets Summary */}
+        <div className="rounded border border-border bg-card p-6 space-y-6 relative blueprint-corners">
+          <div className="blueprint-corners-inner" />
+          <h3 className="font-heading font-bold text-xs text-heading border-b border-border/60 pb-3 flex items-center gap-2 relative z-10 uppercase tracking-wider">
+            <RiShieldCheckLine className="text-primary text-base" />
+            <span>{language === "en" ? "Operational Assets Summary" : "অপারেশনাল অ্যাসেট সামারি"}</span>
           </h3>
 
-          <div className="grid grid-cols-2 gap-4">
-            {/* Courses / Projects count */}
-            <div className="rounded-xl border border-border bg-muted/20 p-4 space-y-1">
-              <span className="text-xs text-muted-foreground font-semibold">Total Courses</span>
-              <p className="text-xl font-bold text-heading">{courses.length}</p>
+          <div className="grid grid-cols-2 gap-4 relative z-10">
+            <div className="rounded border border-border bg-muted/20 p-4 space-y-0.5">
+              <span className="text-[10px] font-heading font-bold text-muted-foreground uppercase tracking-wider">{language === "en" ? "Total Courses" : "মোট কোর্স"}</span>
+              <p className="text-base font-mono font-bold text-heading">{courses.length}</p>
             </div>
 
-            <div className="rounded-xl border border-border bg-muted/20 p-4 space-y-1">
-              <span className="text-xs text-muted-foreground font-semibold">Careers Postings</span>
-              <p className="text-xl font-bold text-heading">{jobs.length}</p>
+            <div className="rounded border border-border bg-muted/20 p-4 space-y-0.5">
+              <span className="text-[10px] font-heading font-bold text-muted-foreground uppercase tracking-wider">{language === "en" ? "Careers Postings" : "নিয়োগ বিজ্ঞপ্তি"}</span>
+              <p className="text-base font-mono font-bold text-heading">{jobs.length}</p>
             </div>
 
-            {/* Chatbot Context Status */}
-            <div className="rounded-xl border border-border bg-muted/20 p-4 space-y-1">
-              <span className="text-xs text-muted-foreground font-semibold">Chatbot Context</span>
-              <p className="text-xl font-bold text-heading">{chatbotLoading ? "..." : chatbotActive}</p>
+            <div className="rounded border border-border bg-muted/20 p-4 space-y-0.5">
+              <span className="text-[10px] font-heading font-bold text-muted-foreground uppercase tracking-wider">{language === "en" ? "Chatbot Context" : "চ্যাটবট কনটেক্সট"}</span>
+              <p className="text-base font-heading font-bold text-heading">{chatbotLoading ? "..." : chatbotActive}</p>
             </div>
 
-            <div className="rounded-xl border border-border bg-muted/20 p-4 space-y-1">
-              <span className="text-xs text-muted-foreground font-semibold">Admin Staff</span>
-              <p className="text-xl font-bold text-heading">{adminUsers} Account{adminUsers !== 1 ? "s" : ""}</p>
+            <div className="rounded border border-border bg-muted/20 p-4 space-y-0.5">
+              <span className="text-[10px] font-heading font-bold text-muted-foreground uppercase tracking-wider">{language === "en" ? "Admin Staff" : "অ্যাডমিন স্টাফ"}</span>
+              <p className="text-base font-heading font-bold text-heading">
+                {adminUsers} {language === "en" ? (adminUsers !== 1 ? "Accounts" : "Account") : "টি অ্যাকাউন্ট"}
+              </p>
             </div>
           </div>
 
-          <div className="border-t border-border pt-4">
-            <h4 className="text-xs font-bold text-heading uppercase tracking-wider mb-2">Payment Verification Pipeline</h4>
+          <div className="border-t border-border/60 pt-4 relative z-10">
+            <h4 className="text-[10px] font-mono font-bold text-heading uppercase tracking-wider mb-2">
+              {language === "en" ? "Payment Verification Pipeline" : "পেমেন্ট ভেরিফিকেশন পাইপলাইন"}
+            </h4>
             <div className="flex gap-4">
-              <span className="px-3 py-1 rounded bg-green-500/10 border border-green-500/25 text-green-500 text-xs font-bold flex items-center gap-1">
-                <RiCheckboxCircleLine /> Approved: {approvedPayments}
+              <span className="px-3 py-1 rounded bg-green-500/10 border border-green-500/25 text-green-500 text-[10px] font-mono font-bold flex items-center gap-1">
+                <RiCheckboxCircleLine /> {language === "en" ? "Approved: " : "অনুমোদিত: "} {approvedPayments}
               </span>
-              <span className="px-3 py-1 rounded bg-amber-500/10 border border-amber-500/25 text-amber-500 text-xs font-bold flex items-center gap-1">
-                <RiTimeLine /> Pending: {pendingPayments}
+              <span className="px-3 py-1 rounded bg-amber-500/10 border border-amber-500/25 text-amber-500 text-[10px] font-mono font-bold flex items-center gap-1">
+                <RiTimeLine /> {language === "en" ? "Pending: " : "যাচাইাধীন: "} {pendingPayments}
               </span>
             </div>
           </div>
@@ -231,22 +247,25 @@ export default function AdminDashboardPage() {
       </div>
 
       {/* System Status section */}
-      <div className="rounded-2xl border border-border bg-card p-6">
-        <h2 className="text-lg font-bold text-heading mb-4">System Status & Environment</h2>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 divide-y md:divide-y-0 md:divide-x divide-border">
+      <div className="rounded border border-border bg-card p-6 relative blueprint-corners">
+        <div className="blueprint-corners-inner" />
+        <h2 className="font-heading font-bold text-xs uppercase tracking-wider text-heading mb-4 relative z-10">
+          {language === "en" ? "System Status & Environment" : "সিস্টেম স্ট্যাটাস ও পরিবেশ"}
+        </h2>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 divide-y md:divide-y-0 md:divide-x divide-border/60 relative z-10">
           <div className="space-y-1">
-            <span className="text-xs text-muted-foreground font-semibold uppercase tracking-wider">Gateway Base URL</span>
-            <p className="text-sm font-mono text-primary font-medium truncate">http://localhost:5237/api</p>
+            <span className="text-[9px] font-mono font-bold text-muted-foreground uppercase tracking-wider">{language === "en" ? "Gateway Base URL" : "গেটওয়ে বেস URL"}</span>
+            <p className="text-xs font-mono text-primary font-medium truncate">http://localhost:5237/api</p>
           </div>
           <div className="space-y-1 md:pl-6 pt-4 md:pt-0">
-            <span className="text-xs text-muted-foreground font-semibold uppercase tracking-wider">Storage Engine</span>
-            <p className="text-sm text-heading font-medium">PostgreSQL (NeonDB)</p>
+            <span className="text-[9px] font-mono font-bold text-muted-foreground uppercase tracking-wider">{language === "en" ? "Storage Engine" : "স্টোরেজ ইঞ্জিন"}</span>
+            <p className="text-xs font-heading font-bold text-heading">PostgreSQL (NeonDB)</p>
           </div>
           <div className="space-y-1 md:pl-6 pt-4 md:pt-0">
-            <span className="text-xs text-muted-foreground font-semibold uppercase tracking-wider">Seeded Database</span>
-            <p className="text-sm text-green-500 font-bold flex items-center gap-1.5">
-              <span className="w-2.5 h-2.5 rounded-full bg-green-500 animate-ping" />
-              ONLINE & ACTIVE
+            <span className="text-[9px] font-mono font-bold text-muted-foreground uppercase tracking-wider">{language === "en" ? "Seeded Database" : "সীডেড ডাটাবেস"}</span>
+            <p className="text-xs text-green-600 font-bold flex items-center gap-1.5 uppercase font-heading">
+              <span className="w-1.5 h-1.5 rounded-full bg-green-500 animate-ping" />
+              {language === "en" ? "ONLINE & ACTIVE" : "অনলাইন ও সক্রিয়"}
             </p>
           </div>
         </div>
