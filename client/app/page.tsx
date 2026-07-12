@@ -860,32 +860,41 @@ export default function HomePage() {
 
         {/* ── Call to Action Section ─────────────────────────────────────────── */}
         <section className="py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div
-            className="relative rounded-lg overflow-hidden border border-primary/25 bg-card/65 p-8 sm:p-16 text-center blueprint-corners engineering-dots"
-          >
+          <div className="relative rounded-2xl overflow-hidden bg-heading text-white p-8 sm:p-12 md:p-16 border border-white/10 shadow-xl blueprint-corners engineering-dots">
             <div className="blueprint-corners-inner" />
-            <div className="relative z-10 max-w-xl mx-auto space-y-6">
-              <h2 className="text-3xl sm:text-4xl font-heading font-bold text-heading">
-                {language === "en" ? "Start Your Next Design or Course With Confidence" : "পূর্ণ আত্মবিশ্বাসের সাথে আপনার পরবর্তী ডিজাইন বা কোর্স শুরু করুন"}
+            
+            <div className="absolute top-0 inset-x-0 h-[1px] bg-gradient-to-r from-transparent via-primary/30 to-transparent" />
+            
+            <div className="relative z-10 max-w-3xl mx-auto text-center space-y-6">
+              <span className="inline-flex px-3 py-1 rounded bg-primary/10 border border-primary/20 text-primary text-[10px] font-mono font-bold uppercase tracking-wider">
+                {language === "en" ? "Consultation & Action" : "পরামর্শ ও বাস্তবায়ন"}
+              </span>
+              
+              <h2 className="text-2xl sm:text-3.5xl font-heading font-extrabold tracking-tight text-white leading-tight">
+                {language === "en" ? "Start Your Next Project with Confidence" : "পূর্ণ আত্মবিশ্বাসের সাথে আপনার পরবর্তী প্রজেক্ট শুরু করুন"}
               </h2>
-              <p className="text-muted-foreground text-sm sm:text-base leading-relaxed font-sans">
-                {language === "en" 
-                  ? "Victory Design & Construction (VDCBD) is committed to delivering state-of-the-art engineering plans, structural validations, and professional career courses."
-                  : "ভিক্টরি ডিজাইন অ্যান্ড কনস্ট্রাকশন (ভিডিসিবিডি) আধুনিক ইঞ্জিনিয়ারিং প্ল্যান, স্ট্রাকচারাল ভ্যালিডেশন এবং পেশাদার ক্যারিয়ার কোর্স প্রদানে প্রতিশ্রুতিবদ্ধ।"}
+              
+              <p className="text-xs sm:text-sm text-white/70 leading-relaxed font-sans max-w-2xl mx-auto">
+                {language === "en"
+                  ? "We are committed to delivering innovative design solutions, quality construction, and reliable engineering consultancy tailored to your needs."
+                  : "আমরা আপনার প্রয়োজন অনুযায়ী উদ্ভাবনী ডিজাইন সলিউশন, মানসম্মত নির্মাণ এবং নির্ভরযোগ্য ইঞ্জিনিয়ারিং পরামর্শ প্রদানে প্রতিশ্রুতিবদ্ধ।"}
               </p>
+              
               <div className="flex flex-wrap justify-center gap-4 pt-2">
-                <Link
-                  href="/auth/register"
-                  className="inline-flex items-center gap-2 px-6 py-3 rounded bg-primary text-primary-foreground font-heading font-bold text-xs hover:opacity-90 transition-opacity"
+                <a
+                  href="tel:+8801779481486"
+                  className="inline-flex items-center gap-2 px-6 py-3 rounded-lg bg-primary text-primary-foreground font-heading font-bold text-xs uppercase tracking-wider hover:bg-primary/90 transition-all shadow-md shadow-primary/20 cursor-pointer"
                 >
-                  {language === "en" ? "Join Academy Now" : "একাডেমিতে যোগ দিন"} <RiArrowRightLine />
-                </Link>
-                <Link
-                  href="/contact"
-                  className="inline-flex items-center gap-2 px-6 py-3 rounded border border-border bg-card text-foreground font-heading font-bold text-xs hover:bg-muted transition-colors"
+                  {language === "en" ? "Call Our Engineers Now" : "আমাদের ইঞ্জিনিয়ারদের কল করুন"}
+                </a>
+                <a
+                  href="https://calendly.com/mmsmaruf-official/new-meeting"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 px-6 py-3 rounded-lg border border-white/20 bg-white/5 backdrop-blur-md text-white font-heading font-bold text-xs uppercase tracking-wider hover:bg-white/10 hover:border-white/30 transition-all cursor-pointer"
                 >
-                  {language === "en" ? "Contact Main Branch" : "হেড অফিসে যোগাযোগ করুন"}
-                </Link>
+                  {language === "en" ? "Schedule a Meeting" : "মিটিং সিডিউল করুন"}
+                </a>
               </div>
             </div>
           </div>

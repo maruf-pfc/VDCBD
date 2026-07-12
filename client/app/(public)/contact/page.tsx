@@ -356,19 +356,30 @@ export default function ContactPage() {
 
       {/* ── CTA Banner ────────────────────────────────────────────────────── */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="rounded-3xl bg-gradient-to-r from-primary to-secondary p-8 sm:p-12 text-white text-center relative overflow-hidden shadow-2xl blueprint-corners engineering-dots">
+        <div className="relative rounded-2xl overflow-hidden bg-heading text-white p-8 sm:p-12 md:p-16 border border-white/10 shadow-xl blueprint-corners engineering-dots">
           <div className="blueprint-corners-inner" />
-          <div className="relative z-10 max-w-2xl mx-auto space-y-6">
-            <h2 className="text-3xl sm:text-4xl font-extrabold">{language === "en" ? "Start Your Next Project with Confidence" : "পূর্ণ আত্মবিশ্বাসের সাথে আপনার পরবর্তী প্রজেক্ট শুরু করুন"}</h2>
-            <p className="text-sm sm:text-base text-white/80 leading-relaxed">
+          
+          <div className="absolute top-0 inset-x-0 h-[1px] bg-gradient-to-r from-transparent via-primary/30 to-transparent" />
+          
+          <div className="relative z-10 max-w-3xl mx-auto text-center space-y-6">
+            <span className="inline-flex px-3 py-1 rounded bg-primary/10 border border-primary/20 text-primary text-[10px] font-mono font-bold uppercase tracking-wider">
+              {language === "en" ? "Consultation & Action" : "পরামর্শ ও বাস্তবায়ন"}
+            </span>
+            
+            <h2 className="text-2xl sm:text-3.5xl font-heading font-extrabold tracking-tight text-white leading-tight">
+              {language === "en" ? "Start Your Next Project with Confidence" : "পূর্ণ আত্মবিশ্বাসের সাথে আপনার পরবর্তী প্রজেক্ট শুরু করুন"}
+            </h2>
+            
+            <p className="text-xs sm:text-sm text-white/70 leading-relaxed font-sans max-w-2xl mx-auto">
               {language === "en"
                 ? "We are committed to delivering innovative design solutions, quality construction, and reliable engineering consultancy tailored to your needs."
-                : "আমরা আপনার প্রয়োজন অনুযায়ী মডার্ন ডিজাইন সলিউশন, মানসম্মত কনস্ট্রাকশন এবং নির্ভরযোগ্য ইঞ্জিনিয়ারিং কনসালটেন্সি প্রদানে প্রতিশ্রুতিবদ্ধ।"}
+                : "আমরা আপনার প্রয়োজন অনুযায়ী উদ্ভাবনী ডিজাইন সলিউশন, মানসম্মত নির্মাণ এবং নির্ভরযোগ্য ইঞ্জিনিয়ারিং পরামর্শ প্রদানে প্রতিশ্রুতিবদ্ধ।"}
             </p>
-            <div className="flex flex-wrap justify-center gap-4">
+            
+            <div className="flex flex-wrap justify-center gap-4 pt-2">
               <a
                 href="tel:+8801779481486"
-                className="inline-flex px-8 py-3.5 rounded-xl bg-white text-primary font-bold text-sm hover:shadow-lg hover:scale-105 transition-all duration-200"
+                className="inline-flex items-center gap-2 px-6 py-3 rounded-lg bg-primary text-primary-foreground font-heading font-bold text-xs uppercase tracking-wider hover:bg-primary/90 transition-all shadow-md shadow-primary/20 cursor-pointer"
               >
                 {language === "en" ? "Call Our Engineers Now" : "আমাদের ইঞ্জিনিয়ারদের কল করুন"}
               </a>
@@ -376,7 +387,7 @@ export default function ContactPage() {
                 href="https://calendly.com/mmsmaruf-official/new-meeting"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex px-8 py-3.5 rounded-xl border border-white/20 bg-white/10 backdrop-blur-md text-white font-bold text-sm hover:bg-white/20 hover:scale-105 transition-all duration-200"
+                className="inline-flex items-center gap-2 px-6 py-3 rounded-lg border border-white/20 bg-white/5 backdrop-blur-md text-white font-heading font-bold text-xs uppercase tracking-wider hover:bg-white/10 hover:border-white/30 transition-all cursor-pointer"
               >
                 {language === "en" ? "Schedule a Meeting" : "মিটিং সিডিউল করুন"}
               </a>
