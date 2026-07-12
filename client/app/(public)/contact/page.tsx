@@ -12,6 +12,7 @@ import {
   RiSendPlaneFill,
   RiCheckDoubleLine,
   RiBuildingLine,
+  RiCalendarEventLine,
 } from "react-icons/ri";
 import dynamic from "next/dynamic";
 import { useTranslation } from "@/hooks/useTranslation";
@@ -219,6 +220,30 @@ export default function ContactPage() {
                 </div>
               </div>
 
+              {/* Book Consultation */}
+              <div className="flex gap-4 items-start rounded-2xl border border-primary/20 bg-primary/5 p-5 shadow-sm hover:border-primary/40 transition-all duration-300 blueprint-corners">
+                <div className="blueprint-corners-inner" />
+                <div className="w-10 h-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center shrink-0 relative z-10">
+                  <RiCalendarEventLine className="text-xl" />
+                </div>
+                <div className="relative z-10">
+                  <h4 className="font-bold text-sm text-heading">{language === "en" ? "Schedule a Meeting" : "মিটিং বুক করুন"}</h4>
+                  <p className="text-xs text-muted-foreground mt-1 mb-3">
+                    {language === "en"
+                      ? "Book a 15-minute consultation call with our team directly via Calendly."
+                      : "আমাদের টিমের সাথে সরাসরি ক্যালেন্ডলি এর মাধ্যমে ১৫ মিনিটের একটি মিটিং বুক করুন।"}
+                  </p>
+                  <a
+                    href="https://calendly.com/mmsmaruf-official/new-meeting"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex px-4 py-2 rounded-lg bg-primary text-primary-foreground font-bold text-xs hover:opacity-90 transition-all shadow-sm"
+                  >
+                    {language === "en" ? "Book Appointment" : "অ্যাপয়েন্টমেন্ট বুক করুন"}
+                  </a>
+                </div>
+              </div>
+
             </div>
           </div>
 
@@ -340,12 +365,20 @@ export default function ContactPage() {
                 ? "We are committed to delivering innovative design solutions, quality construction, and reliable engineering consultancy tailored to your needs."
                 : "আমরা আপনার প্রয়োজন অনুযায়ী মডার্ন ডিজাইন সলিউশন, মানসম্মত কনস্ট্রাকশন এবং নির্ভরযোগ্য ইঞ্জিনিয়ারিং কনসালটেন্সি প্রদানে প্রতিশ্রুতিবদ্ধ।"}
             </p>
-            <div>
+            <div className="flex flex-wrap justify-center gap-4">
               <a
                 href="tel:+8801779481486"
                 className="inline-flex px-8 py-3.5 rounded-xl bg-white text-primary font-bold text-sm hover:shadow-lg hover:scale-105 transition-all duration-200"
               >
                 {language === "en" ? "Call Our Engineers Now" : "আমাদের ইঞ্জিনিয়ারদের কল করুন"}
+              </a>
+              <a
+                href="https://calendly.com/mmsmaruf-official/new-meeting"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex px-8 py-3.5 rounded-xl border border-white/20 bg-white/10 backdrop-blur-md text-white font-bold text-sm hover:bg-white/20 hover:scale-105 transition-all duration-200"
+              >
+                {language === "en" ? "Schedule a Meeting" : "মিটিং সিডিউল করুন"}
               </a>
             </div>
           </div>
