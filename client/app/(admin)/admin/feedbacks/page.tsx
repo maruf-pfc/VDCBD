@@ -131,7 +131,43 @@ export default function AdminFeedbacksPage() {
             <p className="text-xs">Student course reviews will appear here once submitted.</p>
           </div>
         ) : (
-          <div className="overflow-x-auto">
+          <>
+          {/* Mobile card view */}
+          <div className="md:hidden divide-y divide-border/60">
+            {feedbacks.map((f) => (
+              <div key={f.id} className="p-4 space-y-2">
+                <div className="flex items-start justify-between gap-2">
+                  <div>
+                    <p className="font-bold text-sm text-heading">{f.userFullName}</p>
+                    <p className="text-[10px] text-muted-foreground">{f.courseTitle}</p>
+                  </div>
+                  <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold border ${f.sentiment === "Positive" ? "bg-green-500/10 border-green-500/20 text-green-600" : f.sentiment === "Negative" ? "bg-red-500/10 border-red-500/20 text-red-600" : "bg-amber-500/10 border-amber-500/20 text-amber-600"}`}>
+                    {f.sentiment}
+                  </span>
+                </div>
+                <p className="text-xs italic text-muted-foreground line-clamp-2">"{f.comment}"</p>
+                <div className="flex flex-wrap gap-2 pt-1">
+                  {f.sentiment !== "Positive" && (
+                    <button onClick={() => handleUpdate(f.id, "Positive")} className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-green-500 hover:bg-green-600 text-white font-bold text-xs transition-all">
+                      <RiCheckDoubleLine /> Positive
+                    </button>
+                  )}
+                  {f.sentiment !== "Negative" && (
+                    <button onClick={() => handleUpdate(f.id, "Negative")} className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-red-500 hover:bg-red-600 text-white font-bold text-xs transition-all">
+                      <RiCloseCircleLine /> Negative
+                    </button>
+                  )}
+                  {f.sentiment !== "Pending" && (
+                    <button onClick={() => handleUpdate(f.id, "Pending")} className="inline-flex items-center gap-1 px-2 py-1.5 rounded-lg border border-border bg-card hover:bg-muted text-muted-foreground font-semibold text-xs transition-all">
+                      <RiQuestionLine /> Reset
+                    </button>
+                  )}
+                </div>
+              </div>
+            ))}
+          </div>
+          {/* Desktop table view */}
+          <div className="hidden md:block overflow-x-auto">
             <table className="w-full text-left border-collapse text-xs">
               <thead>
                 <tr className="border-b border-border bg-muted/30 text-muted-foreground font-bold uppercase tracking-wider">
@@ -230,6 +266,7 @@ export default function AdminFeedbacksPage() {
               </tbody>
             </table>
           </div>
+          </>
         )}
       </div>
     </div>

@@ -6,7 +6,7 @@ import { useEffect, useState } from "react";
 import { useAuth } from "@/hooks/use-auth";
 import { useTranslation } from "@/hooks/useTranslation";
 import {
-  RiGraduationCapLine,
+  RiMenuLine,
   RiDashboardLine,
   RiBookOpenLine,
   RiBuildingLine,
@@ -141,7 +141,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
             className="p-2 -ml-2 rounded text-zinc-300 hover:text-white hover:bg-white/5 transition-colors cursor-pointer"
             aria-label="Open navigation menu"
           >
-            <RiGraduationCapLine className="text-lg text-primary animate-bounce" />
+            <RiMenuLine className="text-lg" />
           </button>
           <span className="font-heading font-bold text-xs uppercase tracking-wider text-white">
             VDCBD {language === "en" ? "Admin" : "অ্যাডমিন"}

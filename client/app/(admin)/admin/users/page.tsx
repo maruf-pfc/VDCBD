@@ -158,7 +158,61 @@ export default function AdminUsersPage() {
           <p className="text-sm text-muted-foreground">Register new users to display them here.</p>
         </div>
       ) : (
-        <div className="overflow-x-auto rounded-2xl border border-border bg-background">
+        <div className="rounded-2xl border border-border bg-background overflow-hidden">
+          {/* Mobile card view */}
+          <div className="md:hidden divide-y divide-border/40">
+          {users.map((user) => {
+            const isStudent = user.role === "Student";
+            const isAdmin = user.role === "Admin";
+            return (
+              <div key={user.id} className="p-4 space-y-3">
+                <div className="flex items-center gap-3">
+                  <div className={`w-10 h-10 rounded-full flex items-center justify-center shrink-0 border ${isAdmin ? "bg-red-500/10 border-red-500/20 text-red-500" : isStudent ? "bg-primary/10 border-primary/20 text-primary" : "bg-muted text-muted-foreground"}`}>
+                    {isAdmin ? <RiShieldUserLine className="text-xl" /> : isStudent ? <RiGraduationCapLine className="text-xl" /> : <RiUserLine className="text-lg" />}
+                  </div>
+                  <div className="min-w-0">
+                    <p className="font-bold text-sm text-foreground truncate">{user.fullName || "Unnamed User"}</p>
+                    <p className="text-[11px] text-muted-foreground truncate">{user.email}</p>
+                  </div>
+                </div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <select
+                    value={user.role}
+                    onChange={(e) => handleRoleChange(user.id, e.target.value)}
+                    disabled={updateRoleMutation.isPending}
+                    className="px-2.5 py-1.5 rounded-xl border border-border bg-background text-xs font-semibold focus:outline-none cursor-pointer"
+                  >
+                    <option value="User">User</option>
+                    <option value="Student">Student</option>
+                    <option value="Admin">Admin</option>
+                  </select>
+                  <button
+                    onClick={() => handleStatusToggle(user.id, user.isActive)}
+                    disabled={toggleStatusMutation.isPending}
+                    className={`inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-bold border transition-all ${user.isActive ? "bg-green-500/10 border-green-500/20 text-green-500" : "bg-red-500/10 border-red-500/20 text-red-500"}`}
+                  >
+                    {user.isActive ? <><RiCheckLine className="text-sm" /> Active</> : <><RiCloseLine className="text-sm" /> Inactive</>}
+                  </button>
+                  <button
+                    onClick={() => openEnrollmentModal(user)}
+                    className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl border border-border bg-background text-xs font-semibold hover:bg-muted transition-all ml-auto"
+                  >
+                    <RiBookOpenLine /> Courses
+                  </button>
+                  <button
+                    onClick={() => { if (confirm(`Delete ${user.fullName || user.email}?`)) deleteMutation.mutate(user.id); }}
+                    disabled={deleteMutation.isPending}
+                    className="p-1.5 text-muted-foreground hover:text-destructive hover:bg-destructive/5 border border-border rounded-xl transition-all"
+                  >
+                    <RiDeleteBinLine className="text-base" />
+                  </button>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+        {/* Desktop table view */}
+        <div className="hidden md:block overflow-x-auto">
           <table className="w-full border-collapse text-left text-sm">
             <thead>
               <tr className="border-b border-border bg-muted/20 text-xs font-bold uppercase tracking-wider text-muted-foreground">
@@ -267,6 +321,7 @@ export default function AdminUsersPage() {
               })}
             </tbody>
           </table>
+        </div>
         </div>
       )}
 
