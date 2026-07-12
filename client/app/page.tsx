@@ -514,7 +514,7 @@ export default function HomePage() {
                         {language === "en" ? "VDCBD Consultancy & Academy" : "ভিডিসিবিডি কনসালটেন্সি ও একাডেমি"}
                       </span>
 
-                      <h1 className="text-xl xs:text-2xl sm:text-4xl lg:text-5xl font-extrabold leading-tight hero-text-anim">
+                      <h1 className="text-xl xs:text-2xl sm:text-4xl lg:text-5xl font-extrabold leading-tight hero-text-anim text-white">
                         {getBannerTitle(banner.title, index)}
                       </h1>
 
