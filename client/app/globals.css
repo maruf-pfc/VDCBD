@@ -292,3 +292,100 @@
     animation: wiggle 4s ease-in-out infinite;
   }
 }
+
+/* ==========================================================================
+   ARCHITECTURAL & ENGINEERING DRAFT UTILITIES (Bespoke UI/UX)
+   ========================================================================== */
+
+/* Subtle dotted grid paper background */
+.engineering-dots {
+  background-image: radial-gradient(var(--border) 1px, transparent 1px);
+  background-size: 16px 16px;
+}
+
+/* L-shaped corner indicators resembling drafting paper */
+.blueprint-corners {
+  position: relative;
+}
+
+.blueprint-corners::before,
+.blueprint-corners::after,
+.blueprint-corners-inner::before,
+.blueprint-corners-inner::after {
+  content: '';
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  border-color: var(--primary);
+  border-style: solid;
+  opacity: 0.3;
+  transition: opacity 0.2s ease, border-color 0.2s ease;
+  pointer-events: none;
+}
+
+/* Top-Left */
+.blueprint-corners::before {
+  top: 0;
+  left: 0;
+  border-width: 1.5px 0 0 1.5px;
+}
+
+/* Top-Right */
+.blueprint-corners::after {
+  top: 0;
+  right: 0;
+  border-width: 1.5px 1.5px 0 0;
+}
+
+/* Bottom-Left */
+.blueprint-corners-inner::before {
+  bottom: 0;
+  left: 0;
+  border-width: 0 0 1.5px 1.5px;
+}
+
+/* Bottom-Right */
+.blueprint-corners-inner::after {
+  bottom: 0;
+  right: 0;
+  border-width: 0 1.5px 1.5px 0;
+}
+
+.blueprint-corners:hover::before,
+.blueprint-corners:hover::after,
+.blueprint-corners:hover .blueprint-corners-inner::before,
+.blueprint-corners:hover .blueprint-corners-inner::after {
+  opacity: 1;
+  border-color: var(--secondary);
+}
+
+/* Architectural Dimension Line (ticks at start and end of border) */
+.draft-dimension-x {
+  position: relative;
+  border-top: 1px solid var(--border);
+}
+
+.draft-dimension-x::before,
+.draft-dimension-x::after {
+  content: '';
+  position: absolute;
+  top: -4px;
+  width: 1px;
+  height: 7px;
+  background-color: var(--muted-foreground);
+  transform: rotate(45deg);
+  opacity: 0.5;
+}
+
+.draft-dimension-x::before { left: 0; }
+.draft-dimension-x::after { right: 0; }
+
+/* Structural corner crosshairs */
+.crosshair-cursor {
+  cursor: crosshair;
+}
+
+/* Premium gradient overlays for cards */
+.technical-gradient {
+  background: linear-gradient(135deg, var(--card) 0%, oklch(0.985 0.003 220) 100%);
+}
