@@ -86,7 +86,17 @@ export function Footer() {
         </div>
 
         <div className="mt-10 pt-6 border-t border-border/60 flex flex-col sm:flex-row items-center justify-between gap-3 text-[10px] text-muted-foreground font-mono uppercase tracking-wider">
-          <span>© {new Date().getFullYear()} VDCBD. {language === "en" ? "All rights reserved." : "সর্বস্বত্ব সংরক্ষিত।"}</span>
+          <span className="normal-case">
+            {language === "en" ? "Design and Developed by " : "ডিজাইন এবং ডেভেলপ করেছেন "}
+            <a
+              href="https://www.linkedin.com/in/mdmarufsarker/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hover:text-primary transition-colors underline font-sans font-semibold"
+            >
+              Md. Maruf Sarker
+            </a>
+          </span>
           <span>{language === "en" ? "Dhaka, Bangladesh" : "ঢাকা, বাংলাদেশ"}</span>
         </div>
       </div>
