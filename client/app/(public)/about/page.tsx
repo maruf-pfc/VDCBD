@@ -1,8 +1,7 @@
 "use client";
 
-
 import { CmsContent } from "@/components/cms-content";
-
+import { useTranslation } from "@/hooks/useTranslation";
 import {
   RiCompass3Line,
   RiBuilding4Line,
@@ -10,76 +9,92 @@ import {
   RiUserStarLine,
   RiGroupLine,
   RiLightbulbLine,
-  RiMapPinLine,
-  RiBriefcaseLine,
   RiLinkedinBoxFill,
   RiMailLine,
   RiUser3Line,
 } from "react-icons/ri";
 
-const values = [
+const getValues = (language: string) => [
   {
     icon: RiLightbulbLine,
-    title: "Innovative Design Approach",
-    desc: "We blend creative architectural solutions with structural precision for future-proof designs."
+    title: language === "en" ? "Innovative Design Approach" : "উদ্ভাবনী ডিজাইন দৃষ্টিভঙ্গি",
+    desc: language === "en" 
+      ? "We blend creative architectural solutions with structural precision for future-proof designs."
+      : "ভবিষ্যতের উপযোগী ডিজাইনের জন্য আমরা সৃজনশীল আর্কিটেকচারাল সলিউশনের সাথে স্ট্রাকচারাল নিখুঁততার সমন্বয় ঘটাই।"
   },
   {
     icon: RiShieldCheckLine,
-    title: "Quality Construction Standards",
-    desc: "No compromises. We strictly follow BNBC codes and premium material validation."
+    title: language === "en" ? "Quality Construction Standards" : "মানসম্মত নির্মাণ মানদণ্ড",
+    desc: language === "en"
+      ? "No compromises. We strictly follow BNBC codes and premium material validation."
+      : "কোনো আপস নয়। আমরা কঠোরভাবে BNBC কোড এবং উন্নতমানের নির্মাণ সামগ্রী ব্যবহার নিশ্চিত করি।"
   },
   {
     icon: RiGroupLine,
-    title: "Client-Centered Project Management",
-    desc: "Your goals drive our engineering. We align every layout dynamically with your vision."
+    title: language === "en" ? "Client-Centered Management" : "ক্লায়েন্ট-কেন্দ্রিক ব্যবস্থাপনা",
+    desc: language === "en"
+      ? "Your goals drive our engineering. We align every layout dynamically with your vision."
+      : "আপনার লক্ষ্যই আমাদের প্রকৌশলের মূল চালিকাশক্তি। আমরা প্রতিটি নকশা আপনার চাহিদামতো তৈরি করি।"
   },
   {
     icon: RiUserStarLine,
-    title: "Professional Engineering Expertise",
-    desc: "Led by highly qualified structural, architectural, and electrical design practitioners."
+    title: language === "en" ? "Professional Engineering Expertise" : "পেশাদার প্রকৌশল দক্ষতা",
+    desc: language === "en"
+      ? "Led by highly qualified structural, architectural, and electrical design practitioners."
+      : "উচ্চ যোগ্যতাসম্পন্ন স্ট্রাকচারাল, আর্কিটেকচারাল এবং ইলেকট্রিক্যাল ডিজাইন বিশেষজ্ঞদের দ্বারা পরিচালিত।"
   }
 ];
 
-const services = [
-  "Architectural Design",
-  "Structural Design",
-  "Interior Design",
-  "Construction Management",
-  "Engineering Consultancy",
-  "Project Supervision",
-  "Estimation & Costing",
-  "Renovation & Space Planning"
-];
+const getServices = (language: string) => 
+  language === "en" ? [
+    "Architectural Design",
+    "Structural Design",
+    "Interior Design",
+    "Construction Management",
+    "Engineering Consultancy",
+    "Project Supervision",
+    "Estimation & Costing",
+    "Renovation & Space Planning"
+  ] : [
+    "আর্কিটেকচারাল ডিজাইন",
+    "স্ট্রাকচারাল ডিজাইন",
+    "ইন্টেরিয়র ডিজাইন",
+    "কনস্ট্রাকশন ম্যানেজমেন্ট",
+    "ইঞ্জিনিয়ারিং কনসালটেন্সি",
+    "প্রজেক্ট সুপারভিশন",
+    "এস্টিমেশন ও কস্টিং",
+    "রেনোভেশন ও স্পেস প্ল্যানিং"
+  ];
 
-const team = [
+const getTeam = (language: string) => [
   {
     name: "Engr. Md. Maruf Ahmed",
-    role: "Founder & Managing Director",
-    specialty: "Structural & Civil Engineering",
+    role: language === "en" ? "Founder & Managing Director" : "প্রতিষ্ঠাতা ও ব্যবস্থাপনা পরিচালক",
+    specialty: language === "en" ? "Structural & Civil Engineering" : "স্ট্রাকচারাল ও সিভিল ইঞ্জিনিয়ারিং",
     image: "https://images.unsplash.com/photo-1560250097-0b93528c311a?auto=format&fit=crop&q=80&w=400",
     linkedin: "#",
     email: "maruf@vdcbd.com"
   },
   {
     name: "Ar. Tasnim Rahman",
-    role: "Chief Architect",
-    specialty: "Modern Architecture & Planning",
+    role: language === "en" ? "Chief Architect" : "প্রধান স্থপতি",
+    specialty: language === "en" ? "Modern Architecture & Planning" : "আধুনিক স্থাপত্য ও পরিকল্পনা",
     image: "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&q=80&w=400",
     linkedin: "#",
     email: "tasnim@vdcbd.com"
   },
   {
     name: "Engr. Naimul Islam",
-    role: "Lead Construction Manager",
-    specialty: "Site Operations & Safety",
+    role: language === "en" ? "Lead Construction Manager" : "প্রধান নির্মাণ ব্যবস্থাপক",
+    specialty: language === "en" ? "Site Operations & Safety" : "সাইট অপারেশন ও নিরাপত্তা",
     image: "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?auto=format&fit=crop&q=80&w=400",
     linkedin: "#",
     email: "naimul@vdcbd.com"
   },
   {
     name: "Sarah Chowdhury",
-    role: "Head of Interior Design",
-    specialty: "Residential & Commercial Styling",
+    role: language === "en" ? "Head of Interior Design" : "ইন্টেরিয়র ডিজাইন প্রধান",
+    specialty: language === "en" ? "Residential & Commercial Styling" : "আবাসিক ও বাণিজ্যিক স্টাইলিং",
     image: "https://images.unsplash.com/photo-1580489944761-15a19d654956?auto=format&fit=crop&q=80&w=400",
     linkedin: "#",
     email: "sarah@vdcbd.com"
@@ -87,10 +102,16 @@ const team = [
 ];
 
 export default function AboutPage() {
+  const { language } = useTranslation();
+  const values = getValues(language);
+  const services = getServices(language);
+  const team = getTeam(language);
 
   return (
-    <div className="about-gsap-load space-y-24 py-16">
-      {/* ── Hero Banner ─────────────────────────────────────────────────────── */}
+    <div className="about-gsap-load space-y-24 py-16 bg-[#FAFAFA] text-foreground">
+      <title>{language === "en" ? "About Us | Victory Design & Construction Ltd" : "আমাদের সম্পর্কে | ভিক্টরি ডিজাইন অ্যান্ড কনস্ট্রাকশন লিমিটেড"}</title>
+
+      {/* Hero Banner */}
       <section
         className="relative pt-24 pb-20 overflow-hidden"
         style={{
@@ -99,82 +120,104 @@ export default function AboutPage() {
         }}
       >
         <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-6">
-          <span className="inline-block px-4 py-1.5 rounded-full border border-primary/20 bg-primary/5 text-primary text-xs font-bold uppercase tracking-wider shadow-sm">
-            Victory Design & Construction
+          <span className="inline-block px-4 py-1.5 rounded border border-primary/20 bg-primary/5 text-primary text-xs font-mono font-bold uppercase tracking-wider shadow-sm">
+            {language === "en" ? "Victory Design & Construction" : "ভিক্টরি ডিজাইন অ্যান্ড কনস্ট্রাকশন"}
           </span>
-          <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-heading">
-            Building Modern Spaces with <br />
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary to-secondary">
-              Trust, Innovation, and Excellence
+          <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-heading font-heading leading-tight">
+            {language === "en" ? "Building Modern Spaces with" : "আধুনিক স্পেস বিনির্মাণে"}<br />
+            <span className="text-primary font-bold">
+              {language === "en" ? "Trust, Innovation, and Excellence" : "আস্থা, উদ্ভাবন এবং শ্রেষ্ঠত্ব"}
             </span>
           </h1>
-          <p className="max-w-3xl mx-auto text-base sm:text-lg text-muted-foreground leading-relaxed">
-            Victory Design & Construction is a forward-thinking architectural, structural, and construction consultancy company dedicated to delivering innovative design solutions and high-quality project execution across Bangladesh.
+          <p className="max-w-3xl mx-auto text-xs sm:text-sm text-muted-foreground leading-relaxed">
+            {language === "en"
+              ? "Victory Design & Construction is a forward-thinking architectural, structural, and construction consultancy company dedicated to delivering innovative design solutions and high-quality project execution across Bangladesh."
+              : "ভিক্টরি ডিজাইন অ্যান্ড কনস্ট্রাকশন হলো একটি আধুনিক আর্কিটেকচারাল, স্ট্রাকচারাল এবং কনস্ট্রাকশন কনসালটেন্সি কোম্পানি, যা বাংলাদেশজুড়ে উদ্ভাবনী ডিজাইন সলিউশন এবং মানসম্পন্ন প্রজেক্ট বাস্তবায়নে নিবেদিতপ্রাণ।"}
           </p>
         </div>
       </section>
 
-      {/* ── Who We Are Split ───────────────────────────────────────────────── */}
+      {/* Who We Are Split */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
           <div className="lg:col-span-7 space-y-6">
             <div className="flex items-center gap-3">
-              <div className="h-1 w-8 bg-secondary rounded-full" />
-              <span className="text-sm font-bold text-secondary uppercase tracking-widest">Who We Are</span>
+              <div className="h-0.5 w-8 bg-primary rounded-full" />
+              <span className="text-xs font-mono font-bold text-primary uppercase tracking-widest">
+                {language === "en" ? "Who We Are" : "আমরা কে"}
+              </span>
             </div>
-            <h2 className="text-3xl sm:text-4xl font-extrabold text-heading">Victory Design & Construction</h2>
-            <p className="text-muted-foreground text-sm leading-relaxed sm:text-base">
-              Victory Design & Construction is a modern engineering and construction consultancy firm committed to transforming ideas into functional, sustainable, and visually compelling spaces.
+            <h2 className="text-2xl sm:text-3xl font-bold text-heading font-heading">
+              {language === "en" ? "Victory Design & Construction" : "ভিক্টরি ডিজাইন অ্যান্ড কনস্ট্রাকশন"}
+            </h2>
+            <p className="text-muted-foreground text-xs sm:text-sm leading-relaxed font-sans">
+              {language === "en"
+                ? "Victory Design & Construction is a modern engineering and construction consultancy firm committed to transforming ideas into functional, sustainable, and visually compelling spaces."
+                : "ভিক্টরি ডিজাইন অ্যান্ড কনস্ট্রাকশন হলো একটি আধুনিক ইঞ্জিনিয়ারিং এবং কনস্ট্রাকশন কনসালটেন্সি প্রতিষ্ঠান যা গ্রাহকের ভাবনাকে বাস্তবসম্মত, টেকসই এবং দৃষ্টিনন্দন স্পেসে রূপান্তর করতে প্রতিশ্রুতিবদ্ধ।"}
             </p>
-            <p className="text-muted-foreground text-sm leading-relaxed sm:text-base">
-              With expertise in architectural design, structural planning, interior solutions, and construction management, we provide complete end-to-end services for residential, commercial, and industrial projects.
+            <p className="text-muted-foreground text-xs sm:text-sm leading-relaxed font-sans">
+              {language === "en"
+                ? "With expertise in architectural design, structural planning, interior solutions, and construction management, we provide complete end-to-end services for residential, commercial, and industrial projects."
+                : "আর্কিটেকচারাল ডিজাইন, স্ট্রাকচারাল প্ল্যানিং, ইন্টেরিয়র সলিউশন এবং কনস্ট্রাকশন ম্যানেজমেন্টে দক্ষতাসহ আমরা আবাসিক, বাণিজ্যিক এবং শিল্প প্রজেক্টের জন্য সম্পূর্ণ সেবা প্রদান করে থাকি।"}
             </p>
-            <p className="text-muted-foreground text-sm leading-relaxed sm:text-base">
-              Our mission is to combine creativity, technical precision, and client-focused collaboration to deliver projects that meet the highest standards of quality and professionalism. We believe that every structure should reflect innovation, durability, and purpose. From concept development to project completion, our team works with dedication, transparency, and attention to detail to ensure successful outcomes for every client.
+            <p className="text-muted-foreground text-xs sm:text-sm leading-relaxed font-sans">
+              {language === "en"
+                ? "Our mission is to combine creativity, technical precision, and client-focused collaboration to deliver projects that meet the highest standards of quality and professionalism. We believe that every structure should reflect innovation, durability, and purpose. From concept development to project completion, our team works with dedication, transparency, and attention to detail to ensure successful outcomes for every client."
+                : "আমাদের লক্ষ্য হলো সৃজনশীলতা, প্রযুক্তিগত নির্ভুলতা এবং ক্লায়েন্ট-বান্ধব সহযোগিতার সমন্বয়ে সর্বোচ্চ পেশাদারিত্ব বজায় রেখে প্রজেক্ট সম্পন্ন করা। আমরা বিশ্বাস করি প্রতিটি স্থাপনাতেই উদ্ভাবন, স্থায়িত্ব এবং উদ্দেশ্যের প্রতিফলন থাকা উচিত। প্রাথমিক ধারণা থেকে শুরু করে কাজ সম্পন্ন হওয়া পর্যন্ত আমাদের টিম সততা, স্বচ্ছতা ও সূক্ষ্মতার সাথে কাজ করে।"}
             </p>
           </div>
 
-          <div className="lg:col-span-5 relative rounded-3xl border border-primary/10 bg-gradient-to-br from-primary/10 via-primary/5 to-transparent p-8 sm:p-10 shadow-xl shadow-primary/5 hover:border-primary/20 transition-all duration-300">
-            <div className="absolute top-0 right-0 w-24 h-24 bg-gradient-to-br from-primary/20 to-secondary/20 rounded-full blur-2xl -z-10" />
-            <RiCompass3Line className="text-5xl text-primary mb-4 animate-pulse" />
+          <div className="lg:col-span-5 relative rounded border border-border bg-card p-8 sm:p-10 shadow-sm blueprint-corners">
+            <div className="blueprint-corners-inner" />
+            <RiCompass3Line className="text-4xl text-primary mb-4 animate-pulse" />
             
             {/* Vision */}
-            <div className="space-y-3 mb-8">
-              <h3 className="text-xl font-bold text-heading flex items-center gap-2">
-                Our Vision
+            <div className="space-y-2 mb-8">
+              <h3 className="text-base font-bold text-heading font-heading">
+                {language === "en" ? "Our Vision" : "আমাদের লক্ষ্য ও স্বপ্ন"}
               </h3>
               <CmsContent
                 identifier="about-company-vision"
-                fallback="To become one of Bangladesh’s most trusted and innovative construction and consultancy companies by delivering modern engineering solutions that inspire confidence and long-term value."
+                fallback={language === "en" 
+                  ? "To become one of Bangladesh’s most trusted and innovative construction and consultancy companies by delivering modern engineering solutions that inspire confidence and long-term value."
+                  : "আধুনিক ইঞ্জিনিয়ারিং সলিউশন প্রদানের মাধ্যমে ভিক্টরি ডিজাইন অ্যান্ড কনস্ট্রাকশনকে বাংলাদেশের অন্যতম বিশ্বস্ত ও উদ্ভাবনী কনস্ট্রাকশন ও কনসালটেন্সি প্রতিষ্ঠান হিসেবে গড়ে তোলা যা দীর্ঘমেয়াদী মূল্য তৈরি করবে।"}
                 className="text-xs sm:text-sm text-muted-foreground leading-relaxed"
                 as="p"
               />
             </div>
 
             {/* Mission */}
-            <div className="space-y-3 border-t border-border pt-6">
-              <h3 className="text-xl font-bold text-heading flex items-center gap-2">
-                Our Mission
+            <div className="space-y-2 border-t border-border/60 pt-6">
+              <h3 className="text-base font-bold text-heading font-heading">
+                {language === "en" ? "Our Mission" : "আমাদের মূল লক্ষ্য"}
               </h3>
               <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
-                Our mission is to provide high-quality architectural and construction services through innovation, integrity, technical excellence, and a strong commitment to client satisfaction.
+                {language === "en"
+                  ? "Our mission is to provide high-quality architectural and construction services through innovation, integrity, technical excellence, and a strong commitment to client satisfaction."
+                  : "আমাদের লক্ষ্য হলো সততা, প্রযুক্তিগত শ্রেষ্ঠত্ব এবং ক্লায়েন্টদের সন্তুষ্টির ওপর জোর দিয়ে উদ্ভাবনী ও উচ্চমানের আর্কিটেকচারাল এবং কনস্ট্রাকশন সেবা প্রদান করা।"}
               </p>
             </div>
           </div>
         </div>
       </section>
 
-      {/* ── Core Values / Why Choose Us ────────────────────────────────────── */}
+      {/* Core Values */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
         <div className="text-center max-w-2xl mx-auto space-y-3">
           <div className="flex justify-center items-center gap-3">
-            <div className="h-1 w-6 bg-primary rounded-full" />
-            <span className="text-xs font-bold text-primary uppercase tracking-widest">Why Choose Us</span>
-            <div className="h-1 w-6 bg-primary rounded-full" />
+            <div className="h-0.5 w-6 bg-primary rounded-full" />
+            <span className="text-xs font-mono font-bold text-primary uppercase tracking-widest">
+              {language === "en" ? "Why Choose Us" : "কেন আমাদের নির্বাচন করবেন"}
+            </span>
+            <div className="h-0.5 w-6 bg-primary rounded-full" />
           </div>
-          <h2 className="text-3xl font-extrabold text-heading">Our Core Values</h2>
-          <p className="text-sm text-muted-foreground">
-            The guiding principles driving our design execution, site safety guidelines, and client relationships.
+          <h2 className="text-2xl font-bold text-heading font-heading">
+            {language === "en" ? "Our Core Values" : "আমাদের মূল মূল্যবোধসমূহ"}
+          </h2>
+          <p className="text-xs sm:text-sm text-muted-foreground">
+            {language === "en"
+              ? "The guiding principles driving our design execution, site safety guidelines, and client relationships."
+              : "আমাদের ডিজাইন সম্পাদন, সাইট নিরাপত্তা গাইডলাইন এবং গ্রাহক সম্পর্কের মূল চালিকাশক্তি।"}
           </p>
         </div>
         
@@ -184,27 +227,34 @@ export default function AboutPage() {
             return (
               <div
                 key={i}
-                className="rounded-2xl border border-border bg-card p-6 space-y-4 hover:border-primary/40 transition-all hover:shadow-lg shadow-sm group hover:-translate-y-1 duration-300"
+                className="rounded border border-border bg-card p-6 space-y-4 hover:border-primary/40 hover:shadow-md transition-all duration-300 group blueprint-corners"
               >
-                <div className="w-12 h-12 rounded-xl bg-primary/10 text-primary flex items-center justify-center group-hover:bg-gradient-to-tr group-hover:from-primary group-hover:to-secondary group-hover:text-white transition-all duration-300">
-                  <Icon className="text-2xl" />
+                <div className="blueprint-corners-inner" />
+                <div className="w-10 h-10 rounded bg-primary/10 text-primary flex items-center justify-center group-hover:bg-primary group-hover:text-primary-foreground transition-all duration-300">
+                  <Icon className="text-xl" />
                 </div>
-                <h3 className="font-bold text-sm text-heading">{v.title}</h3>
-                <p className="text-xs text-muted-foreground leading-relaxed">{v.desc}</p>
+                <h3 className="font-heading font-bold text-sm text-heading">{v.title}</h3>
+                <p className="text-xs text-muted-foreground leading-relaxed font-sans">{v.desc}</p>
               </div>
             );
           })}
         </div>
       </section>
 
-      {/* ── Services Section ────────────────────────────────────────────────── */}
-      <section className="bg-muted/50 border-y border-border py-16">
+      {/* Services Section */}
+      <section className="bg-muted/40 border-y border-border/80 py-16">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
           <div className="text-center max-w-2xl mx-auto space-y-3">
-            <span className="text-xs font-bold text-primary uppercase tracking-widest">Specialized Operations</span>
-            <h2 className="text-3xl font-extrabold text-heading">Our Services</h2>
-            <p className="text-sm text-muted-foreground">
-              Complete engineering blueprints, estimations, project management, and luxury interiors tailored to your space.
+            <span className="text-xs font-mono font-bold text-primary uppercase tracking-widest">
+              {language === "en" ? "Specialized Operations" : "বিশেষায়িত সেবাসমূহ"}
+            </span>
+            <h2 className="text-2xl font-bold text-heading font-heading">
+              {language === "en" ? "Our Services" : "আমাদের সেবাসমূহ"}
+            </h2>
+            <p className="text-xs sm:text-sm text-muted-foreground">
+              {language === "en"
+                ? "Complete engineering blueprints, estimations, project management, and luxury interiors tailored to your space."
+                : "আপনার স্পেসের সুবিধার্থে সম্পূর্ণ ইঞ্জিনিয়ারিং ব্লুপ্রিন্ট, প্রজেক্ট ম্যানেজমেন্ট এবং কাস্টম ইন্টেরিয়র ডিজাইন সেবা।"}
             </p>
           </div>
 
@@ -212,85 +262,93 @@ export default function AboutPage() {
             {services.map((service, i) => (
               <div
                 key={i}
-                className="rounded-xl border border-border bg-card p-6 flex items-center gap-4 hover:border-secondary/40 transition-all duration-300 shadow-sm"
+                className="rounded border border-border bg-card p-6 flex items-center gap-4 hover:border-primary/40 transition-all duration-300 shadow-sm blueprint-corners"
               >
-                <div className="w-8 h-8 rounded-lg bg-secondary/10 text-secondary flex items-center justify-center flex-shrink-0">
-                  <RiBuilding4Line className="text-lg" />
+                <div className="blueprint-corners-inner" />
+                <div className="w-8 h-8 rounded bg-primary/10 text-primary flex items-center justify-center flex-shrink-0">
+                  <RiBuilding4Line className="text-base" />
                 </div>
-                <span className="font-bold text-sm text-heading">{service}</span>
+                <span className="font-heading font-bold text-xs text-heading">{service}</span>
               </div>
             ))}
           </div>
         </div>
       </section>
 
-      {/* ── Team Members Section ─────────────────────────────────────────────── */}
+      {/* Team Members Section */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
         <div className="text-center max-w-2xl mx-auto space-y-3">
           <div className="flex justify-center items-center gap-3">
-            <div className="h-1 w-6 bg-primary/80 rounded-full" />
-            <span className="text-xs font-bold text-primary uppercase tracking-widest">Our Professionals</span>
-            <div className="h-1 w-6 bg-primary/80 rounded-full" />
+            <div className="h-0.5 w-6 bg-primary/80 rounded-full" />
+            <span className="text-xs font-mono font-bold text-primary uppercase tracking-widest">
+              {language === "en" ? "Our Professionals" : "আমাদের বিশেষজ্ঞ টিম"}
+            </span>
+            <div className="h-0.5 w-6 bg-primary/80 rounded-full" />
           </div>
-          <h2 className="text-3xl font-extrabold text-heading">Meet Our Expert Team</h2>
-          <p className="text-sm text-muted-foreground">
-            A dedicated group of architects, engineers, and project specialists collaborating to bring your visions to life.
+          <h2 className="text-2xl font-bold text-heading font-heading">
+            {language === "en" ? "Meet Our Expert Team" : "আমাদের বিশেষজ্ঞ টিম"}
+          </h2>
+          <p className="text-xs sm:text-sm text-muted-foreground">
+            {language === "en"
+              ? "A dedicated group of architects, engineers, and project specialists collaborating to bring your visions to life."
+              : "স্থাপত্যবিদ, প্রকৌশলী ও প্রজেক্ট স্পেশালিস্টদের একটি দক্ষ দল যা আপনার স্বপ্ন বাস্তবায়নে সদা প্রস্তুত।"}
           </p>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
           {team.map((member, i) => (
             <div
               key={i}
-              className="group rounded-3xl border border-border bg-card overflow-hidden hover:border-primary/30 transition-all hover:shadow-xl shadow-sm duration-300"
+              className="group rounded border border-border bg-card overflow-hidden hover:border-primary/30 hover:shadow-md transition-all duration-300 blueprint-corners"
             >
+              <div className="blueprint-corners-inner" />
               {/* Image with zoom effect */}
               <div className="relative aspect-[4/5] bg-muted overflow-hidden">
                 {member.image ? (
                   <img
                     src={member.image}
                     alt={member.name}
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                    className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-103"
                   />
                 ) : (
                   <div className="w-full h-full flex items-center justify-center bg-primary/5 text-primary/30">
-                    <RiUser3Line className="text-6xl" />
+                    <RiUser3Line className="text-5xl" />
                   </div>
                 )}
                 {/* Overlay social actions */}
-                <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end justify-center pb-6 gap-3">
+                <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity duration-200 flex items-center justify-center gap-3">
                   {member.linkedin && (
                     <a
                       href={member.linkedin}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="w-10 h-10 rounded-xl bg-white/10 hover:bg-primary text-white flex items-center justify-center backdrop-blur-md transition-all hover:scale-110 shadow-lg"
+                      className="w-8 h-8 rounded bg-white text-primary flex items-center justify-center transition-all hover:scale-105 shadow-md"
                       title="LinkedIn"
                     >
-                      <RiLinkedinBoxFill className="text-lg" />
+                      <RiLinkedinBoxFill className="text-base" />
                     </a>
                   )}
                   {member.email && (
                     <a
                       href={`mailto:${member.email}`}
-                      className="w-10 h-10 rounded-xl bg-white/10 hover:bg-primary text-white flex items-center justify-center backdrop-blur-md transition-all hover:scale-110 shadow-lg"
+                      className="w-8 h-8 rounded bg-white text-primary flex items-center justify-center transition-all hover:scale-105 shadow-md"
                       title="Email"
                     >
-                      <RiMailLine className="text-lg" />
+                      <RiMailLine className="text-base" />
                     </a>
                   )}
                 </div>
               </div>
 
               {/* Info panel */}
-              <div className="p-5 space-y-1.5 text-center">
-                <h3 className="font-extrabold text-sm text-heading truncate group-hover:text-primary transition-colors">
+              <div className="p-5 space-y-1 text-center">
+                <h3 className="font-heading font-bold text-xs text-heading truncate group-hover:text-primary transition-colors">
                   {member.name}
                 </h3>
-                <p className="text-xs font-bold text-primary uppercase tracking-wide">
+                <p className="text-[10px] font-mono font-bold text-primary uppercase tracking-wide">
                   {member.role}
                 </p>
-                <p className="text-[11px] text-muted-foreground font-medium">
+                <p className="text-[10px] text-muted-foreground font-medium font-sans">
                   {member.specialty}
                 </p>
               </div>
@@ -299,27 +357,31 @@ export default function AboutPage() {
         </div>
       </section>
 
-      {/* ── Map / Quick CTA ─────────────────────────────────────────────────── */}
+      {/* Start project CTA banner */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="rounded-3xl bg-gradient-to-r from-primary to-secondary p-8 sm:p-12 text-white relative overflow-hidden shadow-2xl">
-          <div className="absolute inset-0 bg-grid-white/5" />
+        <div className="rounded bg-heading p-8 sm:p-12 text-primary-foreground relative overflow-hidden shadow-sm border border-border blueprint-corners">
+          <div className="blueprint-corners-inner" />
           <div className="relative z-10 max-w-3xl space-y-6">
-            <h2 className="text-3xl sm:text-4xl font-extrabold">Start Your Next Project with Confidence</h2>
-            <p className="text-sm sm:text-base text-white/80 leading-relaxed">
-              We are committed to delivering innovative design solutions, quality construction, and reliable engineering consultancy tailored to your needs.
+            <h2 className="text-2xl sm:text-3xl font-bold tracking-tight font-heading text-white">
+              {language === "en" ? "Start Your Next Project with Confidence" : "আপনার পরবর্তী প্রজেক্ট শুরু করুন নিশ্চিত আস্থায়"}
+            </h2>
+            <p className="text-xs sm:text-sm text-white/80 leading-relaxed font-sans">
+              {language === "en"
+                ? "We are committed to delivering innovative design solutions, quality construction, and reliable engineering consultancy tailored to your needs."
+                : "আপনার প্রয়োজন অনুযায়ী উদ্ভাবনী ডিজাইন সলিউশন, মানসম্মত নির্মাণ এবং নির্ভরযোগ্য ইঞ্জিনিয়ারিং পরামর্শ প্রদানে আমরা প্রতিশ্রুতিবদ্ধ।"}
             </p>
             <div className="flex flex-wrap gap-4 pt-2">
               <a
                 href="/contact"
-                className="px-6 py-3 rounded-xl bg-white text-primary font-bold text-sm hover:shadow-lg hover:scale-105 transition-all duration-200"
+                className="px-5 py-2.5 rounded bg-primary text-primary-foreground font-heading font-bold text-xs uppercase tracking-wider hover:opacity-90 transition-all cursor-pointer"
               >
-                Schedule Consultation
+                {language === "en" ? "Schedule Consultation" : "পরামর্শ বুক করুন"}
               </a>
               <a
                 href="/projects"
-                className="px-6 py-3 rounded-xl border border-white/20 hover:border-white/50 text-white font-bold text-sm hover:bg-white/5 transition-all duration-200"
+                className="px-5 py-2.5 rounded border border-white/20 hover:border-white/50 text-white font-heading font-bold text-xs uppercase tracking-wider hover:bg-white/5 transition-all cursor-pointer"
               >
-                Browse Projects
+                {language === "en" ? "Browse Projects" : "প্রজেক্টসমূহ দেখুন"}
               </a>
             </div>
           </div>

@@ -8,12 +8,14 @@ import { useQuery } from "@tanstack/react-query";
 import { RiArrowRightLine, RiBuildingLine, RiSearchLine, RiMapPinLine, RiHammerLine, RiPaintBrushLine } from "react-icons/ri";
 import { projectService } from "@/services/project.service";
 import type { ProjectResponseDto } from "@/types";
+import { useTranslation } from "@/hooks/useTranslation";
 
 function InteriorContent() {
   const [search, setSearch] = useState("");
   const [activeTab, setActiveTab] = useState<"Design" | "Construction">("Design");
   const searchParams = useSearchParams();
   const categoryParam = searchParams.get("category");
+  const { t, language } = useTranslation();
 
   useEffect(() => {
     if (categoryParam) {
@@ -43,61 +45,103 @@ function InteriorContent() {
     return matchesTab && matchesSearch;
   });
 
+  const getStatusText = (status: string) => {
+    const s = status?.toLowerCase();
+    if (language === "en") {
+      if (s === "completed") return "Completed";
+      if (s === "ongoing" || s === "running") return "Ongoing";
+      if (s === "upcoming") return "Upcoming";
+      return "Completed";
+    } else {
+      if (s === "completed") return "সম্পন্ন";
+      if (s === "ongoing" || s === "running") return "চলমান";
+      if (s === "upcoming") return "আসন্ন";
+      return "সম্পন্ন";
+    }
+  };
 
   const getStatusColor = (status: string) => {
     switch (status?.toLowerCase()) {
       case "completed":
-        return "bg-green-50 text-green-700 border-green-200/60";
+        return "bg-green-500/10 text-green-600 border-green-500/20";
       case "ongoing":
       case "running":
-        return "bg-amber-50 text-amber-700 border-amber-200/60";
+        return "bg-amber-500/10 text-amber-600 border-amber-500/20";
       case "upcoming":
-        return "bg-blue-50 text-blue-700 border-blue-200/60";
+        return "bg-blue-500/10 text-blue-600 border-blue-500/20";
       default:
-        return "bg-gray-50 text-gray-700 border-gray-200";
+        return "bg-green-500/10 text-green-600 border-green-500/20";
     }
   };
 
   return (
     <div className="min-h-screen pt-24 bg-[#FAFAFA]">
-      <title>Consultancy & Construction Showcase | Victory Design & Construction Ltd</title>
-      <meta name="description" content="Explore our portfolio of signature architectural designs, interior decoration, structural detailing, and heavy civil construction projects." />
+      <title>{language === "en" ? "Signature Interior Design Portfolio | Victory Design & Construction Ltd" : "ইন্টেরিয়র ডিজাইন শোকেস | ভিক্টরি ডিজাইন অ্যান্ড কনস্ট্রাকশন লিমিটেড"}</title>
+      
       {/* Header section */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
         <div className="max-w-3xl space-y-3">
-          <p className="text-primary text-xs font-bold uppercase tracking-widest">Our Portfolio</p>
-          <h1 className="text-4xl sm:text-5xl font-extrabold tracking-tight text-[#1A1A1A] leading-tight">
-            Consultancy & Construction Showcase
+          <p className="text-primary text-xs font-mono font-bold uppercase tracking-wider">
+            {language === "en" ? "Interior Portfolios" : "ইন্টেরিয়র পোর্টফোলিও"}
+          </p>
+          <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-heading font-heading">
+            {language === "en" ? "Interior Architecture & Space Planning" : "ইন্টেরিয়র ডিজাইন ও আর্কিটেকচার শোকেস"}
           </h1>
-          <p className="text-muted-foreground text-lg max-w-2xl leading-relaxed">
-            Discover how we combine engineering precision with sophisticated design to create functional, stunning spaces across Bangladesh.
+          <p className="text-muted-foreground text-sm sm:text-base leading-relaxed">
+            {language === "en"
+              ? "Discover how we combine aesthetic sophistication with structural safety to create custom functional interior spaces across Bangladesh."
+              : "বাংলাদেশজুড়ে নান্দনিক সৌন্দর্য ও স্ট্রাকচারাল নিরাপত্তার সমন্বয়ে আমাদের তৈরি কাস্টম ও কার্যকরী ইন্টেরিয়র স্পেসের ডিজাইনসমূহ দেখুন।"}
           </p>
         </div>
 
+        {/* Tab switchers */}
+        <div className="flex gap-2 border-b border-border/60 pb-1 mt-8">
+          <button
+            onClick={() => setActiveTab("Design")}
+            className={`px-4 py-2 text-xs font-heading font-bold uppercase tracking-wider border-b-2 transition-all cursor-pointer ${
+              activeTab === "Design"
+                ? "border-primary text-primary"
+                : "border-transparent text-muted-foreground hover:text-foreground"
+            }`}
+          >
+            {language === "en" ? "Design Showcase" : "ডিজাইন শোকেস"}
+          </button>
+          <button
+            onClick={() => setActiveTab("Construction")}
+            className={`px-4 py-2 text-xs font-heading font-bold uppercase tracking-wider border-b-2 transition-all cursor-pointer ${
+              activeTab === "Construction"
+                ? "border-primary text-primary"
+                : "border-transparent text-muted-foreground hover:text-foreground"
+            }`}
+          >
+            {language === "en" ? "Execution / Construction" : "বাস্তবায়ন ও কনস্ট্রাকশন"}
+          </button>
+        </div>
+
         {/* Search controls */}
-        <div className="mt-12 flex flex-col sm:flex-row gap-6 justify-between items-start sm:items-center border-b border-border pb-6">
-          <h2 className="text-xl font-bold text-foreground flex items-center gap-2">
+        <div className="mt-6 flex flex-col sm:flex-row gap-4 justify-between items-start sm:items-center">
+          <h2 className="text-base font-bold text-heading font-heading flex items-center gap-1.5">
             {activeTab === "Design" ? (
               <>
-                <RiPaintBrushLine className="text-primary" />
-                Design Showcases
+                <RiPaintBrushLine className="text-primary text-lg" />
+                {language === "en" ? "Design Portfolio" : "ইন্টেরিয়র ডিজাইনসমূহ"}
               </>
             ) : (
               <>
-                <RiHammerLine className="text-primary" />
-                Construction Showcases
+                <RiHammerLine className="text-primary text-lg" />
+                {language === "en" ? "Construction Execution" : "বাস্তবায়িত প্রজেক্টসমূহ"}
               </>
             )}
           </h2>
           {/* Search bar */}
           <div className="relative w-full sm:max-w-xs">
-            <RiSearchLine className="absolute left-3.5 top-1/2 -translate-y-1/2 text-muted-foreground/80 text-base" />
+            <RiSearchLine className="absolute left-3.5 top-1/2 -translate-y-1/2 text-muted-foreground/80 text-sm" />
             <input
               type="text"
-              placeholder={`Search ${activeTab.toLowerCase()} projects...`}
+              placeholder={language === "en" ? "Search projects..." : "প্রজেক্ট খুঁজুন..."}
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 rounded-lg border border-border bg-background text-xs focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all"
+              className="w-full pl-10 pr-4 py-2.5 rounded border border-border bg-background text-xs focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all text-foreground"
             />
           </div>
         </div>
@@ -106,91 +150,112 @@ function InteriorContent() {
       {/* Projects list */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-24">
         {isLoading ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {[...Array(6)].map((_, i) => (
-              <div key={i} className="rounded-2xl border border-border overflow-hidden bg-background animate-pulse">
-                <div className="h-56 bg-muted" />
-                <div className="p-6 space-y-4">
+              <div key={i} className="rounded border border-border overflow-hidden bg-card animate-pulse">
+                <div className="h-52 bg-muted" />
+                <div className="p-5 space-y-3">
                   <div className="h-4 bg-muted rounded w-2/3" />
                   <div className="h-3 bg-muted rounded w-full" />
                   <div className="h-3 bg-muted rounded w-5/6" />
-                  <div className="h-8 bg-muted rounded w-1/3 pt-2" />
                 </div>
               </div>
             ))}
           </div>
         ) : filtered.length === 0 ? (
-          <div className="flex flex-col items-center justify-center py-24 text-center bg-background rounded-3xl border border-border/50 shadow-sm max-w-3xl mx-auto px-6">
-            <RiBuildingLine className="text-6xl text-muted-foreground/30 mb-4 animate-bounce" />
-            <h3 className="text-xl font-bold text-foreground mb-2">No projects found</h3>
-            <p className="text-muted-foreground text-sm max-w-sm">
-              We couldn&apos;t find any {activeTab.toLowerCase()} projects matching your search term. Try adjusting your query.
+          <div className="flex flex-col items-center justify-center py-24 text-center bg-card rounded-md border border-border/80 max-w-lg mx-auto px-6 blueprint-corners">
+            <div className="blueprint-corners-inner" />
+            <RiBuildingLine className="text-5xl text-muted-foreground/30 mb-4 text-primary animate-pulse" />
+            <h3 className="text-base font-semibold text-heading mb-2">
+              {language === "en" ? "No projects found" : "কোনো প্রজেক্ট পাওয়া যায়নি"}
+            </h3>
+            <p className="text-muted-foreground text-xs max-w-xs leading-relaxed">
+              {language === "en" 
+                ? "Try adjusting your search filters or query parameters." 
+                : "অনুগ্রহ করে আপনার অনুসন্ধানের শব্দটি পরিবর্তন করে আবার চেষ্টা করুন।"}
             </p>
           </div>
         ) : (
           <>
-            <div className="flex items-center justify-between mb-8">
-              <p className="text-sm text-muted-foreground font-medium">
-                Showing <span className="font-bold text-foreground">{filtered.length}</span> {activeTab.toLowerCase()} project{filtered.length !== 1 ? "s" : ""}
+            <div className="flex items-center justify-between mb-6">
+              <p className="text-xs text-muted-foreground font-mono">
+                {language === "en" ? (
+                  <>
+                    Showing <span className="font-semibold text-foreground">{filtered.length}</span> project{filtered.length !== 1 ? "s" : ""}
+                  </>
+                ) : (
+                  <>
+                    মোট <span className="font-semibold text-foreground">{filtered.length}</span>টি প্রজেক্ট প্রদর্শিত হচ্ছে
+                  </>
+                )}
               </p>
             </div>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
               {filtered.map((project) => (
                 <Link
                   key={project.id}
                   href={`/interior/${project.id}`}
-                  className="project-card group rounded-2xl border border-border/80 overflow-hidden bg-background hover:border-primary/50 hover:shadow-xl transition-all duration-300 hover:-translate-y-1.5 flex flex-col shadow-sm"
+                  className="technical-card group rounded-md border border-border bg-card overflow-hidden hover:border-primary/45 transition-all duration-300 flex flex-col blueprint-corners"
                 >
+                  <div className="blueprint-corners-inner" />
                   {/* Project Image */}
-                  <div className="h-56 bg-cover bg-center relative overflow-hidden" style={{ backgroundImage: project.imageUrl ? `url(${project.imageUrl})` : undefined }}>
-                    {!project.imageUrl && (
+                  <div className="h-52 bg-muted relative overflow-hidden shrink-0">
+                    {project.imageUrl ? (
+                      <img 
+                        src={project.imageUrl} 
+                        alt={project.title}
+                        className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-103"
+                      />
+                    ) : (
                       <div className="absolute inset-0 bg-gradient-to-br from-primary/10 to-primary/5 flex items-center justify-center">
-                        <RiBuildingLine className="text-5xl text-primary/30" />
+                        <RiBuildingLine className="text-4xl text-primary/30" />
                       </div>
                     )}
-                    {project.imageUrl && <div className="absolute inset-0 group-hover:bg-primary/5 transition-colors duration-300" />}
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/10 to-transparent" />
+                    <div className="absolute inset-0 bg-black/10 group-hover:bg-black/20 transition-colors duration-200" />
                     
                     {/* Status Badge */}
-                    <div className="absolute top-4 right-4">
-                      <span className={`px-3 py-1 rounded-full border text-xs font-bold shadow-sm ${getStatusColor(project.status)}`}>
-                        {project.status || "Completed"}
+                    <div className="absolute top-3 right-3 z-10">
+                      <span className={`px-2 py-0.5 rounded border text-[10px] font-mono font-bold uppercase tracking-wider shadow-sm bg-card ${getStatusColor(project.status)}`}>
+                        {getStatusText(project.status)}
                       </span>
-                    </div>
-
-                    <div className="absolute bottom-4 left-4 right-4">
-                      <span className="px-2.5 py-1 rounded-md bg-primary/95 text-primary-foreground text-[10px] font-bold uppercase tracking-wider">
-                        {project.category}
-                      </span>
-                      <h3 className="font-bold text-white text-lg mt-2 drop-shadow-md group-hover:text-primary transition-colors line-clamp-1">
-                        {project.title}
-                      </h3>
                     </div>
                   </div>
 
                   {/* Project Info */}
-                  <div className="p-6 flex flex-col flex-grow space-y-4">
-                    <p className="text-sm text-muted-foreground line-clamp-3 leading-relaxed flex-grow">
-                      {project.description}
-                    </p>
+                  <div className="p-5 flex flex-col flex-1 justify-between space-y-4">
+                    <div className="space-y-2">
+                      <span className="text-[10px] font-mono font-bold text-primary uppercase tracking-wider">
+                        {project.category || (language === "en" ? "Interior Design" : "ইন্টেরিয়র ডিজাইন")}
+                      </span>
+                      <h3 className="font-heading font-bold text-sm text-heading leading-snug group-hover:text-primary transition-colors line-clamp-2">
+                        {project.title}
+                      </h3>
+                      <p className="text-xs text-muted-foreground line-clamp-2 leading-relaxed font-sans">
+                        {project.description}
+                      </p>
+                    </div>
 
-                    {project.location && (
-                      <div className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
-                        <RiMapPinLine className="text-primary text-sm shrink-0" />
-                        {project.location}
-                      </div>
-                    )}
-
-                    <div className="flex items-center justify-between pt-4 border-t border-border/80">
-                      {project.clientName && (
-                        <div className="text-xs">
-                          <span className="text-muted-foreground">Client: </span>
-                          <span className="font-semibold text-foreground line-clamp-1 inline-block">{project.clientName}</span>
+                    <div className="space-y-3 pt-3 border-t border-border/60">
+                      {project.location && (
+                        <div className="flex items-center gap-1.5 text-[10px] font-mono text-muted-foreground">
+                          <RiMapPinLine className="text-primary text-xs shrink-0" />
+                          <span>{project.location}</span>
                         </div>
                       )}
-                      <span className="inline-flex items-center gap-1.5 text-xs font-bold text-primary ml-auto group-hover:gap-2.5 transition-all">
-                        View Details <RiArrowRightLine />
-                      </span>
+
+                      <div className="flex items-center justify-between">
+                        {project.clientName ? (
+                          <div className="text-[10px] font-sans text-muted-foreground">
+                            <span>{language === "en" ? "Client: " : "ক্লায়েন্ট: "}</span>
+                            <span className="font-semibold text-foreground line-clamp-1 max-w-[120px] inline-block align-bottom">{project.clientName}</span>
+                          </div>
+                        ) : (
+                          <div />
+                        )}
+                        <span className="inline-flex items-center gap-1 text-[10px] text-primary font-heading font-bold uppercase tracking-wider group-hover:translate-x-0.5 transition-transform">
+                          {language === "en" ? "View Details" : "বিস্তারিত দেখুন"} <RiArrowRightLine />
+                        </span>
+                      </div>
                     </div>
                   </div>
                 </Link>
@@ -205,7 +270,7 @@ function InteriorContent() {
 
 export default function InteriorPage() {
   return (
-    <Suspense fallback={<div className="min-h-screen pt-24 flex items-center justify-center">Loading...</div>}>
+    <Suspense fallback={<div className="min-h-screen pt-24 flex items-center justify-center bg-[#FAFAFA] text-muted-foreground text-sm font-semibold">Loading...</div>}>
       <InteriorContent />
     </Suspense>
   );
