@@ -9,12 +9,13 @@ export function Footer() {
 
   const getFooterLinks = () => ({
     [language === "en" ? "Platform" : "প্ল্যাটফর্ম"]: [
-      { label: language === "en" ? "Trainings" : "প্রশিক্ষণ", href: "/courses" },
-      { label: language === "en" ? "Projects" : "প্রজেক্টসমূহ", href: "/projects" },
+      { label: language === "en" ? "Home" : "হোম", href: "/" },
+      { label: language === "en" ? "Projects" : "প্রজেক্টস", href: "/projects" },
       { label: language === "en" ? "Interior" : "ইন্টেরিয়র", href: "/interior" },
-      { label: language === "en" ? "About Us" : "আমাদের সম্পর্কে", href: "/about" },
+      { label: language === "en" ? "Trainings" : "ট্রেনিং", href: "/courses" },
+      { label: language === "en" ? "Career" : "ক্যারিয়ার", href: "/career" },
+      { label: language === "en" ? "About" : "আমাদের সম্পর্কে", href: "/about" },
       { label: language === "en" ? "Contact" : "যোগাযোগ", href: "/contact" },
-      { label: language === "en" ? "Career" : "ক্যারিয়ার", href: "/career" },
     ],
     [language === "en" ? "Account" : "অ্যাকাউন্ট"]: [
       { label: language === "en" ? "Login" : "লগইন", href: "/auth/login" },
