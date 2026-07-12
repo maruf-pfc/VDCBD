@@ -298,117 +298,6 @@ export default function AdminDashboardPage() {
         ))}
       </div>
 
-      {/* ── Colorful Highlights Panel ── */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        {/* Card 1: Revenue Health (Green Gradient) */}
-        <div className="relative overflow-hidden rounded-2xl border border-green-500/25 bg-gradient-to-br from-green-500/10 via-emerald-500/5 to-transparent p-5 shadow-sm hover:shadow-md transition-all duration-300 group blueprint-corners">
-          <div className="blueprint-corners-inner" />
-          <div className="absolute top-0 right-0 w-24 h-24 bg-green-500/10 rounded-full blur-2xl group-hover:bg-green-500/20 transition-all duration-500" />
-          <div className="relative z-10 space-y-3">
-            <div className="flex items-center justify-between">
-              <span className="text-[10px] font-mono font-bold text-green-600 uppercase tracking-wider bg-green-500/10 px-2 py-0.5 rounded-full border border-green-500/20">
-                {language === "en" ? "Revenue Health" : "রাজস্ব স্বাস্থ্য"}
-              </span>
-              <span className="text-xs font-mono font-bold text-green-600">{paymentApprovalRate}% {language === "en" ? "Approved" : "অনুমোদিত"}</span>
-            </div>
-            <div>
-              <p className="text-2xl font-mono font-black text-green-600 tracking-tight">
-                {totalRevenue.toLocaleString()} ৳
-              </p>
-              <p className="text-[10px] text-muted-foreground mt-1">
-                {language === "en" 
-                  ? "Real-time payment settlements & verified accounts active."
-                  : "রিয়েল-টাইম পেমেন্ট নিষ্পত্তি ও যাচাইকৃত অ্যাকাউন্ট সচল রয়েছে।"}
-              </p>
-            </div>
-            <div className="w-full bg-green-500/20 h-1 rounded-full overflow-hidden">
-              <div className="bg-green-500 h-full rounded-full" style={{ width: `${paymentApprovalRate}%` }} />
-            </div>
-          </div>
-        </div>
-
-        {/* Card 2: Student density (Violet Gradient) */}
-        <div className="relative overflow-hidden rounded-2xl border border-violet-500/25 bg-gradient-to-br from-violet-500/10 via-purple-500/5 to-transparent p-5 shadow-sm hover:shadow-md transition-all duration-300 group blueprint-corners">
-          <div className="blueprint-corners-inner" />
-          <div className="absolute top-0 right-0 w-24 h-24 bg-violet-500/10 rounded-full blur-2xl group-hover:bg-violet-500/20 transition-all duration-500" />
-          <div className="relative z-10 space-y-3">
-            <div className="flex items-center justify-between">
-              <span className="text-[10px] font-mono font-bold text-violet-600 uppercase tracking-wider bg-violet-500/10 px-2 py-0.5 rounded-full border border-violet-500/20">
-                {language === "en" ? "Student Density" : "শিক্ষার্থী ঘনত্ব"}
-              </span>
-              <span className="text-xs font-mono font-bold text-violet-600">~{averageStudentsPerCourse} / course</span>
-            </div>
-            <div>
-              <p className="text-2xl font-mono font-black text-violet-600 tracking-tight">
-                {studentUsers} {language === "en" ? "Enrolled" : "এনরোলকৃত"}
-              </p>
-              <p className="text-[10px] text-muted-foreground mt-1">
-                {language === "en" 
-                  ? "Enrollment density index across engineering catalog."
-                  : "ইঞ্জিনিয়ারিং ক্যাটালগে শিক্ষার্থী প্রতি ভর্তি অনুপাত সূচক।"}
-              </p>
-            </div>
-            <div className="w-full bg-violet-500/20 h-1 rounded-full overflow-hidden">
-              <div className="bg-violet-500 h-full rounded-full" style={{ width: `${Math.min(100, (studentUsers / (courses.length || 1)) * 10)}%` }} />
-            </div>
-          </div>
-        </div>
-
-        {/* Card 3: Project Pipeline (Cyan Gradient) */}
-        <div className="relative overflow-hidden rounded-2xl border border-cyan-500/25 bg-gradient-to-br from-cyan-500/10 via-teal-500/5 to-transparent p-5 shadow-sm hover:shadow-md transition-all duration-300 group blueprint-corners">
-          <div className="blueprint-corners-inner" />
-          <div className="absolute top-0 right-0 w-24 h-24 bg-cyan-500/10 rounded-full blur-2xl group-hover:bg-cyan-500/20 transition-all duration-500" />
-          <div className="relative z-10 space-y-3">
-            <div className="flex items-center justify-between">
-              <span className="text-[10px] font-mono font-bold text-cyan-600 uppercase tracking-wider bg-cyan-500/10 px-2 py-0.5 rounded-full border border-cyan-500/20">
-                {language === "en" ? "Project Velocity" : "প্রজেক্ট অগ্রগতি"}
-              </span>
-              <span className="text-xs font-mono font-bold text-cyan-600">{projectCompletionRate}% {language === "en" ? "Done" : "সম্পন্ন"}</span>
-            </div>
-            <div>
-              <p className="text-2xl font-mono font-black text-cyan-600 tracking-tight">
-                {projects.length} {language === "en" ? "Showcases" : "টি শোকেস"}
-              </p>
-              <p className="text-[10px] text-muted-foreground mt-1">
-                {language === "en" 
-                  ? "Ratio of fully completed showcase construction projects."
-                  : "সম্পূর্ণভাবে সমাপ্ত নির্মাণ ও স্থাপত্য প্রদর্শনী প্রজেক্টের অনুপাত।"}
-              </p>
-            </div>
-            <div className="w-full bg-cyan-500/20 h-1 rounded-full overflow-hidden">
-              <div className="bg-cyan-500 h-full rounded-full" style={{ width: `${projectCompletionRate}%` }} />
-            </div>
-          </div>
-        </div>
-
-        {/* Card 4: Action Telemetry (Rose Gradient) */}
-        <div className="relative overflow-hidden rounded-2xl border border-rose-500/25 bg-gradient-to-br from-rose-500/10 via-pink-500/5 to-transparent p-5 shadow-sm hover:shadow-md transition-all duration-300 group blueprint-corners">
-          <div className="blueprint-corners-inner" />
-          <div className="absolute top-0 right-0 w-24 h-24 bg-rose-500/10 rounded-full blur-2xl group-hover:bg-rose-500/20 transition-all duration-500" />
-          <div className="relative z-10 space-y-3">
-            <div className="flex items-center justify-between">
-              <span className="text-[10px] font-mono font-bold text-rose-600 uppercase tracking-wider bg-rose-500/10 px-2 py-0.5 rounded-full border border-rose-500/20">
-                {language === "en" ? "Action Needed" : "পদক্ষেপ প্রয়োজন"}
-              </span>
-              <span className={`w-2 h-2 rounded-full ${systemAlertsCount > 0 ? "bg-rose-500 animate-pulse" : "bg-green-500"}`} />
-            </div>
-            <div>
-              <p className="text-2xl font-mono font-black text-rose-600 tracking-tight">
-                {systemAlertsCount} {language === "en" ? "Tasks" : "টি কাজ"}
-              </p>
-              <p className="text-[10px] text-muted-foreground mt-1">
-                {language === "en" 
-                  ? "Pending payment reviews or core chatbot config alerts."
-                  : "যাচাইহীন পেমেন্ট রিভিউ বা চ্যাটবট অ্যাক্টিভেশন স্ট্যাটাস এলার্ট।"}
-              </p>
-            </div>
-            <div className="w-full bg-rose-500/20 h-1 rounded-full overflow-hidden">
-              <div className="bg-rose-500 h-full rounded-full" style={{ width: `${systemAlertsCount > 0 ? 80 : 10}%` }} />
-            </div>
-          </div>
-        </div>
-      </div>
-
       {/* ── Charts Row 1: Payment Donut + Enrollment Bar ── */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
 
@@ -420,38 +309,58 @@ export default function AdminDashboardPage() {
           empty={payments.length === 0}
           emptyMsg={language === "en" ? "No payment data yet." : "এখনো কোনো পেমেন্ট নেই।"}
         >
-          <ResponsiveContainer width="100%" height={220}>
-            <PieChart>
-              <Pie
-                data={paymentChartData}
-                cx="50%"
-                cy="50%"
-                innerRadius={55}
-                outerRadius={90}
-                paddingAngle={3}
-                dataKey="value"
-                strokeWidth={0}
-              >
-                {paymentChartData.map((entry, index) => (
-                  <Cell key={`cell-${index}`} fill={entry.color} />
-                ))}
-              </Pie>
-              <Tooltip
-                contentStyle={chartTooltipStyle}
-                formatter={(value: number, name: string) => [`${value} transactions`, name]}
-              />
-              <Legend
-                iconType="circle"
-                iconSize={8}
-                wrapperStyle={{ fontSize: "11px", fontFamily: "monospace" }}
-              />
-            </PieChart>
-          </ResponsiveContainer>
-          {/* Center label */}
-          <div className="absolute inset-0 flex items-center justify-center pointer-events-none" style={{ top: "50px" }}>
-            <div className="text-center">
-              <p className="text-2xl font-mono font-bold text-heading">{payments.length}</p>
-              <p className="text-[10px] text-muted-foreground font-mono uppercase tracking-wider">Total</p>
+          <div className="relative">
+            <ResponsiveContainer width="100%" height={220}>
+              <PieChart>
+                <defs>
+                  <linearGradient id="gradApproved" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stopColor="#10b981" />
+                    <stop offset="100%" stopColor="#059669" />
+                  </linearGradient>
+                  <linearGradient id="gradPending" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stopColor="#f59e0b" />
+                    <stop offset="100%" stopColor="#d97706" />
+                  </linearGradient>
+                  <linearGradient id="gradRefunded" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stopColor="#f43f5e" />
+                    <stop offset="100%" stopColor="#b91c1c" />
+                  </linearGradient>
+                </defs>
+                <Pie
+                  data={paymentChartData}
+                  cx="50%"
+                  cy="50%"
+                  innerRadius={55}
+                  outerRadius={90}
+                  paddingAngle={4}
+                  dataKey="value"
+                  strokeWidth={0}
+                >
+                  {paymentChartData.map((entry, index) => {
+                    let fillUrl = "url(#gradApproved)";
+                    if (entry.name?.includes("Pending") || entry.name?.includes("যাচাইাধীন")) {
+                      fillUrl = "url(#gradPending)";
+                    } else if (entry.name?.includes("Refunded") || entry.name?.includes("ফেরত")) {
+                      fillUrl = "url(#gradRefunded)";
+                    }
+                    return <Cell key={`cell-${index}`} fill={fillUrl} />;
+                  })}
+                </Pie>
+                <Tooltip
+                  contentStyle={chartTooltipStyle}
+                  formatter={(value: number, name: string) => [`${value} transactions`, name]}
+                />
+                <Legend
+                  iconType="circle"
+                  iconSize={8}
+                  wrapperStyle={{ fontSize: "11px", fontFamily: "monospace" }}
+                />
+              </PieChart>
+            </ResponsiveContainer>
+            {/* Center label */}
+            <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none" style={{ height: "220px" }}>
+              <p className="text-2xl font-mono font-black text-heading leading-none">{payments.length}</p>
+              <p className="text-[9px] text-muted-foreground font-mono uppercase tracking-wider mt-1">Total</p>
             </div>
           </div>
         </ChartCard>
@@ -466,6 +375,14 @@ export default function AdminDashboardPage() {
         >
           <ResponsiveContainer width="100%" height={220}>
             <BarChart data={enrollmentBarData} margin={{ top: 5, right: 10, left: -20, bottom: 5 }}>
+              <defs>
+                <linearGradient id="barGrad0" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#3b82f6"/><stop offset="100%" stopColor="#1d4ed8"/></linearGradient>
+                <linearGradient id="barGrad1" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#10b981"/><stop offset="100%" stopColor="#047857"/></linearGradient>
+                <linearGradient id="barGrad2" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#8b5cf6"/><stop offset="100%" stopColor="#6d28d9"/></linearGradient>
+                <linearGradient id="barGrad3" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#f59e0b"/><stop offset="100%" stopColor="#b45309"/></linearGradient>
+                <linearGradient id="barGrad4" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#ec4899"/><stop offset="100%" stopColor="#be185d"/></linearGradient>
+                <linearGradient id="barGrad5" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#06b6d4"/><stop offset="100%" stopColor="#0891b2"/></linearGradient>
+              </defs>
               <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" vertical={false} />
               <XAxis
                 dataKey="name"
@@ -486,7 +403,11 @@ export default function AdminDashboardPage() {
                   props?.payload?.fullName || "Course",
                 ]}
               />
-              <Bar dataKey="enrollments" fill={PALETTE.primary} radius={[6, 6, 0, 0]} maxBarSize={48} />
+              <Bar dataKey="enrollments" radius={[6, 6, 0, 0]} maxBarSize={48}>
+                {enrollmentBarData.map((entry, index) => (
+                  <Cell key={`cell-${index}`} fill={`url(#barGrad${index % 6})`} />
+                ))}
+              </Bar>
             </BarChart>
           </ResponsiveContainer>
         </ChartCard>
@@ -505,6 +426,20 @@ export default function AdminDashboardPage() {
         >
           <ResponsiveContainer width="100%" height={200}>
             <PieChart>
+              <defs>
+                <linearGradient id="roleStudents" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stopColor="#6366f1" />
+                  <stop offset="100%" stopColor="#4338ca" />
+                </linearGradient>
+                <linearGradient id="roleAdmins" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stopColor="#8b5cf6" />
+                  <stop offset="100%" stopColor="#6d28d9" />
+                </linearGradient>
+                <linearGradient id="roleUsers" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stopColor="#06b6d4" />
+                  <stop offset="100%" stopColor="#0891b2" />
+                </linearGradient>
+              </defs>
               <Pie
                 data={userRolesData}
                 cx="50%"
@@ -512,24 +447,38 @@ export default function AdminDashboardPage() {
                 outerRadius={72}
                 dataKey="value"
                 strokeWidth={0}
-                paddingAngle={3}
+                paddingAngle={4}
                 label={({ name, value }) => `${name}: ${value}`}
                 labelLine={false}
               >
-                {userRolesData.map((entry, index) => (
-                  <Cell key={`cell-${index}`} fill={entry.color} />
-                ))}
+                {userRolesData.map((entry, index) => {
+                  let fillUrl = "url(#roleStudents)";
+                  if (entry.name?.includes("Admin") || entry.name?.includes("অ্যাডমিন")) {
+                    fillUrl = "url(#roleAdmins)";
+                  } else if (entry.name?.includes("User") || entry.name?.includes("ব্যবহারকারী")) {
+                    fillUrl = "url(#roleUsers)";
+                  }
+                  return <Cell key={`cell-${index}`} fill={fillUrl} />;
+                })}
               </Pie>
               <Tooltip contentStyle={chartTooltipStyle} />
             </PieChart>
           </ResponsiveContainer>
           <div className="flex flex-wrap justify-center gap-3 mt-1">
-            {userRolesData.map((d) => (
-              <span key={d.name} className="flex items-center gap-1.5 text-[10px] font-mono text-muted-foreground">
-                <span className="w-2 h-2 rounded-full shrink-0" style={{ backgroundColor: d.color }} />
-                {d.name} ({d.value})
-              </span>
-            ))}
+            {userRolesData.map((d) => {
+              let dotBg = "bg-primary";
+              if (d.name?.includes("Admin") || d.name?.includes("অ্যাডমিন")) {
+                dotBg = "bg-purple-500";
+              } else if (d.name?.includes("User") || d.name?.includes("ব্যবহারকারী")) {
+                dotBg = "bg-cyan-500";
+              }
+              return (
+                <span key={d.name} className="flex items-center gap-1.5 text-[10px] font-mono text-muted-foreground">
+                  <span className={`w-2 h-2 rounded-full shrink-0 ${dotBg}`} />
+                  {d.name} ({d.value})
+                </span>
+              );
+            })}
           </div>
         </ChartCard>
 
@@ -543,6 +492,20 @@ export default function AdminDashboardPage() {
         >
           <ResponsiveContainer width="100%" height={200}>
             <PieChart>
+              <defs>
+                <linearGradient id="projCompleted" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stopColor="#10b981" />
+                  <stop offset="100%" stopColor="#047857" />
+                </linearGradient>
+                <linearGradient id="projRunning" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stopColor="#3b82f6" />
+                  <stop offset="100%" stopColor="#1d4ed8" />
+                </linearGradient>
+                <linearGradient id="projOthers" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stopColor="#94a3b8" />
+                  <stop offset="100%" stopColor="#64748b" />
+                </linearGradient>
+              </defs>
               <Pie
                 data={projectStatusData}
                 cx="50%"
@@ -553,9 +516,15 @@ export default function AdminDashboardPage() {
                 strokeWidth={0}
                 paddingAngle={4}
               >
-                {projectStatusData.map((entry, index) => (
-                  <Cell key={`cell-${index}`} fill={entry.color} />
-                ))}
+                {projectStatusData.map((entry, index) => {
+                  let fillUrl = "url(#projOthers)";
+                  if (entry.name?.includes("Completed") || entry.name?.includes("সম্পন্ন")) {
+                    fillUrl = "url(#projCompleted)";
+                  } else if (entry.name?.includes("Running") || entry.name?.includes("চলমান")) {
+                    fillUrl = "url(#projRunning)";
+                  }
+                  return <Cell key={`cell-${index}`} fill={fillUrl} />;
+                })}
               </Pie>
               <Tooltip contentStyle={chartTooltipStyle} />
               <Legend
@@ -636,3 +605,4 @@ export default function AdminDashboardPage() {
     </div>
   );
 }
+
