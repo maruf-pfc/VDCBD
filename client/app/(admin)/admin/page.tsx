@@ -178,6 +178,22 @@ export default function AdminDashboardPage() {
     },
   ];
 
+  // Extra Insights Calculations
+  const totalPaymentsCount = approvedPayments + pendingPayments + refundedPayments;
+  const paymentApprovalRate = totalPaymentsCount > 0 
+    ? Math.round((approvedPayments / totalPaymentsCount) * 100) 
+    : 0;
+
+  const averageStudentsPerCourse = courses.length > 0
+    ? (studentUsers / courses.length).toFixed(1)
+    : "0";
+
+  const projectCompletionRate = projects.length > 0
+    ? Math.round((completedProjects / projects.length) * 100)
+    : 0;
+
+  const systemAlertsCount = pendingPayments + (chatbotRes?.data?.isActive ? 0 : 1);
+
   // Shared chart card wrapper
   const ChartCard = ({
     title,
@@ -280,6 +296,117 @@ export default function AdminDashboardPage() {
             </div>
           </div>
         ))}
+      </div>
+
+      {/* ── Colorful Highlights Panel ── */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        {/* Card 1: Revenue Health (Green Gradient) */}
+        <div className="relative overflow-hidden rounded-2xl border border-green-500/25 bg-gradient-to-br from-green-500/10 via-emerald-500/5 to-transparent p-5 shadow-sm hover:shadow-md transition-all duration-300 group blueprint-corners">
+          <div className="blueprint-corners-inner" />
+          <div className="absolute top-0 right-0 w-24 h-24 bg-green-500/10 rounded-full blur-2xl group-hover:bg-green-500/20 transition-all duration-500" />
+          <div className="relative z-10 space-y-3">
+            <div className="flex items-center justify-between">
+              <span className="text-[10px] font-mono font-bold text-green-600 uppercase tracking-wider bg-green-500/10 px-2 py-0.5 rounded-full border border-green-500/20">
+                {language === "en" ? "Revenue Health" : "রাজস্ব স্বাস্থ্য"}
+              </span>
+              <span className="text-xs font-mono font-bold text-green-600">{paymentApprovalRate}% {language === "en" ? "Approved" : "অনুমোদিত"}</span>
+            </div>
+            <div>
+              <p className="text-2xl font-mono font-black text-green-600 tracking-tight">
+                {totalRevenue.toLocaleString()} ৳
+              </p>
+              <p className="text-[10px] text-muted-foreground mt-1">
+                {language === "en" 
+                  ? "Real-time payment settlements & verified accounts active."
+                  : "রিয়েল-টাইম পেমেন্ট নিষ্পত্তি ও যাচাইকৃত অ্যাকাউন্ট সচল রয়েছে।"}
+              </p>
+            </div>
+            <div className="w-full bg-green-500/20 h-1 rounded-full overflow-hidden">
+              <div className="bg-green-500 h-full rounded-full" style={{ width: `${paymentApprovalRate}%` }} />
+            </div>
+          </div>
+        </div>
+
+        {/* Card 2: Student density (Violet Gradient) */}
+        <div className="relative overflow-hidden rounded-2xl border border-violet-500/25 bg-gradient-to-br from-violet-500/10 via-purple-500/5 to-transparent p-5 shadow-sm hover:shadow-md transition-all duration-300 group blueprint-corners">
+          <div className="blueprint-corners-inner" />
+          <div className="absolute top-0 right-0 w-24 h-24 bg-violet-500/10 rounded-full blur-2xl group-hover:bg-violet-500/20 transition-all duration-500" />
+          <div className="relative z-10 space-y-3">
+            <div className="flex items-center justify-between">
+              <span className="text-[10px] font-mono font-bold text-violet-600 uppercase tracking-wider bg-violet-500/10 px-2 py-0.5 rounded-full border border-violet-500/20">
+                {language === "en" ? "Student Density" : "শিক্ষার্থী ঘনত্ব"}
+              </span>
+              <span className="text-xs font-mono font-bold text-violet-600">~{averageStudentsPerCourse} / course</span>
+            </div>
+            <div>
+              <p className="text-2xl font-mono font-black text-violet-600 tracking-tight">
+                {studentUsers} {language === "en" ? "Enrolled" : "এনরোলকৃত"}
+              </p>
+              <p className="text-[10px] text-muted-foreground mt-1">
+                {language === "en" 
+                  ? "Enrollment density index across engineering catalog."
+                  : "ইঞ্জিনিয়ারিং ক্যাটালগে শিক্ষার্থী প্রতি ভর্তি অনুপাত সূচক।"}
+              </p>
+            </div>
+            <div className="w-full bg-violet-500/20 h-1 rounded-full overflow-hidden">
+              <div className="bg-violet-500 h-full rounded-full" style={{ width: `${Math.min(100, (studentUsers / (courses.length || 1)) * 10)}%` }} />
+            </div>
+          </div>
+        </div>
+
+        {/* Card 3: Project Pipeline (Cyan Gradient) */}
+        <div className="relative overflow-hidden rounded-2xl border border-cyan-500/25 bg-gradient-to-br from-cyan-500/10 via-teal-500/5 to-transparent p-5 shadow-sm hover:shadow-md transition-all duration-300 group blueprint-corners">
+          <div className="blueprint-corners-inner" />
+          <div className="absolute top-0 right-0 w-24 h-24 bg-cyan-500/10 rounded-full blur-2xl group-hover:bg-cyan-500/20 transition-all duration-500" />
+          <div className="relative z-10 space-y-3">
+            <div className="flex items-center justify-between">
+              <span className="text-[10px] font-mono font-bold text-cyan-600 uppercase tracking-wider bg-cyan-500/10 px-2 py-0.5 rounded-full border border-cyan-500/20">
+                {language === "en" ? "Project Velocity" : "প্রজেক্ট অগ্রগতি"}
+              </span>
+              <span className="text-xs font-mono font-bold text-cyan-600">{projectCompletionRate}% {language === "en" ? "Done" : "সম্পন্ন"}</span>
+            </div>
+            <div>
+              <p className="text-2xl font-mono font-black text-cyan-600 tracking-tight">
+                {projects.length} {language === "en" ? "Showcases" : "টি শোকেস"}
+              </p>
+              <p className="text-[10px] text-muted-foreground mt-1">
+                {language === "en" 
+                  ? "Ratio of fully completed showcase construction projects."
+                  : "সম্পূর্ণভাবে সমাপ্ত নির্মাণ ও স্থাপত্য প্রদর্শনী প্রজেক্টের অনুপাত।"}
+              </p>
+            </div>
+            <div className="w-full bg-cyan-500/20 h-1 rounded-full overflow-hidden">
+              <div className="bg-cyan-500 h-full rounded-full" style={{ width: `${projectCompletionRate}%` }} />
+            </div>
+          </div>
+        </div>
+
+        {/* Card 4: Action Telemetry (Rose Gradient) */}
+        <div className="relative overflow-hidden rounded-2xl border border-rose-500/25 bg-gradient-to-br from-rose-500/10 via-pink-500/5 to-transparent p-5 shadow-sm hover:shadow-md transition-all duration-300 group blueprint-corners">
+          <div className="blueprint-corners-inner" />
+          <div className="absolute top-0 right-0 w-24 h-24 bg-rose-500/10 rounded-full blur-2xl group-hover:bg-rose-500/20 transition-all duration-500" />
+          <div className="relative z-10 space-y-3">
+            <div className="flex items-center justify-between">
+              <span className="text-[10px] font-mono font-bold text-rose-600 uppercase tracking-wider bg-rose-500/10 px-2 py-0.5 rounded-full border border-rose-500/20">
+                {language === "en" ? "Action Needed" : "পদক্ষেপ প্রয়োজন"}
+              </span>
+              <span className={`w-2 h-2 rounded-full ${systemAlertsCount > 0 ? "bg-rose-500 animate-pulse" : "bg-green-500"}`} />
+            </div>
+            <div>
+              <p className="text-2xl font-mono font-black text-rose-600 tracking-tight">
+                {systemAlertsCount} {language === "en" ? "Tasks" : "টি কাজ"}
+              </p>
+              <p className="text-[10px] text-muted-foreground mt-1">
+                {language === "en" 
+                  ? "Pending payment reviews or core chatbot config alerts."
+                  : "যাচাইহীন পেমেন্ট রিভিউ বা চ্যাটবট অ্যাক্টিভেশন স্ট্যাটাস এলার্ট।"}
+              </p>
+            </div>
+            <div className="w-full bg-rose-500/20 h-1 rounded-full overflow-hidden">
+              <div className="bg-rose-500 h-full rounded-full" style={{ width: `${systemAlertsCount > 0 ? 80 : 10}%` }} />
+            </div>
+          </div>
+        </div>
       </div>
 
       {/* ── Charts Row 1: Payment Donut + Enrollment Bar ── */}
