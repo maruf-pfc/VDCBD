@@ -342,7 +342,7 @@ export default function AdminDashboardPage() {
                 </Pie>
                 <Tooltip
                   contentStyle={chartTooltipStyle}
-                  formatter={(value: number, name: string) => [`${value} transactions`, name]}
+                  formatter={(value: any, name: any) => [`${value} transactions`, name]}
                 />
                 <Legend
                   iconType="circle"
@@ -384,7 +384,7 @@ export default function AdminDashboardPage() {
               />
               <Tooltip
                 contentStyle={chartTooltipStyle}
-                formatter={(value: number, _: string, props: any) => [
+                formatter={(value: any, _: any, props: any) => [
                   `${value} enrolled`,
                   props?.payload?.fullName ? `${props.payload.name}: ${props.payload.fullName}` : "Course",
                 ]}
