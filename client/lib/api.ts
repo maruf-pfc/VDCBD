@@ -1,12 +1,13 @@
 import axios from "axios";
 import { useAuthStore } from "@/stores/auth.store";
 
+// Use NEXT_PUBLIC_LOCAL_API_URL on localhost, NEXT_PUBLIC_API_URL in production
 let baseURL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:5240/api";
 
 if (typeof window !== "undefined") {
   const hostname = window.location.hostname;
   if (hostname === "localhost" || hostname === "127.0.0.1") {
-    baseURL = "http://localhost:5240/api";
+    baseURL = process.env.NEXT_PUBLIC_LOCAL_API_URL ?? "http://localhost:5240/api";
   }
 }
 
