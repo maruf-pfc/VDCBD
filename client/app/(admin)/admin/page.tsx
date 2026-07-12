@@ -1,7 +1,7 @@
 "use client";
 
+import * as React from "react";
 import { useQuery } from "@tanstack/react-query";
-import dynamic from "next/dynamic";
 import { courseService } from "@/services/course.service";
 import { projectService } from "@/services/project.service";
 import { cmsService } from "@/services/cms.service";
@@ -20,22 +20,19 @@ import {
   RiLineChartLine,
   RiGroupLine,
 } from "react-icons/ri";
-
-// SSR-safe recharts imports
-const ResponsiveContainer = dynamic(
-  () => import("recharts").then((m) => m.ResponsiveContainer),
-  { ssr: false }
-);
-const PieChart = dynamic(() => import("recharts").then((m) => m.PieChart), { ssr: false });
-const Pie = dynamic(() => import("recharts").then((m) => m.Pie), { ssr: false });
-const Cell = dynamic(() => import("recharts").then((m) => m.Cell), { ssr: false });
-const Tooltip = dynamic(() => import("recharts").then((m) => m.Tooltip), { ssr: false });
-const Legend = dynamic(() => import("recharts").then((m) => m.Legend), { ssr: false });
-const BarChart = dynamic(() => import("recharts").then((m) => m.BarChart), { ssr: false });
-const Bar = dynamic(() => import("recharts").then((m) => m.Bar), { ssr: false });
-const XAxis = dynamic(() => import("recharts").then((m) => m.XAxis), { ssr: false });
-const YAxis = dynamic(() => import("recharts").then((m) => m.YAxis), { ssr: false });
-const CartesianGrid = dynamic(() => import("recharts").then((m) => m.CartesianGrid), { ssr: false });
+import {
+  ResponsiveContainer,
+  PieChart,
+  Pie,
+  Cell,
+  Tooltip,
+  Legend,
+  BarChart,
+  Bar,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+} from "recharts";
 
 // Chart colour palette
 const PALETTE = {
@@ -60,6 +57,11 @@ const BAR_COLORS = [
 
 export default function AdminDashboardPage() {
   const { language } = useTranslation();
+  const [mounted, setMounted] = React.useState(false);
+
+  React.useEffect(() => {
+    setMounted(true);
+  }, []);
 
   const { data: coursesRes, isLoading: coursesLoading } = useQuery({
     queryKey: ["admin-courses"],
@@ -144,13 +146,17 @@ export default function AdminDashboardPage() {
     },
   ].filter((d) => d.value > 0);
 
-  const enrollmentBarData = courses.map((course) => ({
-    name: course.title?.length > 18 ? course.title.substring(0, 18) + "…" : course.title,
-    fullName: course.title,
-    enrollments: users.filter((u) =>
-      u.enrolledCourses?.some((ec) => ec.courseId === course.id)
-    ).length,
-  }));
+  const enrollmentBarData = courses.map((course, index) => {
+    const codeNumber = `C${String(index + 1).padStart(2, "0")}`;
+    return {
+      name: codeNumber,
+      fullName: course.title,
+      enrollments: users.filter((u) =>
+        u.enrolledCourses?.some((ec) => ec.courseId === course.id)
+      ).length,
+      fill: BAR_COLORS[index % BAR_COLORS.length],
+    };
+  });
 
   const stats = [
     {
@@ -225,7 +231,7 @@ export default function AdminDashboardPage() {
         <span>{title}</span>
       </h3>
       <div className="relative z-10">
-        {loading ? (
+        {!mounted || loading ? (
           <div className="h-48 flex items-center justify-center">
             <div className="w-10 h-10 rounded-full border-2 border-primary/30 border-t-primary animate-spin" />
           </div>
@@ -378,18 +384,30 @@ export default function AdminDashboardPage() {
               />
               <Tooltip
                 contentStyle={chartTooltipStyle}
-                formatter={(value: number, _: string, props: { payload?: { fullName?: string } }) => [
+                formatter={(value: number, _: string, props: any) => [
                   `${value} enrolled`,
-                  props?.payload?.fullName || "Course",
+                  props?.payload?.fullName ? `${props.payload.name}: ${props.payload.fullName}` : "Course",
                 ]}
               />
               <Bar dataKey="enrollments" radius={[6, 6, 0, 0]} maxBarSize={48}>
                 {enrollmentBarData.map((entry, index) => (
-                  <Cell key={`cell-${index}`} fill={BAR_COLORS[index % BAR_COLORS.length]} />
+                  <Cell key={`cell-${index}`} fill={entry.fill} />
                 ))}
               </Bar>
             </BarChart>
           </ResponsiveContainer>
+          <div className="mt-3 max-h-24 overflow-y-auto border-t border-border/40 pt-2.5 space-y-1.5 scrollbar-thin">
+            {enrollmentBarData.map((d) => (
+              <div key={d.name} className="flex items-center justify-between text-[10px] font-mono text-muted-foreground">
+                <span className="flex items-center gap-1.5 truncate">
+                  <span className="w-1.5 h-1.5 rounded-full shrink-0" style={{ backgroundColor: d.fill }} />
+                  <span className="font-bold text-heading">{d.name}:</span>
+                  <span className="truncate">{d.fullName}</span>
+                </span>
+                <span className="shrink-0 font-bold ml-2">({d.enrollments})</span>
+              </div>
+            ))}
+          </div>
         </ChartCard>
       </div>
 
