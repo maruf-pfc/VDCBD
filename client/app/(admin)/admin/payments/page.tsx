@@ -40,7 +40,6 @@ export default function AdminPaymentsPage() {
 
   // Mutation to approve enrollment payment
   const approveMutation = useMutation({
-    queryKey: ["approve-payment"],
     mutationFn: (id: string) => paymentService.approvePayment(id),
     onSuccess: (res) => {
       toast.success(res.message || "Payment verified & Student enrolled successfully!");
@@ -53,7 +52,6 @@ export default function AdminPaymentsPage() {
 
   // Mutation to refund payment
   const refundMutation = useMutation({
-    queryKey: ["refund-payment"],
     mutationFn: (id: string) => paymentService.refundPayment(id),
     onSuccess: (res) => {
       toast.success(res.message || "Payment status marked as Refunded and enrollment removed.");
