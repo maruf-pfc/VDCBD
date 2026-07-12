@@ -95,16 +95,21 @@ export function Navbar() {
             </Link>
 
             {/* Desktop Links */}
-            <div className="hidden lg:flex items-center gap-1">
+            {/* Desktop Links */}
+            <div className="hidden lg:flex items-center gap-1.5">
               {navLinks.map((link) => {
+                const isActive = link.dropdownItems
+                  ? pathname.startsWith(link.href)
+                  : pathname === link.href;
+
                 if (link.dropdownItems) {
                   return (
                     <div key={link.label} className="relative group py-2">
                       <Link
                         href={link.href}
                         className={cn(
-                          "px-3 py-2 rounded text-xs font-heading font-bold uppercase tracking-wider transition-all duration-200 flex items-center gap-1 cursor-pointer",
-                          pathname.startsWith(link.href)
+                          "px-3 py-2 rounded-lg text-sm font-sans font-semibold transition-all duration-200 flex items-center gap-1 cursor-pointer",
+                          isActive
                             ? "text-primary bg-primary/10"
                             : "text-muted-foreground hover:text-foreground hover:bg-muted"
                         )}
@@ -116,17 +121,17 @@ export function Navbar() {
                           viewBox="0 0 24 24"
                           stroke="currentColor"
                         >
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M19 9l-7 7-7-7" />
                         </svg>
                       </Link>
                       {/* Dropdown Menu */}
-                      <div className="absolute left-0 mt-1.5 w-48 rounded border border-border bg-card shadow-lg opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto transition-all duration-200 flex flex-col p-1.5 z-50 blueprint-corners">
+                      <div className="absolute left-0 mt-1.5 w-48 rounded-xl border border-border bg-card shadow-lg opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto transition-all duration-200 flex flex-col p-1.5 z-50 blueprint-corners">
                         <div className="blueprint-corners-inner" />
                         {link.dropdownItems.map((item) => (
                           <Link
                             key={item.href}
                             href={item.href}
-                            className="px-3 py-2 rounded text-xs font-heading font-bold uppercase tracking-wider text-muted-foreground hover:text-foreground hover:bg-muted transition-all relative z-10"
+                            className="px-3.5 py-2.5 rounded-lg text-sm font-sans font-semibold text-muted-foreground hover:text-foreground hover:bg-muted transition-all relative z-10"
                           >
                             {getTranslatedLabel(item.label)}
                           </Link>
@@ -140,8 +145,8 @@ export function Navbar() {
                     key={link.href}
                     href={link.href}
                     className={cn(
-                      "px-3 py-2 rounded text-xs font-heading font-bold uppercase tracking-wider transition-all duration-200",
-                      pathname === link.href
+                      "px-3.5 py-2 rounded-lg text-sm font-sans font-semibold transition-all duration-200",
+                      isActive
                         ? "text-primary bg-primary/10"
                         : "text-muted-foreground hover:text-foreground hover:bg-muted"
                     )}
@@ -157,7 +162,7 @@ export function Navbar() {
               {/* Language Switcher */}
               <button
                 onClick={() => setLanguage(language === "en" ? "bn" : "en")}
-                className="px-2.5 py-1.5 rounded border border-border text-[9px] font-mono font-bold hover:bg-muted transition-all uppercase flex items-center gap-1 text-heading tracking-wider cursor-pointer bg-background"
+                className="px-2.5 py-1.5 rounded-lg border border-border text-[9px] font-mono font-bold hover:bg-muted transition-all uppercase flex items-center gap-1 text-heading tracking-wider cursor-pointer bg-background"
                 aria-label="Toggle language"
               >
                 <span>🌐</span>
@@ -166,27 +171,27 @@ export function Navbar() {
 
               {isAuthenticated ? (
                 <>
-                  <span className="hidden xl:inline text-xs font-heading font-bold text-muted-foreground uppercase tracking-wider">
+                  <span className="hidden xl:inline text-sm font-sans text-muted-foreground mr-1.5">
                     {language === "en" ? "Hi, " : "হ্যালো, "}{user?.fullName?.split(" ")[0]} 👋
                   </span>
                   {user?.role === "Admin" ? (
                     <Link
                       href="/admin"
-                      className="px-4 py-2 rounded bg-primary text-primary-foreground text-xs font-heading font-bold uppercase tracking-wider hover:opacity-90 transition-all shadow-sm"
+                      className="px-5 py-2.5 rounded-lg bg-primary text-primary-foreground text-sm font-sans font-semibold hover:opacity-90 transition-all shadow-sm"
                     >
                       {t("nav.adminPanel")}
                     </Link>
                   ) : (
                     <Link
                       href="/dashboard"
-                      className="px-4 py-2 rounded bg-primary text-primary-foreground text-xs font-heading font-bold uppercase tracking-wider hover:opacity-90 transition-all shadow-sm"
+                      className="px-5 py-2.5 rounded-lg bg-primary text-primary-foreground text-sm font-sans font-semibold hover:opacity-90 transition-all shadow-sm"
                     >
                       {language === "en" ? "Dashboard" : "ড্যাশবোর্ড"}
                     </Link>
                   )}
                   <button
                     onClick={logout}
-                    className="px-4 py-2 rounded border border-border text-xs font-heading font-bold uppercase tracking-wider hover:bg-muted transition-all cursor-pointer bg-background"
+                    className="px-5 py-2.5 rounded-lg border border-border text-sm font-sans font-semibold hover:bg-muted transition-all cursor-pointer bg-background"
                   >
                     {t("nav.logout")}
                   </button>
@@ -195,13 +200,13 @@ export function Navbar() {
                 <>
                   <Link
                     href="/auth/login"
-                    className="px-3 py-2 rounded text-xs font-heading font-bold uppercase tracking-wider text-muted-foreground hover:text-foreground transition-colors"
+                    className="px-3.5 py-2 rounded-lg text-sm font-sans font-semibold text-muted-foreground hover:text-foreground transition-colors"
                   >
                     {t("nav.login")}
                   </Link>
                   <Link
                     href="/auth/register"
-                    className="px-4 py-2 rounded bg-primary text-primary-foreground text-xs font-heading font-bold uppercase tracking-wider hover:opacity-90 transition-all shadow-sm"
+                    className="px-5 py-2.5 rounded-lg bg-primary text-primary-foreground text-sm font-sans font-semibold hover:opacity-90 transition-all shadow-sm"
                   >
                     {t("nav.getStarted")}
                   </Link>
@@ -266,6 +271,10 @@ export function Navbar() {
             
             <nav className="flex flex-col gap-1 max-h-[60vh] overflow-y-auto">
               {navLinks.map((link) => {
+                const isActive = link.dropdownItems
+                  ? pathname.startsWith(link.href)
+                  : pathname === link.href;
+
                 if (link.dropdownItems) {
                   return (
                     <div key={link.label} className="flex flex-col">
@@ -273,8 +282,8 @@ export function Navbar() {
                         href={link.href}
                         onClick={() => setMenuOpen(false)}
                         className={cn(
-                          "block px-3 py-2 rounded text-xs font-heading font-bold uppercase tracking-wider transition-colors mt-2",
-                          pathname === link.href
+                          "block px-3 py-2 rounded-lg text-sm font-sans font-semibold transition-colors mt-2",
+                          isActive
                             ? "text-primary bg-primary/10"
                             : "text-muted-foreground hover:text-foreground hover:bg-muted"
                         )}
@@ -288,7 +297,7 @@ export function Navbar() {
                             href={item.href}
                             onClick={() => setMenuOpen(false)}
                             className={cn(
-                              "block px-3 py-2 rounded text-[10px] font-heading font-bold uppercase tracking-wider transition-colors",
+                              "block px-3 py-2 rounded-lg text-xs font-sans font-semibold transition-colors",
                               pathname === item.href
                                 ? "text-primary bg-primary/10"
                                 : "text-muted-foreground hover:text-foreground hover:bg-muted"
@@ -307,8 +316,8 @@ export function Navbar() {
                     href={link.href}
                     onClick={() => setMenuOpen(false)}
                     className={cn(
-                      "block px-3 py-2.5 rounded text-xs font-heading font-bold uppercase tracking-wider transition-colors",
-                      pathname === link.href
+                      "block px-3 py-2.5 rounded-lg text-sm font-sans font-semibold transition-colors",
+                      isActive
                         ? "text-primary bg-primary/10"
                         : "text-muted-foreground hover:text-foreground hover:bg-muted"
                     )}
@@ -330,7 +339,7 @@ export function Navbar() {
                   <Link
                     href="/admin"
                     onClick={() => setMenuOpen(false)}
-                    className="block w-full py-2.5 rounded bg-primary text-primary-foreground text-xs font-heading font-bold text-center hover:opacity-90 transition-opacity uppercase tracking-wider"
+                    className="block w-full py-2.5 rounded-lg bg-primary text-primary-foreground text-sm font-sans font-semibold text-center hover:opacity-90 transition-opacity"
                   >
                     {t("nav.adminPanel")}
                   </Link>
@@ -338,14 +347,14 @@ export function Navbar() {
                   <Link
                     href="/dashboard"
                     onClick={() => setMenuOpen(false)}
-                    className="block w-full py-2.5 rounded bg-primary text-primary-foreground text-xs font-heading font-bold text-center hover:opacity-90 transition-opacity uppercase tracking-wider"
+                    className="block w-full py-2.5 rounded-lg bg-primary text-primary-foreground text-sm font-sans font-semibold text-center hover:opacity-90 transition-opacity"
                   >
                     {language === "en" ? "Student Dashboard" : "স্টুডেন্ট ড্যাশবোর্ড"}
                   </Link>
                 )}
                 <button
                   onClick={() => { logout(); setMenuOpen(false); }}
-                  className="w-full py-2.5 rounded border border-border text-xs font-heading font-bold text-center hover:bg-muted transition-colors cursor-pointer bg-background uppercase tracking-wider"
+                  className="w-full py-2.5 rounded-lg border border-border text-sm font-sans font-semibold text-center hover:bg-muted transition-colors cursor-pointer bg-background"
                 >
                   {t("nav.logout")}
                 </button>
@@ -355,14 +364,14 @@ export function Navbar() {
                 <Link
                   href="/auth/login"
                   onClick={() => setMenuOpen(false)}
-                  className="block w-full py-2.5 rounded border border-border text-xs font-heading font-bold text-center hover:bg-muted transition-colors uppercase tracking-wider bg-background"
+                  className="block w-full py-2.5 rounded-lg border border-border text-sm font-sans font-semibold text-center hover:bg-muted transition-colors bg-background"
                 >
                   {t("nav.login")}
                 </Link>
                 <Link
                   href="/auth/register"
                   onClick={() => setMenuOpen(false)}
-                  className="block w-full py-2.5 rounded bg-primary text-primary-foreground text-xs font-heading font-bold text-center hover:opacity-90 transition-opacity uppercase tracking-wider"
+                  className="block w-full py-2.5 rounded-lg bg-primary text-primary-foreground text-sm font-sans font-semibold text-center hover:opacity-90 transition-opacity"
                 >
                   {t("nav.getStarted")}
                 </Link>
