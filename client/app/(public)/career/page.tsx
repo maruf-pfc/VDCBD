@@ -8,7 +8,6 @@ import {
   RiBriefcaseLine,
   RiMapPin2Line,
   RiCoinsLine,
-  RiSearchLine,
   RiCloseLine,
   RiArrowRightUpLine,
   RiCheckDoubleLine,
@@ -17,9 +16,6 @@ import {
 import { useTranslation } from "@/hooks/useTranslation";
 
 export default function CareerPage() {
-  const [searchTerm, setSearchTerm] = useState("");
-  const [selectedDept, setSelectedDept] = useState("All");
-  const [selectedType, setSelectedType] = useState("All");
   const [activeJob, setActiveJob] = useState<JobResponseDto | null>(null);
   const { language } = useTranslation();
 
@@ -29,20 +25,6 @@ export default function CareerPage() {
   });
 
   const jobs: JobResponseDto[] = apiResponse?.data || [];
-
-  // Filter logic
-  const filteredJobs = jobs.filter((job) => {
-    const matchesSearch =
-      job.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      job.description.toLowerCase().includes(searchTerm.toLowerCase());
-    const matchesDept = selectedDept === "All" || job.department === selectedDept;
-    const matchesType = selectedType === "All" || job.jobType === selectedType;
-    return matchesSearch && matchesDept && matchesType;
-  });
-
-  // Extract unique departments and types for filters
-  const departments = ["All", ...Array.from(new Set(jobs.map((j) => j.department)))];
-  const jobTypes = ["All", ...Array.from(new Set(jobs.map((j) => j.jobType)))];
 
   return (
     <div className="space-y-16 py-16 min-h-screen bg-[#FAFAFA] text-foreground">
@@ -74,58 +56,6 @@ export default function CareerPage() {
         </div>
       </section>
 
-      {/* Search & Filter Controls */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="rounded border border-border bg-card p-6 sm:p-8 shadow-sm space-y-6 blueprint-corners">
-          <div className="blueprint-corners-inner" />
-          <div className="grid grid-cols-1 md:grid-cols-12 gap-4 relative z-10">
-            
-            {/* Search Input */}
-            <div className="md:col-span-6 relative">
-              <span className="absolute inset-y-0 left-0 pl-3.5 flex items-center text-muted-foreground pointer-events-none">
-                <RiSearchLine className="text-base" />
-              </span>
-              <input
-                type="text"
-                placeholder={language === "en" ? "Search open roles..." : "কাঙ্ক্ষিত পদ অনুসন্ধান করুন..."}
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-                className="w-full pl-10 pr-4 py-3 rounded border border-border bg-background text-xs focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary text-foreground placeholder:text-muted-foreground transition-all"
-              />
-            </div>
-
-            {/* Department Filter */}
-            <div className="md:col-span-3">
-              <select
-                value={selectedDept}
-                onChange={(e) => setSelectedDept(e.target.value)}
-                className="w-full px-3.5 py-3 rounded border border-border bg-background text-xs focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary text-foreground transition-all"
-              >
-                <option value="All">{language === "en" ? "All Departments" : "সকল বিভাগ"}</option>
-                {departments.filter(d => d !== "All").map((dept, i) => (
-                  <option key={i} value={dept}>{dept}</option>
-                ))}
-              </select>
-            </div>
-
-            {/* JobType Filter */}
-            <div className="md:col-span-3">
-              <select
-                value={selectedType}
-                onChange={(e) => setSelectedType(e.target.value)}
-                className="w-full px-3.5 py-3 rounded border border-border bg-background text-xs focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary text-foreground transition-all"
-              >
-                <option value="All">{language === "en" ? "All Job Types" : "কাজের ধরণ"}</option>
-                {jobTypes.filter(t => t !== "All").map((type, i) => (
-                  <option key={i} value={type}>{type}</option>
-                ))}
-              </select>
-            </div>
-
-          </div>
-        </div>
-      </section>
-
       {/* Careers Grid */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-24">
         {isLoading ? (
@@ -153,7 +83,7 @@ export default function CareerPage() {
                 : "সক্রিয় নিয়োগ বিজ্ঞপ্তি পুনরুদ্ধারে একটি অপ্রত্যাশিত ত্রুটি ঘটেছে। অনুগ্রহ করে পৃষ্ঠাটি রিফ্রেশ করুন।"}
             </p>
           </div>
-        ) : filteredJobs.length === 0 ? (
+        ) : jobs.length === 0 ? (
           <div className="rounded border border-border bg-card p-12 text-center max-w-xl mx-auto space-y-4 blueprint-corners">
             <div className="blueprint-corners-inner" />
             <RiBriefcaseLine className="text-4xl text-primary/60 mx-auto animate-pulse" />
@@ -168,7 +98,7 @@ export default function CareerPage() {
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {filteredJobs.map((job) => (
+            {jobs.map((job) => (
               <div
                 key={job.id}
                 className="technical-card rounded border border-border bg-card p-6 flex flex-col justify-between hover:border-primary/40 hover:shadow-md transition-all group duration-300 relative overflow-hidden blueprint-corners"
