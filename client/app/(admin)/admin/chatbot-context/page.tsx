@@ -44,7 +44,7 @@ export default function AdminChatbotContextPage() {
 
   return (
     <div className="px-5 py-6 lg:px-6 space-y-8 max-w-5xl bg-[#FAFAFA] min-h-screen">
-      <div className="relative rounded-2xl overflow-hidden border border-primary/25 bg-gradient-to-br from-primary/5 via-secondary/5 to-transparent p-6 sm:p-8 blueprint-corners">
+      <div className="relative rounded-2xl overflow-hidden border border-primary/25 bg-gradient-to-br from-primary/5 via-secondary/5 to-transparent p-4 sm:p-6 blueprint-corners">
         <div className="blueprint-corners-inner" />
         <div className="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="space-y-1">
