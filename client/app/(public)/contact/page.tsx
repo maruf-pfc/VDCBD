@@ -46,15 +46,46 @@ export default function ContactPage() {
   });
 
   const onSubmit = async (data: ContactForm) => {
-    // Mock API request
-    await new Promise((resolve) => setTimeout(resolve, 1000));
-    setSubmitted(true);
-    toast.success(
-      language === "en"
-        ? "Thank you! Your message has been received. Our team will get back to you shortly."
-        : "ধন্যবাদ! আপনার বার্তাটি আমরা পেয়েছি। আমাদের টিম খুব দ্রুত আপনার সাথে যোগাযোগ করবে।"
-    );
-    reset();
+    try {
+      const response = await fetch("https://api.web3forms.com/submit", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Accept: "application/json",
+        },
+        body: JSON.stringify({
+          access_key: process.env.NEXT_PUBLIC_WEB3FORMS_ACCESS_KEY || "d387b559-2db7-436d-88eb-cf6754888ec6",
+          name: data.name,
+          email: data.email,
+          subject: data.subject,
+          message: data.message,
+        }),
+      });
+
+      const result = await response.json();
+      
+      if (result.success) {
+        setSubmitted(true);
+        toast.success(
+          language === "en"
+            ? "Thank you! Your message has been received. Our team will get back to you shortly."
+            : "ধন্যবাদ! আপনার বার্তাটি আমরা পেয়েছি। আমাদের টিম খুব দ্রুত আপনার সাথে যোগাযোগ করবে।"
+        );
+        reset();
+      } else {
+        toast.error(
+          language === "en"
+            ? "Submission failed: " + (result.message || "Please try again later.")
+            : "সাবমিশন ব্যর্থ হয়েছে: " + (result.message || "অনুগ্রহ করে পরে আবার চেষ্টা করুন।")
+        );
+      }
+    } catch (err) {
+      toast.error(
+        language === "en"
+          ? "Something went wrong. Please check your connection."
+          : "কিছু ভুল হয়েছে। অনুগ্রহ করে আপনার সংযোগটি যাচাই করুন।"
+      );
+    }
   };
 
   return (
