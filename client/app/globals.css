@@ -401,3 +401,17 @@
 .technical-gradient {
   background: linear-gradient(135deg, var(--card) 0%, oklch(0.985 0.003 220) 100%);
 }
+
+/* Global typography sizing overrides to prevent small paragraph texts */
+.text-xs {
+  font-size: 0.85rem !important;
+}
+.text-sm {
+  font-size: 0.95rem !important;
+}
+.text-base {
+  font-size: 1.05rem !important;
+}
+p {
+  line-height: 1.625 !important;
+}
