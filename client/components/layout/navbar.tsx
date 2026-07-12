@@ -100,7 +100,8 @@ export function Navbar() {
                 if (link.dropdownItems) {
                   return (
                     <div key={link.label} className="relative group py-2">
-                      <button
+                      <Link
+                        href={link.href}
                         className={cn(
                           "px-3 py-2 rounded text-xs font-heading font-bold uppercase tracking-wider transition-all duration-200 flex items-center gap-1 cursor-pointer",
                           pathname.startsWith(link.href)
@@ -117,7 +118,7 @@ export function Navbar() {
                         >
                           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
                         </svg>
-                      </button>
+                      </Link>
                       {/* Dropdown Menu */}
                       <div className="absolute left-0 mt-1.5 w-48 rounded border border-border bg-card shadow-lg opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto transition-all duration-200 flex flex-col p-1.5 z-50 blueprint-corners">
                         <div className="blueprint-corners-inner" />
@@ -268,9 +269,18 @@ export function Navbar() {
                 if (link.dropdownItems) {
                   return (
                     <div key={link.label} className="flex flex-col">
-                      <span className="block px-3 py-1.5 text-[9px] font-mono font-bold text-muted-foreground uppercase tracking-widest mt-2">
+                      <Link
+                        href={link.href}
+                        onClick={() => setMenuOpen(false)}
+                        className={cn(
+                          "block px-3 py-2 rounded text-xs font-heading font-bold uppercase tracking-wider transition-colors mt-2",
+                          pathname === link.href
+                            ? "text-primary bg-primary/10"
+                            : "text-muted-foreground hover:text-foreground hover:bg-muted"
+                        )}
+                      >
                         {getTranslatedLabel(link.label)}
-                      </span>
+                      </Link>
                       <div className="pl-3 border-l border-border ml-4 flex flex-col gap-1 my-1">
                         {link.dropdownItems.map((item) => (
                           <Link
