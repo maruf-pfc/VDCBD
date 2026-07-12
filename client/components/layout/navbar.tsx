@@ -45,11 +45,24 @@ export function Navbar() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
+  // Lock body scroll when mobile menu is open to prevent background scrolling
+  useEffect(() => {
+    if (menuOpen) {
+      document.body.style.overflow = "hidden";
+    } else {
+      document.body.style.overflow = "";
+    }
+    return () => {
+      document.body.style.overflow = "";
+    };
+  }, [menuOpen]);
+
   return (
-    <nav
-      ref={navRef}
-      className={cn(
-        "fixed top-0 left-0 right-0 z-50 transition-all duration-300",
+    <>
+      <nav
+        ref={navRef}
+        className={cn(
+          "fixed top-0 left-0 right-0 z-[1000] transition-all duration-300",
         scrolled
           ? "bg-background/90 backdrop-blur-md border-b border-border shadow-sm"
           : "bg-transparent"
@@ -178,11 +191,12 @@ export function Navbar() {
           </button>
         </div>
       </div>
+    </nav>
 
-      {/* High-Fidelity Mobile Side Drawer */}
-      <div
-        className={cn(
-          "fixed inset-0 z-50 transition-opacity duration-300 lg:hidden pointer-events-none",
+    {/* High-Fidelity Mobile Side Drawer */}
+    <div
+      className={cn(
+        "fixed inset-0 z-[9999] transition-opacity duration-300 lg:hidden pointer-events-none",
           menuOpen ? "opacity-100 pointer-events-auto" : "opacity-0"
         )}
       >
@@ -195,7 +209,7 @@ export function Navbar() {
         {/* Drawer container */}
         <div
           className={cn(
-            "absolute top-0 right-0 bottom-0 w-72 bg-background border-l border-border p-6 flex flex-col justify-between shadow-xl transition-transform duration-300 ease-out",
+            "absolute top-0 right-0 bottom-0 w-72 bg-white border-l border-border p-6 flex flex-col justify-between shadow-xl transition-transform duration-300 ease-out",
             menuOpen ? "translate-x-0" : "translate-x-full"
           )}
         >
@@ -309,6 +323,6 @@ export function Navbar() {
           </div>
         </div>
       </div>
-    </nav>
+    </>
   );
 }

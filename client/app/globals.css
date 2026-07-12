@@ -3,17 +3,17 @@
 @import "shadcn/tailwind.css";
 @import "leaflet/dist/leaflet.css";
 
-@custom-variant dark (&:is(.dark *));
 
 @theme inline {
     --text-xs: 0.75rem;
     --text-sm: 0.875rem;
     --text-base: 1rem;
     --text-lg: 1.125rem;
-    --text-xl: 1.5rem;
-    --text-2xl: 2rem;
-    --text-3xl: 3rem;
-    --text-4xl: 4rem;
+    --text-xl: clamp(1.2rem, 3vw, 1.5rem);
+    --text-2xl: clamp(1.4rem, 4vw, 2rem);
+    --text-3xl: clamp(1.75rem, 6vw, 3rem);
+    --text-4xl: clamp(2.25rem, 8vw, 4rem);
+    --breakpoint-xs: 475px;
     --font-heading: var(--font-heading);
     --font-sans: var(--font-sans);
     --color-heading: var(--heading);
@@ -60,7 +60,7 @@
 :root {
     /* =========================
        CORE BRAND COLORS
-    ========================== */
+     ========================== */
 
     --background: oklch(0.99 0.003 220);
     --foreground: oklch(0.18 0.01 240);
@@ -74,7 +74,7 @@
     /* =========================
        PRIMARY BRAND
        #135c7c
-    ========================== */
+     ========================== */
 
     --primary: oklch(0.49 0.09 225);
     --primary-foreground: oklch(0.985 0 0);
@@ -82,14 +82,14 @@
     /* =========================
        SECONDARY BRAND
        #39c2e3
-    ========================== */
+     ========================== */
 
     --secondary: oklch(0.76 0.12 215);
     --secondary-foreground: oklch(0.18 0.01 240);
 
     /* =========================
        TEXT COLORS
-    ========================== */
+     ========================== */
 
     /* Heading / Main Text */
     --heading: oklch(0.16 0.01 240);
@@ -106,7 +106,7 @@
 
     /* =========================
        STATUS COLORS
-    ========================== */
+     ========================== */
 
     --success: oklch(0.72 0.16 150);
     --warning: oklch(0.82 0.16 85);
@@ -114,7 +114,7 @@
 
     /* =========================
        BORDERS / INPUTS
-    ========================== */
+     ========================== */
 
     --border: oklch(0.9 0.004 220);
     --input: oklch(0.93 0.004 220);
@@ -122,7 +122,7 @@
 
     /* =========================
        CHART COLORS
-    ========================== */
+     ========================== */
 
     --chart-1: oklch(0.49 0.09 225);
     --chart-2: oklch(0.76 0.12 215);
@@ -132,7 +132,7 @@
 
     /* =========================
        SIDEBAR
-    ========================== */
+     ========================== */
 
     --sidebar: oklch(0.17 0.01 240);
     --sidebar-foreground: oklch(0.96 0.002 220);
@@ -148,76 +148,28 @@
 
     /* =========================
        RADIUS
-    ========================== */
+     ========================== */
 
     --radius: 0.6rem;
-}
-
-.dark {
-    /* =========================
-       DARK MODE
-    ========================== */
-
-    --background: oklch(0.14 0.01 240);
-    --foreground: oklch(0.96 0.002 220);
-
-    --card: oklch(0.18 0.01 240);
-    --card-foreground: oklch(0.96 0.002 220);
-
-    --popover: oklch(0.18 0.01 240);
-    --popover-foreground: oklch(0.96 0.002 220);
-
-    --primary: oklch(0.66 0.11 215);
-    --primary-foreground: oklch(0.12 0.01 240);
-
-    --secondary: oklch(0.32 0.03 220);
-    --secondary-foreground: oklch(0.96 0.002 220);
-
-    --heading: oklch(0.98 0 0);
-
-    --muted: oklch(0.22 0.01 240);
-    --muted-foreground: oklch(0.72 0.01 240);
-
-    --accent: oklch(0.24 0.02 220);
-    --accent-foreground: oklch(0.96 0.002 220);
-
-    --success: oklch(0.72 0.16 150);
-    --warning: oklch(0.82 0.16 85);
-    --destructive: oklch(0.7 0.2 28);
-
-    --border: oklch(1 0 0 / 10%);
-    --input: oklch(1 0 0 / 14%);
-    --ring: oklch(0.66 0.11 215);
-
-    --chart-1: oklch(0.66 0.11 215);
-    --chart-2: oklch(0.76 0.12 215);
-    --chart-3: oklch(0.6 0.08 200);
-    --chart-4: oklch(0.55 0.07 240);
-    --chart-5: oklch(0.8 0.05 210);
-
-    --sidebar: oklch(0.16 0.01 240);
-    --sidebar-foreground: oklch(0.96 0.002 220);
-
-    --sidebar-primary: oklch(0.76 0.12 215);
-    --sidebar-primary-foreground: oklch(0.12 0.01 240);
-
-    --sidebar-accent: oklch(0.24 0.01 240);
-    --sidebar-accent-foreground: oklch(0.96 0.002 220);
-
-    --sidebar-border: oklch(1 0 0 / 10%);
-    --sidebar-ring: oklch(0.66 0.11 215);
 }
 
 @layer base {
   * {
     @apply border-border outline-ring/50;
-    }
+  }
   body {
-    @apply bg-background text-foreground;
-    }
+    @apply bg-background text-foreground antialiased;
+  }
   html {
     @apply font-sans;
-    }
+  }
+  h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-heading);
+    color: var(--heading);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.25;
+  }
 }
 
 @keyframes marquee {
@@ -276,4 +228,68 @@
 
 .interactive-action:active {
   transform: scale(0.98);
+}
+
+/* Unified component utilities to ensure spacing/radius consistency */
+.btn-technical {
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: var(--text-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  padding: 0.625rem 1.25rem;
+  border-radius: var(--radius);
+  transition: all 0.15s ease-in-out;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+.btn-technical-primary {
+  background-color: var(--primary);
+  color: var(--primary-foreground);
+  border: 1px solid transparent;
+}
+
+.btn-technical-primary:hover {
+  opacity: 0.95;
+}
+
+.btn-technical-secondary {
+  background-color: transparent;
+  color: var(--foreground);
+  border: 1px solid var(--border);
+}
+
+.btn-technical-secondary:hover {
+  background-color: var(--muted);
+}
+
+.input-technical {
+  background-color: var(--background);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 0.625rem 1rem;
+  font-size: var(--text-sm);
+  transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
+}
+
+.input-technical:focus {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 2px var(--ring);
+}
+
+/* Periodic wiggle/vibrate animation for floating widgets. Disabled on mobile (below 768px). */
+@keyframes wiggle {
+  0%, 90%, 100% { transform: rotate(0deg) scale(1); }
+  91%, 95%, 99% { transform: rotate(-8deg) scale(1.05); }
+  93%, 97% { transform: rotate(8deg) scale(1.05); }
+}
+
+@media (min-width: 768px) {
+  .animate-vibrate {
+    animation: wiggle 4s ease-in-out infinite;
+  }
 }
