@@ -10,7 +10,6 @@ import { userService } from "@/services/user.service";
 import { paymentService } from "@/services/progress.service";
 import { useTranslation } from "@/hooks/useTranslation";
 import {
-  RiBookOpenLine,
   RiBuildingLine,
   RiTeamLine,
   RiShieldCheckLine,
@@ -40,15 +39,24 @@ const CartesianGrid = dynamic(() => import("recharts").then((m) => m.CartesianGr
 
 // Chart colour palette
 const PALETTE = {
-  primary: "#4B9CD3",
-  green: "#22c55e",
-  amber: "#f59e0b",
-  red: "#ef4444",
-  cyan: "#06b6d4",
-  violet: "#8b5cf6",
-  rose: "#f43f5e",
-  slate: "#64748b",
+  primary: "#3b82f6", // Vibrant Blue
+  green: "#10b981",   // Vibrant Emerald Green
+  amber: "#f59e0b",   // Vibrant Amber/Orange
+  red: "#ef4444",     // Vibrant Red
+  cyan: "#06b6d4",    // Vibrant Cyan
+  violet: "#8b5cf6",  // Vibrant Violet/Purple
+  rose: "#f43f5e",    // Vibrant Rose Pink
+  slate: "#64748b",   // Slate Gray
 };
+
+const BAR_COLORS = [
+  "#3b82f6", // Vibrant Blue
+  "#10b981", // Vibrant Emerald Green
+  "#8b5cf6", // Vibrant Purple
+  "#f59e0b", // Vibrant Amber
+  "#ec4899", // Vibrant Pink
+  "#06b6d4", // Vibrant Cyan
+];
 
 export default function AdminDashboardPage() {
   const { language } = useTranslation();
@@ -312,20 +320,6 @@ export default function AdminDashboardPage() {
           <div className="relative">
             <ResponsiveContainer width="100%" height={220}>
               <PieChart>
-                <defs>
-                  <linearGradient id="gradApproved" x1="0" y1="0" x2="1" y2="1">
-                    <stop offset="0%" stopColor="#10b981" />
-                    <stop offset="100%" stopColor="#059669" />
-                  </linearGradient>
-                  <linearGradient id="gradPending" x1="0" y1="0" x2="1" y2="1">
-                    <stop offset="0%" stopColor="#f59e0b" />
-                    <stop offset="100%" stopColor="#d97706" />
-                  </linearGradient>
-                  <linearGradient id="gradRefunded" x1="0" y1="0" x2="1" y2="1">
-                    <stop offset="0%" stopColor="#f43f5e" />
-                    <stop offset="100%" stopColor="#b91c1c" />
-                  </linearGradient>
-                </defs>
                 <Pie
                   data={paymentChartData}
                   cx="50%"
@@ -336,15 +330,9 @@ export default function AdminDashboardPage() {
                   dataKey="value"
                   strokeWidth={0}
                 >
-                  {paymentChartData.map((entry, index) => {
-                    let fillUrl = "url(#gradApproved)";
-                    if (entry.name?.includes("Pending") || entry.name?.includes("যাচাইাধীন")) {
-                      fillUrl = "url(#gradPending)";
-                    } else if (entry.name?.includes("Refunded") || entry.name?.includes("ফেরত")) {
-                      fillUrl = "url(#gradRefunded)";
-                    }
-                    return <Cell key={`cell-${index}`} fill={fillUrl} />;
-                  })}
+                  {paymentChartData.map((entry, index) => (
+                    <Cell key={`cell-${index}`} fill={entry.color} />
+                  ))}
                 </Pie>
                 <Tooltip
                   contentStyle={chartTooltipStyle}
@@ -375,14 +363,6 @@ export default function AdminDashboardPage() {
         >
           <ResponsiveContainer width="100%" height={220}>
             <BarChart data={enrollmentBarData} margin={{ top: 5, right: 10, left: -20, bottom: 5 }}>
-              <defs>
-                <linearGradient id="barGrad0" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#3b82f6"/><stop offset="100%" stopColor="#1d4ed8"/></linearGradient>
-                <linearGradient id="barGrad1" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#10b981"/><stop offset="100%" stopColor="#047857"/></linearGradient>
-                <linearGradient id="barGrad2" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#8b5cf6"/><stop offset="100%" stopColor="#6d28d9"/></linearGradient>
-                <linearGradient id="barGrad3" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#f59e0b"/><stop offset="100%" stopColor="#b45309"/></linearGradient>
-                <linearGradient id="barGrad4" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#ec4899"/><stop offset="100%" stopColor="#be185d"/></linearGradient>
-                <linearGradient id="barGrad5" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#06b6d4"/><stop offset="100%" stopColor="#0891b2"/></linearGradient>
-              </defs>
               <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" vertical={false} />
               <XAxis
                 dataKey="name"
@@ -405,7 +385,7 @@ export default function AdminDashboardPage() {
               />
               <Bar dataKey="enrollments" radius={[6, 6, 0, 0]} maxBarSize={48}>
                 {enrollmentBarData.map((entry, index) => (
-                  <Cell key={`cell-${index}`} fill={`url(#barGrad${index % 6})`} />
+                  <Cell key={`cell-${index}`} fill={BAR_COLORS[index % BAR_COLORS.length]} />
                 ))}
               </Bar>
             </BarChart>
@@ -426,20 +406,6 @@ export default function AdminDashboardPage() {
         >
           <ResponsiveContainer width="100%" height={200}>
             <PieChart>
-              <defs>
-                <linearGradient id="roleStudents" x1="0" y1="0" x2="1" y2="1">
-                  <stop offset="0%" stopColor="#6366f1" />
-                  <stop offset="100%" stopColor="#4338ca" />
-                </linearGradient>
-                <linearGradient id="roleAdmins" x1="0" y1="0" x2="1" y2="1">
-                  <stop offset="0%" stopColor="#8b5cf6" />
-                  <stop offset="100%" stopColor="#6d28d9" />
-                </linearGradient>
-                <linearGradient id="roleUsers" x1="0" y1="0" x2="1" y2="1">
-                  <stop offset="0%" stopColor="#06b6d4" />
-                  <stop offset="100%" stopColor="#0891b2" />
-                </linearGradient>
-              </defs>
               <Pie
                 data={userRolesData}
                 cx="50%"
@@ -451,15 +417,9 @@ export default function AdminDashboardPage() {
                 label={({ name, value }) => `${name}: ${value}`}
                 labelLine={false}
               >
-                {userRolesData.map((entry, index) => {
-                  let fillUrl = "url(#roleStudents)";
-                  if (entry.name?.includes("Admin") || entry.name?.includes("অ্যাডমিন")) {
-                    fillUrl = "url(#roleAdmins)";
-                  } else if (entry.name?.includes("User") || entry.name?.includes("ব্যবহারকারী")) {
-                    fillUrl = "url(#roleUsers)";
-                  }
-                  return <Cell key={`cell-${index}`} fill={fillUrl} />;
-                })}
+                {userRolesData.map((entry, index) => (
+                  <Cell key={`cell-${index}`} fill={entry.color} />
+                ))}
               </Pie>
               <Tooltip contentStyle={chartTooltipStyle} />
             </PieChart>
@@ -492,20 +452,6 @@ export default function AdminDashboardPage() {
         >
           <ResponsiveContainer width="100%" height={200}>
             <PieChart>
-              <defs>
-                <linearGradient id="projCompleted" x1="0" y1="0" x2="1" y2="1">
-                  <stop offset="0%" stopColor="#10b981" />
-                  <stop offset="100%" stopColor="#047857" />
-                </linearGradient>
-                <linearGradient id="projRunning" x1="0" y1="0" x2="1" y2="1">
-                  <stop offset="0%" stopColor="#3b82f6" />
-                  <stop offset="100%" stopColor="#1d4ed8" />
-                </linearGradient>
-                <linearGradient id="projOthers" x1="0" y1="0" x2="1" y2="1">
-                  <stop offset="0%" stopColor="#94a3b8" />
-                  <stop offset="100%" stopColor="#64748b" />
-                </linearGradient>
-              </defs>
               <Pie
                 data={projectStatusData}
                 cx="50%"
@@ -516,15 +462,9 @@ export default function AdminDashboardPage() {
                 strokeWidth={0}
                 paddingAngle={4}
               >
-                {projectStatusData.map((entry, index) => {
-                  let fillUrl = "url(#projOthers)";
-                  if (entry.name?.includes("Completed") || entry.name?.includes("সম্পন্ন")) {
-                    fillUrl = "url(#projCompleted)";
-                  } else if (entry.name?.includes("Running") || entry.name?.includes("চলমান")) {
-                    fillUrl = "url(#projRunning)";
-                  }
-                  return <Cell key={`cell-${index}`} fill={fillUrl} />;
-                })}
+                {projectStatusData.map((entry, index) => (
+                  <Cell key={`cell-${index}`} fill={entry.color} />
+                ))}
               </Pie>
               <Tooltip contentStyle={chartTooltipStyle} />
               <Legend
@@ -568,37 +508,6 @@ export default function AdminDashboardPage() {
                 ⏳ {language === "en" ? "Pending" : "যাচাইাধীন"}: {pendingPayments}
               </span>
             </div>
-          </div>
-        </div>
-      </div>
-
-      {/* System Status */}
-      <div className="rounded-2xl border border-border bg-card p-5 relative blueprint-corners shadow-sm">
-        <div className="blueprint-corners-inner" />
-        <h2 className="font-heading font-bold text-[11px] uppercase tracking-wider text-heading mb-4 relative z-10">
-          {language === "en" ? "System Status & Environment" : "সিস্টেম স্ট্যাটাস ও পরিবেশ"}
-        </h2>
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 divide-y sm:divide-y-0 sm:divide-x divide-border/60 relative z-10">
-          <div className="space-y-1">
-            <span className="text-[9px] font-mono font-bold text-muted-foreground uppercase tracking-wider">
-              {language === "en" ? "Storage Engine" : "স্টোরেজ ইঞ্জিন"}
-            </span>
-            <p className="text-xs font-heading font-bold text-heading">PostgreSQL (NeonDB)</p>
-          </div>
-          <div className="space-y-1 sm:pl-6 pt-3 sm:pt-0">
-            <span className="text-[9px] font-mono font-bold text-muted-foreground uppercase tracking-wider">
-              {language === "en" ? "API Runtime" : "এপিআই রানটাইম"}
-            </span>
-            <p className="text-xs font-heading font-bold text-heading">ASP.NET Core / Kestrel</p>
-          </div>
-          <div className="space-y-1 sm:pl-6 pt-3 sm:pt-0">
-            <span className="text-[9px] font-mono font-bold text-muted-foreground uppercase tracking-wider">
-              {language === "en" ? "Database Status" : "ডাটাবেস স্ট্যাটাস"}
-            </span>
-            <p className="text-xs text-green-600 font-bold flex items-center gap-1.5 uppercase font-heading">
-              <span className="w-1.5 h-1.5 rounded-full bg-green-500 animate-ping" />
-              {language === "en" ? "ONLINE & ACTIVE" : "অনলাইন ও সক্রিয়"}
-            </p>
           </div>
         </div>
       </div>
