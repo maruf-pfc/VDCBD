@@ -14,9 +14,12 @@ import {
 import { courseService } from "@/services/course.service";
 import type { CourseResponseDto } from "@/types";
 import { CmsContent } from "@/components/cms-content";
+import { useTranslation } from "@/hooks/useTranslation";
 
 function formatPrice(price: number) {
-  return `${price.toLocaleString("en-US")} TK`;
+  return "৳" + new Intl.NumberFormat("en-BD", {
+    maximumFractionDigits: 0,
+  }).format(price);
 }
 
 function getCourseImage(title: string): string {
@@ -30,6 +33,7 @@ function getCourseImage(title: string): string {
 
 export default function CoursesPage() {
   const [search, setSearch] = useState("");
+  const { t, language } = useTranslation();
 
   const { data, isLoading } = useQuery({
     queryKey: ["courses"],
@@ -44,25 +48,27 @@ export default function CoursesPage() {
       (c.instructorName ?? "").toLowerCase().includes(search.toLowerCase())
   );
 
-
-
   return (
     <div className="min-h-screen pt-24">
-      <title>Professional Courses | Victory Design & Construction Ltd</title>
-      <meta name="description" content="Unlock expert-led training in civil engineering, architecture, interior design, and construction project management." />
+      <title>{language === "en" ? "Professional Courses | Victory Design & Construction Ltd" : "প্রফেশনাল কোর্সসমূহ | ভিক্টরি ডিজাইন অ্যান্ড কনস্ট্রাকশন লিমিটেড"}</title>
+      
       {/* Header */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
         <div className="max-w-2xl">
-          <p className="text-primary text-sm font-semibold uppercase tracking-widest mb-3">
-            All Courses
+          <p className="text-primary text-xs font-semibold uppercase tracking-wider mb-2">
+            {language === "en" ? "All Academy Courses" : "সকল একাডেমি কোর্সসমূহ"}
           </p>
-          <h1 className="text-4xl sm:text-5xl font-bold mb-4">
-            Build Skills That Matter
+          <h1 className="text-3xl sm:text-4xl font-bold mb-4 font-heading text-heading">
+            {language === "en" ? "Build Skills That Matter" : "ভবিষ্যত গড়ার উপযোগী দক্ষতা অর্জন করুন"}
           </h1>
           <CmsContent
             identifier="academy-training-tagline"
-            fallback="Expert-crafted courses in construction, interior design, and structural engineering — learn at your own pace with certificate on completion."
-            className="text-muted-foreground text-lg leading-relaxed"
+            fallback={
+              language === "en" 
+                ? "Expert-crafted courses in construction, interior design, and structural engineering — learn at your own pace with certificate on completion."
+                : "কনস্ট্রাকশন, ইন্টেরিয়র ডিজাইন এবং স্ট্রাকচারাল ইঞ্জিনিয়ারিংয়ের ওপর বিশেষজ্ঞ-নেতৃত্বাধীন কোর্সসমূহ — সার্টিফিকেটসহ আপনার সুবিধাজনক সময়ে শিখুন।"
+            }
+            className="text-muted-foreground text-sm sm:text-base leading-relaxed"
             as="p"
           />
         </div>
@@ -72,10 +78,10 @@ export default function CoursesPage() {
           <RiSearchLine className="absolute left-3.5 top-1/2 -translate-y-1/2 text-muted-foreground" />
           <input
             type="text"
-            placeholder="Search courses..."
+            placeholder={language === "en" ? "Search courses..." : "কোর্স খুঁজুন..."}
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-border bg-background text-sm focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary transition-all"
+            className="w-full pl-10 pr-4 py-2.5 rounded border border-border bg-background text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all text-foreground"
           />
         </div>
       </div>
@@ -87,7 +93,7 @@ export default function CoursesPage() {
             {[...Array(6)].map((_, i) => (
               <div
                 key={i}
-                className="rounded-2xl border border-border overflow-hidden animate-pulse"
+                className="rounded border border-border overflow-hidden animate-pulse bg-card"
               >
                 <div className="h-44 bg-muted" />
                 <div className="p-5 space-y-3">
@@ -102,63 +108,70 @@ export default function CoursesPage() {
         ) : filtered.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-24 text-center">
             <RiGraduationCapLine className="text-6xl text-muted-foreground/30 mb-4" />
-            <h3 className="text-lg font-semibold mb-2">No courses found</h3>
-            <p className="text-muted-foreground text-sm">
-              Try adjusting your search query.
+            <h3 className="text-base font-semibold mb-2 text-heading">{language === "en" ? "No courses found" : "কোনো কোর্স খুঁজে পাওয়া যায়নি"}</h3>
+            <p className="text-muted-foreground text-xs">
+              {language === "en" ? "Try adjusting your search query." : "অনুগ্রহ করে আপনার অনুসন্ধানের শব্দটি পরিবর্তন করে চেষ্টা করুন।"}
             </p>
           </div>
         ) : (
           <>
-            <p className="text-sm text-muted-foreground mb-6">
-              Showing{" "}
-              <span className="font-medium text-foreground">
-                {filtered.length}
-              </span>{" "}
-              course{filtered.length !== 1 ? "s" : ""}
+            <p className="text-xs text-muted-foreground mb-6 font-mono">
+              {language === "en" ? (
+                <>
+                  Showing <span className="font-semibold text-foreground">{filtered.length}</span> course{filtered.length !== 1 ? "s" : ""}
+                </>
+              ) : (
+                <>
+                  মোট <span className="font-semibold text-foreground">{filtered.length}</span>টি কোর্স প্রদর্শিত হচ্ছে
+                </>
+              )}
             </p>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
               {filtered.map((course) => (
                 <Link
                   key={course.id}
                   href={`/courses/${course.id}`}
-                  className="course-card group rounded-2xl border border-border bg-background overflow-hidden hover:border-primary/40 hover:shadow-xl transition-all duration-300 hover:-translate-y-1 flex flex-col"
+                  className="technical-card group overflow-hidden flex flex-col rounded-md blueprint-corners"
                 >
+                  <div className="blueprint-corners-inner" />
                   {/* Thumbnail */}
-                  <div className="h-44 relative overflow-hidden bg-muted">
+                  <div className="h-44 relative overflow-hidden bg-muted shrink-0">
                     <img
                       src={getCourseImage(course.title)}
                       alt={course.title}
-                      className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                      className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-103"
                     />
-                    <div className="absolute inset-0 bg-black/10 group-hover:bg-black/25 transition-colors duration-300" />
-                    <div className="absolute top-3 right-3">
-                      <span className="px-2.5 py-1 rounded-full bg-primary/95 text-primary-foreground text-xs font-bold shadow-md">
+                    <div className="absolute inset-0 bg-black/10 group-hover:bg-black/20 transition-colors duration-200" />
+                    <div className="absolute top-3 right-3 z-10">
+                      <span className="px-2.5 py-1 rounded bg-primary/95 text-primary-foreground text-[10px] font-mono font-bold shadow-sm">
                         {formatPrice(course.price)}
                       </span>
                     </div>
                   </div>
 
                   {/* Content */}
-                  <div className="p-5 flex flex-col flex-1 space-y-3">
-                    <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                      <RiUserLine className="shrink-0" />
-                      <span>{course.instructorName ?? "Victory Design & Construction Team"}</span>
+                  <div className="p-5 flex flex-col flex-1 justify-between space-y-4">
+                    <div className="space-y-2">
+                      <div className="flex items-center gap-1.5 text-[10px] text-muted-foreground font-mono font-bold uppercase">
+                        <RiUserLine />
+                        <span>{course.instructorName ?? (language === "en" ? "Victory Design & Construction Team" : "ভিক্টরি ডিজাইন অ্যান্ড কনস্ট্রাকশন টিম")}</span>
+                      </div>
+
+                      <h3 className="font-heading font-bold text-sm text-heading leading-snug group-hover:text-primary transition-colors line-clamp-2">
+                        {course.title}
+                      </h3>
+
+                      <p className="text-xs text-muted-foreground line-clamp-2 leading-relaxed font-sans">
+                        {course.description}
+                      </p>
                     </div>
 
-                    <h3 className="font-semibold text-base leading-snug group-hover:text-primary transition-colors line-clamp-2">
-                      {course.title}
-                    </h3>
-
-                    <p className="text-sm text-muted-foreground line-clamp-3 flex-1">
-                      {course.description}
-                    </p>
-
-                    <div className="flex items-center justify-between pt-2 border-t border-border">
-                      <span className="font-bold text-primary text-base">
+                    <div className="flex items-center justify-between border-t border-border/60 pt-3">
+                      <span className="font-mono font-bold text-xs text-heading">
                         {formatPrice(course.price)}
                       </span>
-                      <span className="inline-flex items-center gap-1 text-xs font-semibold text-primary group-hover:gap-2 transition-all">
-                        View Course <RiArrowRightLine />
+                      <span className="inline-flex items-center gap-1 text-[10px] text-primary font-heading font-bold uppercase tracking-wider group-hover:translate-x-0.5 transition-transform">
+                        {language === "en" ? "View Course" : "কোর্সটি দেখুন"} <RiArrowRightLine />
                       </span>
                     </div>
                   </div>

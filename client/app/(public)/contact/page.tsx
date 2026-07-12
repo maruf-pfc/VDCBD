@@ -14,7 +14,7 @@ import {
   RiBuildingLine,
 } from "react-icons/ri";
 import dynamic from "next/dynamic";
-
+import { useTranslation } from "@/hooks/useTranslation";
 import { CmsContent } from "@/components/cms-content";
 
 const ContactMap = dynamic(() => import("@/components/contact-map"), {
@@ -39,6 +39,7 @@ type ContactForm = z.infer<typeof schema>;
 export default function ContactPage() {
   const [submitted, setSubmitted] = useState(false);
   const [activeBranch, setActiveBranch] = useState<"dhaka" | "cumilla">("dhaka");
+  const { t, language } = useTranslation();
 
   const { register, handleSubmit, reset, formState: { errors, isSubmitting } } = useForm<ContactForm>({
     resolver: zodResolver(schema),
@@ -48,7 +49,11 @@ export default function ContactPage() {
     // Mock API request
     await new Promise((resolve) => setTimeout(resolve, 1000));
     setSubmitted(true);
-    toast.success("Thank you! Your message has been received. Our team will get back to you shortly.");
+    toast.success(
+      language === "en"
+        ? "Thank you! Your message has been received. Our team will get back to you shortly."
+        : "ধন্যবাদ! আপনার বার্তাটি আমরা পেয়েছি। আমাদের টিম খুব দ্রুত আপনার সাথে যোগাযোগ করবে।"
+    );
     reset();
   };
 
@@ -64,16 +69,29 @@ export default function ContactPage() {
       >
         <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-4">
           <span className="inline-block px-4 py-1.5 rounded-full border border-primary/20 bg-primary/5 text-primary text-xs font-bold uppercase tracking-wider">
-            Victory Design & Construction
+            {language === "en" ? "Victory Design & Construction" : "ভিক্টরি ডিজাইন অ্যান্ড কনস্ট্রাকশন"}
           </span>
           <h1 className="text-4xl sm:text-5xl font-extrabold tracking-tight text-heading">
-            Let’s Build Something{" "}
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary to-secondary">
-              Exceptional Together
-            </span>
+            {language === "en" ? (
+              <>
+                Let’s Build Something{" "}
+                <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary to-secondary">
+                  Exceptional Together
+                </span>
+              </>
+            ) : (
+              <>
+                আসুন একসাথে{" "}
+                <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary to-secondary">
+                  অসাধারণ কিছু গড়ি
+                </span>
+              </>
+            )}
           </h1>
           <p className="max-w-2xl mx-auto text-sm sm:text-base text-muted-foreground leading-relaxed">
-            Get in touch with Victory Design & Construction for professional engineering, architectural, and construction consultancy services.
+            {language === "en"
+              ? "Get in touch with Victory Design & Construction for professional engineering, architectural, and construction consultancy services."
+              : "পেশাদার ইঞ্জিনিয়ারিং, আর্কিটেকচারাল এবং কনস্ট্রাকশন কনসালটেন্সি সেবার জন্য ভিক্টরি ডিজাইন অ্যান্ড কনস্ট্রাকশনের সাথে যোগাযোগ করুন।"}
           </p>
         </div>
       </section>
@@ -85,9 +103,11 @@ export default function ContactPage() {
           {/* Info Side (2 cols) */}
           <div className="lg:col-span-2 space-y-8">
             <div className="space-y-3">
-              <h2 className="text-2xl font-bold text-heading">Contact Information</h2>
+              <h2 className="text-2xl font-bold text-heading">{language === "en" ? "Contact Information" : "যোগাযোগের তথ্য"}</h2>
               <p className="text-sm text-muted-foreground leading-relaxed">
-                Connect with our head office in Dhaka or consult our regional engineers at our branch office.
+                {language === "en"
+                  ? "Connect with our head office in Dhaka or consult our regional engineers at our branch office."
+                  : "ঢাকার প্রধান কার্যালয় অথবা আমাদের ব্র্যাঞ্চ অফিসের রিজিওনাল ইঞ্জিনিয়ারদের সাথে কথা বলুন।"}
               </p>
             </div>
 
@@ -98,10 +118,14 @@ export default function ContactPage() {
                   <RiMapPinLine className="text-xl" />
                 </div>
                 <div className="w-full">
-                  <h4 className="font-bold text-sm text-heading mb-1">Office Locations</h4>
+                  <h4 className="font-bold text-sm text-heading mb-1">{language === "en" ? "Office Locations" : "অফিস লোকেশন"}</h4>
                   <CmsContent
                     identifier="contact-office-address"
-                    fallback={`Main Branch: Eastern Kamalapur Complex, 2nd Floor, Office No 206, Kamalapur, Dhaka 1000.\nCumilla Branch: Madhya Bazar, Chandina, Cumilla.`}
+                    fallback={
+                      language === "en"
+                        ? `Main Branch: Eastern Kamalapur Complex, 2nd Floor, Office No 206, Kamalapur, Dhaka 1000.\nCumilla Branch: Madhya Bazar, Chandina, Cumilla.`
+                        : `প্রধান শাখা: ইস্টার্ন কমলাপুর কমপ্লেক্স, ৩য় তলা (২য় ফ্লোর), অফিস নং ২০৬, কমলাপুর, ঢাকা ১০০০।\nকুমিল্লা শাখা: মধ্য বাজার, চান্দিনা, কুমিল্লা।`
+                    }
                     className="text-xs sm:text-sm text-muted-foreground leading-relaxed whitespace-pre-line"
                     as="div"
                   />
@@ -109,24 +133,24 @@ export default function ContactPage() {
                     <button
                       type="button"
                       onClick={() => setActiveBranch("dhaka")}
-                      className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all shadow-sm ${
+                      className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all shadow-sm cursor-pointer ${
                         activeBranch === "dhaka"
                           ? "bg-primary text-primary-foreground scale-105"
                           : "bg-muted text-muted-foreground hover:text-foreground"
                       }`}
                     >
-                      Dhaka (Main)
+                      {language === "en" ? "Dhaka (Main)" : "ঢাকা (প্রধান শাখা)"}
                     </button>
                     <button
                       type="button"
                       onClick={() => setActiveBranch("cumilla")}
-                      className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all shadow-sm ${
+                      className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all shadow-sm cursor-pointer ${
                         activeBranch === "cumilla"
                           ? "bg-secondary text-secondary-foreground scale-105"
                           : "bg-muted text-muted-foreground hover:text-foreground"
                       }`}
                     >
-                      Cumilla Branch
+                      {language === "en" ? "Cumilla Branch" : "কুমিল্লা শাখা"}
                     </button>
                   </div>
                 </div>
@@ -138,7 +162,7 @@ export default function ContactPage() {
                   <RiPhoneLine className="text-xl" />
                 </div>
                 <div>
-                  <h4 className="font-bold text-sm text-heading">Call Support</h4>
+                  <h4 className="font-bold text-sm text-heading">{language === "en" ? "Call Support" : "ফোন সাপোর্ট"}</h4>
                   <p className="text-xs sm:text-sm text-foreground font-semibold mt-1">
                     +88 01779481486
                   </p>
@@ -154,7 +178,7 @@ export default function ContactPage() {
                   <RiMailLine className="text-xl" />
                 </div>
                 <div>
-                  <h4 className="font-bold text-sm text-heading">Online Support</h4>
+                  <h4 className="font-bold text-sm text-heading">{language === "en" ? "Online Support" : "অনলাইন সাপোর্ট"}</h4>
                   <p className="text-xs sm:text-sm text-muted-foreground mt-1">
                     Email: <a href="mailto:victorydesign72@gmail.com" className="text-primary hover:underline font-medium">victorydesign72@gmail.com</a>
                   </p>
@@ -169,36 +193,41 @@ export default function ContactPage() {
 
           {/* Form Side (3 cols) */}
           <div className="lg:col-span-3">
-            <div className="rounded-3xl border border-border bg-card p-6 sm:p-8 shadow-sm">
+            <div className="rounded-3xl border border-border bg-card p-6 sm:p-8 shadow-sm blueprint-corners">
+              <div className="blueprint-corners-inner" />
               {submitted ? (
                 <div className="text-center py-12 space-y-4">
                   <div className="w-16 h-16 rounded-full bg-green-500/10 text-green-500 flex items-center justify-center mx-auto text-3xl">
                     <RiCheckDoubleLine />
                   </div>
-                  <h3 className="text-xl font-bold text-heading">Message Sent!</h3>
+                  <h3 className="text-xl font-bold text-heading">{language === "en" ? "Message Sent!" : "বার্তা পাঠানো হয়েছে!"}</h3>
                   <p className="text-sm text-muted-foreground max-w-sm mx-auto">
-                    Your inquiry has been successfully transmitted. Our design consultants will review your estimation request and contact you.
+                    {language === "en"
+                      ? "Your inquiry has been successfully transmitted. Our design consultants will review your estimation request and contact you."
+                      : "আপনার অনুসন্ধানটি সফলভাবে পাঠানো হয়েছে। আমাদের ডিজাইন কনসালটেন্টরা আপনার রিকোয়েস্ট পর্যালোচনা করে যোগাযোগ করবেন।"}
                   </p>
                   <button
                     onClick={() => setSubmitted(false)}
-                    className="inline-flex items-center gap-1.5 text-xs text-primary font-bold hover:underline"
+                    className="inline-flex items-center gap-1.5 text-xs text-primary font-bold hover:underline cursor-pointer"
                   >
-                    Send another message
+                    {language === "en" ? "Send another message" : "অন্য বার্তা পাঠান"}
                   </button>
                 </div>
               ) : (
                 <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
                   <div>
-                    <h3 className="font-bold text-lg text-heading">Send Us a Message</h3>
+                    <h3 className="font-bold text-lg text-heading">{language === "en" ? "Send Us a Message" : "আমাদের বার্তা পাঠান"}</h3>
                     <p className="text-xs text-muted-foreground mt-1">
-                      Have a project in mind or need professional consultation? Fill out the form below and our team will get back to you as soon as possible.
+                      {language === "en"
+                        ? "Have a project in mind or need professional consultation? Fill out the form below and our team will get back to you as soon as possible."
+                        : "মনে কোনো প্রজেক্ট আছে বা পেশাদার পরামর্শ প্রয়োজন? নিচের ফর্মটি পূরণ করুন এবং আমাদের টিম যত দ্রুত সম্ভব আপনার সাথে যোগাযোগ করবে।"}
                     </p>
                   </div>
                   
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     {/* Name */}
                     <div className="space-y-1.5">
-                      <label className="text-xs font-semibold text-muted-foreground">Your Name</label>
+                      <label className="text-xs font-semibold text-muted-foreground">{language === "en" ? "Your Name" : "আপনার নাম"}</label>
                       <input
                         type="text"
                         {...register("name")}
@@ -209,7 +238,7 @@ export default function ContactPage() {
 
                     {/* Email */}
                     <div className="space-y-1.5">
-                      <label className="text-xs font-semibold text-muted-foreground">Your Email</label>
+                      <label className="text-xs font-semibold text-muted-foreground">{language === "en" ? "Your Email" : "আপনার ইমেইল"}</label>
                       <input
                         type="email"
                         {...register("email")}
@@ -221,7 +250,7 @@ export default function ContactPage() {
 
                   {/* Subject */}
                   <div className="space-y-1.5">
-                    <label className="text-xs font-semibold text-muted-foreground">Subject</label>
+                    <label className="text-xs font-semibold text-muted-foreground">{language === "en" ? "Subject" : "বিষয়"}</label>
                     <input
                       type="text"
                       {...register("subject")}
@@ -232,7 +261,7 @@ export default function ContactPage() {
 
                   {/* Message */}
                   <div className="space-y-1.5">
-                    <label className="text-xs font-semibold text-muted-foreground">Message / Project Description</label>
+                    <label className="text-xs font-semibold text-muted-foreground">{language === "en" ? "Message / Project Description" : "বার্তা / প্রজেক্টের বিবরণ"}</label>
                     <textarea
                       rows={5}
                       {...register("message")}
@@ -244,11 +273,11 @@ export default function ContactPage() {
                   <button
                     type="submit"
                     disabled={isSubmitting}
-                    className="w-full py-3 rounded-xl bg-primary text-primary-foreground font-bold text-sm hover:opacity-95 transition-all flex items-center justify-center gap-2 shadow-md shadow-primary/15"
+                    className="w-full py-3 rounded-xl bg-primary text-primary-foreground font-bold text-sm hover:opacity-95 transition-all flex items-center justify-center gap-2 shadow-md shadow-primary/15 cursor-pointer"
                   >
-                    {isSubmitting ? "Sending..." : (
+                    {isSubmitting ? (language === "en" ? "Sending..." : "পাঠানো হচ্ছে...") : (
                       <>
-                        <RiSendPlaneFill /> Send Inquiry
+                        <RiSendPlaneFill /> {language === "en" ? "Send Inquiry" : "বার্তা পাঠান"}
                       </>
                     )}
                   </button>
@@ -271,19 +300,21 @@ export default function ContactPage() {
 
       {/* ── CTA Banner ────────────────────────────────────────────────────── */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="rounded-3xl bg-gradient-to-r from-primary to-secondary p-8 sm:p-12 text-white text-center relative overflow-hidden shadow-2xl">
-          <div className="absolute inset-0 bg-grid-white/5" />
+        <div className="rounded-3xl bg-gradient-to-r from-primary to-secondary p-8 sm:p-12 text-white text-center relative overflow-hidden shadow-2xl blueprint-corners engineering-dots">
+          <div className="blueprint-corners-inner" />
           <div className="relative z-10 max-w-2xl mx-auto space-y-6">
-            <h2 className="text-3xl sm:text-4xl font-extrabold">Start Your Next Project with Confidence</h2>
+            <h2 className="text-3xl sm:text-4xl font-extrabold">{language === "en" ? "Start Your Next Project with Confidence" : "পূর্ণ আত্মবিশ্বাসের সাথে আপনার পরবর্তী প্রজেক্ট শুরু করুন"}</h2>
             <p className="text-sm sm:text-base text-white/80 leading-relaxed">
-              We are committed to delivering innovative design solutions, quality construction, and reliable engineering consultancy tailored to your needs.
+              {language === "en"
+                ? "We are committed to delivering innovative design solutions, quality construction, and reliable engineering consultancy tailored to your needs."
+                : "আমরা আপনার প্রয়োজন অনুযায়ী মডার্ন ডিজাইন সলিউশন, মানসম্মত কনস্ট্রাকশন এবং নির্ভরযোগ্য ইঞ্জিনিয়ারিং কনসালটেন্সি প্রদানে প্রতিশ্রুতিবদ্ধ।"}
             </p>
             <div>
               <a
                 href="tel:+8801779481486"
                 className="inline-flex px-8 py-3.5 rounded-xl bg-white text-primary font-bold text-sm hover:shadow-lg hover:scale-105 transition-all duration-200"
               >
-                Call Our Engineers Now
+                {language === "en" ? "Call Our Engineers Now" : "আমাদের ইঞ্জিনিয়ারদের কল করুন"}
               </a>
             </div>
           </div>

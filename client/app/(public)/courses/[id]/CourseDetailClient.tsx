@@ -27,39 +27,51 @@ import {
 import { courseService } from "@/services/course.service";
 import { paymentService } from "@/services/progress.service";
 import { useAuthStore } from "@/stores/auth.store";
+import { useTranslation } from "@/hooks/useTranslation";
 
-const enrollmentSchema = zod.object({
+// Helper to generate schema based on current language
+const getEnrollmentSchema = (lang: string) => zod.object({
   paymentMethod: zod.enum(["bKash", "Nagad", "Bank Transfer", "SSLCommerz"]),
   phoneNumber: zod.string().optional(),
   transactionId: zod.string().optional()
 }).refine((data) => {
   if (data.paymentMethod !== "SSLCommerz") {
-    return data.phoneNumber && data.phoneNumber.length >= 10;
+    return data.phoneNumber && /^01[3-9]\d{8}$/.test(data.phoneNumber);
   }
   return true;
 }, {
-  message: "Please enter a valid account or phone number (min 10 chars).",
+  message: lang === "en" ? "Please enter a valid BD phone number (e.g. 01XXXXXXXXX)." : "অনুগ্রহ করে একটি সঠিক মোবাইল নম্বর দিন (যেমন: ০১XXXXXXXXX)।",
   path: ["phoneNumber"]
 }).refine((data) => {
   if (data.paymentMethod !== "SSLCommerz") {
-    return data.transactionId && data.transactionId.length >= 6;
+    return data.transactionId && data.transactionId.trim().length >= 6;
   }
   return true;
 }, {
-  message: "Please enter a valid Transaction ID (min 6 chars).",
+  message: lang === "en" ? "Please enter a valid Transaction ID (min 6 chars)." : "অনুগ্রহ করে সঠিক ট্রানজেকশন আইডি দিন (কমপক্ষে ৬ অক্ষর)।",
   path: ["transactionId"]
 });
 
-type EnrollmentFormData = zod.infer<typeof enrollmentSchema>;
+type EnrollmentFormData = {
+  paymentMethod: "bKash" | "Nagad" | "Bank Transfer" | "SSLCommerz";
+  phoneNumber?: string;
+  transactionId?: string;
+};
 
-function formatDuration(seconds: number) {
+function formatDuration(seconds: number, lang: string) {
   const m = Math.floor(seconds / 60);
   const s = seconds % 60;
-  return m > 0 ? `${m}m${s > 0 ? ` ${s}s` : ""}` : `${s}s`;
+  if (lang === "en") {
+    return m > 0 ? `${m}m${s > 0 ? ` ${s}s` : ""}` : `${s}s`;
+  } else {
+    return m > 0 ? `${m}মি.${s > 0 ? ` ${s}সে.` : ""}` : `${s}সে.`;
+  }
 }
 
 function formatPrice(price: number) {
-  return `${price.toLocaleString("en-US")} TK`;
+  return "৳" + new Intl.NumberFormat("en-BD", {
+    maximumFractionDigits: 0,
+  }).format(price);
 }
 
 function getCourseImage(title: string): string {
@@ -76,6 +88,7 @@ export default function CourseDetailClient({ id, initialCourse }: { id: string; 
   const { isAuthenticated, user } = useAuthStore();
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [previewLesson, setPreviewLesson] = useState<any | null>(null);
+  const { t, language } = useTranslation();
 
   const { data: courseData, isLoading } = useQuery({
     queryKey: ["course", id],
@@ -104,7 +117,7 @@ export default function CourseDetailClient({ id, initialCourse }: { id: string; 
 
   const formatDurationText = (totalSeconds: number): string => {
     const totalMinutes = Math.round(totalSeconds / 60);
-    if (totalMinutes <= 0) return "0m content";
+    if (totalMinutes <= 0) return language === "en" ? "0m content" : "০ মিনিট কন্টেন্ট";
 
     const days = Math.floor(totalMinutes / (24 * 60));
     const remainingMinutesAfterDays = totalMinutes % (24 * 60);
@@ -112,12 +125,20 @@ export default function CourseDetailClient({ id, initialCourse }: { id: string; 
     const minutes = remainingMinutesAfterDays % 60;
 
     const parts = [];
-    if (days > 0) parts.push(`${days}d`);
-    if (hours > 0) parts.push(`${hours}h`);
-    if (minutes > 0) parts.push(`${minutes}m`);
-
-    return parts.join(" ") + " content";
+    if (language === "en") {
+      if (days > 0) parts.push(`${days}d`);
+      if (hours > 0) parts.push(`${hours}h`);
+      if (minutes > 0) parts.push(`${minutes}m`);
+      return parts.join(" ") + " content";
+    } else {
+      if (days > 0) parts.push(`${days} দিন`);
+      if (hours > 0) parts.push(`${hours} ঘণ্টা`);
+      if (minutes > 0) parts.push(`${minutes} মিনিট`);
+      return parts.join(" ") + " কন্টেন্ট";
+    }
   };
+
+  const schema = getEnrollmentSchema(language);
 
   const {
     register,
@@ -127,7 +148,7 @@ export default function CourseDetailClient({ id, initialCourse }: { id: string; 
     reset,
     formState: { errors }
   } = useForm<EnrollmentFormData>({
-    resolver: zodResolver(enrollmentSchema),
+    resolver: zodResolver(schema),
     defaultValues: {
       paymentMethod: "SSLCommerz",
       phoneNumber: "",
@@ -137,7 +158,15 @@ export default function CourseDetailClient({ id, initialCourse }: { id: string; 
 
   const selectedPaymentMethod = watch("paymentMethod");
 
+  // Keep Zod resolver updated when language changes
+  useEffect(() => {
+    reset(undefined, { keepValues: true });
+  }, [language, reset]);
+
   const enrollMutation = useMutation({
+    onMutate: () => {
+      // Clear errors
+    },
     mutationFn: async (formData: EnrollmentFormData) => {
       if (formData.paymentMethod === "SSLCommerz") {
         return paymentService.initiateSSLCommerz(id);
@@ -153,10 +182,14 @@ export default function CourseDetailClient({ id, initialCourse }: { id: string; 
     },
     onSuccess: (res) => {
       if (res.data?.gatewayPageURL) {
-        toast.success("Redirecting to SSLCommerz payment gateway...");
+        toast.success(language === "en" ? "Redirecting to SSLCommerz payment gateway..." : "অনলাইন পেমেন্ট গেটওয়েতে পাঠানো হচ্ছে...");
         window.location.href = res.data.gatewayPageURL;
       } else {
-        toast.success(res.message || "Enrollment request submitted successfully!");
+        toast.success(
+          language === "en"
+            ? (res.message || "Enrollment request submitted successfully!")
+            : "এনরোলমেন্টের আবেদন সফলভাবে জমা হয়েছে!"
+        );
         setIsModalOpen(false);
         reset();
         router.push("/dashboard");
@@ -169,7 +202,7 @@ export default function CourseDetailClient({ id, initialCourse }: { id: string; 
 
   const handleEnrollClick = () => {
     if (!isAuthenticated) {
-      toast.info("Please log in to enroll.");
+      toast.info(language === "en" ? "Please log in to enroll." : "এনরোল করতে অনুগ্রহ করে লগইন করুন।");
       router.push("/auth/login");
       return;
     }
@@ -191,9 +224,11 @@ export default function CourseDetailClient({ id, initialCourse }: { id: string; 
   if (!course) {
     return (
       <div className="min-h-screen pt-24 flex flex-col items-center justify-center text-center px-4 bg-background">
-        <h2 className="font-heading text-2xl font-bold mb-2 text-heading">Training Program Not Found</h2>
-        <Link href="/courses" className="inline-flex items-center gap-2 text-primary hover:underline font-heading font-bold text-xs uppercase">
-          <RiArrowLeftLine /> Back to Trainings
+        <h2 className="font-heading text-xl font-bold mb-2 text-heading">
+          {language === "en" ? "Training Program Not Found" : "কোর্সটি খুঁজে পাওয়া যায়নি"}
+        </h2>
+        <Link href="/courses" className="inline-flex items-center gap-2 text-primary hover:underline font-heading font-bold text-xs uppercase cursor-pointer">
+          <RiArrowLeftLine /> {language === "en" ? "Back to Academy" : "একাডেমিতে ফিরে যান"}
         </Link>
       </div>
     );
@@ -211,14 +246,14 @@ export default function CourseDetailClient({ id, initialCourse }: { id: string; 
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
           <Link
             href="/courses"
-            className="inline-flex items-center gap-1.5 text-xs font-heading font-bold text-muted-foreground hover:text-foreground mb-6 transition-colors uppercase tracking-wider"
+            className="inline-flex items-center gap-1.5 text-xs font-heading font-bold text-muted-foreground hover:text-foreground mb-6 transition-colors uppercase tracking-wider cursor-pointer"
           >
-            <RiArrowLeftLine /> All Trainings
+            <RiArrowLeftLine /> {language === "en" ? "All Academy Courses" : "সকল একাডেমি কোর্সসমূহ"}
           </Link>
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-10">
             <div className="lg:col-span-2 space-y-5">
               <span className="px-3 py-1 rounded bg-primary/10 border border-primary/20 text-primary text-[10px] font-mono font-bold uppercase tracking-wider">
-                VDCBD Professional Training
+                {language === "en" ? "VDCBD Professional Training" : "ভিডিসিবিডি প্রফেশনাল ট্রেনিং"}
               </span>
               <h1 className="font-heading text-3xl sm:text-4xl font-bold leading-tight text-heading">
                 {course.title}
@@ -227,11 +262,11 @@ export default function CourseDetailClient({ id, initialCourse }: { id: string; 
               <div className="flex flex-wrap gap-4 pt-2 text-xs text-muted-foreground font-mono">
                 <span className="flex items-center gap-1.5 font-bold">
                   <RiUserLine className="text-primary text-base" />
-                  {course.instructorName ?? "VDCBD Engineering Team"}
+                  {course.instructorName ?? (language === "en" ? "Victory Design & Construction Team" : "ভিক্টরি ডিজাইন অ্যান্ড কনস্ট্রাকশন টিম")}
                 </span>
                 <span className="flex items-center gap-1.5 font-bold">
                   <RiPlayCircleLine className="text-primary text-base" />
-                  {totalLessons} lessons
+                  {language === "en" ? `${totalLessons} lessons` : `${totalLessons}টি লেসন`}
                 </span>
                 <span className="flex items-center gap-1.5 font-bold">
                   <RiTimeLine className="text-primary text-base" />
@@ -239,12 +274,13 @@ export default function CourseDetailClient({ id, initialCourse }: { id: string; 
                 </span>
                 <span className="flex items-center gap-1.5 font-bold">
                   <RiCheckboxCircleLine className="text-primary text-base" />
-                  Certificate included
+                  {language === "en" ? "Certificate included" : "সার্টিফিকেট অন্তর্ভুক্ত"}
                 </span>
               </div>
             </div>
             <div>
-              <div className="technical-card rounded-md bg-card p-6 space-y-4 sticky top-24 overflow-hidden">
+              <div className="technical-card rounded-md bg-card p-6 space-y-4 sticky top-24 overflow-hidden blueprint-corners">
+                <div className="blueprint-corners-inner" />
                 <div className="h-40 -mx-6 -mt-6 relative overflow-hidden bg-muted">
                   <img
                     src={getCourseImage(course.title)}
@@ -254,24 +290,24 @@ export default function CourseDetailClient({ id, initialCourse }: { id: string; 
                   <div className="absolute inset-0 bg-black/10" />
                 </div>
                 <div className="text-[10px] uppercase font-mono font-bold tracking-widest text-muted-foreground">
-                  Enrollment Fee
+                  {language === "en" ? "Enrollment Fee" : "এনরোলমেন্ট ফি"}
                 </div>
                 <div className="text-3xl font-heading font-bold text-primary">
-                  {course.price === 0 ? "Free" : formatPrice(course.price)}
+                  {course.price === 0 ? (language === "en" ? "Free" : "ফ্রি") : formatPrice(course.price)}
                 </div>
                 <button
                   onClick={handleEnrollClick}
-                  className="w-full py-3 rounded bg-primary text-primary-foreground font-heading font-bold text-xs hover:opacity-90 transition-opacity"
+                  className="w-full py-3 rounded bg-primary text-primary-foreground font-heading font-bold text-xs hover:opacity-90 transition-opacity cursor-pointer"
                 >
-                  Enroll Now
+                  {language === "en" ? "Enroll Now" : "এনরোল করুন"}
                 </button>
                 <ul className="space-y-3 text-xs text-muted-foreground pt-2 font-sans">
                   {[
-                    `${totalLessons} video lessons`,
+                    language === "en" ? `${totalLessons} video lessons` : `${totalLessons}টি ভিডিও লেসন`,
                     formatDurationText(totalDuration),
-                    "Practical resource templates",
-                    "Official Training Certificate",
-                    "Lifetime classroom access"
+                    language === "en" ? "Practical resource templates" : "প্র্যাকটিক্যাল রিসোর্স টেমপ্লেট",
+                    language === "en" ? "Official Training Certificate" : "অফিশিয়াল ট্রেনিং সার্টিফিকেট",
+                    language === "en" ? "Lifetime classroom access" : "লাইফটাইম অ্যাক্সেস"
                   ].map((item) => (
                     <li key={item} className="flex items-center gap-2">
                       <RiCheckboxCircleLine className="text-primary shrink-0 text-base" />
@@ -286,19 +322,25 @@ export default function CourseDetailClient({ id, initialCourse }: { id: string; 
       </div>
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
-        <h2 className="font-heading text-lg font-bold text-heading uppercase tracking-wider mb-8 border-b border-border/80 pb-2">Training Syllabus</h2>
+        <h2 className="font-heading text-lg font-bold text-heading uppercase tracking-wider mb-8 border-b border-border/80 pb-2">
+          {language === "en" ? "Training Syllabus" : "ট্রেনিং সিলেবাস"}
+        </h2>
         {modules.length === 0 ? (
-          <div className="border border-border/85 bg-card p-12 text-center text-muted-foreground rounded-md">
+          <div className="border border-border/85 bg-card p-12 text-center text-muted-foreground rounded-md blueprint-corners">
+            <div className="blueprint-corners-inner" />
             <RiGraduationCapLine className="text-4xl mx-auto mb-3 opacity-30 animate-pulse text-primary" />
-            <p className="font-heading font-bold text-sm">Curriculum structure is currently being updated.</p>
+            <p className="font-heading font-bold text-sm">
+              {language === "en" ? "Curriculum structure is currently being updated." : "সিলেবাসের কাজ চলমান রয়েছে।"}
+            </p>
           </div>
         ) : (
           <div className="space-y-4">
             {modules.map((module, idx) => (
               <div
                 key={module.id}
-                className="technical-card rounded-md bg-card overflow-hidden"
+                className="technical-card rounded-md bg-card overflow-hidden blueprint-corners"
               >
+                <div className="blueprint-corners-inner" />
                 <div className="flex items-center justify-between px-6 py-4 bg-muted/20 border-b border-border/60">
                   <div className="flex items-center gap-4">
                     <div className="w-8 h-8 rounded bg-primary/10 text-primary text-xs font-mono font-bold flex items-center justify-center shrink-0">
@@ -312,7 +354,7 @@ export default function CourseDetailClient({ id, initialCourse }: { id: string; 
                     </div>
                   </div>
                   <span className="text-xs text-muted-foreground font-mono font-bold shrink-0 ml-4">
-                    {module.videoLessons.length} lesson{module.videoLessons.length !== 1 ? "s" : ""}
+                    {module.videoLessons.length} {language === "en" ? "lesson" : "লেসন"}{language === "en" && module.videoLessons.length !== 1 ? "s" : ""}
                   </span>
                 </div>
                 {module.videoLessons.length > 0 && (
@@ -344,12 +386,12 @@ export default function CourseDetailClient({ id, initialCourse }: { id: string; 
                             </span>
                             {isFreePreview && (
                               <span className="px-2 py-0.5 rounded-full bg-primary/10 border border-primary/20 text-primary text-[9px] font-mono font-bold uppercase tracking-wider ml-1">
-                                Free Preview
+                                {language === "en" ? "Free Preview" : "ফ্রি প্রিভিউ"}
                               </span>
                             )}
                           </div>
                           <span className="text-xs text-muted-foreground font-mono shrink-0 ml-4">
-                            {formatDuration(lesson.durationInSeconds)}
+                            {formatDuration(lesson.durationInSeconds, language)}
                           </span>
                         </li>
                       );
@@ -359,7 +401,7 @@ export default function CourseDetailClient({ id, initialCourse }: { id: string; 
                 {module.resourceLinks.length > 0 && (
                   <div className="px-6 py-3.5 border-t border-border bg-muted/10">
                     <p className="text-[10px] font-mono font-bold text-muted-foreground uppercase tracking-wider mb-2.5">
-                      Learning Resources
+                      {language === "en" ? "Learning Resources" : "লার্নিং রিসোর্সসমূহ"}
                     </p>
                     <div className="flex flex-wrap gap-2">
                       {module.resourceLinks.map((r) => (
@@ -389,13 +431,18 @@ export default function CourseDetailClient({ id, initialCourse }: { id: string; 
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 border-t border-border mt-8">
           <div className="max-w-3xl space-y-8">
             <div>
-              <p className="text-primary text-xs font-mono font-bold uppercase tracking-wider mb-2">Student Feedback</p>
-              <h2 className="font-heading text-lg font-bold text-heading uppercase tracking-wider">Reviews & Experiences</h2>
+              <p className="text-primary text-xs font-mono font-bold uppercase tracking-wider mb-2">
+                {language === "en" ? "Student Feedback" : "শিক্ষার্থীদের মতামত"}
+              </p>
+              <h2 className="font-heading text-lg font-bold text-heading uppercase tracking-wider">
+                {language === "en" ? "Reviews & Experiences" : "রিভিউ ও অভিজ্ঞতা"}
+              </h2>
             </div>
             
             <div className="space-y-6">
               {feedbacks.map((f) => (
-                <div key={f.id} className="technical-card rounded-md bg-card p-6 space-y-4">
+                <div key={f.id} className="technical-card rounded-md bg-card p-6 space-y-4 blueprint-corners">
+                  <div className="blueprint-corners-inner" />
                   <div className="flex items-center justify-between gap-4">
                     <div className="flex items-center gap-3">
                       <div className="w-10 h-10 rounded bg-primary/10 text-primary flex items-center justify-center font-heading font-bold text-sm">
@@ -431,14 +478,15 @@ export default function CourseDetailClient({ id, initialCourse }: { id: string; 
       {/* Manual Payment/Enrollment Modal */}
       {isModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 overflow-y-auto">
-          <div className="relative w-full max-w-lg bg-card rounded-lg border border-border p-6 sm:p-8 my-8 max-h-[90vh] overflow-y-auto">
+          <div className="relative w-full max-w-lg bg-card rounded-lg border border-border p-6 sm:p-8 my-8 max-h-[90vh] overflow-y-auto blueprint-corners">
+            <div className="blueprint-corners-inner" />
             {/* Close Button */}
             <button
               onClick={() => {
                 setIsModalOpen(false);
                 reset();
               }}
-              className="absolute right-4 top-4 p-1.5 rounded border border-border text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
+              className="absolute right-4 top-4 p-1.5 rounded border border-border text-muted-foreground hover:text-foreground hover:bg-muted transition-colors cursor-pointer"
             >
               <RiCloseLine className="text-xl" />
             </button>
@@ -446,13 +494,23 @@ export default function CourseDetailClient({ id, initialCourse }: { id: string; 
             {/* Modal Header */}
             <div className="mb-6 space-y-2 pr-6">
               <h3 className="font-heading font-bold text-base text-heading">
-                {course.price === 0 ? "Free Course Enrollment" : "Request Course Enrollment"}
+                {course.price === 0 
+                  ? (language === "en" ? "Free Course Enrollment" : "ফ্রি কোর্সে এনরোলমেন্ট") 
+                  : (language === "en" ? "Request Course Enrollment" : "কোর্সে এনরোলমেন্টের আবেদন")}
               </h3>
               <p className="text-xs text-muted-foreground font-sans">
                 {course.price === 0 ? (
-                  <>You are about to enroll in the free course <span className="font-semibold text-foreground">{course.title}</span>.</>
+                  language === "en" ? (
+                    <>You are about to enroll in the free course <span className="font-semibold text-foreground">{course.title}</span>.</>
+                  ) : (
+                    <>আপনি ফ্রি কোর্স <span className="font-semibold text-foreground">{course.title}</span>-এ এনরোল করছেন।</>
+                  )
                 ) : (
-                  <>To enroll in <span className="font-semibold text-foreground">{course.title}</span>, please pay the course fee manually and submit your details.</>
+                  language === "en" ? (
+                    <>To enroll in <span className="font-semibold text-foreground">{course.title}</span>, please pay the course fee online or manually and submit your details.</>
+                  ) : (
+                    <>কোর্স <span className="font-semibold text-foreground">{course.title}</span>-এ যুক্ত হতে ফি পরিশোধ করুন এবং নিচে সঠিক তথ্য সাবমিট করুন।</>
+                  )
                 )}
               </p>
             </div>
@@ -462,23 +520,27 @@ export default function CourseDetailClient({ id, initialCourse }: { id: string; 
               <div className="p-4 rounded bg-primary/[0.03] border border-primary/20 space-y-3 mb-6">
                 <h4 className="text-xs font-heading font-bold text-primary flex items-center gap-1.5 uppercase tracking-wider">
                   <RiShieldCheckLine className="text-base" />
-                  Manual Payment Guidelines
+                  {language === "en" ? "Manual Payment Guidelines" : "ম্যানুয়াল পেমেন্ট নির্দেশিকা"}
                 </h4>
                 <p className="text-xs leading-relaxed text-muted-foreground font-sans">
-                  Please send exactly <span className="font-bold text-foreground font-mono">{formatPrice(course.price)}</span> to any of our official payment accounts below:
+                  {language === "en" 
+                    ? <>Please send exactly <span className="font-bold text-foreground font-mono">{formatPrice(course.price)}</span> to any of our official payment accounts below:</>
+                    : <>অনুগ্রহ করে মোট <span className="font-bold text-foreground font-mono">{formatPrice(course.price)}</span> নিচের যেকোনো একটি পার্সোনাল/মার্চেন্ট নম্বরে পেমেন্ট করুন:</>}
                 </p>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs font-mono">
                   <div className="p-2.5 rounded border border-border bg-background">
                     <p className="font-bold text-foreground">bKash (Merchant)</p>
-                    <p className="text-muted-foreground font-bold">01712-345678</p>
+                    <p className="text-muted-foreground font-bold">01779481486</p>
                   </div>
                   <div className="p-2.5 rounded border border-border bg-background">
                     <p className="font-bold text-foreground">Nagad (Personal)</p>
-                    <p className="text-muted-foreground font-bold">01912-345678</p>
+                    <p className="text-muted-foreground font-bold">01868785980</p>
                   </div>
                 </div>
                 <p className="text-[10px] text-muted-foreground font-sans">
-                  * For Bank Transfer, please contact our support at contact@vdcbd.com or +880 1700-000000.
+                  {language === "en" 
+                    ? "* For Rocket or Bank Transfer, please contact support at +8801779481486." 
+                    : "* রকেট বা ব্যাংক ট্রান্সফারের জন্য অনুগ্রহ করে সাপোর্ট নম্বরে (+৮৮০১৭৭৯৪৮১৪৮৬) যোগাযোগ করুন।"}
                 </p>
               </div>
             )}
@@ -486,8 +548,10 @@ export default function CourseDetailClient({ id, initialCourse }: { id: string; 
             {/* Free Course Guidelines */}
             {course.price === 0 && (
               <div className="p-4 rounded bg-green-500/[0.03] border border-green-500/20 text-xs text-muted-foreground leading-relaxed mb-6 font-sans">
-                <p className="font-semibold text-green-600 mb-1">🎁 Free Course Enrollment</p>
-                This training program is completely free of charge. Click the button below to confirm your enrollment and start learning instantly.
+                <p className="font-semibold text-green-600 mb-1">🎁 {language === "en" ? "Free Course Enrollment" : "ফ্রি কোর্স এনরোলমেন্ট"}</p>
+                {language === "en" 
+                  ? "This training program is completely free of charge. Click the button below to confirm your enrollment and start learning instantly."
+                  : "এই কোর্সটি সম্পূর্ণ বিনামূল্যে প্রদান করা হচ্ছে। অবিলম্বে শেখা শুরু করতে নিচের বাটনে ক্লিক করে কনফার্ম করুন।"}
               </div>
             )}
 
@@ -497,7 +561,7 @@ export default function CourseDetailClient({ id, initialCourse }: { id: string; 
               <div className="grid grid-cols-2 gap-4">
                 <div>
                   <label className="block text-[10px] font-mono font-bold text-muted-foreground uppercase tracking-wider mb-1">
-                    Student Name
+                    {language === "en" ? "Student Name" : "শিক্ষার্থীর নাম"}
                   </label>
                   <input
                     type="text"
@@ -508,7 +572,7 @@ export default function CourseDetailClient({ id, initialCourse }: { id: string; 
                 </div>
                 <div>
                   <label className="block text-[10px] font-mono font-bold text-muted-foreground uppercase tracking-wider mb-1">
-                    Email Address
+                    {language === "en" ? "Email Address" : "ইমেইল ঠিকানা"}
                   </label>
                   <input
                     type="text"
@@ -524,7 +588,7 @@ export default function CourseDetailClient({ id, initialCourse }: { id: string; 
                   {/* Payment Method Selector */}
                   <div>
                     <label className="block text-[10px] font-mono font-bold text-muted-foreground uppercase tracking-wider mb-1">
-                      Select Payment Method
+                      {language === "en" ? "Select Payment Method" : "পেমেন্ট মাধ্যম নির্বাচন করুন"}
                     </label>
                     <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                       {["SSLCommerz", "bKash", "Nagad", "Bank Transfer"].map((method) => (
@@ -532,13 +596,13 @@ export default function CourseDetailClient({ id, initialCourse }: { id: string; 
                           type="button"
                           key={method}
                           onClick={() => setValue("paymentMethod", method as any)}
-                          className={`py-2.5 px-2 rounded border text-center font-heading font-bold text-[11px] transition-all leading-tight ${
+                          className={`py-2.5 px-2 rounded border text-center font-heading font-bold text-[11px] transition-all leading-tight cursor-pointer ${
                             selectedPaymentMethod === method
                               ? "border-primary bg-primary/10 text-primary"
                               : "border-border text-muted-foreground hover:text-foreground hover:bg-muted"
                           }`}
                         >
-                          {method === "SSLCommerz" ? "Online Pay" : method}
+                          {method === "SSLCommerz" ? (language === "en" ? "Online Pay" : "অনলাইন পেমেন্ট") : method}
                         </button>
                       ))}
                     </div>
@@ -549,15 +613,17 @@ export default function CourseDetailClient({ id, initialCourse }: { id: string; 
 
                   {selectedPaymentMethod === "SSLCommerz" ? (
                     <div className="p-4 rounded bg-primary/[0.03] border border-primary/20 text-xs text-muted-foreground leading-relaxed font-sans">
-                      <p className="font-semibold text-primary mb-1">💳 Online Payment (SSLCommerz Gateway)</p>
-                      You will be securely redirected to the SSLCommerz sandbox payment gateway. You can pay using local debit/credit cards, mobile banking (bKash, Nagad, Rocket), or internet banking.
+                      <p className="font-semibold text-primary mb-1">💳 {language === "en" ? "Online Payment (SSLCommerz Gateway)" : "অনলাইন পেমেন্ট (SSLCommerz গেটওয়ে)"}</p>
+                      {language === "en" 
+                        ? "You will be securely redirected to the SSLCommerz gateway. You can pay using local debit/credit cards, mobile banking (bKash, Nagad, Rocket), or internet banking."
+                        : "আপনাকে সুরক্ষিতভাবে SSLCommerz পেমেন্ট গেটওয়েতে পাঠানো হবে। আপনি ডেবিট/ক্রেডিট কার্ড, মোবাইল ব্যাংকিং (বিকাশ, নগদ, রকেট) বা ইন্টারনেট ব্যাংকিংয়ের মাধ্যমে পরিশোধ করতে পারবেন।"}
                     </div>
                   ) : (
                     <>
                       {/* Phone/Account Number */}
                       <div>
                         <label className="block text-[10px] font-mono font-bold text-muted-foreground uppercase tracking-wider mb-1">
-                          Sender Phone / Account Number
+                          {language === "en" ? "Sender Phone / Account Number" : "প্রেরকের ফোন / অ্যাকাউন্ট নম্বর"}
                         </label>
                         <input
                           type="text"
@@ -573,11 +639,11 @@ export default function CourseDetailClient({ id, initialCourse }: { id: string; 
                       {/* Transaction ID */}
                       <div>
                         <label className="block text-[10px] font-mono font-bold text-muted-foreground uppercase tracking-wider mb-1">
-                          Transaction ID (TxnID)
+                          {language === "en" ? "Transaction ID (TxnID)" : "ট্রানজেকশন আইডি (TxnID)"}
                         </label>
                         <input
                           type="text"
-                          placeholder="Enter the transaction reference"
+                          placeholder="e.g. 8K39JD82"
                           {...register("transactionId")}
                           className="w-full px-3 py-2 rounded border border-border/80 bg-background focus:outline-none focus:ring-1 focus:ring-primary/25 focus:border-primary transition-all text-xs font-mono uppercase"
                         />
@@ -597,19 +663,25 @@ export default function CourseDetailClient({ id, initialCourse }: { id: string; 
                     type="button"
                     onClick={() => enrollMutation.mutate({ paymentMethod: "SSLCommerz" } as any)}
                     disabled={enrollMutation.isPending}
-                    className="w-full py-3 rounded bg-primary text-primary-foreground font-heading font-bold text-xs hover:opacity-90 transition-opacity disabled:opacity-60"
+                    className="w-full py-3 rounded bg-primary text-primary-foreground font-heading font-bold text-xs hover:opacity-90 transition-opacity disabled:opacity-60 cursor-pointer"
                   >
-                    {enrollMutation.isPending ? "Enrolling..." : "Confirm Free Enrollment"}
+                    {enrollMutation.isPending 
+                      ? (language === "en" ? "Enrolling..." : "যুক্ত করা হচ্ছে...") 
+                      : (language === "en" ? "Confirm Free Enrollment" : "ফ্রি এনরোলমেন্ট নিশ্চিত করুন")}
                   </button>
                 ) : (
                   <button
                     type="submit"
                     disabled={enrollMutation.isPending}
-                    className="w-full py-3 rounded bg-primary text-primary-foreground font-heading font-bold text-xs hover:opacity-90 transition-opacity disabled:opacity-60"
+                    className="w-full py-3 rounded bg-primary text-primary-foreground font-heading font-bold text-xs hover:opacity-90 transition-opacity disabled:opacity-60 cursor-pointer"
                   >
                     {enrollMutation.isPending
-                      ? (selectedPaymentMethod === "SSLCommerz" ? "Redirecting..." : "Submitting Request...")
-                      : (selectedPaymentMethod === "SSLCommerz" ? "Pay and Enroll Online" : "Submit Enrollment Request")}
+                      ? (selectedPaymentMethod === "SSLCommerz" 
+                          ? (language === "en" ? "Redirecting..." : "অনলাইন গেটওয়েতে পাঠানো হচ্ছে...") 
+                          : (language === "en" ? "Submitting Request..." : "আবেদন সাবমিট করা হচ্ছে..."))
+                      : (selectedPaymentMethod === "SSLCommerz" 
+                          ? (language === "en" ? "Pay and Enroll Online" : "অনলাইন ফি পরিশোধ ও এনরোল") 
+                          : (language === "en" ? "Submit Enrollment Request" : "আবেদন সাবমিট করুন"))}
                   </button>
                 )}
               </div>
@@ -621,16 +693,19 @@ export default function CourseDetailClient({ id, initialCourse }: { id: string; 
       {/* Video Preview Modal */}
       {previewLesson && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-md p-4 animate-in fade-in duration-200">
-          <div className="relative w-full max-w-4xl bg-card rounded-2xl border border-border shadow-2xl overflow-hidden flex flex-col">
+          <div className="relative w-full max-w-4xl bg-card rounded-2xl border border-border shadow-2xl overflow-hidden flex flex-col blueprint-corners">
+            <div className="blueprint-corners-inner" />
             {/* Header */}
             <div className="flex items-center justify-between p-4 border-b border-border bg-background">
               <div>
-                <span className="text-[10px] font-bold text-primary uppercase tracking-widest">Free Preview Lesson</span>
+                <span className="text-[10px] font-bold text-primary uppercase tracking-widest">
+                  {language === "en" ? "Free Preview Lesson" : "ফ্রি প্রিভিউ লেসন"}
+                </span>
                 <h3 className="font-heading font-bold text-sm text-heading">{previewLesson.title}</h3>
               </div>
               <button
                 onClick={() => setPreviewLesson(null)}
-                className="p-1.5 rounded-lg border border-border text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
+                className="p-1.5 rounded-lg border border-border text-muted-foreground hover:text-foreground hover:bg-muted transition-colors cursor-pointer"
               >
                 <RiCloseLine className="text-xl" />
               </button>

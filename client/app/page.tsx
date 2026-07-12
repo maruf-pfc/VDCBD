@@ -3,6 +3,10 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
+import gsap from "gsap";
+import { useGSAP } from "@gsap/react";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { useTranslation } from "@/hooks/useTranslation";
 import {
   RiArrowRightLine,
   RiArrowLeftLine,
@@ -22,10 +26,12 @@ import { Navbar } from "@/components/layout/navbar";
 import { Footer } from "@/components/layout/footer";
 import { CmsContent } from "@/components/cms-content";
 
+if (typeof window !== "undefined") {
+  gsap.registerPlugin(ScrollTrigger);
+}
+
 function formatPrice(price: number) {
-  return new Intl.NumberFormat("en-BD", {
-    style: "currency",
-    currency: "BDT",
+  return "৳" + new Intl.NumberFormat("en-BD", {
     maximumFractionDigits: 0,
   }).format(price);
 }
@@ -140,11 +146,133 @@ const studentFeedbacks = [
 ];
 
 export default function HomePage() {
+  const containerRef = useRef<HTMLDivElement>(null);
   const statsRef = useRef<HTMLDivElement>(null);
   const [currentBanner, setCurrentBanner] = useState(0);
   const [selectedService, setSelectedService] = useState<typeof services[0] | null>(null);
   const [clientFeedbackIdx, setClientFeedbackIdx] = useState(0);
   const [studentFeedbackIdx, setStudentFeedbackIdx] = useState(0);
+  const { t, language } = useTranslation();
+
+  const getTranslatedClientFeedback = (idx: number, key: "name" | "role" | "text") => {
+    const feedback = clientFeedbacks[idx];
+    if (!feedback) return "";
+    if (language === "bn") {
+      switch (idx) {
+        case 0:
+          if (key === "name") return "ইঞ্জি. জাহিদ হাসান";
+          if (key === "role") return "প্রজেক্ট ডিরেক্টর, বিএইচএ";
+          return "ভিক্টরি ডিজাইন অ্যান্ড কনস্ট্রাকশন আমাদের অফিস ভবনের সম্প্রসারণের কাজ সময়ের আগেই বুঝিয়ে দিয়েছে। তাদের কারিগরি নির্ভুলতা, স্বচ্ছ রিপোর্টিং এবং বিএনবিসি কমপ্লায়েন্স অসাধারণ ছিল।";
+        case 1:
+          if (key === "name") return "মোসাঃ রেহানা আক্তার";
+          if (key === "role") return "ম্যানেজিং ডিরেক্টর, ধানমন্ডি দেবস";
+          return "ধানমন্ডিতে আমাদের ফ্ল্যাগশিপ হেড অফিসের ইন্টেরিয়র ডিজাইনের জন্য আমরা তাদের নিয়োজিত করি। তাদের গ্লাস মরফিক পার্টিশন, অ্যাকোস্টিক ব্যালেন্স এবং কাস্টমাইজড লেআউট আমাদের প্রত্যাশাকেও ছাড়িয়ে গেছে!";
+        case 2:
+          if (key === "name") return "জনাব কামাল উদ্দিন";
+          if (key === "role") return "বাণিজ্যিক ভবন মালিক";
+          return "তাদের স্ট্রাকচারাল সেফটি অডিট ও পরামর্শ আমাদের রেট্রোফিটিংয়ের লাখ লাখ টাকা বাঁচিয়েছে। খুবই সৎ, পেশাদার এবং অত্যন্ত জ্ঞানী দল।";
+      }
+    }
+    return feedback[key];
+  };
+
+  const getTranslatedStudentFeedback = (feedback: typeof displayStudentFeedbacks[0], key: "name" | "role" | "text") => {
+    if (!feedback) return "";
+    if (language === "bn") {
+      const idx = studentFeedbacks.findIndex(f => f.name === feedback.name);
+      if (idx !== -1) {
+        switch (idx) {
+          case 0:
+            if (key === "name") return "মাহবুবুর রহমান";
+            if (key === "role") return "জুনিয়র স্ট্রাকচারাল ইঞ্জিনিয়ার";
+            return "Revit এবং ETABS ট্রেনিং কোর্সটি আমার ক্যারিয়ারকে সম্পূর্ণ বদলে দিয়েছে। তাদের লেসনগুলো খুবই প্র্যাকটিক্যাল, গোছানো এবং শুধুমাত্র সফটওয়্যারের ফিচার শেখানোর বদলে বাস্তব বিল্ডিং ডিজাইনে জোর দেয়।";
+          case 1:
+            if (key === "name") return "সুমাইয়া তাসনিম";
+            if (key === "role") return "ইন্টেরিয়র ডিজাইন স্থপতি";
+            return "আমি মডার্ন ইন্টেরিয়র ডিজাইন কোর্সে ভর্তি হয়েছিলাম। এটি আমাকে ব্লুপ্রিন্ট ড্রাফট করতে, 3ds Max-এ রেন্ডার করতে এবং ক্লায়েন্টের প্রত্যাশা পূরণ করতে শিখিয়েছে। সত্যিই অসাধারণ!";
+          case 2:
+            if (key === "name") return "ইঞ্জি. নাফিস ইমতিয়াজ";
+            if (key === "role") return "সাইট ইন্সপেক্টর";
+            return "নতুন গ্র্যাজুয়েটদের জন্য সাইট ইঞ্জিনিয়ারিং এবং কনস্ট্রাকশন ম্যানেজমেন্ট কোর্সটি আবশ্যক। মাঠ পর্যায়ের হিসাব-নিকাশ এবং চেকলিস্ট গাইডলাইনগুলো সাইটে কাজ করার সময় অত্যন্ত মূল্যবান ভূমিকা পালন করে।";
+        }
+      }
+    }
+    return feedback[key];
+  };
+
+  const getBannerTitle = (title: string, index: number) => {
+    if (language === "bn") {
+      switch (index) {
+        case 0: return "বিল্ডিং ও ইঞ্জিনিয়ারিংয়ের শিল্পে পারদর্শী হোন";
+        case 1: return "আর্কিটেকচারাল এক্সেলেন্স ও নির্ভরযোগ্যতা প্রদান";
+        case 2: return "টেকসই স্ট্রাকচারাল ইঞ্জিনিয়ারিং সমাধান";
+        case 3: return "VDCBD প্রফেশনাল ইঞ্জিনিয়ারিং একাডেমি";
+        default: return title;
+      }
+    }
+    return title;
+  };
+
+  const getBannerSubtitle = (subtitle: string, index: number) => {
+    if (language === "bn") {
+      switch (index) {
+        case 0: return "AutoCAD, Revit, ETABS এবং সাইট ইঞ্জিনিয়ারিংয়ের ওপর বিশেষজ্ঞ-নেতৃত্বাধীন কোর্সসমূহ।";
+        case 1: return "Victory Design & Construction বাংলাদেশে ব্যাপক স্ট্রাকচারাল, আর্কিটেকচারাল এবং ইন্টেরিয়র সমাধান দিয়ে থাকে।";
+        case 2: return "প্রাথমিক কনসেপ্ট স্কেচ থেকে শুরু করে প্রজেক্ট সম্পন্ন করা পর্যন্ত আমাদের নিবেদিত দল স্বচ্ছতার সাথে কাজ করে।";
+        case 3: return "আধুনিক CAD/BIM প্রযুক্তিতে ইন্ডাস্ট্রি-স্বীকৃত সার্টিফিকেশনের মাধ্যমে আপনার ক্যারিয়ারকে এগিয়ে নিন।";
+        default: return subtitle;
+      }
+    }
+    return subtitle;
+  };
+
+  const getTranslatedStatLabel = (label: string) => {
+    if (language === "bn") {
+      switch (label) {
+        case "Completed Projects": return "সম্পন্ন প্রজেক্টস";
+        case "Running Projects": return "চলমান প্রজেক্টস";
+        case "Students Trained": return "প্রশিক্ষিত শিক্ষার্থী";
+        case "Professional Instructors": return "পেশাদার প্রশিক্ষক";
+        case "Technical Courses": return "কারিগরি কোর্সসমূহ";
+        default: return label;
+      }
+    }
+    return label;
+  };
+
+  const getTranslatedService = (service: typeof services[0], key: "title" | "description" | "details") => {
+    if (language === "bn") {
+      const idx = services.findIndex(s => s.title === service.title);
+      switch (idx) {
+        case 0: // Architectural Design
+          if (key === "title") return "আর্কিটেকচারাল ডিজাইন";
+          if (key === "description") return "আধুনিক স্পেস প্ল্যানিং, ২ডি/৩ডি ভিজ্যুয়ালাইজেশন এবং আবাসিক ও বাণিজ্যিক ভবনের উপযোগী লেআউট।";
+          return "আমাদের আর্কিটেকচারাল লেআউট প্রাকৃতিক আলো, দক্ষ জোনিং এবং টেকসই সামগ্রীকে অগ্রাধিকার দেয়। আমরা কনসেপ্ট ডিজাইন থেকে শুরু করে ফাইনাল ওয়ার্কিং ড্রয়িং পর্যন্ত সব সেবা প্রদান করি।";
+        case 1: // Structural Design
+          if (key === "title") return "স্ট্রাকচারাল ডিজাইন";
+          if (key === "description") return "বিস্তারিত নিরাপত্তা বিশ্লেষণ, বিএনবিসি-কমপ্লায়েন্ট ডিজাইন, ETABS মডেলিং এবং রেইনফোর্সমেন্ট ড্রাফটিং।";
+          return "ETABS, SAFE এবং Revit-এর মতো অত্যাধুনিক সফটওয়্যার ব্যবহার করে আমরা সিসমিক লোড, বায়ু প্রতিরোধ ক্ষমতা এবং সাশ্রয়ী রিইনফোর্সমেন্ট হিসাবের মাধ্যমে উচ্চ ক্ষমতাসম্পন্ন ডিজাইন প্রদান করি।";
+        case 2: // Interior Design
+          if (key === "title") return "ইন্টেরিয়র ডিজাইন";
+          if (key === "description") return "আধুনিক স্টাইলিং, কাস্টম ফার্নিচার ডিজাইন, সিলিং ডেকোরেশন এবং আবাসিক ও বাণিজ্যিক জায়গা আধুনিকীকরণ।";
+          return "আমরা সাধারণ জায়গাকে আকর্ষণীয় করে তুলি। আমাদের ইন্টেরিয়র বিভাগ কর্পোরেট অফিস ডিজাইন, রিটেইল আউটলেট, আবাসিক ফ্ল্যাট এবং পূর্ণাঙ্গ বাস্তবায়নের কাজ পরিচালনা করে।";
+        case 3: // Construction Management
+          if (key === "title") return "কনস্ট্রাকশন ম্যানেজমেন্ট";
+          if (key === "description") return "অন-সাইট কোয়ালিটি কন্ট্রোল, ম্যাটেরিয়াল সুপারভিশন, লেবার শিডিউলিং এবং প্রজেক্টের নিয়মিত প্রগ্রেস রিপোর্ট।";
+          return "আমাদের প্রজেক্ট ম্যানেজাররা নিশ্চিত করেন যে ড্রয়িং অনুযায়ী কাজ হচ্ছে। আমরা মালামালের অপচয় রোধ করি, নিরাপত্তা নিশ্চিত করি এবং কঠোর সময়সীমা বজায় রাখি।";
+        case 4: // Engineering Consultancy
+          if (key === "title") return "ইঞ্জিনিয়ারিং কনসালটেন্সি";
+          if (key === "description") return "স্ট্রাকচারাল সেফটি অডিট, সয়েল টেস্ট রিপোর্ট, বিল্ডিং এক্সটেনশন পরামর্শ এবং আইনি রুলস পর্যালোচনা।";
+          return "আমরা ভবনের স্ট্রাকচারাল অ্যাসেসমেন্ট, লোড ভেরিфикации অডিট, রেট্রোফিটিং ডিজাইন কনসালটেন্সি এবং অনুমোদনের পরামর্শ প্রদান করি।";
+        case 5: // Project Supervision
+          if (key === "title") return "প্রজেক্ট সুপারভিশন";
+          if (key === "description") return "নিয়মিত প্রফেশনাল সাইট ভিজিট, ডিজাইন কমপ্লায়েন্স চেকিং, রেইনফোর্সমেন্ট ও চেক লিস্ট অনুমোদন।";
+          return "ঠিকাদারদের ভুল দূর করতে আমাদের অভিজ্ঞ ইঞ্জিনিয়ারদের মাধ্যমে ঢালাইয়ের পূর্বে রেইনফোর্সমেন্ট ড্রয়িং অনুযায়ী বসানো হয়েছে কি না তা চেক লিস্ট অনুযায়ী পরিদর্শন করা হয়।";
+        default: return service[key];
+      }
+    }
+    return service[key];
+  };
 
   const slides = [
     {
@@ -182,31 +310,31 @@ export default function HomePage() {
   ];
 
   const banners = [
-  {
-    image: "/hero_construction.png",
-    title: "Master The Art of Building & Engineering",
-    subtitle:
-      "Expert-led courses in AutoCAD, Revit, ETABS, and Site Engineering.",
-  },
-  {
-    image: "/hero_architecture.png",
-    title: "Delivering Architectural Excellence",
-    subtitle:
-      "Professional structural, architectural, and interior solutions.",
-  },
-  {
-    image: "/hero_structural.png",
-    title: "Sustainable Structural Engineering",
-    subtitle:
-      "From concepts to completion with precision and transparency.",
-  },
-  {
-    image: "/hero_training.png",
-    title: "VDCBD Professional Engineering Academy",
-    subtitle:
-      "Advance your career with industry-recognized certifications in modern CAD/BIM technologies.",
-  },
-];
+    {
+      image: "/hero_construction.png",
+      title: "Master The Art of Building & Engineering",
+      subtitle:
+        "Expert-led courses in AutoCAD, Revit, ETABS, and Site Engineering.",
+    },
+    {
+      image: "/hero_architecture.png",
+      title: "Delivering Architectural Excellence",
+      subtitle:
+        "Professional structural, architectural, and interior solutions.",
+    },
+    {
+      image: "/hero_structural.png",
+      title: "Sustainable Structural Engineering",
+      subtitle:
+        "From concepts to completion with precision and transparency.",
+    },
+    {
+      image: "/hero_training.png",
+      title: "VDCBD Professional Engineering Academy",
+      subtitle:
+        "Advance your career with industry-recognized certifications in modern CAD/BIM technologies.",
+    },
+  ];
 
   const { data: coursesData } = useQuery({
     queryKey: ["courses"],
@@ -243,10 +371,53 @@ export default function HomePage() {
     return () => clearInterval(timer);
   }, [slides.length]);
 
+  // GSAP Animations
+  useGSAP(() => {
+    const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (prefersReducedMotion) return;
+
+    // Entry Animations for Hero Slides
+    gsap.from(".hero-text-anim", {
+      y: 35,
+      opacity: 0,
+      duration: 0.9,
+      stagger: 0.15,
+      ease: "power3.out",
+    });
+
+    // Scroll-based reveals for stats cards
+    gsap.from(".stat-card-anim", {
+      opacity: 0,
+      y: 20,
+      duration: 0.6,
+      stagger: 0.1,
+      ease: "back.out(1.2)",
+      scrollTrigger: {
+        trigger: ".stat-card-trigger",
+        start: "top 85%",
+        toggleActions: "play none none none"
+      }
+    });
+
+    // Scroll reveal for capability cards
+    gsap.from(".capability-card-anim", {
+      opacity: 0,
+      y: 35,
+      duration: 0.7,
+      stagger: 0.1,
+      ease: "power2.out",
+      scrollTrigger: {
+        trigger: ".capability-trigger",
+        start: "top 80%",
+        toggleActions: "play none none none"
+      }
+    });
+  }, { scope: containerRef });
+
 
 
   return (
-    <div className="flex flex-col min-h-screen text-foreground bg-background">
+    <div ref={containerRef} className="flex flex-col min-h-screen text-foreground bg-background">
       <Navbar />
       <main className="flex-1 pt-16">
         {/* HERO */}
@@ -274,32 +445,32 @@ export default function HomePage() {
 
                   <div className="hero-content relative z-10 h-full flex items-center px-6 sm:px-16">
                     <div className="max-w-2xl text-white space-y-3 sm:space-y-5">
-                      <span className="inline-flex px-3 py-1 sm:px-4 sm:py-1.5 rounded-full bg-white/10 backdrop-blur-md border border-white/20 text-[10px] sm:text-xs font-semibold">
-                      VDCBD Consultancy & Academy
+                      <span className="inline-flex px-3 py-1 sm:px-4 sm:py-1.5 rounded-full bg-white/10 backdrop-blur-md border border-white/20 text-[10px] sm:text-xs font-semibold hero-text-anim">
+                        {language === "en" ? "VDCBD Consultancy & Academy" : "ভিডিসিবিডি কনসালটেন্সি ও একাডেমি"}
                       </span>
 
-                      <h1 className="text-xl xs:text-2xl sm:text-4xl lg:text-5xl font-extrabold leading-tight">
-                        {banner.title}
+                      <h1 className="text-xl xs:text-2xl sm:text-4xl lg:text-5xl font-extrabold leading-tight hero-text-anim">
+                        {getBannerTitle(banner.title, index)}
                       </h1>
 
-                      <div className="text-xs xs:text-sm sm:text-base text-white/80 leading-relaxed max-w-xl">
+                      <div className="text-xs xs:text-sm sm:text-base text-white/80 leading-relaxed max-w-xl hero-text-anim">
                         {index === 1 ? (
                           <CmsContent
                             identifier="home-hero-subtitle"
-                            fallback={banner.subtitle}
+                            fallback={getBannerSubtitle(banner.subtitle, index)}
                             as="span"
                           />
                         ) : (
-                          banner.subtitle
+                          getBannerSubtitle(banner.subtitle, index)
                         )}
                       </div>
 
-                      <div className="flex gap-2 sm:gap-3 pt-1 sm:pt-2">
+                      <div className="flex gap-2 sm:gap-3 pt-1 sm:pt-2 hero-text-anim">
                         <Link
                           href="/courses"
                           className="inline-flex items-center gap-1.5 sm:gap-2 px-5 py-2.5 rounded bg-primary text-primary-foreground text-xs sm:text-sm font-heading font-bold transition-all hover:opacity-90 active:scale-98 shadow-sm"
                         >
-                          Explore Courses
+                          {language === "en" ? "Explore Curriculum" : "কারিকুলাম এক্সপ্লোর করুন"}
                           <RiArrowRightLine className="text-xs sm:text-sm" />
                         </Link>
 
@@ -307,7 +478,7 @@ export default function HomePage() {
                           href="/contact"
                           className="inline-flex items-center gap-1.5 sm:gap-2 px-5 py-2.5 rounded border border-white/20 bg-white/10 backdrop-blur-md text-white text-xs sm:text-sm font-heading font-bold transition-all hover:bg-white/20 active:scale-98"
                         >
-                          Contact Us
+                          {language === "en" ? "Contact Us" : "যোগাযোগ করুন"}
                         </Link>
                       </div>
                     </div>
@@ -358,19 +529,19 @@ export default function HomePage() {
         </section>
 
         {/* ── Stats Section ─────────────────────────────────────────────────── */}
-        <section ref={statsRef} className="py-12 border-y border-border bg-muted/20">
+        <section ref={statsRef} className="py-12 border-y border-border bg-muted/20 stat-card-trigger">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
               {stats.map(({ label, value, icon: Icon }) => (
                 <div
                   key={label}
-                  className="technical-card stat-card flex flex-col items-center text-center p-5 rounded-md"
+                  className="technical-card stat-card stat-card-anim flex flex-col items-center text-center p-5 rounded-md"
                 >
                   <div className="w-10 h-10 rounded-md bg-primary/10 flex items-center justify-center mb-3">
                     <Icon className="text-primary text-xl" />
                   </div>
                   <div className="text-2xl font-heading font-bold text-heading">{value}</div>
-                  <div className="text-[11px] font-sans font-semibold text-muted-foreground mt-0.5">{label}</div>
+                  <div className="text-[11px] font-sans font-semibold text-muted-foreground mt-0.5">{getTranslatedStatLabel(label)}</div>
                 </div>
               ))}
             </div>
@@ -378,12 +549,14 @@ export default function HomePage() {
         </section>
 
         {/* ── Featured Services ─────────────────────────────────────────────── */}
-        <section className="py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 border-b border-border">
+        <section className="py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 border-b border-border capability-trigger">
           <div className="text-center max-w-2xl mx-auto mb-12">
-            <p className="text-primary text-xs font-semibold uppercase tracking-wider mb-2">Our Capabilities</p>
-            <h2 className="text-3xl font-heading font-bold text-heading">Professional Consultancy Services</h2>
+            <p className="text-primary text-xs font-semibold uppercase tracking-wider mb-2">{t("home.capabilities")}</p>
+            <h2 className="text-3xl font-heading font-bold text-heading">{t("home.servicesTitle")}</h2>
             <p className="text-sm text-muted-foreground mt-2 font-sans">
-              From detailed structural planning to bespoke interior design solutions, we deliver precision-guided engineering designs.
+              {language === "en"
+                ? "From detailed structural planning to bespoke interior design solutions, we deliver precision-guided engineering designs."
+                : "বিস্তারিত স্ট্রাকচারাল প্ল্যানিং থেকে শুরু করে কাস্টম ইন্টেরিয়র ডিজাইন সমাধান পর্যন্ত, আমরা নিখুঁত ইঞ্জিনিয়ারিং ডিজাইন প্রদান করি।"}
             </p>
           </div>
           
@@ -391,20 +564,21 @@ export default function HomePage() {
             {services.map((service, idx) => (
               <div
                 key={idx}
-                className="technical-card group p-6 rounded-md relative overflow-hidden flex flex-col justify-between"
+                className="technical-card capability-card-anim blueprint-corners group p-6 rounded-md relative overflow-hidden flex flex-col justify-between"
               >
+                <div className="blueprint-corners-inner" />
                 <div>
                   <div className="w-10 h-10 rounded-md bg-secondary/15 flex items-center justify-center mb-4 text-secondary">
                     <RiServiceLine className="text-lg" />
                   </div>
-                  <h3 className="font-heading font-bold text-sm text-heading mb-2 group-hover:text-primary transition-colors">{service.title}</h3>
-                  <p className="text-xs text-muted-foreground leading-relaxed mb-4 line-clamp-3 font-sans">{service.description}</p>
+                  <h3 className="font-heading font-bold text-sm text-heading mb-2 group-hover:text-primary transition-colors">{getTranslatedService(service, "title")}</h3>
+                  <p className="text-xs text-muted-foreground leading-relaxed mb-4 line-clamp-3 font-sans">{getTranslatedService(service, "description")}</p>
                 </div>
                 <button
                   onClick={() => setSelectedService(service)}
-                  className="text-xs font-heading font-bold text-primary hover:underline flex items-center gap-1 mt-auto pt-2"
+                  className="text-xs font-heading font-bold text-primary hover:underline flex items-center gap-1 mt-auto pt-2 cursor-pointer"
                 >
-                  Learn Details <RiArrowRightLine className="text-xs group-hover:translate-x-0.5 transition-transform" />
+                  {language === "en" ? "Learn Details" : "বিস্তারিত দেখুন"} <RiArrowRightLine className="text-xs group-hover:translate-x-0.5 transition-transform" />
                 </button>
               </div>
             ))}
@@ -416,21 +590,23 @@ export default function HomePage() {
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="flex items-end justify-between mb-12">
               <div>
-                <p className="text-primary text-xs font-semibold uppercase tracking-wider mb-2">Build Your Skills</p>
-                <h2 className="text-3xl font-bold text-heading">Featured Training Programs</h2>
+                <p className="text-primary text-xs font-semibold uppercase tracking-wider mb-2">{t("home.learnSkills")}</p>
+                <h2 className="text-3xl font-bold text-heading">{t("home.featuredCourses")}</h2>
               </div>
               <Link
                 href="/courses"
                 className="inline-flex items-center gap-1 text-xs font-bold text-primary hover:underline"
               >
-                View Academy <RiArrowRightLine />
+                {t("home.viewAllCourses")} <RiArrowRightLine />
               </Link>
             </div>
 
             {courses.length === 0 ? (
               <div className="rounded-2xl border border-dashed border-border p-12 text-center bg-card max-w-lg mx-auto">
                 <RiGraduationCapLine className="text-4xl text-muted-foreground/30 mx-auto mb-3" />
-                <p className="text-xs text-muted-foreground font-semibold">No active training courses found. Please check back later.</p>
+                <p className="text-xs text-muted-foreground font-semibold">
+                  {language === "en" ? "No active training courses found. Please check back later." : "কোনো সক্রিয় কোর্স খুঁজে পাওয়া যায়নি। অনুগ্রহ করে পরবর্তীতে আবার দেখুন।"}
+                </p>
               </div>
             ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -438,8 +614,9 @@ export default function HomePage() {
                 <Link
                   key={course.id}
                   href={`/courses/${course.id}`}
-                  className="technical-card group overflow-hidden flex flex-col rounded-md"
+                  className="technical-card group overflow-hidden flex flex-col rounded-md blueprint-corners"
                 >
+                  <div className="blueprint-corners-inner" />
                   {/* Thumbnail */}
                   <div className="h-44 relative overflow-hidden bg-muted shrink-0">
                     <img
@@ -456,7 +633,7 @@ export default function HomePage() {
                   </div>
                   <div className="p-5 flex-1 flex flex-col justify-between space-y-4">
                     <div className="space-y-2">
-                      <span className="text-[10px] text-muted-foreground font-mono font-bold uppercase">{course.instructorName || "Victory Design & Construction Team"}</span>
+                      <span className="text-[10px] text-muted-foreground font-mono font-bold uppercase">{course.instructorName || (language === "en" ? "Victory Design & Construction Team" : "ভিক্টরি ডিজাইন অ্যান্ড কনস্ট্রাকশন টিম")}</span>
                       <h3 className="font-heading font-bold text-sm text-heading leading-snug group-hover:text-primary transition-colors line-clamp-2">
                         {course.title}
                       </h3>
@@ -465,7 +642,7 @@ export default function HomePage() {
                     <div className="flex items-center justify-between border-t border-border/60 pt-3">
                       <span className="font-mono font-bold text-xs text-heading">{formatPrice(course.price)}</span>
                       <span className="inline-flex items-center gap-1 text-[10px] text-primary font-heading font-bold uppercase tracking-wider">
-                        Get Enrolled <RiArrowRightLine />
+                        {language === "en" ? "Get Enrolled" : "এনরোল করুন"} <RiArrowRightLine />
                       </span>
                     </div>
                   </div>
@@ -477,10 +654,10 @@ export default function HomePage() {
         </section>
 
         {/* ── Client & Partners Carousel ─────────────────────────────────────── */}
-        <section className="py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 ">
+        <section className="py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <p className="text-center text-[10px] font-bold uppercase tracking-[0.3em] text-muted-foreground/60 mb-10">
-              Supported & Trusted By
+              {language === "en" ? "Supported & Trusted By" : "সমর্থিত ও বিশ্বস্ত অংশীদারগণ"}
             </p>
 
             <div className="relative overflow-hidden">
@@ -527,37 +704,42 @@ export default function HomePage() {
             <div className="space-y-6">
               <div className="flex items-center justify-between border-b border-border pb-3">
                 <div>
-                  <p className="text-primary text-[10px] font-bold uppercase tracking-wider">Consultancy Reviews</p>
-                  <h3 className="text-lg font-bold text-heading">Client Feedbacks</h3>
+                  <p className="text-primary text-[10px] font-bold uppercase tracking-wider">
+                    {language === "en" ? "Consultancy Reviews" : "কনসালটেন্সি রিভিউ"}
+                  </p>
+                  <h3 className="text-lg font-bold text-heading">
+                    {language === "en" ? "Client Feedbacks" : "ক্লায়েন্ট মতামত"}
+                  </h3>
                 </div>
                 <div className="flex gap-1.5">
                   <button
                     onClick={() => setClientFeedbackIdx((prev) => (prev - 1 + clientFeedbacks.length) % clientFeedbacks.length)}
-                    className="p-1.5 rounded-lg border border-border hover:bg-muted text-xs transition-all"
+                    className="p-1.5 rounded-lg border border-border hover:bg-muted text-xs transition-all cursor-pointer"
                   >
                     <RiArrowLeftLine />
                   </button>
                   <button
                     onClick={() => setClientFeedbackIdx((prev) => (prev + 1) % clientFeedbacks.length)}
-                    className="p-1.5 rounded-lg border border-border hover:bg-muted text-xs transition-all"
+                    className="p-1.5 rounded-lg border border-border hover:bg-muted text-xs transition-all cursor-pointer"
                   >
                     <RiArrowRightLine />
                   </button>
                 </div>
               </div>
 
-              <div className="min-h-[160px] rounded-md border border-border bg-card p-6 relative flex flex-col justify-between">
+              <div className="min-h-[160px] rounded-md border border-border bg-card p-6 relative flex flex-col justify-between blueprint-corners">
+                <div className="blueprint-corners-inner" />
                 <RiDoubleQuotesL className="text-3xl text-secondary/20 absolute top-4 left-4" />
                 <p className="text-xs text-muted-foreground leading-relaxed italic pt-4 pl-4 relative z-10 font-sans">
-                  {clientFeedbacks[clientFeedbackIdx].text}
+                  {getTranslatedClientFeedback(clientFeedbackIdx, "text")}
                 </p>
                 <div className="flex items-center gap-3 border-t border-border/60 pt-4 mt-4">
                   <div className="w-8 h-8 rounded-full bg-secondary/15 flex items-center justify-center font-bold text-secondary text-xs">
-                    {clientFeedbacks[clientFeedbackIdx].name.charAt(0)}
+                    {getTranslatedClientFeedback(clientFeedbackIdx, "name").charAt(0)}
                   </div>
                   <div>
-                    <h5 className="font-heading font-bold text-xs text-heading">{clientFeedbacks[clientFeedbackIdx].name}</h5>
-                    <p className="text-[10px] text-muted-foreground font-mono">{clientFeedbacks[clientFeedbackIdx].role}</p>
+                    <h5 className="font-heading font-bold text-xs text-heading">{getTranslatedClientFeedback(clientFeedbackIdx, "name")}</h5>
+                    <p className="text-[10px] text-muted-foreground font-mono">{getTranslatedClientFeedback(clientFeedbackIdx, "role")}</p>
                   </div>
                 </div>
               </div>
@@ -567,37 +749,40 @@ export default function HomePage() {
             <div className="space-y-6">
               <div className="flex items-center justify-between border-b border-border pb-3">
                 <div>
-                  <p className="text-primary text-[10px] font-bold uppercase tracking-wider">LMS Academy Reviews</p>
-                  <h3 className="font-heading text-lg font-bold text-heading">Student Success Stories</h3>
+                  <p className="text-primary text-[10px] font-bold uppercase tracking-wider">
+                    {language === "en" ? "LMS Academy Reviews" : "একাডেমি রিভিউ"}
+                  </p>
+                  <h3 className="font-heading text-lg font-bold text-heading">{t("home.successStories")}</h3>
                 </div>
                 <div className="flex gap-1.5">
                   <button
                     onClick={() => setStudentFeedbackIdx((prev) => (prev - 1 + displayStudentFeedbacks.length) % displayStudentFeedbacks.length)}
-                    className="p-1.5 rounded border border-border hover:bg-muted text-xs transition-all"
+                    className="p-1.5 rounded border border-border hover:bg-muted text-xs transition-all cursor-pointer"
                   >
                     <RiArrowLeftLine />
                   </button>
                   <button
                     onClick={() => setStudentFeedbackIdx((prev) => (prev + 1) % displayStudentFeedbacks.length)}
-                    className="p-1.5 rounded border border-border hover:bg-muted text-xs transition-all"
+                    className="p-1.5 rounded border border-border hover:bg-muted text-xs transition-all cursor-pointer"
                   >
                     <RiArrowRightLine />
                   </button>
                 </div>
               </div>
 
-              <div className="min-h-[160px] rounded-md border border-border bg-card p-6 relative flex flex-col justify-between">
+              <div className="min-h-[160px] rounded-md border border-border bg-card p-6 relative flex flex-col justify-between blueprint-corners">
+                <div className="blueprint-corners-inner" />
                 <RiDoubleQuotesL className="text-3xl text-primary/20 absolute top-4 left-4" />
                 <p className="text-xs text-muted-foreground leading-relaxed italic pt-4 pl-4 relative z-10 font-sans">
-                  {displayStudentFeedbacks[studentFeedbackIdx]?.text}
+                  {getTranslatedStudentFeedback(displayStudentFeedbacks[studentFeedbackIdx], "text")}
                 </p>
                 <div className="flex items-center gap-3 border-t border-border/60 pt-4 mt-4">
                   <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center font-bold text-primary text-xs">
-                    {displayStudentFeedbacks[studentFeedbackIdx]?.name.charAt(0)}
+                    {getTranslatedStudentFeedback(displayStudentFeedbacks[studentFeedbackIdx], "name").charAt(0)}
                   </div>
                   <div>
-                    <h5 className="font-heading font-bold text-xs text-heading">{displayStudentFeedbacks[studentFeedbackIdx]?.name}</h5>
-                    <p className="text-[10px] text-muted-foreground font-mono">{displayStudentFeedbacks[studentFeedbackIdx]?.role}</p>
+                    <h5 className="font-heading font-bold text-xs text-heading">{getTranslatedStudentFeedback(displayStudentFeedbacks[studentFeedbackIdx], "name")}</h5>
+                    <p className="text-[10px] text-muted-foreground font-mono">{getTranslatedStudentFeedback(displayStudentFeedbacks[studentFeedbackIdx], "role")}</p>
                   </div>
                 </div>
               </div>
@@ -609,32 +794,30 @@ export default function HomePage() {
         {/* ── Call to Action Section ─────────────────────────────────────────── */}
         <section className="py-24 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div
-            className="relative rounded-lg overflow-hidden border border-primary/25 bg-card/65 p-8 sm:p-16 text-center"
+            className="relative rounded-lg overflow-hidden border border-primary/25 bg-card/65 p-8 sm:p-16 text-center blueprint-corners engineering-dots"
           >
-            <div
-              className="absolute inset-0 opacity-[0.04] pointer-events-none"
-              style={{
-                backgroundImage: `radial-gradient(circle, currentColor 1px, transparent 1px)`,
-                backgroundSize: "24px 24px",
-              }}
-            />
+            <div className="blueprint-corners-inner" />
             <div className="relative z-10 max-w-xl mx-auto space-y-6">
-              <h2 className="text-3xl sm:text-4xl font-heading font-bold text-heading">Start Your Next Design or Course With Confidence</h2>
+              <h2 className="text-3xl sm:text-4xl font-heading font-bold text-heading">
+                {language === "en" ? "Start Your Next Design or Course With Confidence" : "পূর্ণ আত্মবিশ্বাসের সাথে আপনার পরবর্তী ডিজাইন বা কোর্স শুরু করুন"}
+              </h2>
               <p className="text-muted-foreground text-sm sm:text-base leading-relaxed font-sans">
-                Victory Design & Construction (VDCBD) is committed to delivering state-of-the-art engineering plans, structural validations, and professional career courses.
+                {language === "en" 
+                  ? "Victory Design & Construction (VDCBD) is committed to delivering state-of-the-art engineering plans, structural validations, and professional career courses."
+                  : "ভিক্টরি ডিজাইন অ্যান্ড কনস্ট্রাকশন (ভিডিসিবিডি) আধুনিক ইঞ্জিনিয়ারিং প্ল্যান, স্ট্রাকচারাল ভ্যালিডেশন এবং পেশাদার ক্যারিয়ার কোর্স প্রদানে প্রতিশ্রুতিবদ্ধ।"}
               </p>
               <div className="flex flex-wrap justify-center gap-4 pt-2">
                 <Link
                   href="/auth/register"
                   className="inline-flex items-center gap-2 px-6 py-3 rounded bg-primary text-primary-foreground font-heading font-bold text-xs hover:opacity-90 transition-opacity"
                 >
-                  Join Academy Now <RiArrowRightLine />
+                  {language === "en" ? "Join Academy Now" : "একাডেমিতে যোগ দিন"} <RiArrowRightLine />
                 </Link>
                 <Link
                   href="/contact"
                   className="inline-flex items-center gap-2 px-6 py-3 rounded border border-border bg-card text-foreground font-heading font-bold text-xs hover:bg-muted transition-colors"
                 >
-                  Contact Main Branch
+                  {language === "en" ? "Contact Main Branch" : "হেড অফিসে যোগাযোগ করুন"}
                 </Link>
               </div>
             </div>
@@ -646,10 +829,11 @@ export default function HomePage() {
       {/* ── Details Modals for Services ────────────────────────────────────── */}
       {selectedService && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 overflow-y-auto">
-          <div className="rounded-lg border border-border bg-card p-6 md:p-8 space-y-4 shadow-xl w-full max-w-lg animate-in fade-in zoom-in-95 duration-150 relative text-foreground">
+          <div className="rounded-lg border border-border bg-card p-6 md:p-8 space-y-4 shadow-xl w-full max-w-lg animate-in fade-in zoom-in-95 duration-150 relative text-foreground blueprint-corners">
+            <div className="blueprint-corners-inner" />
             <button
               onClick={() => setSelectedService(null)}
-              className="absolute top-4 right-4 p-2 text-muted-foreground hover:text-foreground rounded hover:bg-muted transition-colors"
+              className="absolute top-4 right-4 p-2 text-muted-foreground hover:text-foreground rounded hover:bg-muted transition-colors cursor-pointer"
             >
               <RiCloseLine className="text-xl" />
             </button>
@@ -658,22 +842,24 @@ export default function HomePage() {
               <RiServiceLine className="text-2xl" />
             </div>
 
-            <h3 className="font-heading font-bold text-base text-heading border-b border-border/85 pb-2">{selectedService.title}</h3>
+            <h3 className="font-heading font-bold text-base text-heading border-b border-border/85 pb-2">
+              {getTranslatedService(selectedService, "title")}
+            </h3>
             
             <p className="text-xs text-muted-foreground font-sans leading-relaxed">
-              {selectedService.description}
+              {getTranslatedService(selectedService, "description")}
             </p>
             
             <div className="rounded bg-muted/40 p-4 border border-border/60 text-xs leading-relaxed text-muted-foreground font-sans">
-              {selectedService.details}
+              {getTranslatedService(selectedService, "details")}
             </div>
 
             <div className="flex justify-end pt-3">
               <button
                 onClick={() => setSelectedService(null)}
-                className="px-5 py-2.5 rounded bg-primary text-primary-foreground text-xs font-heading font-bold hover:opacity-90 transition-opacity"
+                className="px-5 py-2.5 rounded bg-primary text-primary-foreground text-xs font-heading font-bold hover:opacity-90 transition-opacity cursor-pointer"
               >
-                Got It, Thanks
+                {language === "en" ? "Got It, Thanks" : "ঠিক আছে, ধন্যবাদ"}
               </button>
             </div>
           </div>

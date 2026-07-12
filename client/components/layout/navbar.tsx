@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import { RiMenuLine, RiCloseLine } from "react-icons/ri";
 import { useAuth } from "@/hooks/use-auth";
 import { cn } from "@/lib/utils";
+import { useTranslation } from "@/hooks/useTranslation";
 
 const navLinks = [
   { label: "Home", href: "/" },
@@ -38,6 +39,22 @@ export function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const navRef = useRef<HTMLElement>(null);
+  const { t, language, setLanguage } = useTranslation();
+
+  const getTranslatedLabel = (label: string) => {
+    switch (label) {
+      case "Home": return t("nav.home");
+      case "Projects": return t("nav.projects");
+      case "Interior": return t("nav.interior");
+      case "Trainings": return t("nav.trainings");
+      case "Career": return t("nav.career");
+      case "About": return t("nav.about");
+      case "Contact": return t("nav.contact");
+      case "Design Projects": return language === "en" ? "Design Projects" : "ডিজাইন প্রজেক্টস";
+      case "Construction Projects": return language === "en" ? "Construction Projects" : "কনস্ট্রাকশন প্রজেক্টস";
+      default: return label;
+    }
+  };
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 20);
@@ -92,7 +109,7 @@ export function Navbar() {
                           : "text-muted-foreground hover:text-foreground hover:bg-muted"
                       )}
                     >
-                      {link.label}
+                      {getTranslatedLabel(link.label)}
                       <svg
                         className="w-3.5 h-3.5 opacity-60 transition-transform duration-200 group-hover:rotate-180"
                         fill="none"
@@ -110,7 +127,7 @@ export function Navbar() {
                           href={item.href}
                           className="px-3 py-2 rounded-lg text-xs font-semibold text-muted-foreground hover:text-foreground hover:bg-muted transition-all"
                         >
-                          {item.label}
+                          {getTranslatedLabel(item.label)}
                         </Link>
                       ))}
                     </div>
@@ -128,39 +145,49 @@ export function Navbar() {
                       : "text-muted-foreground hover:text-foreground hover:bg-muted"
                   )}
                 >
-                  {link.label}
+                  {getTranslatedLabel(link.label)}
                 </Link>
               );
             })}
           </div>
 
-          {/* Auth Buttons */}
+          {/* Auth & Language Buttons */}
           <div className="hidden lg:flex items-center gap-2 xl:gap-3">
+            {/* Language Switcher */}
+            <button
+              onClick={() => setLanguage(language === "en" ? "bn" : "en")}
+              className="px-2.5 py-1.5 rounded-lg border border-border text-[10px] font-mono font-bold hover:bg-muted transition-all uppercase flex items-center gap-1 text-heading tracking-wider cursor-pointer"
+              aria-label="Toggle language"
+            >
+              <span>🌐</span>
+              <span>{language === "en" ? "EN" : "বাং"}</span>
+            </button>
+
             {isAuthenticated ? (
               <>
                 <span className="hidden xl:inline text-xs xl:text-sm font-semibold text-muted-foreground">
-                  Hi, {user?.fullName?.split(" ")[0]} 👋
+                  {language === "en" ? "Hi, " : "হ্যালো, "}{user?.fullName?.split(" ")[0]} 👋
                 </span>
                 {user?.role === "Admin" ? (
                   <Link
                     href="/admin"
                     className="px-3 xl:px-4 py-2 rounded-lg bg-primary text-primary-foreground text-xs xl:text-sm font-bold hover:bg-primary/90 transition-all shadow-sm"
                   >
-                    Admin Panel
+                    {t("nav.adminPanel")}
                   </Link>
                 ) : (
                   <Link
                     href="/dashboard"
                     className="px-3 xl:px-4 py-2 rounded-lg bg-primary text-primary-foreground text-xs xl:text-sm font-bold hover:bg-primary/90 transition-all shadow-sm"
                   >
-                    Dashboard
+                    {language === "en" ? "Dashboard" : "ড্যাশবোর্ড"}
                   </Link>
                 )}
                 <button
                   onClick={logout}
-                  className="px-3 xl:px-4 py-2 rounded-lg border border-border text-xs xl:text-sm font-semibold hover:bg-muted transition-all"
+                  className="px-3 xl:px-4 py-2 rounded-lg border border-border text-xs xl:text-sm font-semibold hover:bg-muted transition-all cursor-pointer"
                 >
-                  Logout
+                  {t("nav.logout")}
                 </button>
               </>
             ) : (
@@ -169,26 +196,36 @@ export function Navbar() {
                   href="/auth/login"
                   className="px-3 py-2 rounded-lg text-xs xl:text-sm font-semibold text-muted-foreground hover:text-foreground transition-colors"
                 >
-                  Login
+                  {t("nav.login")}
                 </Link>
                 <Link
                   href="/auth/register"
                   className="px-3 xl:px-4 py-2 rounded-lg bg-primary text-primary-foreground text-xs xl:text-sm font-bold hover:bg-primary/90 transition-all shadow-sm"
                 >
-                  Get Started
+                  {t("nav.getStarted")}
                 </Link>
               </>
             )}
           </div>
 
-          {/* Mobile Toggle */}
-          <button
-            className="lg:hidden p-2 rounded-md hover:bg-muted text-foreground transition-colors"
-            onClick={() => setMenuOpen(true)}
-            aria-label="Open navigation menu"
-          >
-            <RiMenuLine className="text-xl" />
-          </button>
+          {/* Mobile Right Container */}
+          <div className="flex lg:hidden items-center gap-2">
+            <button
+              onClick={() => setLanguage(language === "en" ? "bn" : "en")}
+              className="px-2 py-1 rounded border border-border text-[9px] font-mono font-bold hover:bg-muted transition-all uppercase flex items-center gap-1 text-heading tracking-wider cursor-pointer"
+              aria-label="Toggle language"
+            >
+              <span>🌐</span>
+              <span>{language === "en" ? "EN" : "বাং"}</span>
+            </button>
+            <button
+              className="p-2 rounded-md hover:bg-muted text-foreground transition-colors cursor-pointer"
+              onClick={() => setMenuOpen(true)}
+              aria-label="Open navigation menu"
+            >
+              <RiMenuLine className="text-xl" />
+            </button>
+          </div>
         </div>
       </div>
     </nav>
@@ -197,130 +234,130 @@ export function Navbar() {
     <div
       className={cn(
         "fixed inset-0 z-[9999] transition-opacity duration-300 lg:hidden pointer-events-none",
-          menuOpen ? "opacity-100 pointer-events-auto" : "opacity-0"
+        menuOpen ? "opacity-100 pointer-events-auto" : "opacity-0"
+      )}
+    >
+      {/* Overlay backdrop */}
+      <div
+        className="absolute inset-0 bg-black/60 backdrop-blur-sm"
+        onClick={() => setMenuOpen(false)}
+      />
+      
+      {/* Drawer container */}
+      <div
+        className={cn(
+          "absolute top-0 right-0 bottom-0 w-72 bg-white border-l border-border p-6 flex flex-col justify-between shadow-xl transition-transform duration-300 ease-out",
+          menuOpen ? "translate-x-0" : "translate-x-full"
         )}
       >
-        {/* Overlay backdrop */}
-        <div
-          className="absolute inset-0 bg-black/60 backdrop-blur-sm"
-          onClick={() => setMenuOpen(false)}
-        />
-        
-        {/* Drawer container */}
-        <div
-          className={cn(
-            "absolute top-0 right-0 bottom-0 w-72 bg-white border-l border-border p-6 flex flex-col justify-between shadow-xl transition-transform duration-300 ease-out",
-            menuOpen ? "translate-x-0" : "translate-x-full"
-          )}
-        >
-          <div className="space-y-6">
-            <div className="flex justify-between items-center pb-4 border-b border-border/80">
-              <span className="font-heading font-bold text-base text-heading">NAVIGATION</span>
-              <button
-                className="p-1.5 rounded-md hover:bg-muted text-foreground transition-colors"
-                onClick={() => setMenuOpen(false)}
-                aria-label="Close navigation menu"
-              >
-                <RiCloseLine className="text-lg" />
-              </button>
-            </div>
-            
-            <nav className="flex flex-col gap-1">
-              {navLinks.map((link) => {
-                if (link.dropdownItems) {
-                  return (
-                    <div key={link.label} className="flex flex-col">
-                      <span className="block px-4 py-1.5 text-[10px] font-bold text-muted-foreground uppercase tracking-widest mt-2">
-                        {link.label}
-                      </span>
-                      <div className="pl-3 border-l border-border ml-4 flex flex-col gap-1 my-1">
-                        {link.dropdownItems.map((item) => (
-                          <Link
-                            key={item.href}
-                            href={item.href}
-                            onClick={() => setMenuOpen(false)}
-                            className={cn(
-                              "block px-4 py-2 rounded-md text-xs font-semibold transition-colors",
-                              pathname === item.href
-                                ? "text-primary bg-primary/10 font-bold"
-                                : "text-muted-foreground hover:text-foreground hover:bg-muted"
-                            )}
-                          >
-                            {item.label}
-                          </Link>
-                        ))}
-                      </div>
-                    </div>
-                  );
-                }
-                return (
-                  <Link
-                    key={link.href}
-                    href={link.href}
-                    onClick={() => setMenuOpen(false)}
-                    className={cn(
-                      "block px-4 py-2.5 rounded-md text-sm font-medium transition-colors",
-                      pathname === link.href
-                        ? "text-primary bg-primary/10 font-bold"
-                        : "text-muted-foreground hover:text-foreground hover:bg-muted"
-                    )}
-                  >
-                    {link.label}
-                  </Link>
-                );
-              })}
-            </nav>
+        <div className="space-y-6">
+          <div className="flex justify-between items-center pb-4 border-b border-border/80">
+            <span className="font-heading font-bold text-base text-heading">{t("nav.navigation")}</span>
+            <button
+              className="p-1.5 rounded-md hover:bg-muted text-foreground transition-colors cursor-pointer"
+              onClick={() => setMenuOpen(false)}
+              aria-label="Close navigation menu"
+            >
+              <RiCloseLine className="text-lg" />
+            </button>
           </div>
-
-          <div className="pt-6 border-t border-border/80 flex flex-col gap-3">
-            {isAuthenticated ? (
-              <>
-                <div className="px-4 text-[10px] font-mono text-muted-foreground uppercase tracking-wider">
-                  USER: {user?.fullName?.split(" ")[0]}
-                </div>
-                {user?.role === "Admin" ? (
-                  <Link
-                    href="/admin"
-                    onClick={() => setMenuOpen(false)}
-                    className="block w-full py-2.5 rounded-md bg-primary text-primary-foreground text-xs font-bold text-center hover:opacity-90 transition-opacity"
-                  >
-                    Admin Panel
-                  </Link>
-                ) : (
-                  <Link
-                    href="/dashboard"
-                    onClick={() => setMenuOpen(false)}
-                    className="block w-full py-2.5 rounded-md bg-primary text-primary-foreground text-xs font-bold text-center hover:opacity-90 transition-opacity"
-                  >
-                    Student Dashboard
-                  </Link>
-                )}
-                <button
-                  onClick={() => { logout(); setMenuOpen(false); }}
-                  className="w-full py-2.5 rounded-md border border-border text-xs font-bold text-center hover:bg-muted transition-colors"
-                >
-                  Logout
-                </button>
-              </>
-            ) : (
-              <>
+          
+          <nav className="flex flex-col gap-1">
+            {navLinks.map((link) => {
+              if (link.dropdownItems) {
+                return (
+                  <div key={link.label} className="flex flex-col">
+                    <span className="block px-4 py-1.5 text-[10px] font-bold text-muted-foreground uppercase tracking-widest mt-2">
+                      {getTranslatedLabel(link.label)}
+                    </span>
+                    <div className="pl-3 border-l border-border ml-4 flex flex-col gap-1 my-1">
+                      {link.dropdownItems.map((item) => (
+                        <Link
+                          key={item.href}
+                          href={item.href}
+                          onClick={() => setMenuOpen(false)}
+                          className={cn(
+                            "block px-4 py-2 rounded-md text-xs font-semibold transition-colors",
+                            pathname === item.href
+                              ? "text-primary bg-primary/10 font-bold"
+                              : "text-muted-foreground hover:text-foreground hover:bg-muted"
+                          )}
+                        >
+                          {getTranslatedLabel(item.label)}
+                        </Link>
+                      ))}
+                    </div>
+                  </div>
+                );
+              }
+              return (
                 <Link
-                  href="/auth/login"
+                  key={link.href}
+                  href={link.href}
                   onClick={() => setMenuOpen(false)}
-                  className="block w-full py-2.5 rounded-md border border-border text-xs font-bold text-center hover:bg-muted transition-colors"
+                  className={cn(
+                    "block px-4 py-2.5 rounded-md text-sm font-medium transition-colors",
+                    pathname === link.href
+                      ? "text-primary bg-primary/10 font-bold"
+                      : "text-muted-foreground hover:text-foreground hover:bg-muted"
+                  )}
                 >
-                  Login
+                  {getTranslatedLabel(link.label)}
                 </Link>
+              );
+            })}
+          </nav>
+        </div>
+
+        <div className="pt-6 border-t border-border/80 flex flex-col gap-3">
+          {isAuthenticated ? (
+            <>
+              <div className="px-4 text-[10px] font-mono text-muted-foreground uppercase tracking-wider">
+                {language === "en" ? "USER: " : "ইউজার: "}{user?.fullName?.split(" ")[0]}
+              </div>
+              {user?.role === "Admin" ? (
                 <Link
-                  href="/auth/register"
+                  href="/admin"
                   onClick={() => setMenuOpen(false)}
                   className="block w-full py-2.5 rounded-md bg-primary text-primary-foreground text-xs font-bold text-center hover:opacity-90 transition-opacity"
                 >
-                  Get Started
+                  {t("nav.adminPanel")}
                 </Link>
-              </>
-            )}
-          </div>
+              ) : (
+                <Link
+                  href="/dashboard"
+                  onClick={() => setMenuOpen(false)}
+                  className="block w-full py-2.5 rounded-md bg-primary text-primary-foreground text-xs font-bold text-center hover:opacity-90 transition-opacity"
+                >
+                  {language === "en" ? "Student Dashboard" : "স্টুডেন্ট ড্যাশবোর্ড"}
+                </Link>
+              )}
+              <button
+                onClick={() => { logout(); setMenuOpen(false); }}
+                className="w-full py-2.5 rounded-md border border-border text-xs font-bold text-center hover:bg-muted transition-colors cursor-pointer"
+              >
+                {t("nav.logout")}
+              </button>
+            </>
+          ) : (
+            <>
+              <Link
+                href="/auth/login"
+                onClick={() => setMenuOpen(false)}
+                className="block w-full py-2.5 rounded-md border border-border text-xs font-bold text-center hover:bg-muted transition-colors"
+              >
+                {t("nav.login")}
+              </Link>
+              <Link
+                href="/auth/register"
+                onClick={() => setMenuOpen(false)}
+                className="block w-full py-2.5 rounded-md bg-primary text-primary-foreground text-xs font-bold text-center hover:opacity-90 transition-opacity"
+              >
+                {t("nav.getStarted")}
+              </Link>
+            </>
+          )}
+        </div>
         </div>
       </div>
     </>

@@ -15,6 +15,7 @@
     --breakpoint-xs: 475px;
     --font-heading: var(--font-heading);
     --font-sans: var(--font-sans);
+    --font-bangla: var(--font-bangla);
     --color-heading: var(--heading);
     --color-sidebar-ring: var(--sidebar-ring);
     --color-sidebar-border: var(--sidebar-border);
@@ -161,6 +162,10 @@
   }
   html {
     @apply font-sans;
+  }
+  html.lang-bn, html[lang="bn"] {
+    --font-sans: var(--font-bangla);
+    line-height: 1.45;
   }
   h1, h2, h3, h4, h5, h6 {
     font-family: var(--font-heading);

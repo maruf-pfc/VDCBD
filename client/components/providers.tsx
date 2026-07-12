@@ -3,9 +3,22 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { ThemeProvider } from "@/components/theme-provider";
 import { Toaster } from "sonner";
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { useLanguageStore } from "@/stores/language.store";
 
 export function Providers({ children }: { children: React.ReactNode }) {
+  const language = useLanguageStore((state) => state.language);
+
+  useEffect(() => {
+    const html = document.documentElement;
+    html.setAttribute("lang", language);
+    if (language === "bn") {
+      html.classList.add("lang-bn");
+    } else {
+      html.classList.remove("lang-bn");
+    }
+  }, [language]);
+
   const [queryClient] = useState(
     () =>
       new QueryClient({
