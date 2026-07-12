@@ -207,7 +207,7 @@ export function Navbar() {
         {/* Drawer container */}
         <div
           className={cn(
-            "absolute top-0 right-0 bottom-0 w-72 bg-background border-l border-border p-6 flex flex-col justify-between shadow-xl transition-transform duration-300 ease-out",
+            "absolute top-0 right-0 bottom-0 w-72 bg-card border-l border-border p-6 flex flex-col justify-between shadow-xl transition-transform duration-300 ease-out",
             menuOpen ? "translate-x-0" : "translate-x-full"
           )}
         >
