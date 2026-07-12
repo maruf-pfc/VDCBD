@@ -860,40 +860,43 @@ export default function HomePage() {
 
         {/* ── Call to Action Section ─────────────────────────────────────────── */}
         <section className="py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="relative rounded-2xl overflow-hidden bg-heading text-white p-8 sm:p-12 md:p-16 border border-white/10 shadow-xl blueprint-corners engineering-dots">
-            <div className="blueprint-corners-inner" />
+          <div className="relative rounded-3xl overflow-hidden bg-primary text-white p-8 sm:p-12 md:p-16 shadow-xl border border-primary/20">
             
-            <div className="absolute top-0 inset-x-0 h-[1px] bg-gradient-to-r from-transparent via-primary/30 to-transparent" />
-            
-            <div className="relative z-10 max-w-3xl mx-auto text-center space-y-6">
-              <span className="inline-flex px-3 py-1 rounded bg-primary/10 border border-primary/20 text-primary text-[10px] font-mono font-bold uppercase tracking-wider">
-                {language === "en" ? "Consultation & Action" : "পরামর্শ ও বাস্তবায়ন"}
-              </span>
-              
-              <h2 className="text-2xl sm:text-3.5xl font-heading font-extrabold tracking-tight text-white leading-tight">
-                {language === "en" ? "Start Your Next Project with Confidence" : "পূর্ণ আত্মবিশ্বাসের সাথে আপনার পরবর্তী প্রজেক্ট শুরু করুন"}
+            {/* Concentric rings on the right */}
+            <div className="absolute -right-32 top-1/2 -translate-y-1/2 w-[700px] h-[700px] rounded-full bg-white/[0.03] pointer-events-none" />
+            <div className="absolute -right-24 top-1/2 -translate-y-1/2 w-[580px] h-[580px] rounded-full bg-white/[0.06] pointer-events-none" />
+            <div className="absolute -right-16 top-1/2 -translate-y-1/2 w-[460px] h-[460px] rounded-full bg-white/[0.09] pointer-events-none" />
+            <div className="absolute -right-8 top-1/2 -translate-y-1/2 w-[340px] h-[340px] rounded-full bg-white/[0.12] pointer-events-none" />
+            <div className="absolute right-0 top-1/2 -translate-y-1/2 w-[220px] h-[220px] rounded-full bg-white/[0.15] pointer-events-none" />
+            <div className="absolute right-8 top-1/2 -translate-y-1/2 w-[100px] h-[100px] rounded-full bg-white/[0.18] pointer-events-none" />
+
+            <div className="relative z-10 max-w-2xl space-y-6 text-left">
+              <h2 className="text-3xl sm:text-4xl font-heading font-extrabold tracking-tight text-white leading-tight">
+                {language === "en" ? "Let's Get In Touch." : "আসুন যোগাযোগ করি।"}
               </h2>
               
-              <p className="text-xs sm:text-sm text-white/70 leading-relaxed font-sans max-w-2xl mx-auto">
+              <p className="text-xs sm:text-sm text-white/85 leading-relaxed font-sans max-w-xl">
                 {language === "en"
                   ? "We are committed to delivering innovative design solutions, quality construction, and reliable engineering consultancy tailored to your needs."
                   : "আমরা আপনার প্রয়োজন অনুযায়ী উদ্ভাবনী ডিজাইন সলিউশন, মানসম্মত নির্মাণ এবং নির্ভরযোগ্য ইঞ্জিনিয়ারিং পরামর্শ প্রদানে প্রতিশ্রুতিবদ্ধ।"}
               </p>
               
-              <div className="flex flex-wrap justify-center gap-4 pt-2">
+              <div className="flex flex-wrap gap-4 pt-2">
                 <a
                   href="tel:+8801779481486"
-                  className="inline-flex items-center gap-2 px-6 py-3 rounded-lg bg-primary text-primary-foreground font-heading font-bold text-xs uppercase tracking-wider hover:bg-primary/90 transition-all shadow-md shadow-primary/20 cursor-pointer"
+                  className="inline-flex items-center justify-between gap-3 px-6 py-3 rounded-full bg-zinc-950 text-white hover:bg-zinc-900 transition-all hover:scale-105 duration-200 text-xs font-heading font-bold uppercase tracking-wider shadow-lg cursor-pointer"
                 >
-                  {language === "en" ? "Call Our Engineers Now" : "আমাদের ইঞ্জিনিয়ারদের কল করুন"}
+                  <span>{language === "en" ? "Call Our Engineers Now" : "আমাদের ইঞ্জিনিয়ারদের কল করুন"}</span>
+                  <span className="w-3.5 h-3.5 rounded-full bg-gradient-to-tr from-zinc-500 via-zinc-200 to-zinc-100 shadow-[inset_-1px_-1px_2px_rgba(0,0,0,0.6),0_1px_1px_rgba(255,255,255,0.4)]" />
                 </a>
                 <a
                   href="https://calendly.com/mmsmaruf-official/new-meeting"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 px-6 py-3 rounded-lg border border-white/20 bg-white/5 backdrop-blur-md text-white font-heading font-bold text-xs uppercase tracking-wider hover:bg-white/10 hover:border-white/30 transition-all cursor-pointer"
+                  className="inline-flex items-center justify-between gap-3 px-6 py-3 rounded-full bg-zinc-950 text-white hover:bg-zinc-900 transition-all hover:scale-105 duration-200 text-xs font-heading font-bold uppercase tracking-wider shadow-lg cursor-pointer"
                 >
-                  {language === "en" ? "Schedule a Meeting" : "মিটিং সিডিউল করুন"}
+                  <span>{language === "en" ? "Schedule a Meeting" : "মিটিং সিডিউল করুন"}</span>
+                  <span className="w-3.5 h-3.5 rounded-full bg-gradient-to-tr from-zinc-500 via-zinc-200 to-zinc-100 shadow-[inset_-1px_-1px_2px_rgba(0,0,0,0.6),0_1px_1px_rgba(255,255,255,0.4)]" />
                 </a>
               </div>
             </div>
