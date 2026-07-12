@@ -54,7 +54,7 @@ export default function ContactPage() {
           Accept: "application/json",
         },
         body: JSON.stringify({
-          access_key: process.env.NEXT_PUBLIC_WEB3FORMS_ACCESS_KEY || "d387b559-2db7-436d-88eb-cf6754888ec6",
+          access_key: process.env.NEXT_PUBLIC_WEB3FORMS_ACCESS_KEY,
           name: data.name,
           email: data.email,
           subject: data.subject,
