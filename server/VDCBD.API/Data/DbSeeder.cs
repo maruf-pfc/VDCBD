@@ -183,6 +183,34 @@ namespace VDCBD.API.Data
             // ── Revit Course Seed (If not present) ────────────────────────────────
             const string videoUrl = "https://res.cloudinary.com/dniosv5ot/video/upload/v1779370284/engineers_roeyve.mp4";
 
+            // ── Clean up duplicate courses by Title ────────────────────────────────
+            var allDbCourses = await context.Courses.ToListAsync();
+            var groupedCourses = allDbCourses.GroupBy(c => c.Title.Trim().ToLower());
+            foreach (var group in groupedCourses)
+            {
+                var duplicates = group.Skip(1).ToList();
+                if (duplicates.Any())
+                {
+                    foreach (var dup in duplicates)
+                    {
+                        var dupModules = await context.CourseModules.Where(m => m.CourseId == dup.Id).ToListAsync();
+                        var dupModuleIds = dupModules.Select(m => m.Id).ToList();
+                        var dupLessons = await context.VideoLessons.Where(l => dupModuleIds.Contains(l.ModuleId)).ToListAsync();
+                        var dupResources = await context.ResourceLinks.Where(r => dupModuleIds.Contains(r.ModuleId)).ToListAsync();
+                        var dupEnrollments = await context.Enrollments.Where(e => e.CourseId == dup.Id).ToListAsync();
+                        var dupPayments = await context.Payments.Where(p => p.CourseId == dup.Id).ToListAsync();
+
+                        context.VideoLessons.RemoveRange(dupLessons);
+                        context.ResourceLinks.RemoveRange(dupResources);
+                        context.Enrollments.RemoveRange(dupEnrollments);
+                        context.Payments.RemoveRange(dupPayments);
+                        context.CourseModules.RemoveRange(dupModules);
+                        context.Courses.Remove(dup);
+                    }
+                }
+            }
+            await context.SaveChangesAsync();
+
             var hasRevit = await context.Courses.AnyAsync(c => c.Title == "Revit for Building Information Modeling");
             if (!hasRevit)
             {
