@@ -295,27 +295,35 @@ namespace VDCBD.API.Data
                 await context.SaveChangesAsync();
             }
 
+            // ── Clean up/delete Modern Interior Design Mastery if exists ──────────
+            var oldDesignCourse = await context.Courses.FirstOrDefaultAsync(c => c.Title == "Modern Interior Design Mastery");
+            if (oldDesignCourse != null)
+            {
+                var oldModules = await context.CourseModules.Where(m => m.CourseId == oldDesignCourse.Id).ToListAsync();
+                var oldModuleIds = oldModules.Select(m => m.Id).ToList();
+                var oldLessons = await context.VideoLessons.Where(l => oldModuleIds.Contains(l.ModuleId)).ToListAsync();
+                var oldResources = await context.ResourceLinks.Where(r => oldModuleIds.Contains(r.ModuleId)).ToListAsync();
+                var oldEnrollments = await context.Enrollments.Where(e => e.CourseId == oldDesignCourse.Id).ToListAsync();
+                var oldPayments = await context.Payments.Where(p => p.CourseId == oldDesignCourse.Id).ToListAsync();
+
+                context.VideoLessons.RemoveRange(oldLessons);
+                context.ResourceLinks.RemoveRange(oldResources);
+                context.Enrollments.RemoveRange(oldEnrollments);
+                context.Payments.RemoveRange(oldPayments);
+                context.CourseModules.RemoveRange(oldModules);
+                context.Courses.Remove(oldDesignCourse);
+                await context.SaveChangesAsync();
+            }
+
             // ── Skip rest if already seeded ───────────────────────────────────────
-            if (await context.Courses.AnyAsync(c => c.Title == "Modern Interior Design Mastery")) return;
+            if (await context.Courses.AnyAsync(c => c.Title == "Structural Engineering Fundamentals")) return;
 
             // ── Trainings (Courses) ───────────────────────────────────────────────
-            var course1Id = Guid.NewGuid();
             var course2Id = Guid.NewGuid();
             var course3Id = Guid.NewGuid();
 
             var courses = new List<Course>
             {
-                new()
-                {
-                    Id = course1Id,
-                    Title = "Modern Interior Design Mastery",
-                    Description = "A comprehensive training covering all aspects of modern interior design — from space planning and color theory to furniture selection and lighting design. Ideal for aspiring designers and home renovation enthusiasts.",
-                    Price = 4999,
-                    VideoUrl = videoUrl,
-                    InstructorName = "Sarah Mitchell",
-                    IsPublished = true,
-                    CreatedAt = DateTime.UtcNow.AddDays(-60)
-                },
                 new()
                 {
                     Id = course2Id,
@@ -342,8 +350,6 @@ namespace VDCBD.API.Data
 
             context.Courses.AddRange(courses);
 
-            // ── Training 1 Modules ──────────────────────────────────────────────────
-            var m1 = Guid.NewGuid(); var m2 = Guid.NewGuid(); var m3 = Guid.NewGuid();
             // Training 2 modules
             var m4 = Guid.NewGuid(); var m5 = Guid.NewGuid();
             // Training 3 modules
@@ -351,10 +357,6 @@ namespace VDCBD.API.Data
 
             var modules = new List<CourseModule>
             {
-                // Training 1 — Interior Design
-                new() { Id = m1, CourseId = course1Id, Title = "Design Principles & Color Theory", Description = "Understand the foundational principles that drive great interior design.", Order = 1, IsPublished = true, CreatedAt = DateTime.UtcNow },
-                new() { Id = m2, CourseId = course1Id, Title = "Space Planning & Furniture Layout", Description = "Learn how to plan spaces efficiently and choose the right furniture.", Order = 2, IsPublished = true, CreatedAt = DateTime.UtcNow },
-                new() { Id = m3, CourseId = course1Id, Title = "Lighting Design & Finishing", Description = "Master ambient, task, and accent lighting along with surface finishes.", Order = 3, IsPublished = true, CreatedAt = DateTime.UtcNow },
                 // Training 2 — Structural Engineering
                 new() { Id = m4, CourseId = course2Id, Title = "Introduction to Structural Systems", Description = "Overview of load paths and structural systems.", Order = 1, IsPublished = true, CreatedAt = DateTime.UtcNow },
                 new() { Id = m5, CourseId = course2Id, Title = "Beam & Column Design", Description = "Calculations and design principles for beams and columns.", Order = 2, IsPublished = true, CreatedAt = DateTime.UtcNow },
@@ -366,22 +368,13 @@ namespace VDCBD.API.Data
             context.CourseModules.AddRange(modules);
 
             // ── Video Lessons ─────────────────────────────────────────────────────
-            var l1 = Guid.NewGuid(); var l2 = Guid.NewGuid(); var l3 = Guid.NewGuid();
+            var l1 = Guid.NewGuid();
+            var l2 = Guid.NewGuid();
             var lessons = new List<VideoLesson>
             {
-                // Training 1 — Module 1
-                new() { Id = l1, ModuleId = m1, Title = "Welcome to Interior Design", VideoUrl = videoUrl, DurationInSeconds = 420, Order = 1, IsPublished = true, CreatedAt = DateTime.UtcNow },
-                new() { Id = l2, ModuleId = m1, Title = "Understanding the Color Wheel", VideoUrl = videoUrl, DurationInSeconds = 750, Order = 2, IsPublished = true, CreatedAt = DateTime.UtcNow },
-                new() { Id = l3, ModuleId = m1, Title = "Creating Mood Boards", VideoUrl = videoUrl, DurationInSeconds = 600, Order = 3, IsPublished = true, CreatedAt = DateTime.UtcNow },
-                // Training 1 — Module 2
-                new() { Id = Guid.NewGuid(), ModuleId = m2, Title = "Reading Floor Plans", VideoUrl = videoUrl, DurationInSeconds = 900, Order = 1, IsPublished = true, CreatedAt = DateTime.UtcNow },
-                new() { Id = Guid.NewGuid(), ModuleId = m2, Title = "Furniture Placement Rules", VideoUrl = videoUrl, DurationInSeconds = 660, Order = 2, IsPublished = true, CreatedAt = DateTime.UtcNow },
-                // Training 1 — Module 3
-                new() { Id = Guid.NewGuid(), ModuleId = m3, Title = "Types of Lighting in Design", VideoUrl = videoUrl, DurationInSeconds = 540, Order = 1, IsPublished = true, CreatedAt = DateTime.UtcNow },
-                new() { Id = Guid.NewGuid(), ModuleId = m3, Title = "Choosing Finishes & Textures", VideoUrl = videoUrl, DurationInSeconds = 480, Order = 2, IsPublished = true, CreatedAt = DateTime.UtcNow },
                 // Training 2 — Module 4
-                new() { Id = Guid.NewGuid(), ModuleId = m4, Title = "Load Path Fundamentals", VideoUrl = videoUrl, DurationInSeconds = 780, Order = 1, IsPublished = true, CreatedAt = DateTime.UtcNow },
-                new() { Id = Guid.NewGuid(), ModuleId = m4, Title = "Types of Structural Systems", VideoUrl = videoUrl, DurationInSeconds = 840, Order = 2, IsPublished = true, CreatedAt = DateTime.UtcNow },
+                new() { Id = l1, ModuleId = m4, Title = "Load Path Fundamentals", VideoUrl = videoUrl, DurationInSeconds = 780, Order = 1, IsPublished = true, CreatedAt = DateTime.UtcNow },
+                new() { Id = l2, ModuleId = m4, Title = "Types of Structural Systems", VideoUrl = videoUrl, DurationInSeconds = 840, Order = 2, IsPublished = true, CreatedAt = DateTime.UtcNow },
                 // Training 2 — Module 5
                 new() { Id = Guid.NewGuid(), ModuleId = m5, Title = "Beam Design Calculations", VideoUrl = videoUrl, DurationInSeconds = 960, Order = 1, IsPublished = true, CreatedAt = DateTime.UtcNow },
                 new() { Id = Guid.NewGuid(), ModuleId = m5, Title = "Column Load Analysis", VideoUrl = videoUrl, DurationInSeconds = 720, Order = 2, IsPublished = true, CreatedAt = DateTime.UtcNow },
@@ -398,9 +391,8 @@ namespace VDCBD.API.Data
             // ── Resource Links ────────────────────────────────────────────────────
             context.ResourceLinks.AddRange(new List<ResourceLink>
             {
-                new() { Id = Guid.NewGuid(), ModuleId = m1, Title = "Color Theory Cheat Sheet", Url = "https://www.canva.com/colors/color-wheel/", Type = "Link", CreatedAt = DateTime.UtcNow },
-                new() { Id = Guid.NewGuid(), ModuleId = m1, Title = "Module 1 Slide Deck (PDF)", Url = "https://example.com/slides/module1.pdf", Type = "PDF", CreatedAt = DateTime.UtcNow },
-                new() { Id = Guid.NewGuid(), ModuleId = m2, Title = "Space Planning Worksheet", Url = "https://example.com/worksheets/space.pdf", Type = "PDF", CreatedAt = DateTime.UtcNow },
+                new() { Id = Guid.NewGuid(), ModuleId = m4, Title = "Structural Engineering Cheat Sheet", Url = "https://example.com/sheets/structural.pdf", Type = "PDF", CreatedAt = DateTime.UtcNow },
+                new() { Id = Guid.NewGuid(), ModuleId = m6, Title = "AutoCAD Shortcuts & Commands", Url = "https://example.com/sheets/autocad.pdf", Type = "PDF", CreatedAt = DateTime.UtcNow },
             });
 
             // ── Projects (Design + Construction) ──────────────────────────────────
@@ -535,7 +527,7 @@ namespace VDCBD.API.Data
                 new() { Id = Guid.NewGuid(), Identifier = "stats-courses", Content = "15+", Type = "Text", IsActive = true, CreatedAt = DateTime.UtcNow },
                 new() { Id = Guid.NewGuid(), Identifier = "stats-projects", Content = "50+", Type = "Text", IsActive = true, CreatedAt = DateTime.UtcNow },
                 new() { Id = Guid.NewGuid(), Identifier = "stats-instructors", Content = "10+", Type = "Text", IsActive = true, CreatedAt = DateTime.UtcNow },
-                new() { Id = Guid.NewGuid(), Identifier = "ai-chatbot-context", Content = "Victory Design & Construction (VDCBD) is a leading architectural design and structural consultancy firm in Bangladesh.\n\nBranches:\n- Main Branch: Eastern Kamalapur Complex, 2nd Floor, Office No 206, Kamalapur, Dhaka 1000.\n- Branch Office: Madhya Bazar, Chandina, Cumilla.\n\nContacts:\n- Phone: +88 01779481486, +88 01868785980\n- Email: victorydesign72@gmail.com\n\nServices Offered:\n1. Architectural Design\n2. Structural Design\n3. Interior Design\n4. Construction Management\n5. Engineering Consultancy\n6. Project Supervision\n7. Estimation & Costing\n8. Renovation & Space Planning\n\nAcademy Courses:\n- Modern Interior Design Mastery (BDT 4,999) - Learn residential and commercial design, AutoCAD, 3ds Max, V-Ray, and site management.\n- Structural Engineering & Revit (BDT 5,999) - Revit workflows, ETABS analysis, and structural detailing.\n- Site Engineering and Supervision (BDT 3,500) - Field supervision, calculations, and safety rules.", Type = "Text", IsActive = true, CreatedAt = DateTime.UtcNow },
+                new() { Id = Guid.NewGuid(), Identifier = "ai-chatbot-context", Content = "Victory Design & Construction (VDCBD) is a leading architectural design and structural consultancy firm in Bangladesh.\n\nBranches:\n- Main Branch: Eastern Kamalapur Complex, 2nd Floor, Office No 206, Kamalapur, Dhaka 1000.\n- Branch Office: Madhya Bazar, Chandina, Cumilla.\n\nContacts:\n- Phone: +88 01779481486, +88 01868785980\n- Email: victorydesign72@gmail.com\n\nServices Offered:\n1. Architectural Design\n2. Structural Design\n3. Interior Design\n4. Construction Management\n5. Engineering Consultancy\n6. Project Supervision\n7. Estimation & Costing\n8. Renovation & Space Planning\n\nAcademy Courses:\n- Structural Engineering & Revit (BDT 5,999) - Revit workflows, ETABS analysis, and structural detailing.\n- Site Engineering and Supervision (BDT 3,500) - Field supervision, calculations, and safety rules.", Type = "Text", IsActive = true, CreatedAt = DateTime.UtcNow },
             });
 
             await context.SaveChangesAsync();
@@ -544,7 +536,7 @@ namespace VDCBD.API.Data
             if (studentUser != null)
             {
                 var alreadyEnrolled = await context.Enrollments
-                    .AnyAsync(e => e.UserId == studentUser.Id && e.CourseId == course1Id);
+                    .AnyAsync(e => e.UserId == studentUser.Id && e.CourseId == course2Id);
 
                 if (!alreadyEnrolled)
                 {
@@ -552,7 +544,7 @@ namespace VDCBD.API.Data
                     {
                         Id = Guid.NewGuid(),
                         UserId = studentUser.Id,
-                        CourseId = course1Id,
+                        CourseId = course2Id,
                         EnrolledAt = DateTime.UtcNow.AddDays(-20),
                         IsActive = true
                     });
@@ -561,10 +553,10 @@ namespace VDCBD.API.Data
                     {
                         Id = Guid.NewGuid(),
                         UserId = studentUser.Id,
-                        CourseId = course1Id,
-                        Amount = 4999,
+                        CourseId = course2Id,
+                        Amount = 5999,
                         Status = "Success",
-                        TransactionId = "SEED_BKH001",
+                        TransactionId = "SEED_STR001",
                         PaymentMethod = "bKash",
                         PhoneNumber = "01712345678",
                         CreatedAt = DateTime.UtcNow.AddDays(-20)
