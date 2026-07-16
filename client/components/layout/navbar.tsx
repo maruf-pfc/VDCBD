@@ -6,31 +6,8 @@ import { useEffect, useRef, useState } from "react";
 import { RiMenuLine, RiCloseLine } from "react-icons/ri";
 import { useAuth } from "@/hooks/use-auth";
 import { cn } from "@/lib/utils";
-
-const navLinks = [
-  { label: "Home", href: "/" },
-  {
-    label: "Projects",
-    href: "/projects",
-    dropdownItems: [
-      { label: "Design Projects", href: "/projects?category=design" },
-      { label: "Construction Projects", href: "/projects?category=construction" },
-    ],
-  },
-  {
-    label: "Interior",
-    href: "/interior",
-    dropdownItems: [
-      { label: "Design Projects", href: "/interior?category=design" },
-      { label: "Construction Projects", href: "/interior?category=construction" },
-    ],
-  },
-  { label: "Trainings", href: "/courses" },
-  { label: "Career", href: "/career" },
-  { label: "About", href: "/about" },
-  { label: "Contact", href: "/contact" },
-];
-
+import { useQuery } from "@tanstack/react-query";
+import { serviceService } from "@/services/service.service";
 
 export function Navbar() {
   const pathname = usePathname();
@@ -38,6 +15,52 @@ export function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const navRef = useRef<HTMLElement>(null);
+
+  const { data } = useQuery({
+    queryKey: ["services-navbar"],
+    queryFn: () => serviceService.getAll(true),
+  });
+
+  const services = data?.data ?? [];
+
+  const dynamicNavLinks = [
+    { label: "Home", href: "/" },
+    {
+      label: "Services",
+      href: "/services",
+      dropdownItems: services.length > 0
+        ? services.map((s) => ({
+            label: s.title,
+            href: `/services/${s.id}`,
+          }))
+        : [
+            { label: "Revit Modeling", href: "/" },
+            { label: "Structural BIM", href: "/" },
+            { label: "MEP Coordination", href: "/" },
+            { label: "BIM Management", href: "/" },
+          ],
+    },
+    {
+      label: "Projects",
+      href: "/projects",
+      dropdownItems: [
+        { label: "Design Projects", href: "/projects?category=design" },
+        { label: "Construction Projects", href: "/projects?category=construction" },
+      ],
+    },
+    {
+      label: "Interior",
+      href: "/interior",
+      dropdownItems: [
+        { label: "Design Projects", href: "/interior?category=design" },
+        { label: "Construction Projects", href: "/interior?category=construction" },
+      ],
+    },
+    { label: "Trainings", href: "/courses" },
+    { label: "Career", href: "/career" },
+    { label: "About", href: "/about" },
+    { label: "Contact", href: "/contact" },
+  ];
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 20);
@@ -79,7 +102,7 @@ export function Navbar() {
 
           {/* Desktop Links */}
           <div className="hidden lg:flex items-center gap-0.5 xl:gap-1.5">
-            {navLinks.map((link) => {
+            {dynamicNavLinks.map((link) => {
               if (link.dropdownItems) {
                 return (
                   <div key={link.label} className="relative group py-2">
@@ -224,7 +247,7 @@ export function Navbar() {
             </div>
             
             <nav className="flex flex-col gap-1">
-              {navLinks.map((link) => {
+              {dynamicNavLinks.map((link) => {
                 if (link.dropdownItems) {
                   return (
                     <div key={link.label} className="flex flex-col">
