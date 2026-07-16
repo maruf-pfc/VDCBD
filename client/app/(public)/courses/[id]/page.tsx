@@ -31,7 +31,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
       type: "website",
       images: [
         {
-          url: "/hero_construction.png",
+          url: "https://images.unsplash.com/photo-1504307651254-35680f356dfd?w=800",
           width: 1200,
           height: 630,
           alt: course.title,

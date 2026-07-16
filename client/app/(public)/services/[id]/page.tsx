@@ -32,6 +32,32 @@ function ServiceIcon({ name, className }: { name?: string; className?: string })
   }
 }
 
+function getServiceBannerImage(service: any): string {
+  if (service.imageUrl && service.imageUrl.trim() !== "") {
+    return service.imageUrl;
+  }
+  
+  const title = (service.title || "").toLowerCase();
+  
+  if (title.includes("revit") || title.includes("model") || title.includes("architect")) {
+    return "https://images.unsplash.com/photo-1503387762-592dedbd829c?w=1200&auto=format&fit=crop&q=80";
+  }
+  if (title.includes("structur") || title.includes("concrete") || title.includes("beam") || title.includes("etabs")) {
+    return "https://images.unsplash.com/photo-1541888946425-d81bb19240f5?w=1200&auto=format&fit=crop&q=80";
+  }
+  if (title.includes("mep") || title.includes("hvac") || title.includes("pipe") || title.includes("plumb")) {
+    return "https://images.unsplash.com/photo-1581094288338-2314dddb7ecc?w=1200&auto=format&fit=crop&q=80";
+  }
+  if (title.includes("bim") || title.includes("manag") || title.includes("coordinat") || title.includes("network")) {
+    return "https://images.unsplash.com/photo-1531538606174-0f90ff5dce83?w=1200&auto=format&fit=crop&q=80";
+  }
+  if (title.includes("interior") || title.includes("furnit") || title.includes("room")) {
+    return "https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?w=1200&auto=format&fit=crop&q=80";
+  }
+  
+  return "https://images.unsplash.com/photo-1504917595217-d4dc5ebe6122?w=1200&auto=format&fit=crop&q=80";
+}
+
 export default function DedicatedServicePage() {
   const params = useParams();
   const router = useRouter();
@@ -93,20 +119,23 @@ export default function DedicatedServicePage() {
           {/* Banner Section */}
           <div className="relative rounded-2xl border border-border overflow-hidden bg-card shadow-lg animate-in fade-in slide-in-from-bottom-4 duration-500">
             <div className="relative h-64 sm:h-96 w-full overflow-hidden bg-muted">
-              {service.imageUrl ? (
-                <>
-                  <div
-                    className="absolute inset-0 bg-cover bg-center"
-                    style={{ backgroundImage: `url(${service.imageUrl})` }}
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/40 to-transparent" />
-                </>
-              ) : (
-                <div className="absolute inset-0 bg-gradient-to-br from-primary/10 via-primary/5 to-transparent flex items-center justify-center">
-                  <div className="blueprint-grid absolute inset-0 opacity-20" />
-                  <ServiceIcon name={service.iconName} className="text-9xl text-primary/10 animate-pulse" />
-                </div>
-              )}
+              {(() => {
+                const bannerUrl = getServiceBannerImage(service);
+                return bannerUrl ? (
+                  <>
+                    <div
+                      className="absolute inset-0 bg-cover bg-center"
+                      style={{ backgroundImage: `url(${bannerUrl})` }}
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/40 to-transparent" />
+                  </>
+                ) : (
+                  <div className="absolute inset-0 bg-gradient-to-br from-primary/10 via-primary/5 to-transparent flex items-center justify-center">
+                    <div className="blueprint-grid absolute inset-0 opacity-20" />
+                    <ServiceIcon name={service.iconName} className="text-9xl text-primary/10 animate-pulse" />
+                  </div>
+                );
+              })()}
 
               {/* Badges & Titles overlay */}
               <div className="absolute bottom-0 left-0 right-0 p-6 sm:p-10 text-white space-y-3">

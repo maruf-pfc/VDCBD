@@ -13,6 +13,40 @@ namespace VDCBD.API.Data
             var roleManager = serviceProvider.GetRequiredService<RoleManager<IdentityRole>>();
             var context = serviceProvider.GetRequiredService<AppDbContext>();
 
+            // Ensure existing service offerings have high-fidelity ImageUrls
+            var existingServices = await context.Services.ToListAsync();
+            bool servicesUpdated = false;
+            foreach (var s in existingServices)
+            {
+                if (string.IsNullOrEmpty(s.ImageUrl))
+                {
+                    if (s.Title.Contains("Revit Modeling", StringComparison.OrdinalIgnoreCase))
+                    {
+                        s.ImageUrl = "https://images.unsplash.com/photo-1503387762-592dedbd829c?w=1200&auto=format&fit=crop&q=80";
+                        servicesUpdated = true;
+                    }
+                    else if (s.Title.Contains("Structural BIM", StringComparison.OrdinalIgnoreCase))
+                    {
+                        s.ImageUrl = "https://images.unsplash.com/photo-1541888946425-d81bb19240f5?w=1200&auto=format&fit=crop&q=80";
+                        servicesUpdated = true;
+                    }
+                    else if (s.Title.Contains("MEP Coordination", StringComparison.OrdinalIgnoreCase))
+                    {
+                        s.ImageUrl = "https://images.unsplash.com/photo-1581094288338-2314dddb7ecc?w=1200&auto=format&fit=crop&q=80";
+                        servicesUpdated = true;
+                    }
+                    else if (s.Title.Contains("BIM Coordination & Management", StringComparison.OrdinalIgnoreCase))
+                    {
+                        s.ImageUrl = "https://images.unsplash.com/photo-1531538606174-0f90ff5dce83?w=1200&auto=format&fit=crop&q=80";
+                        servicesUpdated = true;
+                    }
+                }
+            }
+            if (servicesUpdated)
+            {
+                await context.SaveChangesAsync();
+            }
+
             // Ensure all existing users are set to Active (since the migration default might be false)
             var usersToActivate = await context.Users.Where(u => !u.IsActive).ToListAsync();
             if (usersToActivate.Any())
@@ -204,6 +238,7 @@ namespace VDCBD.API.Data
                         IconName     = "cube",
                         Category     = "Architectural",
                         LearnMoreUrl = "/services/revit-modeling",
+                        ImageUrl     = "https://images.unsplash.com/photo-1503387762-592dedbd829c?w=1200&auto=format&fit=crop&q=80",
                         IsPublished  = true,
                         DisplayOrder = 1,
                         CreatedAt    = DateTime.UtcNow
@@ -219,6 +254,7 @@ namespace VDCBD.API.Data
                         IconName     = "beam",
                         Category     = "Structural",
                         LearnMoreUrl = "/services/structural-bim",
+                        ImageUrl     = "https://images.unsplash.com/photo-1541888946425-d81bb19240f5?w=1200&auto=format&fit=crop&q=80",
                         IsPublished  = true,
                         DisplayOrder = 2,
                         CreatedAt    = DateTime.UtcNow
@@ -234,6 +270,7 @@ namespace VDCBD.API.Data
                         IconName     = "settings",
                         Category     = "MEP",
                         LearnMoreUrl = "/services/mep-coordination",
+                        ImageUrl     = "https://images.unsplash.com/photo-1581094288338-2314dddb7ecc?w=1200&auto=format&fit=crop&q=80",
                         IsPublished  = true,
                         DisplayOrder = 3,
                         CreatedAt    = DateTime.UtcNow
@@ -249,6 +286,7 @@ namespace VDCBD.API.Data
                         IconName     = "network",
                         Category     = "Coordination",
                         LearnMoreUrl = "/services/bim-management",
+                        ImageUrl     = "https://images.unsplash.com/photo-1531538606174-0f90ff5dce83?w=1200&auto=format&fit=crop&q=80",
                         IsPublished  = true,
                         DisplayOrder = 4,
                         CreatedAt    = DateTime.UtcNow

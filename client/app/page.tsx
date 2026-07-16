@@ -110,11 +110,45 @@ function formatPrice(price: number) {
 
 function getCourseImage(title: string): string {
   const t = title.toLowerCase();
-  if (t.includes("autocad")) return "/course_autocad.png";
-  if (t.includes("revit")) return "/course_revit.png";
-  if (t.includes("interior")) return "/course_interior.png";
-  if (t.includes("structural") || t.includes("etabs")) return "/hero_structural.png";
-  return "/hero_construction.png";
+  if (t.includes("autocad")) {
+    return "https://images.unsplash.com/photo-1581092160607-ee22621dd758?w=800&auto=format&fit=crop&q=80";
+  }
+  if (t.includes("revit")) {
+    return "https://images.unsplash.com/photo-1503387762-592dedbd829c?w=800&auto=format&fit=crop&q=80";
+  }
+  if (t.includes("interior")) {
+    return "https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?w=800&auto=format&fit=crop&q=80";
+  }
+  if (t.includes("structural") || t.includes("etabs")) {
+    return "https://images.unsplash.com/photo-1541888946425-d81bb19240f5?w=800&auto=format&fit=crop&q=80";
+  }
+  return "https://images.unsplash.com/photo-1504307651254-35680f356dfd?w=800&auto=format&fit=crop&q=80";
+}
+
+function getServiceBannerImage(service: any): string {
+  if (service.imageUrl && service.imageUrl.trim() !== "") {
+    return service.imageUrl;
+  }
+  
+  const title = (service.title || "").toLowerCase();
+  
+  if (title.includes("revit") || title.includes("model") || title.includes("architect")) {
+    return "https://images.unsplash.com/photo-1503387762-592dedbd829c?w=800&auto=format&fit=crop&q=80";
+  }
+  if (title.includes("structur") || title.includes("concrete") || title.includes("beam") || title.includes("etabs")) {
+    return "https://images.unsplash.com/photo-1541888946425-d81bb19240f5?w=800&auto=format&fit=crop&q=80";
+  }
+  if (title.includes("mep") || title.includes("hvac") || title.includes("pipe") || title.includes("plumb")) {
+    return "https://images.unsplash.com/photo-1581094288338-2314dddb7ecc?w=800&auto=format&fit=crop&q=80";
+  }
+  if (title.includes("bim") || title.includes("manag") || title.includes("coordinat") || title.includes("network")) {
+    return "https://images.unsplash.com/photo-1531538606174-0f90ff5dce83?w=800&auto=format&fit=crop&q=80";
+  }
+  if (title.includes("interior") || title.includes("furnit") || title.includes("room")) {
+    return "https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?w=800&auto=format&fit=crop&q=80";
+  }
+  
+  return "https://images.unsplash.com/photo-1504917595217-d4dc5ebe6122?w=800&auto=format&fit=crop&q=80";
 }
 
 const stats = [
@@ -421,25 +455,25 @@ export default function HomePage() {
 
   const banners = [
     {
-      image: "/hero_construction.png",
+      image: "https://images.unsplash.com/photo-1504307651254-35680f356dfd?w=1600&auto=format&fit=crop&q=85",
       title: "Master The Art of Building & Engineering",
       subtitle:
         "Expert-led courses in AutoCAD, Revit, ETABS, and Site Engineering.",
     },
     {
-      image: "/hero_architecture.png",
+      image: "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=1600&auto=format&fit=crop&q=85",
       title: "Delivering Architectural Excellence",
       subtitle:
         "Professional structural, architectural, and interior solutions.",
     },
     {
-      image: "/hero_structural.png",
+      image: "https://images.unsplash.com/photo-1541888946425-d81bb19240f5?w=1600&auto=format&fit=crop&q=85",
       title: "Sustainable Structural Engineering",
       subtitle:
         "From concepts to completion with precision and transparency.",
     },
     {
-      image: "/hero_training.png",
+      image: "https://images.unsplash.com/photo-1531538606174-0f90ff5dce83?w=1600&auto=format&fit=crop&q=85",
       title: "VDCBD Professional Engineering Academy",
       subtitle:
         "Advance your career with industry-recognized certifications in modern CAD/BIM technologies.",
@@ -670,74 +704,86 @@ export default function HomePage() {
             {displayServices.map((service: any, idx: number) => (
               <div
                 key={service.id || idx}
-                className="capability-card-anim rounded-2xl border border-border bg-card p-6 lg:p-8 flex flex-col justify-between text-foreground hover:border-primary/40 hover:shadow-xl hover:shadow-primary/5 transition-all duration-300 relative"
+                className="capability-card-anim rounded-2xl border border-border bg-card overflow-hidden flex flex-col justify-between text-foreground hover:border-primary/40 hover:shadow-xl hover:shadow-primary/5 transition-all duration-300 relative group"
               >
                 <div>
-                  {/* Header */}
-                  <div className="flex items-start gap-4">
-                    <div className="w-12 h-12 rounded-xl border border-primary/30 bg-primary/5 text-primary flex items-center justify-center shrink-0 shadow-sm shadow-primary/10">
-                      {getServiceIcon(service.iconName)}
-                    </div>
-                    <div className="min-w-0 flex-1">
-                      <div className="flex items-center gap-2 flex-wrap">
-                        <h3 className="font-heading font-extrabold text-base text-heading group-hover:text-primary transition-colors">
-                          {getTranslatedService(service, "title")}
-                        </h3>
-                        {service.category && (
-                          <span className="text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-primary/10 text-primary border border-primary/20">
-                            {service.category}
-                          </span>
-                        )}
+                  {/* Card Banner Image */}
+                  <div className="relative h-48 w-full overflow-hidden bg-muted">
+                    <div
+                      className="absolute inset-0 bg-cover bg-center transition-transform duration-500 group-hover:scale-105"
+                      style={{ backgroundImage: `url(${getServiceBannerImage(service)})` }}
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-zinc-950/80 via-zinc-950/30 to-transparent" />
+                    
+                    {/* Floating Badge & Category */}
+                    <div className="absolute bottom-4 left-4 right-4 flex items-center justify-between text-white">
+                      <div className="flex items-center gap-3">
+                        <div className="w-10 h-10 rounded-xl bg-primary/20 backdrop-blur-md border border-primary/30 text-white flex items-center justify-center shrink-0 shadow-lg">
+                          {getServiceIcon(service.iconName)}
+                        </div>
+                        <div>
+                          <h3 className="font-heading font-extrabold text-base tracking-tight drop-shadow-sm group-hover:text-primary transition-colors">
+                            {getTranslatedService(service, "title")}
+                          </h3>
+                        </div>
                       </div>
-                      <p className="text-xs text-primary font-semibold mt-0.5">
-                        {service.subtitle || (language === "en" ? "Intelligent Design Solutions" : "ইন্টেলিজেন্ট ডিজাইন সলিউশন")}
-                      </p>
+                      {service.category && (
+                        <span className="text-[9px] font-mono font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-primary text-primary-foreground shadow-sm">
+                          {service.category}
+                        </span>
+                      )}
                     </div>
                   </div>
 
-                  {/* Description */}
-                  <p className="text-xs text-muted-foreground leading-relaxed mt-4 font-sans">
-                    {getTranslatedService(service, "description")}
-                  </p>
+                  {/* Content Panel */}
+                  <div className="p-6 lg:p-8 space-y-4">
+                    <p className="text-xs text-primary font-bold">
+                      {service.subtitle || (language === "en" ? "Intelligent Design Solutions" : "ইন্টেলিজেন্ট ডিজাইন সলিউশন")}
+                    </p>
 
-                  {/* Features */}
-                  {service.features && service.features.length > 0 && (
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-2 mt-5 pt-4 border-t border-border">
-                      {service.features.map((feat: string, fIdx: number) => (
-                        <div key={fIdx} className="flex items-center gap-2 text-foreground/80">
-                          <RiCheckboxCircleLine className="text-primary text-sm shrink-0" />
-                          <span className="text-xs font-semibold truncate">{feat}</span>
-                        </div>
-                      ))}
-                    </div>
-                  )}
+                    <p className="text-xs text-muted-foreground leading-relaxed font-sans">
+                      {getTranslatedService(service, "description")}
+                    </p>
 
-                  {/* Workflow */}
-                  {service.workflowSteps && service.workflowSteps.length > 0 && (
-                    <div className="mt-6 space-y-2">
-                      <span className="text-[9px] font-bold text-muted-foreground/60 uppercase tracking-widest block">
-                        Workflow
-                      </span>
-                      <div className="flex flex-wrap gap-1.5">
-                        {service.workflowSteps.map((step: string, sIdx: number) => (
-                          <div
-                            key={sIdx}
-                            className={`px-3 py-1.5 rounded-lg text-[10px] font-bold border transition-colors ${
-                              sIdx === 0
-                                ? "bg-primary text-primary-foreground border-primary font-extrabold shadow-sm shadow-primary/20"
-                                : "bg-muted/60 text-muted-foreground border-border"
-                            }`}
-                          >
-                            {sIdx + 1}. {step}
+                    {/* Features */}
+                    {service.features && service.features.length > 0 && (
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-2 pt-4 border-t border-border/60">
+                        {service.features.map((feat: string, fIdx: number) => (
+                          <div key={fIdx} className="flex items-center gap-2 text-foreground/80">
+                            <RiCheckboxCircleLine className="text-primary text-sm shrink-0" />
+                            <span className="text-xs font-semibold truncate">{feat}</span>
                           </div>
                         ))}
                       </div>
-                    </div>
-                  )}
+                    )}
+
+                    {/* Workflow */}
+                    {service.workflowSteps && service.workflowSteps.length > 0 && (
+                      <div className="mt-4 space-y-2">
+                        <span className="text-[9px] font-bold text-muted-foreground/60 uppercase tracking-widest block">
+                          Workflow
+                        </span>
+                        <div className="flex flex-wrap gap-1.5">
+                          {service.workflowSteps.map((step: string, sIdx: number) => (
+                            <div
+                              key={sIdx}
+                              className={`px-3 py-1.5 rounded-lg text-[10px] font-bold border transition-colors ${
+                                sIdx === 0
+                                  ? "bg-primary text-primary-foreground border-primary font-extrabold shadow-sm shadow-primary/20"
+                                  : "bg-muted/60 text-muted-foreground border-border"
+                              }`}
+                            >
+                              {sIdx + 1}. {step}
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+                  </div>
                 </div>
 
                 {/* Footer Link */}
-                <div className="mt-6 pt-4 border-t border-border flex items-center justify-between">
+                <div className="px-6 lg:px-8 pb-6 lg:pb-8 pt-4 border-t border-border/60 flex items-center justify-between">
                   <Link
                     href={`/services/${service.id || idx}`}
                     id={`home-service-learn-${service.id || idx}`}

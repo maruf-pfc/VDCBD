@@ -76,11 +76,19 @@ function formatPrice(price: number) {
 
 function getCourseImage(title: string): string {
   const t = title.toLowerCase();
-  if (t.includes("autocad")) return "/course_autocad.png";
-  if (t.includes("revit")) return "/course_revit.png";
-  if (t.includes("interior")) return "/course_interior.png";
-  if (t.includes("structural") || t.includes("etabs")) return "/hero_structural.png";
-  return "/hero_construction.png";
+  if (t.includes("autocad")) {
+    return "https://images.unsplash.com/photo-1581092160607-ee22621dd758?w=800&auto=format&fit=crop&q=80";
+  }
+  if (t.includes("revit")) {
+    return "https://images.unsplash.com/photo-1503387762-592dedbd829c?w=800&auto=format&fit=crop&q=80";
+  }
+  if (t.includes("interior")) {
+    return "https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?w=800&auto=format&fit=crop&q=80";
+  }
+  if (t.includes("structural") || t.includes("etabs")) {
+    return "https://images.unsplash.com/photo-1541888946425-d81bb19240f5?w=800&auto=format&fit=crop&q=80";
+  }
+  return "https://images.unsplash.com/photo-1504307651254-35680f356dfd?w=800&auto=format&fit=crop&q=80";
 }
 
 export default function CourseDetailClient({ id, initialCourse }: { id: string; initialCourse: any }) {
