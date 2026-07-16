@@ -18,10 +18,17 @@ import {
   RiServiceLine,
   RiDoubleQuotesL,
   RiCloseLine,
+  RiBuilding2Line,
+  RiSettings4Line,
+  RiShareLine,
+  RiPencilRulerLine,
+  RiHammerLine,
+  RiCheckboxCircleLine,
 } from "react-icons/ri";
 import { courseService } from "@/services/course.service";
 import { projectService } from "@/services/project.service";
-import type { CourseResponseDto, ProjectResponseDto } from "@/types";
+import { serviceService } from "@/services/service.service";
+import type { CourseResponseDto, ProjectResponseDto, ServiceResponseDto } from "@/types";
 import { Navbar } from "@/components/layout/navbar";
 import { Footer } from "@/components/layout/footer";
 import { CmsContent } from "@/components/cms-content";
@@ -122,32 +129,56 @@ const services = [
   {
     title: "Architectural Design",
     description: "Modern space planning, 2D/3D visualization, and aesthetic layouts tailored for residential and commercial landmarks.",
-    details: "Our architectural layouts prioritize natural daylight, efficient zoning, and sustainable materials. We handle everything from concept design and zoning permissions to final construction drawings."
+    details: "Our architectural layouts prioritize natural daylight, efficient zoning, and sustainable materials. We handle everything from concept design and zoning permissions to final construction drawings.",
+    iconName: "architecture",
+    features: ["Space planning", "2D floor plans", "3D exterior rendering", "BNBC zoning guidelines"],
+    workflowSteps: ["Client Brief", "Concept Design", "3D Visualization", "Zoning Approval"],
+    category: "Design",
   },
   {
     title: "Structural Design",
     description: "Detailed safety analysis, BNBC-compliant designs, ETABS modeling, and cost-efficient reinforcement drafting.",
-    details: "Using state-of-the-art software like ETABS, SAFE, and Revit, we deliver high-performance structural systems optimized for seismic loads, wind resistance, and optimal steel-to-concrete ratios."
+    details: "Using state-of-the-art software like ETABS, SAFE, and Revit, we deliver high-performance structural systems optimized for seismic loads, wind resistance, and optimal steel-to-concrete ratios.",
+    iconName: "beam",
+    features: ["Seismic resistance", "ETABS analysis", "Soil analysis matching", "Cost-optimized steel"],
+    workflowSteps: ["Soil Report Review", "Load Calculation", "ETABS Modeling", "Reinforcement Drafting"],
+    category: "Structural",
   },
   {
     title: "Interior Design",
     description: "Modern styling, custom furniture designs, ceiling decoration, and bespoke residential/commercial space revamping.",
-    details: "We transform standard spaces into inspiring environments. Our interior division handles corporate workspace designs, retail outlets, residential flats, lighting design, acoustics, and full execution."
+    details: "We transform standard spaces into inspiring environments. Our interior division handles corporate workspace designs, retail outlets, residential flats, lighting design, acoustics, and full execution.",
+    iconName: "interior",
+    features: ["Bespoke furniture", "Lighting plans", "Acoustic panels", "Modern styling"],
+    workflowSteps: ["Site Measurement", "Moodboards", "3D Mockups", "Material Selection"],
+    category: "Interior",
   },
   {
     title: "Construction Management",
     description: "On-site quality controls, material supervision, labor scheduling, and timely phase-by-phase execution reports.",
-    details: "Our project managers ensure structures are built exactly to technical drawings. We control material waste, enforce safety measures, and maintain strict delivery schedules."
+    details: "Our project managers ensure structures are built exactly to technical drawings. We control material waste, enforce safety measures, and maintain strict delivery schedules.",
+    iconName: "construction",
+    features: ["Labor scheduling", "Material control", "Milestone reporting", "Strict safety codes"],
+    workflowSteps: ["Project Planning", "Labor Allocation", "Daily Site Reports", "QA Verification"],
+    category: "Construction",
   },
   {
     title: "Engineering Consultancy",
     description: "Structural safety audits, soil testing reports, building extension advice, and expert legal engineering opinions.",
-    details: "We provide comprehensive building assessments, load verification audits, retrofitting design consultancy, and building approval advice for commercial and industrial facilities."
+    details: "We provide comprehensive building assessments, load verification audits, retrofitting design consultancy, and building approval advice for commercial and industrial facilities.",
+    iconName: "settings",
+    features: ["Safety audits", "Building assessment", "Retrofitting design", "Extension advice"],
+    workflowSteps: ["Initial Inspection", "Visual Assessment", "Deflection Checks", "Final Audit Report"],
+    category: "Consultancy",
   },
   {
     title: "Project Supervision",
     description: "Regular expert checks, design compliance checking, checklist approvals, and contractor work audits.",
-    details: "Eliminate contractor errors by having our senior designers and structural engineers run routine checks and inspect reinforcement placements during key milestones."
+    details: "Eliminate contractor errors by having our senior designers and structural engineers run routine checks and inspect reinforcement placements during key milestones.",
+    iconName: "network",
+    features: ["Routine checks", "Design compliance check", "Contractor work audit", "Checklist approvals"],
+    workflowSteps: ["Site Visit Scheduling", "Checklist Inspection", "Correction Orders", "Final Sign-off"],
+    category: "Supervision",
   }
 ];
 
@@ -210,11 +241,23 @@ const studentFeedbacks = [
   }
 ];
 
+function getServiceIcon(name?: string) {
+  switch (name) {
+    case "beam":         return <RiBuilding2Line className="text-lg" />;
+    case "settings":     return <RiSettings4Line className="text-lg" />;
+    case "network":      return <RiShareLine className="text-lg" />;
+    case "architecture": return <RiBuildingLine className="text-lg" />;
+    case "interior":     return <RiPencilRulerLine className="text-lg" />;
+    case "construction": return <RiHammerLine className="text-lg" />;
+    default:             return <RiServiceLine className="text-lg" />;
+  }
+}
+
 export default function HomePage() {
   const containerRef = useRef<HTMLDivElement>(null);
   const statsRef = useRef<HTMLDivElement>(null);
   const [currentBanner, setCurrentBanner] = useState(0);
-  const [selectedService, setSelectedService] = useState<typeof services[0] | null>(null);
+  const [selectedService, setSelectedService] = useState<any>(null);
   const [clientFeedbackIdx, setClientFeedbackIdx] = useState(0);
   const [studentFeedbackIdx, setStudentFeedbackIdx] = useState(0);
   const { t, language } = useTranslation();
@@ -305,38 +348,40 @@ export default function HomePage() {
     return label;
   };
 
-  const getTranslatedService = (service: typeof services[0], key: "title" | "description" | "details") => {
+  const getTranslatedService = (service: any, key: "title" | "description" | "details") => {
     if (language === "bn") {
       const idx = services.findIndex(s => s.title === service.title);
       switch (idx) {
-        case 0: // Architectural Design
+        case 0:
           if (key === "title") return "আর্কিটেকচারাল ডিজাইন";
           if (key === "description") return "আধুনিক স্পেস প্ল্যানিং, ২ডি/৩ডি ভিজ্যুয়ালাইজেশন এবং আবাসিক ও বাণিজ্যিক ভবনের উপযোগী লেআউট।";
           return "আমাদের আর্কিটেকচারাল লেআউট প্রাকৃতিক আলো, দক্ষ জোনিং এবং টেকসই সামগ্রীকে অগ্রাধিকার দেয়। আমরা কনসেপ্ট ডিজাইন থেকে শুরু করে ফাইনাল ওয়ার্কিং ড্রয়িং পর্যন্ত সব সেবা প্রদান করি।";
-        case 1: // Structural Design
+        case 1:
           if (key === "title") return "স্ট্রাকচারাল ডিজাইন";
           if (key === "description") return "বিস্তারিত নিরাপত্তা বিশ্লেষণ, বিএনবিসি-কমপ্লায়েন্ট ডিজাইন, ETABS মডেলিং এবং রেইনফোর্সমেন্ট ড্রাফটিং।";
           return "ETABS, SAFE এবং Revit-এর মতো অত্যাধুনিক সফটওয়্যার ব্যবহার করে আমরা সিসমিক লোড, বায়ু প্রতিরোধ ক্ষমতা এবং সাশ্রয়ী রিইনফোর্সমেন্ট হিসাবের মাধ্যমে উচ্চ ক্ষমতাসম্পন্ন ডিজাইন প্রদান করি।";
-        case 2: // Interior Design
+        case 2:
           if (key === "title") return "ইন্টেরিয়র ডিজাইন";
           if (key === "description") return "আধুনিক স্টাইলিং, কাস্টম ফার্নিচার ডিজাইন, সিলিং ডেকোরেশন এবং আবাসিক ও বাণিজ্যিক জায়গা আধুনিকীকরণ।";
           return "আমরা সাধারণ জায়গাকে আকর্ষণীয় করে তুলি। আমাদের ইন্টেরিয়র বিভাগ কর্পোরেট অফিস ডিজাইন, রিটেইল আউটলেট, আবাসিক ফ্ল্যাট এবং পূর্ণাঙ্গ বাস্তবায়নের কাজ পরিচালনা করে।";
-        case 3: // Construction Management
+        case 3:
           if (key === "title") return "কনস্ট্রাকশন ম্যানেজমেন্ট";
           if (key === "description") return "অন-সাইট কোয়ালিটি কন্ট্রোল, ম্যাটেরিয়াল সুপারভিশন, লেবার শিডিউলিং এবং প্রজেক্টের নিয়মিত প্রগ্রেস রিপোর্ট।";
           return "আমাদের প্রজেক্ট ম্যানেজাররা নিশ্চিত করেন যে ড্রয়িং অনুযায়ী কাজ হচ্ছে। আমরা মালামালের অপচয় রোধ করি, নিরাপত্তা নিশ্চিত করি এবং কঠোর সময়সীমা বজায় রাখি।";
-        case 4: // Engineering Consultancy
+        case 4:
           if (key === "title") return "ইঞ্জিনিয়ারিং কনসালটেন্সি";
           if (key === "description") return "স্ট্রাকচারাল সেফটি অডিট, সয়েল টেস্ট রিপোর্ট, বিল্ডিং এক্সটেনশন পরামর্শ এবং আইনি রুলস পর্যালোচনা।";
           return "আমরা ভবনের স্ট্রাকচারাল অ্যাসেসমেন্ট, লোড ভেরিфикации অডিট, রেট্রোফিটিং ডিজাইন কনসালটেন্সি এবং অনুমোদনের পরামর্শ প্রদান করি।";
-        case 5: // Project Supervision
+        case 5:
           if (key === "title") return "প্রজেক্ট সুপারভিশন";
           if (key === "description") return "নিয়মিত প্রফেশনাল সাইট ভিজিট, ডিজাইন কমপ্লায়েন্স চেকিং, রেইনফোর্সমেন্ট ও চেক লিস্ট অনুমোদন।";
           return "ঠিকাদারদের ভুল দূর করতে আমাদের অভিজ্ঞ ইঞ্জিনিয়ারদের মাধ্যমে ঢালাইয়ের পূর্বে রেইনফোর্সমেন্ট ড্রয়িং অনুযায়ী বসানো হয়েছে কি না তা চেক লিস্ট অনুযায়ী পরিদর্শন করা হয়।";
-        default: return service[key];
       }
     }
-    return service[key];
+    if (key === "details") {
+      return service.details || (service.features ? service.features.join(" · ") : "");
+    }
+    return service[key] || "";
   };
 
   const slides = [
@@ -416,9 +461,17 @@ export default function HomePage() {
     queryFn: () => courseService.getPublicFeedbacksAll(),
   });
 
+  const { data: servicesData } = useQuery({
+    queryKey: ["services"],
+    queryFn: () => serviceService.getAll(true),
+  });
+
   const courses: CourseResponseDto[] = coursesData?.data?.slice(0, 3) ?? [];
   const projects: ProjectResponseDto[] = projectsData?.data?.slice(0, 3) ?? [];
   const dbFeedbacks = feedbacksData?.data ?? [];
+  const displayServices = servicesData?.data && servicesData.data.length > 0
+    ? servicesData.data
+    : services;
 
   const displayStudentFeedbacks = dbFeedbacks.length > 0
     ? dbFeedbacks.map((f) => ({
@@ -464,19 +517,6 @@ export default function HomePage() {
       }
     });
 
-    // Scroll reveal for capability cards
-    gsap.from(".capability-card-anim", {
-      opacity: 0,
-      y: 35,
-      duration: 0.7,
-      stagger: 0.1,
-      ease: "power2.out",
-      scrollTrigger: {
-        trigger: ".capability-trigger",
-        start: "top 80%",
-        toggleActions: "play none none none"
-      }
-    });
   }, { scope: containerRef });
 
 
@@ -626,27 +666,86 @@ export default function HomePage() {
                 : "বিস্তারিত স্ট্রাকচারাল প্ল্যানিং থেকে শুরু করে কাস্টম ইন্টেরিয়র ডিজাইন সমাধান পর্যন্ত, আমরা নিখুঁত ইঞ্জিনিয়ারিং ডিজাইন প্রদান করি।"}
             </p>
           </div>
-          
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {services.map((service, idx) => (
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-8">
+            {displayServices.map((service: any, idx: number) => (
               <div
-                key={idx}
-                className="technical-card capability-card-anim blueprint-corners group p-6 rounded-md relative overflow-hidden flex flex-col justify-between"
+                key={service.id || idx}
+                className="capability-card-anim rounded-2xl border border-border bg-card p-6 lg:p-8 flex flex-col justify-between text-foreground hover:border-primary/40 hover:shadow-xl hover:shadow-primary/5 transition-all duration-300 relative"
               >
-                <div className="blueprint-corners-inner" />
                 <div>
-                  <div className="w-10 h-10 rounded-md bg-secondary/15 flex items-center justify-center mb-4 text-secondary">
-                    <RiServiceLine className="text-lg" />
+                  {/* Header */}
+                  <div className="flex items-start gap-4">
+                    <div className="w-12 h-12 rounded-xl border border-primary/30 bg-primary/5 text-primary flex items-center justify-center shrink-0 shadow-sm shadow-primary/10">
+                      {getServiceIcon(service.iconName)}
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <h3 className="font-heading font-extrabold text-base text-heading group-hover:text-primary transition-colors">
+                          {getTranslatedService(service, "title")}
+                        </h3>
+                        {service.category && (
+                          <span className="text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-primary/10 text-primary border border-primary/20">
+                            {service.category}
+                          </span>
+                        )}
+                      </div>
+                      <p className="text-xs text-primary font-semibold mt-0.5">
+                        {service.subtitle || (language === "en" ? "Intelligent Design Solutions" : "ইন্টেলিজেন্ট ডিজাইন সলিউশন")}
+                      </p>
+                    </div>
                   </div>
-                  <h3 className="font-heading font-bold text-sm text-heading mb-2 group-hover:text-primary transition-colors">{getTranslatedService(service, "title")}</h3>
-                  <p className="text-xs text-muted-foreground leading-relaxed mb-4 line-clamp-3 font-sans">{getTranslatedService(service, "description")}</p>
+
+                  {/* Description */}
+                  <p className="text-xs text-muted-foreground leading-relaxed mt-4 font-sans">
+                    {getTranslatedService(service, "description")}
+                  </p>
+
+                  {/* Features */}
+                  {service.features && service.features.length > 0 && (
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-2 mt-5 pt-4 border-t border-border">
+                      {service.features.map((feat: string, fIdx: number) => (
+                        <div key={fIdx} className="flex items-center gap-2 text-foreground/80">
+                          <RiCheckboxCircleLine className="text-primary text-sm shrink-0" />
+                          <span className="text-xs font-semibold truncate">{feat}</span>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+
+                  {/* Workflow */}
+                  {service.workflowSteps && service.workflowSteps.length > 0 && (
+                    <div className="mt-6 space-y-2">
+                      <span className="text-[9px] font-bold text-muted-foreground/60 uppercase tracking-widest block">
+                        Workflow
+                      </span>
+                      <div className="flex flex-wrap gap-1.5">
+                        {service.workflowSteps.map((step: string, sIdx: number) => (
+                          <div
+                            key={sIdx}
+                            className={`px-3 py-1.5 rounded-lg text-[10px] font-bold border transition-colors ${
+                              sIdx === 0
+                                ? "bg-primary text-primary-foreground border-primary font-extrabold shadow-sm shadow-primary/20"
+                                : "bg-muted/60 text-muted-foreground border-border"
+                            }`}
+                          >
+                            {sIdx + 1}. {step}
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
                 </div>
-                <button
-                  onClick={() => setSelectedService(service)}
-                  className="text-xs font-heading font-bold text-primary hover:underline flex items-center gap-1 mt-auto pt-2 cursor-pointer"
-                >
-                  {language === "en" ? "Learn Details" : "বিস্তারিত দেখুন"} <RiArrowRightLine className="text-xs group-hover:translate-x-0.5 transition-transform" />
-                </button>
+
+                {/* Footer Link */}
+                <div className="mt-6 pt-4 border-t border-border flex items-center justify-between">
+                  <Link
+                    href={`/services/${service.id || idx}`}
+                    id={`home-service-learn-${service.id || idx}`}
+                    className="inline-flex items-center gap-1.5 text-xs font-bold text-primary hover:text-primary/80 hover:underline cursor-pointer"
+                  >
+                    {language === "en" ? "Learn More" : "বিস্তারিত জানুন"} <RiArrowRightLine />
+                  </Link>
+                </div>
               </div>
             ))}
           </div>

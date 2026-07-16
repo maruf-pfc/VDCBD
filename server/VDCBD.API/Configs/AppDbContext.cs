@@ -22,6 +22,7 @@ namespace VDCBD.API.Configs
         public DbSet<ContentBlock> ContentBlocks { get; set; }
         public DbSet<JobPost> JobPosts { get; set; }
         public DbSet<CourseFeedback> CourseFeedbacks { get; set; }
+        public DbSet<Service> Services { get; set; }
 
         protected override void OnModelCreating(ModelBuilder builder)
         {

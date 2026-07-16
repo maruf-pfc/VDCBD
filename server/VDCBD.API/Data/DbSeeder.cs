@@ -188,6 +188,75 @@ namespace VDCBD.API.Data
                 await context.SaveChangesAsync();
             }
 
+            // ── Service Offerings (admin-managed) ────────────────────────────────
+            if (!await context.Services.AnyAsync())
+            {
+                context.Services.AddRange(new List<Service>
+                {
+                    new()
+                    {
+                        Id           = Guid.NewGuid(),
+                        Title        = "Revit Modeling",
+                        Subtitle     = "Intelligent 3D Models",
+                        Description  = "We create detailed, data-rich Revit models for architectural, structural, and MEP disciplines — enabling seamless coordination and clash detection.",
+                        Features     = "LOD 100–500 models|COBie data integration|Clash detection ready|Parametric families",
+                        WorkflowSteps = "Client Brief & Standards|Template & Model Setup|Discipline Modeling & Detailing|QA/QC & Delivery",
+                        IconName     = "cube",
+                        Category     = "Architectural",
+                        LearnMoreUrl = "/services/revit-modeling",
+                        IsPublished  = true,
+                        DisplayOrder = 1,
+                        CreatedAt    = DateTime.UtcNow
+                    },
+                    new()
+                    {
+                        Id           = Guid.NewGuid(),
+                        Title        = "Structural BIM",
+                        Subtitle     = "Precision Structural Analysis",
+                        Description  = "Comprehensive structural BIM services using Revit Structure — covering framing, foundations, rebar detailing, and ETABS integration for analysis-ready models.",
+                        Features     = "Rebar detailing|ETABS model export|Foundation design|Load combination review",
+                        WorkflowSteps = "Structural Brief|Framing & Foundation Modelling|Rebar & Connection Detail|Analysis Export & QC",
+                        IconName     = "beam",
+                        Category     = "Structural",
+                        LearnMoreUrl = "/services/structural-bim",
+                        IsPublished  = true,
+                        DisplayOrder = 2,
+                        CreatedAt    = DateTime.UtcNow
+                    },
+                    new()
+                    {
+                        Id           = Guid.NewGuid(),
+                        Title        = "MEP Coordination",
+                        Subtitle     = "Clash-Free MEP Systems",
+                        Description  = "Full MEP (Mechanical, Electrical & Plumbing) coordination in Revit — clash detection, system routing optimisation, and clash-free coordination drawings for contractors.",
+                        Features     = "Mechanical & HVAC routing|Electrical conduit modelling|Plumbing layout|Navisworks clash reports",
+                        WorkflowSteps = "MEP Brief & Standards|Individual Discipline Modelling|Coordination & Clash Detection|Issue Resolution & Sign-off",
+                        IconName     = "settings",
+                        Category     = "MEP",
+                        LearnMoreUrl = "/services/mep-coordination",
+                        IsPublished  = true,
+                        DisplayOrder = 3,
+                        CreatedAt    = DateTime.UtcNow
+                    },
+                    new()
+                    {
+                        Id           = Guid.NewGuid(),
+                        Title        = "BIM Coordination & Management",
+                        Subtitle     = "Central Model Administration",
+                        Description  = "End-to-end BIM project management — establishing BIM Execution Plans, managing Revit central models, coordinating federated models, and ensuring ISO 19650 compliance.",
+                        Features     = "BIM Execution Plan (BEP)|CDE setup & management|ISO 19650 compliance|Federated model review",
+                        WorkflowSteps = "BEP & Standards Setup|CDE & Workset Configuration|Ongoing Coordination Meetings|Delivery & Handover",
+                        IconName     = "network",
+                        Category     = "Coordination",
+                        LearnMoreUrl = "/services/bim-management",
+                        IsPublished  = true,
+                        DisplayOrder = 4,
+                        CreatedAt    = DateTime.UtcNow
+                    },
+                });
+                await context.SaveChangesAsync();
+            }
+
             // ── Skip rest if already seeded ───────────────────────────────────────
             if (await context.Courses.AnyAsync(c => c.Title == "Modern Interior Design Mastery")) return;
 

@@ -3,9 +3,30 @@
 import Link from "next/link";
 import { RiGraduationCapLine, RiFacebookLine, RiInstagramLine, RiLinkedinLine, RiYoutubeLine } from "react-icons/ri";
 import { useTranslation } from "@/hooks/useTranslation";
+import { useQuery } from "@tanstack/react-query";
+import { serviceService } from "@/services/service.service";
 
 export function Footer() {
   const { language } = useTranslation();
+
+  const { data } = useQuery({
+    queryKey: ["services"],
+    queryFn: () => serviceService.getAll(true),
+  });
+
+  const services = data?.data ?? [];
+
+  const servicesLinks = services.length > 0
+    ? services.slice(0, 5).map((s) => ({
+        label: s.title,
+        href: `/services/${s.id}`,
+      }))
+    : [
+        { label: language === "en" ? "Revit Modeling" : "রেভিট মডেলিং", href: "/" },
+        { label: language === "en" ? "Structural BIM" : "স্ট্রাকচারাল বিআইএম", href: "/" },
+        { label: language === "en" ? "MEP Coordination" : "এমইপি কোঅর্ডিনেশন", href: "/" },
+        { label: language === "en" ? "BIM Management" : "বিআইএম ম্যানেজমেন্ট", href: "/" },
+      ];
 
   const getFooterLinks = () => ({
     [language === "en" ? "Explore" : "এক্সপ্লোর"]: [
@@ -14,6 +35,7 @@ export function Footer() {
       { label: language === "en" ? "Interior" : "ইন্টেরিয়র", href: "/interior" },
       { label: language === "en" ? "Trainings" : "ট্রেনিং", href: "/courses" },
     ],
+    [language === "en" ? "Services" : "সার্ভিসেস"]: servicesLinks,
     [language === "en" ? "Company" : "প্রতিষ্ঠান"]: [
       { label: language === "en" ? "Career" : "ক্যারিয়ার", href: "/career" },
       { label: language === "en" ? "About" : "আমাদের সম্পর্কে", href: "/about" },
@@ -31,7 +53,7 @@ export function Footer() {
     <footer className="border-t border-border bg-card mt-20 relative blueprint-corners">
       <div className="blueprint-corners-inner" />
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 relative z-10">
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10">
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-10">
           {/* Brand */}
           <div className="space-y-4">
             <Link href="/" className="flex items-center gap-2 group">

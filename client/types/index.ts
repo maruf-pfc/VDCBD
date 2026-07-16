@@ -190,3 +190,23 @@ export interface JobResponseDto {
   isPublished: boolean;
   createdAt: string;
 }
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Service Offerings (admin-managed — e.g. Revit Modeling, Structural Design…)
+// ─────────────────────────────────────────────────────────────────────────────
+export interface ServiceResponseDto {
+  id: string;
+  title: string;
+  subtitle: string;
+  description: string;
+  features: string[];
+  workflowSteps: string[];
+  iconName?: string;
+  category?: string;
+  learnMoreUrl?: string;
+  imageUrl?: string;
+  isPublished: boolean;
+  displayOrder: number;
+  createdAt: string;
+  updatedAt?: string;
+}
