@@ -38,6 +38,10 @@ export function Navbar() {
             { label: "Structural BIM", href: "/" },
             { label: "MEP Coordination", href: "/" },
             { label: "BIM Management", href: "/" },
+            { label: "Interior Design", href: "/" },
+            { label: "Quantity Takeoff", href: "/" },
+            { label: "Site Supervision", href: "/" },
+            { label: "Steel Detailing", href: "/" },
           ],
     },
     {
@@ -106,7 +110,8 @@ export function Navbar() {
               if (link.dropdownItems) {
                 return (
                   <div key={link.label} className="relative group py-2">
-                    <button
+                    <Link
+                      href={link.href}
                       className={cn(
                         "px-2 xl:px-3 py-2 rounded-lg text-xs xl:text-sm font-semibold transition-all duration-200 flex items-center gap-1",
                         pathname.startsWith(link.href)
@@ -123,7 +128,7 @@ export function Navbar() {
                       >
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
                       </svg>
-                    </button>
+                    </Link>
                     {/* Dropdown Menu */}
                     <div className="absolute left-0 mt-1.5 w-48 rounded-xl border border-border bg-card shadow-lg opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto transition-all duration-200 flex flex-col p-1.5 z-50">
                       {link.dropdownItems.map((item) => (

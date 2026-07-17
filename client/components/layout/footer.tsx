@@ -17,7 +17,7 @@ export function Footer() {
   const services = data?.data ?? [];
 
   const servicesLinks = services.length > 0
-    ? services.slice(0, 5).map((s) => ({
+    ? services.map((s) => ({
         label: s.title,
         href: `/services/${s.id}`,
       }))
@@ -26,7 +26,14 @@ export function Footer() {
         { label: language === "en" ? "Structural BIM" : "স্ট্রাকচারাল বিআইএম", href: "/" },
         { label: language === "en" ? "MEP Coordination" : "এমইপি কোঅর্ডিনেশন", href: "/" },
         { label: language === "en" ? "BIM Management" : "বিআইএম ম্যানেজমেন্ট", href: "/" },
+        { label: language === "en" ? "Interior Design" : "ইন্টেরিয়র ডিজাইন", href: "/" },
+        { label: language === "en" ? "Quantity Takeoff" : "কোয়ান্টিটি টেকঅফ", href: "/" },
+        { label: language === "en" ? "Site Supervision" : "সাইট সুপারভিশন", href: "/" },
+        { label: language === "en" ? "Steel Detailing" : "স্টিল ডিটেইলিং", href: "/" },
       ];
+
+  const servicesCol1 = servicesLinks.slice(0, 4);
+  const servicesCol2 = servicesLinks.slice(4);
 
   const getFooterLinks = () => ({
     [language === "en" ? "Explore" : "এক্সপ্লোর"]: [
@@ -35,17 +42,14 @@ export function Footer() {
       { label: language === "en" ? "Interior" : "ইন্টেরিয়র", href: "/interior" },
       { label: language === "en" ? "Trainings" : "ট্রেনিং", href: "/courses" },
     ],
-    [language === "en" ? "Services" : "সার্ভিসেস"]: servicesLinks,
-    [language === "en" ? "Company" : "প্রতিষ্ঠান"]: [
-      { label: language === "en" ? "Career" : "ক্যারিয়ার", href: "/career" },
-      { label: language === "en" ? "About" : "আমাদের সম্পর্কে", href: "/about" },
-      { label: language === "en" ? "Contact" : "যোগাযোগ", href: "/contact" },
-    ],
-    [language === "en" ? "Legal" : "আইনি"]: [
-      { label: language === "en" ? "Privacy Policy" : "গোপনীয়তার নীতি", href: "/privacy" },
-      { label: language === "en" ? "Terms of Service" : "ব্যবহারের শর্তাবলী", href: "/terms" },
-    ],
+    [language === "en" ? "Services I" : "সার্ভিসেস ১"]: servicesCol1,
+    [language === "en" ? "Services II" : "সার্ভিসেস ২"]: servicesCol2,
   });
+
+  const legalLinks = [
+    { label: language === "en" ? "Privacy Policy" : "গোপনীয়তার নীতি", href: "/privacy" },
+    { label: language === "en" ? "Terms of Service" : "ব্যবহারের শর্তাবলী", href: "/terms" },
+  ];
 
   const footerLinks = getFooterLinks();
 
@@ -53,7 +57,7 @@ export function Footer() {
     <footer className="border-t border-border bg-card mt-20 relative blueprint-corners">
       <div className="blueprint-corners-inner" />
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 relative z-10">
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-10">
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-10">
           {/* Brand */}
           <div className="space-y-4">
             <Link href="/" className="flex items-center gap-2 group">
@@ -93,7 +97,7 @@ export function Footer() {
               <h4 className="font-heading font-bold text-xs uppercase tracking-wider text-heading">{category}</h4>
               <ul className="space-y-2">
                 {links.map((link) => (
-                  <li key={link.href}>
+                  <li key={link.label}>
                     <Link
                       href={link.href}
                       className="text-xs text-muted-foreground hover:text-foreground transition-colors font-sans font-medium"
@@ -119,7 +123,17 @@ export function Footer() {
               Md. Maruf Sarker
             </a>
           </span>
-          <span>{language === "en" ? "Dhaka, Bangladesh" : "ঢাকা, বাংলাদেশ"}</span>
+          <div className="flex items-center gap-4">
+            {legalLinks.map((link) => (
+              <Link
+                key={link.href}
+                href={link.href}
+                className="hover:text-primary transition-colors cursor-pointer"
+              >
+                {link.label}
+              </Link>
+            ))}
+          </div>
         </div>
       </div>
     </footer>

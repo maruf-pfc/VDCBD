@@ -29,8 +29,8 @@ const schema = z.object({
   imageUrl: z.string().optional(),
   features: z.string().optional(),
   workflowSteps: z.string().optional(),
-  displayOrder: z.coerce.number().default(0),
-  isPublished: z.boolean().default(false),
+  displayOrder: z.coerce.number(),
+  isPublished: z.boolean(),
 });
 
 type ServiceForm = z.infer<typeof schema>;
@@ -57,7 +57,7 @@ export default function AdminServicesPage() {
     setValue,
     formState: { errors },
   } = useForm<ServiceForm>({
-    resolver: zodResolver(schema),
+    resolver: zodResolver(schema) as any,
     defaultValues: {
       title: "",
       subtitle: "",

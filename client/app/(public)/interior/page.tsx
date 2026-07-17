@@ -12,21 +12,9 @@ import { useTranslation } from "@/hooks/useTranslation";
 
 function InteriorContent() {
   const [search, setSearch] = useState("");
-  const [activeTab, setActiveTab] = useState<"Design" | "Construction">("Design");
   const searchParams = useSearchParams();
-  const categoryParam = searchParams.get("category");
+  const categoryParam = searchParams.get("category")?.toLowerCase() || "all";
   const { t, language } = useTranslation();
-
-  useEffect(() => {
-    if (categoryParam) {
-      const normalized = categoryParam.toLowerCase();
-      if (normalized === "construction") {
-        setActiveTab("Construction");
-      } else if (normalized === "design") {
-        setActiveTab("Design");
-      }
-    }
-  }, [categoryParam]);
 
   const { data, isLoading } = useQuery({
     queryKey: ["projects"],
@@ -35,14 +23,14 @@ function InteriorContent() {
 
   const projects: ProjectResponseDto[] = data?.data ?? [];
 
-  // Filter projects by Tab (Category) and Search query
+  // Filter projects by Category and Search query
   const filtered = projects.filter((p) => {
-    const matchesTab = p.category?.toLowerCase() === activeTab.toLowerCase();
+    const matchesCategory = categoryParam === "all" || p.category?.toLowerCase() === categoryParam;
     const matchesSearch =
       p.title.toLowerCase().includes(search.toLowerCase()) ||
       p.description.toLowerCase().includes(search.toLowerCase()) ||
       (p.location ?? "").toLowerCase().includes(search.toLowerCase());
-    return matchesTab && matchesSearch;
+    return matchesCategory && matchesSearch;
   });
 
   const getStatusText = (status: string) => {
@@ -94,42 +82,18 @@ function InteriorContent() {
           </p>
         </div>
 
-        {/* Tab switchers */}
-        <div className="flex gap-2 border-b border-border/60 pb-1 mt-8">
-          <button
-            onClick={() => setActiveTab("Design")}
-            className={`px-4 py-2 text-xs font-heading font-bold uppercase tracking-wider border-b-2 transition-all cursor-pointer ${
-              activeTab === "Design"
-                ? "border-primary text-primary"
-                : "border-transparent text-muted-foreground hover:text-foreground"
-            }`}
-          >
-            {language === "en" ? "Design Showcase" : "ডিজাইন শোকেস"}
-          </button>
-          <button
-            onClick={() => setActiveTab("Construction")}
-            className={`px-4 py-2 text-xs font-heading font-bold uppercase tracking-wider border-b-2 transition-all cursor-pointer ${
-              activeTab === "Construction"
-                ? "border-primary text-primary"
-                : "border-transparent text-muted-foreground hover:text-foreground"
-            }`}
-          >
-            {language === "en" ? "Execution / Construction" : "বাস্তবায়ন ও কনস্ট্রাকশন"}
-          </button>
-        </div>
-
         {/* Search controls */}
         <div className="mt-6 flex flex-col sm:flex-row gap-4 justify-between items-start sm:items-center">
           <h2 className="text-base font-bold text-heading font-heading flex items-center gap-1.5">
-            {activeTab === "Design" ? (
-              <>
-                <RiPaintBrushLine className="text-primary text-lg" />
-                {language === "en" ? "Design Portfolio" : "ইন্টেরিয়র ডিজাইনসমূহ"}
-              </>
-            ) : (
+            {categoryParam === "construction" ? (
               <>
                 <RiHammerLine className="text-primary text-lg" />
                 {language === "en" ? "Construction Execution" : "বাস্তবায়িত প্রজেক্টসমূহ"}
+              </>
+            ) : (
+              <>
+                <RiPaintBrushLine className="text-primary text-lg" />
+                {language === "en" ? "Design Portfolio" : "ইন্টেরিয়র ডিজাইনসমূহ"}
               </>
             )}
           </h2>

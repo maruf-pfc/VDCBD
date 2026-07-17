@@ -114,7 +114,7 @@ function getCourseImage(title: string): string {
     return "https://images.unsplash.com/photo-1581092160607-ee22621dd758?w=800&auto=format&fit=crop&q=80";
   }
   if (t.includes("revit")) {
-    return "https://images.unsplash.com/photo-1503387762-592dedbd829c?w=800&auto=format&fit=crop&q=80";
+    return "https://images.unsplash.com/photo-1512917774080-9991f1c4c750?w=800&auto=format&fit=crop&q=80";
   }
   if (t.includes("interior")) {
     return "https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?w=800&auto=format&fit=crop&q=80";
@@ -133,13 +133,13 @@ function getServiceBannerImage(service: any): string {
   const title = (service.title || "").toLowerCase();
   
   if (title.includes("revit") || title.includes("model") || title.includes("architect")) {
-    return "https://images.unsplash.com/photo-1503387762-592dedbd829c?w=800&auto=format&fit=crop&q=80";
+    return "https://images.unsplash.com/photo-1512917774080-9991f1c4c750?w=800&auto=format&fit=crop&q=80";
   }
   if (title.includes("structur") || title.includes("concrete") || title.includes("beam") || title.includes("etabs")) {
     return "https://images.unsplash.com/photo-1541888946425-d81bb19240f5?w=800&auto=format&fit=crop&q=80";
   }
   if (title.includes("mep") || title.includes("hvac") || title.includes("pipe") || title.includes("plumb")) {
-    return "https://images.unsplash.com/photo-1581094288338-2314dddb7ecc?w=800&auto=format&fit=crop&q=80";
+    return "https://images.unsplash.com/photo-1621905251189-08b45d6a269e?w=800&auto=format&fit=crop&q=80";
   }
   if (title.includes("bim") || title.includes("manag") || title.includes("coordinat") || title.includes("network")) {
     return "https://images.unsplash.com/photo-1531538606174-0f90ff5dce83?w=800&auto=format&fit=crop&q=80";
@@ -161,8 +161,8 @@ const stats = [
 
 const services = [
   {
-    title: "Architectural Design",
-    description: "Modern space planning, 2D/3D visualization, and aesthetic layouts tailored for residential and commercial landmarks.",
+    title: "Architectural Design & Revit Modeling",
+    description: "Modern space planning, 2D/3D visualization, and BNBC-compliant layouts modeled from LOD 100 to 500 in Revit.",
     details: "Our architectural layouts prioritize natural daylight, efficient zoning, and sustainable materials. We handle everything from concept design and zoning permissions to final construction drawings.",
     iconName: "architecture",
     features: ["Space planning", "2D floor plans", "3D exterior rendering", "BNBC zoning guidelines"],
@@ -170,8 +170,8 @@ const services = [
     category: "Design",
   },
   {
-    title: "Structural Design",
-    description: "Detailed safety analysis, BNBC-compliant designs, ETABS modeling, and cost-efficient reinforcement drafting.",
+    title: "Structural Engineering & Analysis",
+    description: "Detailed safety analysis, BNBC-compliant structural designs, ETABS modeling, and cost-efficient reinforcement drafting.",
     details: "Using state-of-the-art software like ETABS, SAFE, and Revit, we deliver high-performance structural systems optimized for seismic loads, wind resistance, and optimal steel-to-concrete ratios.",
     iconName: "beam",
     features: ["Seismic resistance", "ETABS analysis", "Soil analysis matching", "Cost-optimized steel"],
@@ -179,8 +179,26 @@ const services = [
     category: "Structural",
   },
   {
-    title: "Interior Design",
-    description: "Modern styling, custom furniture designs, ceiling decoration, and bespoke residential/commercial space revamping.",
+    title: "MEP Coordination & Routing",
+    description: "Full MEP coordination using Revit, routing mechanical ducts, electrical conduits, and plumbing networks to ensure a clash-free installation.",
+    details: "We run detailed Navisworks clash reports and system routing optimization to resolve spatial issues before fabrication, saving substantial construction costs and time.",
+    iconName: "settings",
+    features: ["Mechanical duct routing", "Electrical conduit modeling", "Plumbing layouts", "Navisworks clash detection"],
+    workflowSteps: ["Routing & System Planning", "Individual System Layouts", "Inter-disciplinary Coordination", "Clash Resolution & Delivery"],
+    category: "MEP",
+  },
+  {
+    title: "BIM Management & Coordination",
+    description: "Professional BIM project management, establishing the BIM Execution Plan (BEP), setting up Common Data Environments (CDE), and workshared models.",
+    details: "We oversee model federation, run coordination meetings, and ensure strict compliance with international standards (such as ISO 19650) to streamline multi-party delivery.",
+    iconName: "network",
+    features: ["BIM Execution Plan (BEP)", "Common Data Environment setup", "Clash management & reviews", "ISO 19650 compliance"],
+    workflowSteps: ["BEP Setup & Alignment", "CDE & Worksharing Init", "Regular Coordination Meetings", "As-Built Delivery"],
+    category: "Coordination",
+  },
+  {
+    title: "Interior Design & Space Planning",
+    description: "Modern interior styling, custom furniture designs, ceiling decoration, and bespoke residential/commercial space revamping.",
     details: "We transform standard spaces into inspiring environments. Our interior division handles corporate workspace designs, retail outlets, residential flats, lighting design, acoustics, and full execution.",
     iconName: "interior",
     features: ["Bespoke furniture", "Lighting plans", "Acoustic panels", "Modern styling"],
@@ -188,31 +206,31 @@ const services = [
     category: "Interior",
   },
   {
-    title: "Construction Management",
-    description: "On-site quality controls, material supervision, labor scheduling, and timely phase-by-phase execution reports.",
-    details: "Our project managers ensure structures are built exactly to technical drawings. We control material waste, enforce safety measures, and maintain strict delivery schedules.",
-    iconName: "construction",
-    features: ["Labor scheduling", "Material control", "Milestone reporting", "Strict safety codes"],
-    workflowSteps: ["Project Planning", "Labor Allocation", "Daily Site Reports", "QA Verification"],
-    category: "Construction",
-  },
-  {
-    title: "Engineering Consultancy",
-    description: "Structural safety audits, soil testing reports, building extension advice, and expert legal engineering opinions.",
-    details: "We provide comprehensive building assessments, load verification audits, retrofitting design consultancy, and building approval advice for commercial and industrial facilities.",
+    title: "Quantity Takeoff & Cost Estimation",
+    description: "Advanced material takeoff and construction cost estimation from 2D drawings and 3D BIM models, ensuring accurate budget planning.",
+    details: "We perform accurate rate analysis, material quantity takeoffs, and compile complete Bills of Quantities (BOQ) to keep project development financially transparent and on budget.",
     iconName: "settings",
-    features: ["Safety audits", "Building assessment", "Retrofitting design", "Extension advice"],
-    workflowSteps: ["Initial Inspection", "Visual Assessment", "Deflection Checks", "Final Audit Report"],
-    category: "Consultancy",
+    features: ["3D model-based takeoffs", "Detailed material breakdown", "Cost estimations & budget plans", "BOQ preparation"],
+    workflowSteps: ["Drawing & Model Review", "Quantity Takeoff Extraction", "Rate Analysis & Estimating", "BOQ Generation & Reporting"],
+    category: "Estimation",
   },
   {
-    title: "Project Supervision",
-    description: "Regular expert checks, design compliance checking, checklist approvals, and contractor work audits.",
-    details: "Eliminate contractor errors by having our senior designers and structural engineers run routine checks and inspect reinforcement placements during key milestones.",
-    iconName: "network",
+    title: "Site Supervision & Quality Control",
+    description: "On-site engineering supervision, safety auditing, and design compliance checking to ensure construction matches plans.",
+    details: "Eliminate contractor errors by having our senior designers and structural engineers run routine checks, inspect reinforcement placements, verify materials, and issue approvals.",
+    iconName: "construction",
     features: ["Routine checks", "Design compliance check", "Contractor work audit", "Checklist approvals"],
     workflowSteps: ["Site Visit Scheduling", "Checklist Inspection", "Correction Orders", "Final Sign-off"],
     category: "Supervision",
+  },
+  {
+    title: "Structural Steel & Rebar Detailing",
+    description: "Precise reinforcement and structural steel modeling and detailing, delivering exact shop drawings and cutting schedules.",
+    details: "We work with structural engineers to provide rebar bending schedules, steel connection detailing, pre-fabrication shop drawings, and exact material breakdowns.",
+    iconName: "beam",
+    features: ["Rebar bending schedules", "Steel connection details", "Pre-fabrication shop drawings", "Material lists"],
+    workflowSteps: ["Detailed Specifications Review", "3D Detailing Model Creation", "Shop Drawing Generation", "Fabricator Sign-off & Quality Audit"],
+    category: "Detailing",
   }
 ];
 
@@ -387,29 +405,37 @@ export default function HomePage() {
       const idx = services.findIndex(s => s.title === service.title);
       switch (idx) {
         case 0:
-          if (key === "title") return "আর্কিটেকচারাল ডিজাইন";
-          if (key === "description") return "আধুনিক স্পেস প্ল্যানিং, ২ডি/৩ডি ভিজ্যুয়ালাইজেশন এবং আবাসিক ও বাণিজ্যিক ভবনের উপযোগী লেআউট।";
-          return "আমাদের আর্কিটেকচারাল লেআউট প্রাকৃতিক আলো, দক্ষ জোনিং এবং টেকসই সামগ্রীকে অগ্রাধিকার দেয়। আমরা কনসেপ্ট ডিজাইন থেকে শুরু করে ফাইনাল ওয়ার্কিং ড্রয়িং পর্যন্ত সব সেবা প্রদান করি।";
+          if (key === "title") return "আর্কিটেকচারাল ডিজাইন ও রেভিট মডেলিং";
+          if (key === "description") return "আধুনিক স্পেস প্ল্যানিং, ২ডি/৩ডি ভিজ্যুয়ালাইজেশন এবং বিএনবিসি-কমপ্লায়েন্ট রেভিট মডেলিং সেবা।";
+          return "আমাদের আর্কিটেকচারাল লেআউট প্রাকৃতিক আলো, দক্ষ জোনিং এবং টেকসই সামগ্রীকে অগ্রাধিকার দেয়। আমরা কনসেপ্ট ডিজাইন থেকে শুরু করে ফাইনাল ড্রয়িং পর্যন্ত সব সেবা প্রদান করি।";
         case 1:
-          if (key === "title") return "স্ট্রাকচারাল ডিজাইন";
-          if (key === "description") return "বিস্তারিত নিরাপত্তা বিশ্লেষণ, বিএনবিসি-কমপ্লায়েন্ট ডিজাইন, ETABS মডেলিং এবং রেইনফোর্সমেন্ট ড্রাফটিং।";
-          return "ETABS, SAFE এবং Revit-এর মতো অত্যাধুনিক সফটওয়্যার ব্যবহার করে আমরা সিসমিক লোড, বায়ু প্রতিরোধ ক্ষমতা এবং সাশ্রয়ী রিইনফোর্সমেন্ট হিসাবের মাধ্যমে উচ্চ ক্ষমতাসম্পন্ন ডিজাইন প্রদান করি।";
+          if (key === "title") return "স্ট্রাকচারাল ইঞ্জিনিয়ারিং ও অ্যানালাইসিস";
+          if (key === "description") return "বিস্তারিত নিরাপত্তা বিশ্লেষণ, বিএনবিসি-কমপ্লায়েন্ট স্ট্রাকচারাল ডিজাইন এবং নির্ভুল ইটিএবিএস মডেলিং।";
+          return "ইটিএবিএস, সেফ এবং রেভিটের মতো অত্যাধুনিক সফটওয়্যার ব্যবহার করে আমরা সিসমিক লোড, বায়ু প্রতিরোধ ক্ষমতা এবং সাশ্রয়ী রিইনফোর্সমেন্ট হিসাব করে ডিজাইন প্রদান করি।";
         case 2:
-          if (key === "title") return "ইন্টেরিয়র ডিজাইন";
-          if (key === "description") return "আধুনিক স্টাইলিং, কাস্টম ফার্নিচার ডিজাইন, সিলিং ডেকোরেশন এবং আবাসিক ও বাণিজ্যিক জায়গা আধুনিকীকরণ।";
-          return "আমরা সাধারণ জায়গাকে আকর্ষণীয় করে তুলি। আমাদের ইন্টেরিয়র বিভাগ কর্পোরেট অফিস ডিজাইন, রিটেইল আউটলেট, আবাসিক ফ্ল্যাট এবং পূর্ণাঙ্গ বাস্তবায়নের কাজ পরিচালনা করে।";
+          if (key === "title") return "এমইপি কোঅর্ডিনেশন ও রাউটিং";
+          if (key === "description") return "রেভিট ব্যবহার করে মেকানিক্যাল ডাক্ট, ইলেকট্রিক্যাল কন্ডুইট এবং প্লাম্বিং নেটওয়ার্কের সঙ্ঘাতহীন রাউটিং।";
+          return "ডিজাইন ত্রুটি এড়াতে আমরা নেভিসওয়ার্কস ক্ল্যাশ রিপোর্ট এবং রাউটিং অপটিমাইজেশন তৈরি করি, যা নির্মাণ ব্যয় এবং অতিরিক্ত কাজের সময় কমায়।";
         case 3:
-          if (key === "title") return "কনস্ট্রাকশন ম্যানেজমেন্ট";
-          if (key === "description") return "অন-সাইট কোয়ালিটি কন্ট্রোল, ম্যাটেরিয়াল সুপারভিশন, লেবার শিডিউলিং এবং প্রজেক্টের নিয়মিত প্রগ্রেস রিপোর্ট।";
-          return "আমাদের প্রজেক্ট ম্যানেজাররা নিশ্চিত করেন যে ড্রয়িং অনুযায়ী কাজ হচ্ছে। আমরা মালামালের অপচয় রোধ করি, নিরাপত্তা নিশ্চিত করি এবং কঠোর সময়সীমা বজায় রাখি।";
+          if (key === "title") return "বিআইএম ম্যানেজমেন্ট ও কোঅর্ডিনেশন";
+          if (key === "description") return "বিআইএম এক্সিকিউশন প্ল্যান (BEP), কমন ডাটা এনভায়রনমেন্ট (CDE) এবং প্রজেক্ট ফাইল ম্যানেজমেন্ট।";
+          return "আমরা একাধিক পক্ষের ডিজাইন মডেল সমন্বয়, সাপ্তাহিক কোঅর্ডিনেশন মিটিং এবং আন্তর্জাতিক আইএসও ১৯৬৫০ স্ট্যান্ডার্ড অনুযায়ী প্রজেক্ট পরিচালনা করি।";
         case 4:
-          if (key === "title") return "ইঞ্জিনিয়ারিং কনসালটেন্সি";
-          if (key === "description") return "স্ট্রাকচারাল সেফটি অডিট, সয়েল টেস্ট রিপোর্ট, বিল্ডিং এক্সটেনশন পরামর্শ এবং আইনি রুলস পর্যালোচনা।";
-          return "আমরা ভবনের স্ট্রাকচারাল অ্যাসেসমেন্ট, লোড ভেরিфикации অডিট, রেট্রোফিটিং ডিজাইন কনসালটেন্সি এবং অনুমোদনের পরামর্শ প্রদান করি।";
+          if (key === "title") return "ইন্টেরিয়র ডিজাইন ও স্পেস প্ল্যানিং";
+          if (key === "description") return "আধুনিক স্টাইলিং, কাস্টম ফার্নিচার ডিজাইন, সিলিং ডেকোরেশন এবং আবাসিক ও বাণিজ্যিক ইন্টেরিয়র সমাধান।";
+          return "আমরা যেকোনো সাধারণ স্পেসকে আকর্ষণীয় করে তুলি। কর্পোরেট অফিস ডিজাইন, রিটেইল আউটলেট, আবাসিক ফ্ল্যাট এবং পূর্ণাঙ্গ বাস্তবায়নের কাজ পরিচালনা করি।";
         case 5:
-          if (key === "title") return "প্রজেক্ট সুপারভিশন";
-          if (key === "description") return "নিয়মিত প্রফেশনাল সাইট ভিজিট, ডিজাইন কমপ্লায়েন্স চেকিং, রেইনফোর্সমেন্ট ও চেক লিস্ট অনুমোদন।";
-          return "ঠিকাদারদের ভুল দূর করতে আমাদের অভিজ্ঞ ইঞ্জিনিয়ারদের মাধ্যমে ঢালাইয়ের পূর্বে রেইনফোর্সমেন্ট ড্রয়িং অনুযায়ী বসানো হয়েছে কি না তা চেক লিস্ট অনুযায়ী পরিদর্শন করা হয়।";
+          if (key === "title") return "কোয়ান্টিটি টেকঅফ ও কস্ট এস্টিমেশন";
+          if (key === "description") return "২ডি ড্রয়িং এবং ৩ডি বিআইএম মডেল থেকে সঠিক ম্যাটেরিয়াল হিসাব ও নির্মাণ বাজেট প্রিপারেশন।";
+          return "নির্ভুল রেট অ্যানালাইসিস, ম্যাটেরিয়াল পরিমাপ এবং পূর্ণাঙ্গ বিল অফ কোয়ান্টিটি (BOQ) তৈরির মাধ্যমে প্রজেক্টের আর্থিক স্বচ্ছতা বজায় রাখি।";
+        case 6:
+          if (key === "title") return "সাইট সুপারভিশন ও কোয়ালিটি কন্ট্রোল";
+          if (key === "description") return "অভিজ্ঞ প্রকৌশলী দ্বারা অন-সাইট নির্মাণ পরিদর্শন, নিরাপত্তা পরীক্ষা এবং ড্রয়িং কমপ্লায়েন্স নিশ্চিতকরণ।";
+          return "সাইটের বিভিন্ন ধাপে কাজ পরিদর্শন করে ঢালাইয়ের পূর্বে রেইনফোর্সমেন্ট ড্রয়িং অনুযায়ী বসানো হয়েছে কি না তা চেক লিস্ট অনুযায়ী নিবিড়ভাবে পরীক্ষা করা হয়।";
+        case 7:
+          if (key === "title") return "স্টিল স্ট্রাকচার ও রিশেপ রিবার ডিটেইলিং";
+          if (key === "description") return "নির্ভুল রেইনফোর্সমেন্ট ও স্টিল কানেকশন মডেলিং এবং রেডি-টু-ফ্যাব্রিকেট শপ ড্রয়িং ডেলিভারি।";
+          return "আমরা সঠিক রিবের বেন্ডিং শিডিউল (BBS), স্টিল জয়েন্ট কানেকশন ডিজাইন এবং মালামাল ফ্যাব্রিকেশনের জন্য নিখুঁত ওয়ার্কিং ড্রয়িং তৈরি করে থাকি।";
       }
     }
     if (key === "details") {
@@ -707,36 +733,28 @@ export default function HomePage() {
                 className="capability-card-anim rounded-2xl border border-border bg-card overflow-hidden flex flex-col justify-between text-foreground hover:border-primary/40 hover:shadow-xl hover:shadow-primary/5 transition-all duration-300 relative group"
               >
                 <div>
-                  {/* Card Banner Image */}
-                  <div className="relative h-48 w-full overflow-hidden bg-muted">
-                    <div
-                      className="absolute inset-0 bg-cover bg-center transition-transform duration-500 group-hover:scale-105"
-                      style={{ backgroundImage: `url(${getServiceBannerImage(service)})` }}
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-zinc-950/80 via-zinc-950/30 to-transparent" />
-                    
-                    {/* Floating Badge & Category */}
-                    <div className="absolute bottom-4 left-4 right-4 flex items-center justify-between text-white">
+                  {/* Content Panel */}
+                  <div className="p-6 lg:p-8 space-y-4">
+                    {/* Header info (Icon, Title, Category) */}
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                       <div className="flex items-center gap-3">
-                        <div className="w-10 h-10 rounded-xl bg-primary/20 backdrop-blur-md border border-primary/30 text-white flex items-center justify-center shrink-0 shadow-lg">
+                        <div className="w-10 h-10 rounded-xl bg-primary/10 border border-primary/20 text-primary flex items-center justify-center shrink-0 shadow-sm">
                           {getServiceIcon(service.iconName)}
                         </div>
                         <div>
-                          <h3 className="font-heading font-extrabold text-base tracking-tight drop-shadow-sm group-hover:text-primary transition-colors">
+                          <h3 className="font-heading font-extrabold text-lg tracking-tight text-heading group-hover:text-primary transition-colors">
                             {getTranslatedService(service, "title")}
                           </h3>
                         </div>
                       </div>
                       {service.category && (
-                        <span className="text-[9px] font-mono font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-primary text-primary-foreground shadow-sm">
-                          {service.category}
-                        </span>
+                        <div className="self-start sm:self-auto">
+                          <span className="text-[9px] font-mono font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-primary/10 text-primary border border-primary/20 shadow-sm">
+                            {service.category}
+                          </span>
+                        </div>
                       )}
                     </div>
-                  </div>
-
-                  {/* Content Panel */}
-                  <div className="p-6 lg:p-8 space-y-4">
                     <p className="text-xs text-primary font-bold">
                       {service.subtitle || (language === "en" ? "Intelligent Design Solutions" : "ইন্টেলিজেন্ট ডিজাইন সলিউশন")}
                     </p>

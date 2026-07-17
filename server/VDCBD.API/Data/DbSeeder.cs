@@ -13,39 +13,7 @@ namespace VDCBD.API.Data
             var roleManager = serviceProvider.GetRequiredService<RoleManager<IdentityRole>>();
             var context = serviceProvider.GetRequiredService<AppDbContext>();
 
-            // Ensure existing service offerings have high-fidelity ImageUrls
-            var existingServices = await context.Services.ToListAsync();
-            bool servicesUpdated = false;
-            foreach (var s in existingServices)
-            {
-                if (string.IsNullOrEmpty(s.ImageUrl))
-                {
-                    if (s.Title.Contains("Revit Modeling", StringComparison.OrdinalIgnoreCase))
-                    {
-                        s.ImageUrl = "https://images.unsplash.com/photo-1503387762-592dedbd829c?w=1200&auto=format&fit=crop&q=80";
-                        servicesUpdated = true;
-                    }
-                    else if (s.Title.Contains("Structural BIM", StringComparison.OrdinalIgnoreCase))
-                    {
-                        s.ImageUrl = "https://images.unsplash.com/photo-1541888946425-d81bb19240f5?w=1200&auto=format&fit=crop&q=80";
-                        servicesUpdated = true;
-                    }
-                    else if (s.Title.Contains("MEP Coordination", StringComparison.OrdinalIgnoreCase))
-                    {
-                        s.ImageUrl = "https://images.unsplash.com/photo-1581094288338-2314dddb7ecc?w=1200&auto=format&fit=crop&q=80";
-                        servicesUpdated = true;
-                    }
-                    else if (s.Title.Contains("BIM Coordination & Management", StringComparison.OrdinalIgnoreCase))
-                    {
-                        s.ImageUrl = "https://images.unsplash.com/photo-1531538606174-0f90ff5dce83?w=1200&auto=format&fit=crop&q=80";
-                        servicesUpdated = true;
-                    }
-                }
-            }
-            if (servicesUpdated)
-            {
-                await context.SaveChangesAsync();
-            }
+
 
             // Ensure all existing users are set to Active (since the migration default might be false)
             var usersToActivate = await context.Users.Where(u => !u.IsActive).ToListAsync();
@@ -251,22 +219,24 @@ namespace VDCBD.API.Data
             }
 
             // ── Service Offerings (admin-managed) ────────────────────────────────
-            if (!await context.Services.AnyAsync())
-            {
+            var oldServices = await context.Services.ToListAsync();
+            context.Services.RemoveRange(oldServices);
+            await context.SaveChangesAsync();
+
                 context.Services.AddRange(new List<Service>
                 {
                     new()
                     {
                         Id           = Guid.NewGuid(),
-                        Title        = "Revit Modeling",
-                        Subtitle     = "Intelligent 3D Models",
-                        Description  = "We create detailed, data-rich Revit models for architectural, structural, and MEP disciplines — enabling seamless coordination and clash detection.",
-                        Features     = "LOD 100–500 models|COBie data integration|Clash detection ready|Parametric families",
-                        WorkflowSteps = "Client Brief & Standards|Template & Model Setup|Discipline Modeling & Detailing|QA/QC & Delivery",
-                        IconName     = "cube",
-                        Category     = "Architectural",
-                        LearnMoreUrl = "/services/revit-modeling",
-                        ImageUrl     = "https://images.unsplash.com/photo-1503387762-592dedbd829c?w=1200&auto=format&fit=crop&q=80",
+                        Title        = "Architectural Design & Revit Modeling",
+                        Subtitle     = "Intelligent 3D Building Models",
+                        Description  = "Modern space planning, 2D/3D visualization, and BNBC-compliant layouts modeled from LOD 100 to 500 in Revit.",
+                        Features     = "Space planning|2D floor plans|3D exterior rendering|BNBC zoning guidelines",
+                        WorkflowSteps = "Client Brief|Concept Design|3D Visualization|Zoning Approval",
+                        IconName     = "architecture",
+                        Category     = "Design",
+                        LearnMoreUrl = "/services/architectural-design",
+                        ImageUrl     = "https://images.unsplash.com/photo-1512917774080-9991f1c4c750?w=1200&auto=format&fit=crop&q=80",
                         IsPublished  = true,
                         DisplayOrder = 1,
                         CreatedAt    = DateTime.UtcNow
@@ -274,14 +244,14 @@ namespace VDCBD.API.Data
                     new()
                     {
                         Id           = Guid.NewGuid(),
-                        Title        = "Structural BIM",
-                        Subtitle     = "Precision Structural Analysis",
-                        Description  = "Comprehensive structural BIM services using Revit Structure — covering framing, foundations, rebar detailing, and ETABS integration for analysis-ready models.",
-                        Features     = "Rebar detailing|ETABS model export|Foundation design|Load combination review",
-                        WorkflowSteps = "Structural Brief|Framing & Foundation Modelling|Rebar & Connection Detail|Analysis Export & QC",
+                        Title        = "Structural Engineering & Analysis",
+                        Subtitle     = "Precision Structural Modeling",
+                        Description  = "Detailed safety analysis, BNBC-compliant structural designs, ETABS modeling, and cost-efficient reinforcement drafting.",
+                        Features     = "Seismic resistance|ETABS analysis|Soil analysis matching|Cost-optimized steel",
+                        WorkflowSteps = "Soil Report Review|Load Calculation|ETABS Modeling|Reinforcement Drafting",
                         IconName     = "beam",
                         Category     = "Structural",
-                        LearnMoreUrl = "/services/structural-bim",
+                        LearnMoreUrl = "/services/structural-engineering",
                         ImageUrl     = "https://images.unsplash.com/photo-1541888946425-d81bb19240f5?w=1200&auto=format&fit=crop&q=80",
                         IsPublished  = true,
                         DisplayOrder = 2,
@@ -290,15 +260,15 @@ namespace VDCBD.API.Data
                     new()
                     {
                         Id           = Guid.NewGuid(),
-                        Title        = "MEP Coordination",
+                        Title        = "MEP Coordination & Routing",
                         Subtitle     = "Clash-Free MEP Systems",
-                        Description  = "Full MEP (Mechanical, Electrical & Plumbing) coordination in Revit — clash detection, system routing optimisation, and clash-free coordination drawings for contractors.",
-                        Features     = "Mechanical & HVAC routing|Electrical conduit modelling|Plumbing layout|Navisworks clash reports",
-                        WorkflowSteps = "MEP Brief & Standards|Individual Discipline Modelling|Coordination & Clash Detection|Issue Resolution & Sign-off",
+                        Description  = "Full MEP coordination using Revit, routing mechanical ducts, electrical conduits, and plumbing networks to ensure a clash-free installation.",
+                        Features     = "Mechanical duct routing|Electrical conduit modeling|Plumbing layouts|Navisworks clash detection",
+                        WorkflowSteps = "Routing & System Planning|Individual System Layouts|Inter-disciplinary Coordination|Clash Resolution & Delivery",
                         IconName     = "settings",
                         Category     = "MEP",
                         LearnMoreUrl = "/services/mep-coordination",
-                        ImageUrl     = "https://images.unsplash.com/photo-1581094288338-2314dddb7ecc?w=1200&auto=format&fit=crop&q=80",
+                        ImageUrl     = "https://images.unsplash.com/photo-1621905251189-08b45d6a269e?w=1200&auto=format&fit=crop&q=80",
                         IsPublished  = true,
                         DisplayOrder = 3,
                         CreatedAt    = DateTime.UtcNow
@@ -306,11 +276,11 @@ namespace VDCBD.API.Data
                     new()
                     {
                         Id           = Guid.NewGuid(),
-                        Title        = "BIM Coordination & Management",
+                        Title        = "BIM Management & Coordination",
                         Subtitle     = "Central Model Administration",
-                        Description  = "End-to-end BIM project management — establishing BIM Execution Plans, managing Revit central models, coordinating federated models, and ensuring ISO 19650 compliance.",
-                        Features     = "BIM Execution Plan (BEP)|CDE setup & management|ISO 19650 compliance|Federated model review",
-                        WorkflowSteps = "BEP & Standards Setup|CDE & Workset Configuration|Ongoing Coordination Meetings|Delivery & Handover",
+                        Description  = "Professional BIM project management, establishing the BIM Execution Plan (BEP), setting up Common Data Environments (CDE), and workshared models.",
+                        Features     = "BIM Execution Plan (BEP)|Common Data Environment setup|Clash management & reviews|ISO 19650 compliance",
+                        WorkflowSteps = "BEP Setup & Alignment|CDE & Worksharing Init|Regular Coordination Meetings|As-Built Delivery",
                         IconName     = "network",
                         Category     = "Coordination",
                         LearnMoreUrl = "/services/bim-management",
@@ -319,9 +289,72 @@ namespace VDCBD.API.Data
                         DisplayOrder = 4,
                         CreatedAt    = DateTime.UtcNow
                     },
+                    new()
+                    {
+                        Id           = Guid.NewGuid(),
+                        Title        = "Interior Design & Space Planning",
+                        Subtitle     = "Modern Bespoke Interior Solutions",
+                        Description  = "Modern interior styling, custom furniture designs, ceiling decoration, and bespoke residential/commercial space revamping.",
+                        Features     = "Bespoke furniture|Lighting plans|Acoustic panels|Modern styling",
+                        WorkflowSteps = "Site Measurement|Moodboards|3D Mockups|Material Selection",
+                        IconName     = "interior",
+                        Category     = "Interior",
+                        LearnMoreUrl = "/services/interior-design",
+                        ImageUrl     = "https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?w=1200&auto=format&fit=crop&q=80",
+                        IsPublished  = true,
+                        DisplayOrder = 5,
+                        CreatedAt    = DateTime.UtcNow
+                    },
+                    new()
+                    {
+                        Id           = Guid.NewGuid(),
+                        Title        = "Quantity Takeoff & Cost Estimation",
+                        Subtitle     = "Precise Bill of Quantities (BOQ)",
+                        Description  = "Advanced material takeoff and construction cost estimation from 2D drawings and 3D BIM models, ensuring accurate budget planning.",
+                        Features     = "3D model-based takeoffs|Detailed material breakdown|Cost estimations & budget plans|BOQ preparation",
+                        WorkflowSteps = "Drawing & Model Review|Quantity Takeoff Extraction|Rate Analysis & Estimating|BOQ Generation & Reporting",
+                        IconName     = "settings",
+                        Category     = "Estimation",
+                        LearnMoreUrl = "/services/cost-estimation",
+                        ImageUrl     = "https://images.unsplash.com/photo-1554224155-8d04cb21cd6c?w=1200&auto=format&fit=crop&q=80",
+                        IsPublished  = true,
+                        DisplayOrder = 6,
+                        CreatedAt    = DateTime.UtcNow
+                    },
+                    new()
+                    {
+                        Id           = Guid.NewGuid(),
+                        Title        = "Site Supervision & Quality Control",
+                        Subtitle     = "Expert Field Inspection",
+                        Description  = "On-site engineering supervision, safety auditing, and design compliance checking to ensure construction matches plans.",
+                        Features     = "Routine checks|Design compliance check|Contractor work audit|Checklist approvals",
+                        WorkflowSteps = "Site Visit Scheduling|Checklist Inspection|Correction Orders|Final Sign-off",
+                        IconName     = "construction",
+                        Category     = "Supervision",
+                        LearnMoreUrl = "/services/site-supervision",
+                        ImageUrl     = "https://images.unsplash.com/photo-1504917595217-d4dc5ebe6122?w=1200&auto=format&fit=crop&q=80",
+                        IsPublished  = true,
+                        DisplayOrder = 7,
+                        CreatedAt    = DateTime.UtcNow
+                    },
+                    new()
+                    {
+                        Id           = Guid.NewGuid(),
+                        Title        = "Structural Steel & Rebar Detailing",
+                        Subtitle     = "Pre-Fabrication Shop Drawings",
+                        Description  = "Precise reinforcement and structural steel modeling and detailing, delivering exact shop drawings and cutting schedules.",
+                        Features     = "Rebar bending schedules|Steel connection details|Pre-fabrication shop drawings|Material lists",
+                        WorkflowSteps = "Detailed Specifications Review|3D Detailing Model Creation|Shop Drawing Generation|Fabricator Sign-off & Quality Audit",
+                        IconName     = "beam",
+                        Category     = "Detailing",
+                        LearnMoreUrl = "/services/structural-detailing",
+                        ImageUrl     = "https://images.unsplash.com/photo-1486325212027-8081e485255e?w=1200&auto=format&fit=crop&q=80",
+                        IsPublished  = true,
+                        DisplayOrder = 8,
+                        CreatedAt    = DateTime.UtcNow
+                    }
                 });
                 await context.SaveChangesAsync();
-            }
 
             // ── Clean up/delete Modern Interior Design Mastery if exists ──────────
             var oldDesignCourse = await context.Courses.FirstOrDefaultAsync(c => c.Title == "Modern Interior Design Mastery");
@@ -344,86 +377,103 @@ namespace VDCBD.API.Data
             }
 
             // ── Skip rest if already seeded ───────────────────────────────────────
-            if (await context.Courses.AnyAsync(c => c.Title == "Structural Engineering Fundamentals")) return;
+            var course2 = await context.Courses.FirstOrDefaultAsync(c => c.Title == "Structural Engineering Fundamentals");
+            var course3 = await context.Courses.FirstOrDefaultAsync(c => c.Title == "AutoCAD for Construction Professionals");
+            Guid course2Id;
+            Guid course3Id;
+            Guid l1 = Guid.NewGuid();
+            Guid l2 = Guid.NewGuid();
 
-            // ── Trainings (Courses) ───────────────────────────────────────────────
-            var course2Id = Guid.NewGuid();
-            var course3Id = Guid.NewGuid();
-
-            var courses = new List<Course>
+            if (course2 == null || course3 == null)
             {
-                new()
+                // Delete old ones to avoid duplicates if partial seed exists
+                if (course2 != null) context.Courses.Remove(course2);
+                if (course3 != null) context.Courses.Remove(course3);
+                await context.SaveChangesAsync();
+
+                course2Id = Guid.NewGuid();
+                course3Id = Guid.NewGuid();
+
+                var courses = new List<Course>
                 {
-                    Id = course2Id,
-                    Title = "Structural Engineering Fundamentals",
-                    Description = "Master the core principles of structural engineering — load calculations, material science, beam and column design, and foundation types. Designed for civil engineering students and construction professionals.",
-                    Price = 5999,
-                    VideoUrl = videoUrl,
-                    InstructorName = "Dr. James Patel",
-                    IsPublished = true,
-                    CreatedAt = DateTime.UtcNow.AddDays(-45)
-                },
-                new()
+                    new()
+                    {
+                        Id = course2Id,
+                        Title = "Structural Engineering Fundamentals",
+                        Description = "Master the core principles of structural engineering — load calculations, material science, beam and column design, and foundation types. Designed for civil engineering students and construction professionals.",
+                        Price = 5999,
+                        VideoUrl = videoUrl,
+                        InstructorName = "Dr. James Patel",
+                        IsPublished = true,
+                        CreatedAt = DateTime.UtcNow.AddDays(-45)
+                    },
+                    new()
+                    {
+                        Id = course3Id,
+                        Title = "AutoCAD for Construction Professionals",
+                        Description = "From zero to production-ready 2D and 3D drawings. Learn AutoCAD tools, layers, blocks, annotation, and printing workflows tailored for construction and architectural projects.",
+                        Price = 3499,
+                        VideoUrl = videoUrl,
+                        InstructorName = "Mark Johnson",
+                        IsPublished = true,
+                        CreatedAt = DateTime.UtcNow.AddDays(-30)
+                    }
+                };
+                context.Courses.AddRange(courses);
+
+                var m4 = Guid.NewGuid(); var m5 = Guid.NewGuid();
+                var m6 = Guid.NewGuid(); var m7 = Guid.NewGuid();
+
+                var modules = new List<CourseModule>
                 {
-                    Id = course3Id,
-                    Title = "AutoCAD for Construction Professionals",
-                    Description = "From zero to production-ready 2D and 3D drawings. Learn AutoCAD tools, layers, blocks, annotation, and printing workflows tailored for construction and architectural projects.",
-                    Price = 3499,
-                    VideoUrl = videoUrl,
-                    InstructorName = "Mark Johnson",
-                    IsPublished = true,
-                    CreatedAt = DateTime.UtcNow.AddDays(-30)
+                    new() { Id = m4, CourseId = course2Id, Title = "Introduction to Structural Systems", Description = "Overview of load paths and structural systems.", Order = 1, IsPublished = true, CreatedAt = DateTime.UtcNow },
+                    new() { Id = m5, CourseId = course2Id, Title = "Beam & Column Design", Description = "Calculations and design principles for beams and columns.", Order = 2, IsPublished = true, CreatedAt = DateTime.UtcNow },
+                    new() { Id = m6, CourseId = course3Id, Title = "AutoCAD Interface & Setup", Description = "Navigate the AutoCAD workspace and configure it for construction work.", Order = 1, IsPublished = true, CreatedAt = DateTime.UtcNow },
+                    new() { Id = m7, CourseId = course3Id, Title = "2D Drafting Essentials", Description = "Lines, circles, arcs, annotations, and dimensions.", Order = 2, IsPublished = true, CreatedAt = DateTime.UtcNow },
+                };
+                context.CourseModules.AddRange(modules);
+
+                var lessons = new List<VideoLesson>
+                {
+                    new() { Id = l1, ModuleId = m4, Title = "Load Path Fundamentals", VideoUrl = videoUrl, DurationInSeconds = 780, Order = 1, IsPublished = true, CreatedAt = DateTime.UtcNow },
+                    new() { Id = l2, ModuleId = m4, Title = "Types of Structural Systems", VideoUrl = videoUrl, DurationInSeconds = 840, Order = 2, IsPublished = true, CreatedAt = DateTime.UtcNow },
+                    new() { Id = Guid.NewGuid(), ModuleId = m5, Title = "Beam Design Calculations", VideoUrl = videoUrl, DurationInSeconds = 960, Order = 1, IsPublished = true, CreatedAt = DateTime.UtcNow },
+                    new() { Id = Guid.NewGuid(), ModuleId = m5, Title = "Column Load Analysis", VideoUrl = videoUrl, DurationInSeconds = 720, Order = 2, IsPublished = true, CreatedAt = DateTime.UtcNow },
+                    new() { Id = Guid.NewGuid(), ModuleId = m6, Title = "AutoCAD Workspace Tour", VideoUrl = videoUrl, DurationInSeconds = 600, Order = 1, IsPublished = true, CreatedAt = DateTime.UtcNow },
+                    new() { Id = Guid.NewGuid(), ModuleId = m6, Title = "Setting Up Drawing Units", VideoUrl = videoUrl, DurationInSeconds = 450, Order = 2, IsPublished = true, CreatedAt = DateTime.UtcNow },
+                    new() { Id = Guid.NewGuid(), ModuleId = m7, Title = "Drawing Lines & Polylines", VideoUrl = videoUrl, DurationInSeconds = 660, Order = 1, IsPublished = true, CreatedAt = DateTime.UtcNow },
+                    new() { Id = Guid.NewGuid(), ModuleId = m7, Title = "Dimensions & Annotations", VideoUrl = videoUrl, DurationInSeconds = 540, Order = 2, IsPublished = true, CreatedAt = DateTime.UtcNow },
+                };
+                context.VideoLessons.AddRange(lessons);
+
+                context.ResourceLinks.AddRange(new List<ResourceLink>
+                {
+                    new() { Id = Guid.NewGuid(), ModuleId = m4, Title = "Structural Engineering Cheat Sheet", Url = "https://example.com/sheets/structural.pdf", Type = "PDF", CreatedAt = DateTime.UtcNow },
+                    new() { Id = Guid.NewGuid(), ModuleId = m6, Title = "AutoCAD Shortcuts & Commands", Url = "https://example.com/sheets/autocad.pdf", Type = "PDF", CreatedAt = DateTime.UtcNow },
+                });
+
+                await context.SaveChangesAsync();
+            }
+            else
+            {
+                course2Id = course2.Id;
+                course3Id = course3.Id;
+                
+                var firstModule = await context.CourseModules.FirstOrDefaultAsync(m => m.CourseId == course2Id);
+                if (firstModule != null)
+                {
+                    var firstLesson = await context.VideoLessons.FirstOrDefaultAsync(l => l.ModuleId == firstModule.Id);
+                    if (firstLesson != null) l1 = firstLesson.Id;
+                    var secondLesson = await context.VideoLessons.Skip(1).FirstOrDefaultAsync(l => l.ModuleId == firstModule.Id);
+                    if (secondLesson != null) l2 = secondLesson.Id;
                 }
-            };
-
-            context.Courses.AddRange(courses);
-
-            // Training 2 modules
-            var m4 = Guid.NewGuid(); var m5 = Guid.NewGuid();
-            // Training 3 modules
-            var m6 = Guid.NewGuid(); var m7 = Guid.NewGuid();
-
-            var modules = new List<CourseModule>
-            {
-                // Training 2 — Structural Engineering
-                new() { Id = m4, CourseId = course2Id, Title = "Introduction to Structural Systems", Description = "Overview of load paths and structural systems.", Order = 1, IsPublished = true, CreatedAt = DateTime.UtcNow },
-                new() { Id = m5, CourseId = course2Id, Title = "Beam & Column Design", Description = "Calculations and design principles for beams and columns.", Order = 2, IsPublished = true, CreatedAt = DateTime.UtcNow },
-                // Training 3 — AutoCAD
-                new() { Id = m6, CourseId = course3Id, Title = "AutoCAD Interface & Setup", Description = "Navigate the AutoCAD workspace and configure it for construction work.", Order = 1, IsPublished = true, CreatedAt = DateTime.UtcNow },
-                new() { Id = m7, CourseId = course3Id, Title = "2D Drafting Essentials", Description = "Lines, circles, arcs, annotations, and dimensions.", Order = 2, IsPublished = true, CreatedAt = DateTime.UtcNow },
-            };
-
-            context.CourseModules.AddRange(modules);
-
-            // ── Video Lessons ─────────────────────────────────────────────────────
-            var l1 = Guid.NewGuid();
-            var l2 = Guid.NewGuid();
-            var lessons = new List<VideoLesson>
-            {
-                // Training 2 — Module 4
-                new() { Id = l1, ModuleId = m4, Title = "Load Path Fundamentals", VideoUrl = videoUrl, DurationInSeconds = 780, Order = 1, IsPublished = true, CreatedAt = DateTime.UtcNow },
-                new() { Id = l2, ModuleId = m4, Title = "Types of Structural Systems", VideoUrl = videoUrl, DurationInSeconds = 840, Order = 2, IsPublished = true, CreatedAt = DateTime.UtcNow },
-                // Training 2 — Module 5
-                new() { Id = Guid.NewGuid(), ModuleId = m5, Title = "Beam Design Calculations", VideoUrl = videoUrl, DurationInSeconds = 960, Order = 1, IsPublished = true, CreatedAt = DateTime.UtcNow },
-                new() { Id = Guid.NewGuid(), ModuleId = m5, Title = "Column Load Analysis", VideoUrl = videoUrl, DurationInSeconds = 720, Order = 2, IsPublished = true, CreatedAt = DateTime.UtcNow },
-                // Training 3 — Module 6
-                new() { Id = Guid.NewGuid(), ModuleId = m6, Title = "AutoCAD Workspace Tour", VideoUrl = videoUrl, DurationInSeconds = 600, Order = 1, IsPublished = true, CreatedAt = DateTime.UtcNow },
-                new() { Id = Guid.NewGuid(), ModuleId = m6, Title = "Setting Up Drawing Units", VideoUrl = videoUrl, DurationInSeconds = 450, Order = 2, IsPublished = true, CreatedAt = DateTime.UtcNow },
-                // Training 3 — Module 7
-                new() { Id = Guid.NewGuid(), ModuleId = m7, Title = "Drawing Lines & Polylines", VideoUrl = videoUrl, DurationInSeconds = 660, Order = 1, IsPublished = true, CreatedAt = DateTime.UtcNow },
-                new() { Id = Guid.NewGuid(), ModuleId = m7, Title = "Dimensions & Annotations", VideoUrl = videoUrl, DurationInSeconds = 540, Order = 2, IsPublished = true, CreatedAt = DateTime.UtcNow },
-            };
-
-            context.VideoLessons.AddRange(lessons);
-
-            // ── Resource Links ────────────────────────────────────────────────────
-            context.ResourceLinks.AddRange(new List<ResourceLink>
-            {
-                new() { Id = Guid.NewGuid(), ModuleId = m4, Title = "Structural Engineering Cheat Sheet", Url = "https://example.com/sheets/structural.pdf", Type = "PDF", CreatedAt = DateTime.UtcNow },
-                new() { Id = Guid.NewGuid(), ModuleId = m6, Title = "AutoCAD Shortcuts & Commands", Url = "https://example.com/sheets/autocad.pdf", Type = "PDF", CreatedAt = DateTime.UtcNow },
-            });
+            }
 
             // ── Projects (Design + Construction) ──────────────────────────────────
+            var oldProjects = await context.Projects.ToListAsync();
+            context.Projects.RemoveRange(oldProjects);
+            await context.SaveChangesAsync();
+
             context.Projects.AddRange(new List<Project>
             {
                 // Design Projects
@@ -480,9 +530,9 @@ namespace VDCBD.API.Data
                 new()
                 {
                     Id = Guid.NewGuid(),
-                    Title = "Skyline Corporate Tower",
+                    Title = "Skyline Commercial Building",
                     Description = "A 22-story mixed-use skyscraper in Dhaka's commercial district featuring earthquake-resistant structural systems, green-certified mechanical systems, and a distinctive glass curtain wall facade.",
-                    ImageUrl = "https://images.unsplash.com/photo-1486325212027-8081e485255e?w=800",
+                    ImageUrl = "https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?w=1200&auto=format&fit=crop&q=80",
                     Category = "Construction",
                     ClientName = "Skyline Holdings Ltd.",
                     Location = "Gulshan, Dhaka",

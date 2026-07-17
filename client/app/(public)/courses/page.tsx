@@ -28,7 +28,7 @@ function getCourseImage(title: string): string {
     return "https://images.unsplash.com/photo-1581092160607-ee22621dd758?w=800&auto=format&fit=crop&q=80";
   }
   if (t.includes("revit")) {
-    return "https://images.unsplash.com/photo-1503387762-592dedbd829c?w=800&auto=format&fit=crop&q=80";
+    return "https://images.unsplash.com/photo-1512917774080-9991f1c4c750?w=800&auto=format&fit=crop&q=80";
   }
   if (t.includes("interior")) {
     return "https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?w=800&auto=format&fit=crop&q=80";

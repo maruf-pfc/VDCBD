@@ -40,13 +40,13 @@ function getServiceBannerImage(service: any): string {
   const title = (service.title || "").toLowerCase();
   
   if (title.includes("revit") || title.includes("model") || title.includes("architect")) {
-    return "https://images.unsplash.com/photo-1503387762-592dedbd829c?w=1200&auto=format&fit=crop&q=80";
+    return "https://images.unsplash.com/photo-1512917774080-9991f1c4c750?w=1200&auto=format&fit=crop&q=80";
   }
   if (title.includes("structur") || title.includes("concrete") || title.includes("beam") || title.includes("etabs")) {
     return "https://images.unsplash.com/photo-1541888946425-d81bb19240f5?w=1200&auto=format&fit=crop&q=80";
   }
   if (title.includes("mep") || title.includes("hvac") || title.includes("pipe") || title.includes("plumb")) {
-    return "https://images.unsplash.com/photo-1581094288338-2314dddb7ecc?w=1200&auto=format&fit=crop&q=80";
+    return "https://images.unsplash.com/photo-1621905251189-08b45d6a269e?w=1200&auto=format&fit=crop&q=80";
   }
   if (title.includes("bim") || title.includes("manag") || title.includes("coordinat") || title.includes("network")) {
     return "https://images.unsplash.com/photo-1531538606174-0f90ff5dce83?w=1200&auto=format&fit=crop&q=80";
