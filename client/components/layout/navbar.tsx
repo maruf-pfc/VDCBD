@@ -16,6 +16,12 @@ export function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const navRef = useRef<HTMLElement>(null);
 
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
   const { data } = useQuery({
     queryKey: ["services-navbar"],
     queryFn: () => serviceService.getAll(true),
@@ -28,7 +34,9 @@ export function Navbar() {
     {
       label: "Services",
       href: "/services",
-      dropdownItems: services.length > 0
+      dropdownItems: !mounted
+        ? []
+        : services.length > 0
         ? services.map((s) => ({
             label: s.title,
             href: `/services/${s.id}`,
