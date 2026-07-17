@@ -149,7 +149,7 @@ export default function DedicatedServicePage() {
                     {service.subtitle}
                   </span>
                 </div>
-                <h1 className="font-heading font-extrabold text-3xl sm:text-4xl lg:text-5xl tracking-tight drop-shadow-md">
+                <h1 className="font-heading font-extrabold text-3xl sm:text-4xl lg:text-5xl tracking-tight drop-shadow-md text-white">
                   {service.title}
                 </h1>
               </div>
