@@ -1,10 +1,13 @@
 "use client";
 
-import { useState } from "react";
+import { useState, Suspense } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { toast } from "sonner";
+import { useSearchParams } from "next/navigation";
+import { useQuery } from "@tanstack/react-query";
+import { serviceService } from "@/services/service.service";
 import {
   RiMailLine,
   RiPhoneLine,
@@ -31,23 +34,38 @@ const ContactMap = dynamic(() => import("@/components/contact-map"), {
 const schema = z.object({
   name: z.string().min(2, "Name must be at least 2 characters"),
   email: z.string().email("Invalid email address"),
+  serviceId: z.string().optional(),
   subject: z.string().min(3, "Subject must be at least 3 characters"),
   message: z.string().min(10, "Message must be at least 10 characters"),
 });
 
 type ContactForm = z.infer<typeof schema>;
 
-export default function ContactPage() {
+function ContactContent() {
   const [submitted, setSubmitted] = useState(false);
   const [activeBranch, setActiveBranch] = useState<"dhaka" | "cumilla">("dhaka");
   const { t, language } = useTranslation();
+  const searchParams = useSearchParams();
+  const serviceIdParam = searchParams.get("serviceId");
+  const subjectParam = searchParams.get("subject");
+
+  const { data: servicesData } = useQuery({
+    queryKey: ["services-contact"],
+    queryFn: () => serviceService.getAll(true),
+  });
+  const services = servicesData?.data ?? [];
 
   const { register, handleSubmit, reset, formState: { errors, isSubmitting } } = useForm<ContactForm>({
     resolver: zodResolver(schema),
+    defaultValues: {
+      serviceId: serviceIdParam || "",
+      subject: subjectParam || "",
+    }
   });
 
   const onSubmit = async (data: ContactForm) => {
     try {
+      const selectedService = services.find(s => s.id === data.serviceId);
       const response = await fetch("https://api.web3forms.com/submit", {
         method: "POST",
         headers: {
@@ -59,6 +77,7 @@ export default function ContactPage() {
           name: data.name,
           email: data.email,
           subject: data.subject,
+          service: selectedService ? selectedService.title : "General Inquiry",
           message: data.message,
         }),
       });
@@ -282,6 +301,25 @@ export default function ContactPage() {
                     </div>
                   </div>
 
+                  {/* Service Selector */}
+                  <div className="space-y-1.5">
+                    <label className="text-xs font-semibold text-muted-foreground">
+                      {language === "en" ? "Interested Service" : "আগ্রহী সেবা"}
+                    </label>
+                    <select
+                      {...register("serviceId")}
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-border bg-background text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all text-foreground"
+                    >
+                      <option value="">{language === "en" ? "General Inquiry / Other" : "সাধারণ জিজ্ঞাসা / অন্যান্য"}</option>
+                      {services.map((s) => (
+                        <option key={s.id} value={s.id}>
+                          {s.title}
+                        </option>
+                      ))}
+                    </select>
+                    {errors.serviceId && <p className="text-xs text-destructive">{errors.serviceId.message}</p>}
+                  </div>
+
                   {/* Subject */}
                   <div className="space-y-1.5">
                     <label className="text-xs font-semibold text-muted-foreground">{language === "en" ? "Subject" : "বিষয়"}</label>
@@ -378,5 +416,20 @@ export default function ContactPage() {
       </section>
 
     </div>
+  );
+}
+
+export default function ContactPage() {
+  return (
+    <Suspense fallback={
+      <div className="min-h-screen flex items-center justify-center bg-[#FAFAFA]">
+        <div className="flex flex-col items-center gap-3 text-muted-foreground text-sm font-medium">
+          <div className="w-8 h-8 rounded-full border-2 border-primary border-t-transparent animate-spin" />
+          Loading Contact Form...
+        </div>
+      </div>
+    }>
+      <ContactContent />
+    </Suspense>
   );
 }
