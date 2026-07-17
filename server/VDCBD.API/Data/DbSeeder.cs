@@ -219,10 +219,8 @@ namespace VDCBD.API.Data
             }
 
             // ── Service Offerings (admin-managed) ────────────────────────────────
-            var oldServices = await context.Services.ToListAsync();
-            context.Services.RemoveRange(oldServices);
-            await context.SaveChangesAsync();
-
+            if (!await context.Services.AnyAsync())
+            {
                 context.Services.AddRange(new List<Service>
                 {
                     new()
@@ -355,6 +353,7 @@ namespace VDCBD.API.Data
                     }
                 });
                 await context.SaveChangesAsync();
+            }
 
             // ── Clean up/delete Modern Interior Design Mastery if exists ──────────
             var oldDesignCourse = await context.Courses.FirstOrDefaultAsync(c => c.Title == "Modern Interior Design Mastery");
@@ -470,11 +469,9 @@ namespace VDCBD.API.Data
             }
 
             // ── Projects (Design + Construction) ──────────────────────────────────
-            var oldProjects = await context.Projects.ToListAsync();
-            context.Projects.RemoveRange(oldProjects);
-            await context.SaveChangesAsync();
-
-            context.Projects.AddRange(new List<Project>
+            if (!await context.Projects.AnyAsync())
+            {
+                context.Projects.AddRange(new List<Project>
             {
                 // Design Projects
                 new()
@@ -589,6 +586,8 @@ namespace VDCBD.API.Data
                     CreatedAt = DateTime.UtcNow.AddMonths(-1)
                 },
             });
+            await context.SaveChangesAsync();
+            }
 
             // ── CMS Content Blocks ────────────────────────────────────────────────
             context.ContentBlocks.AddRange(new List<ContentBlock>

@@ -84,12 +84,14 @@ export default function AdminServicesPage() {
     mutationFn: (d: ServiceForm) =>
       serviceService.create({
         ...d,
-        features: d.features ? d.features.split("|").map((s) => s.trim()).filter(Boolean) : [],
-        workflowSteps: d.workflowSteps ? d.workflowSteps.split("|").map((s) => s.trim()).filter(Boolean) : [],
+        features: d.features ? d.features.trim() : "",
+        workflowSteps: d.workflowSteps ? d.workflowSteps.trim() : "",
       }),
     onSuccess: () => {
       toast.success("Service created successfully!");
       queryClient.invalidateQueries({ queryKey: ["admin-services"] });
+      queryClient.invalidateQueries({ queryKey: ["services-navbar"] });
+      queryClient.invalidateQueries({ queryKey: ["services-contact"] });
       reset();
       setShowForm(false);
     },
@@ -100,12 +102,14 @@ export default function AdminServicesPage() {
     mutationFn: ({ id, data }: { id: string; data: ServiceForm }) =>
       serviceService.update(id, {
         ...data,
-        features: data.features ? data.features.split("|").map((s) => s.trim()).filter(Boolean) : [],
-        workflowSteps: data.workflowSteps ? data.workflowSteps.split("|").map((s) => s.trim()).filter(Boolean) : [],
+        features: data.features ? data.features.trim() : "",
+        workflowSteps: data.workflowSteps ? data.workflowSteps.trim() : "",
       }),
     onSuccess: () => {
       toast.success("Service updated!");
       queryClient.invalidateQueries({ queryKey: ["admin-services"] });
+      queryClient.invalidateQueries({ queryKey: ["services-navbar"] });
+      queryClient.invalidateQueries({ queryKey: ["services-contact"] });
       setEditing(null);
       reset();
     },
@@ -117,6 +121,8 @@ export default function AdminServicesPage() {
     onSuccess: () => {
       toast.success("Service deleted.");
       queryClient.invalidateQueries({ queryKey: ["admin-services"] });
+      queryClient.invalidateQueries({ queryKey: ["services-navbar"] });
+      queryClient.invalidateQueries({ queryKey: ["services-contact"] });
     },
     onError: (err: Error) => toast.error(err.message),
   });
