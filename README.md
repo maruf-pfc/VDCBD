@@ -7,6 +7,9 @@ VDCBD is a state-of-the-art construction, structural engineering, architectural 
 ## 🚀 Key Features
 
 *   **🎓 Interactive Student Dashboard**: Immersive video player, modular lesson checkoffs, resource links download, and dynamic course completion progress bars.
+*   **📝 Full-Stack Blog Platform**: A markdown-based publications hub with a split-pane live-preview editor, admin management panels, and nested, recursive comments for authenticated student discussions.
+*   **🗺️ Interactive Project Map**: Beautifully integrated LeafletJS map tracking structural design, MEP coordination, and interior projects completed in key locations across Bangladesh.
+*   **💬 Dynamic FAQs Engine**: Admin-manageable FAQ directory injected dynamically across courses and service pages to assist prospective students and clients.
 *   **📜 Automated Certificate Verification**: Immediate auto-issuance of unique, trackable PDF certificates upon 100% course progress checkoff.
 *   **💳 BKash/SSLCommerz Payment Flow**: Real-time payment requests and an admin approval interface linked to course auto-enrollment.
 *   **🛠️ Admin Control Suite**: Full role management (User ⇄ Admin), real-time user deletion, manual course enroll/unenroll, showcase project publishing, and inline live copies configuration (CMS).
