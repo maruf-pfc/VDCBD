@@ -80,9 +80,9 @@ export function Footer() {
             <div className="flex items-center gap-3 pt-1">
               {[
                 { icon: RiFacebookLine, href: "https://www.facebook.com/profile.php?id=61561600921317" },
-                { icon: RiInstagramLine, href: "https://www.instagram.com/misho.mh" },
-                { icon: RiLinkedinLine, href: "https://www.linkedin.com/in/mdmarufsarker/" },
-                { icon: RiYoutubeLine, href: "https://www.youtube.com/@vdcbd" },
+                { icon: RiInstagramLine, href: "#" },
+                { icon: RiLinkedinLine, href: "#" },
+                { icon: RiYoutubeLine, href: "https://www.youtube.com/@VictoryDesignConstruction" },
               ].map(({ icon: Icon, href }, i) => (
                 <a
                   key={i}
