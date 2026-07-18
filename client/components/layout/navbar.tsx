@@ -6,8 +6,6 @@ import { useEffect, useRef, useState } from "react";
 import { RiMenuLine, RiCloseLine } from "react-icons/ri";
 import { useAuth } from "@/hooks/use-auth";
 import { cn } from "@/lib/utils";
-import { useQuery } from "@tanstack/react-query";
-import { serviceService } from "@/services/service.service";
 
 export function Navbar() {
   const pathname = usePathname();
@@ -22,36 +20,8 @@ export function Navbar() {
     setMounted(true);
   }, []);
 
-  const { data } = useQuery({
-    queryKey: ["services-navbar"],
-    queryFn: () => serviceService.getAll(true),
-  });
-
-  const services = data?.data ?? [];
-
   const dynamicNavLinks = [
     { label: "Home", href: "/" },
-    {
-      label: "Services",
-      href: "/services",
-      dropdownItems: !mounted
-        ? []
-        : services.length > 0
-        ? services.map((s) => ({
-            label: s.title,
-            href: `/services/${s.id}`,
-          }))
-        : [
-            { label: "Revit Modeling", href: "/" },
-            { label: "Structural BIM", href: "/" },
-            { label: "MEP Coordination", href: "/" },
-            { label: "BIM Management", href: "/" },
-            { label: "Interior Design", href: "/" },
-            { label: "Quantity Takeoff", href: "/" },
-            { label: "Site Supervision", href: "/" },
-            { label: "Steel Detailing", href: "/" },
-          ],
-    },
     {
       label: "Projects",
       href: "/projects",
