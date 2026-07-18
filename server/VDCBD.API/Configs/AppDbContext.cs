@@ -24,6 +24,8 @@ namespace VDCBD.API.Configs
         public DbSet<CourseFeedback> CourseFeedbacks { get; set; }
         public DbSet<Service> Services { get; set; }
         public DbSet<Faq> Faqs { get; set; }
+        public DbSet<BlogPost> BlogPosts { get; set; }
+        public DbSet<BlogComment> BlogComments { get; set; }
 
         protected override void OnModelCreating(ModelBuilder builder)
         {
@@ -38,6 +40,18 @@ namespace VDCBD.API.Configs
             builder.Entity<Certificate>()
                 .HasIndex(c => new { c.UserId, c.CourseId })
                 .IsUnique();
+
+            // Unique slug for BlogPosts
+            builder.Entity<BlogPost>()
+                .HasIndex(b => b.Slug)
+                .IsUnique();
+
+            // Configure comments self-referencing relationship
+            builder.Entity<BlogComment>()
+                .HasOne(c => c.ParentComment)
+                .WithMany(c => c.Replies)
+                .HasForeignKey(c => c.ParentCommentId)
+                .OnDelete(DeleteBehavior.Cascade);
         }
     }
 }

@@ -694,6 +694,42 @@ namespace VDCBD.API.Data
                 });
                 await context.SaveChangesAsync();
             }
+
+            // ── Seed Blog Posts ───────────────────────────────────────────────────
+            if (!await context.BlogPosts.AnyAsync())
+            {
+                var adminUser = await context.Users.FirstOrDefaultAsync(u => u.Role == "Admin");
+                context.BlogPosts.AddRange(new List<BlogPost>
+                {
+                    new()
+                    {
+                        Id = Guid.NewGuid(),
+                        Title = "Understanding BNBC Building Codes for Safe Structures",
+                        Slug = "understanding-bnbc-building-codes",
+                        Summary = "A comprehensive guide on Bangladesh National Building Code (BNBC) design criteria and safety regulations.",
+                        Content = "## Introduction to BNBC\n\nThe **Bangladesh National Building Code (BNBC)** establishes minimum standards for building construction. It ensures safety, structural integrity, and fire protection across Bangladesh.\n\n### Key Pillars of BNBC\n\n1. **Structural Integrity**: Designing columns, beams, and foundations to withstand load, wind, and seismic forces.\n2. **Fire Safety**: Incorporating fire exits, smoke detectors, and fire-resistant materials.\n3. **Sanitation & Drainage**: Proper plumbing and waste management designs to ensure healthy living environments.\n\n### Wind and Earthquake Loading\n\nAccording to BNBC, buildings in Bangladesh must be calculated using regional wind velocities (up to 260 km/h in coastal areas like Chittagong) and seismic zoning maps. The country is divided into four seismic zones, with Zone 4 (Sylhet/North-East) having the highest seismic risk.\n\n```text\n+-----------------------+-------------+\n| Seismic Zone          | Risk level  |\n+-----------------------+-------------+\n| Zone 1 (South-West)   | Low         |\n| Zone 2 (Central/Dhaka)| Medium      |\n| Zone 3 (North)        | High        |\n| Zone 4 (Sylhet)       | Very High   |\n+-----------------------+-------------+\n```\n\n*Victory Design & Construction Ltd ensures all designs follow these strict standards.*",
+                        ImageUrl = "https://images.unsplash.com/photo-1541888946425-d81bb19240f5?auto=format&fit=crop&q=80&w=800",
+                        IsPublished = true,
+                        AuthorId = adminUser?.Id,
+                        CreatedAt = DateTime.UtcNow,
+                        UpdatedAt = DateTime.UtcNow
+                    },
+                    new()
+                    {
+                        Id = Guid.NewGuid(),
+                        Title = "Top 5 Interior Design Trends in Modern Bangladesh Homes",
+                        Slug = "top-5-interior-design-trends",
+                        Summary = "Discover the latest trends in interior layouts, space planning, and materials for luxury flats in Dhaka.",
+                        Content = "## Modern Interior Aesthetics\n\nUrban living in Dhaka requires clever space utilization combined with sophisticated aesthetics. Here are the top 5 interior trends we are implementing this year:\n\n### 1. Minimalist Scandinavian-Japandi Blend\nA blend of Japanese simplicity and Scandinavian comfort, highlighting raw wood grains, soft neutral hues, and functional decluttered spaces.\n\n### 2. Glass Partition Walls\nReplacing solid brick walls with sleek black steel-framed glass panels to maximize daylight inside narrow flats.\n\n### 3. Integrated Biophilic Design\nBringing nature indoors by constructing built-in planter boxes, green walls, and vertical gardens near balconies.\n\n### 4. Smart Multi-Functional Furniture\nUsing Murphy beds, pull-out study desks, and hidden cabinet storage to double the usable area in apartments.\n\n### 5. Ambient LED Profile Lighting\nReplacing harsh tube lights with hidden cove lighting, LED profiles, and dimmable smart lighting systems to create warmth.\n\n### Conclusion\n\nInvesting in a professional design increases property valuation and enhances daily comfort.",
+                        ImageUrl = "https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?auto=format&fit=crop&q=80&w=800",
+                        IsPublished = true,
+                        AuthorId = adminUser?.Id,
+                        CreatedAt = DateTime.UtcNow,
+                        UpdatedAt = DateTime.UtcNow
+                    }
+                });
+                await context.SaveChangesAsync();
+            }
         }
     }
 }

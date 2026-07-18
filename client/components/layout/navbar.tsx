@@ -39,8 +39,15 @@ export function Navbar() {
       ],
     },
     { label: "Trainings", href: "/courses" },
-    { label: "Career", href: "/career" },
-    { label: "About", href: "/about" },
+    {
+      label: "Resources",
+      href: "#",
+      dropdownItems: [
+        { label: "About Us", href: "/about" },
+        { label: "Careers", href: "/career" },
+        { label: "Blogs", href: "/blogs" },
+      ],
+    },
     { label: "Contact", href: "/contact" },
   ];
 
@@ -86,13 +93,15 @@ export function Navbar() {
           <div className="hidden lg:flex items-center gap-0.5 xl:gap-1.5">
             {dynamicNavLinks.map((link) => {
               if (link.dropdownItems) {
+                const isActive = (link.href !== "#" && pathname.startsWith(link.href)) || 
+                                 link.dropdownItems.some(item => pathname === item.href);
                 return (
                   <div key={link.label} className="relative group py-2">
                     <Link
                       href={link.href}
                       className={cn(
                         "px-2 xl:px-3 py-2 rounded-lg text-xs xl:text-sm font-semibold transition-all duration-200 flex items-center gap-1",
-                        pathname.startsWith(link.href)
+                        isActive
                           ? "text-primary bg-primary/10"
                           : "text-muted-foreground hover:text-foreground hover:bg-muted"
                       )}

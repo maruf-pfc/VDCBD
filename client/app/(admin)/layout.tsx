@@ -28,6 +28,7 @@ const getAdminNavItems = (language: string) => [
   { label: language === "en" ? "Overview" : "সংক্ষিপ্ত বিবরণ", href: "/admin", icon: RiDashboardLine },
   { label: language === "en" ? "Verify Payments" : "পেমেন্ট যাচাইকরণ", href: "/admin/payments", icon: RiShieldCheckLine },
   { label: language === "en" ? "Manage Courses" : "কোর্সসমূহ নিয়ন্ত্রণ", href: "/admin/courses", icon: RiBookOpenLine },
+  { label: language === "en" ? "Manage Blogs" : "ব্লগসমূহ নিয়ন্ত্রণ", href: "/admin/blogs", icon: RiBookOpenLine },
   { label: language === "en" ? "Manage Projects" : "প্রজেক্টসমূহ নিয়ন্ত্রণ", href: "/admin/projects", icon: RiBuildingLine },
   { label: language === "en" ? "Manage Services" : "সার্ভিসসমূহ নিয়ন্ত্রণ", href: "/admin/services", icon: RiSettings4Line },
   { label: language === "en" ? "Manage FAQs" : "এফএকিউসমূহ নিয়ন্ত্রণ", href: "/admin/faqs", icon: RiQuestionLine },

@@ -220,3 +220,33 @@ export interface FaqResponseDto {
   createdAt: string;
   updatedAt?: string;
 }
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Blog & Comments
+// ─────────────────────────────────────────────────────────────────────────────
+export interface BlogCommentResponseDto {
+  id: string;
+  blogPostId: string;
+  userId: string;
+  userFullName: string;
+  userProfilePictureUrl?: string;
+  content: string;
+  createdAt: string;
+  parentCommentId?: string;
+  replies: BlogCommentResponseDto[];
+}
+
+export interface BlogPostResponseDto {
+  id: string;
+  title: string;
+  slug: string;
+  content: string;
+  summary: string;
+  imageUrl?: string;
+  isPublished: boolean;
+  createdAt: string;
+  updatedAt: string;
+  authorId?: string;
+  authorName?: string;
+  comments: BlogCommentResponseDto[];
+}
