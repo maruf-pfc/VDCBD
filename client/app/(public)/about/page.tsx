@@ -13,6 +13,7 @@ import {
   RiGroupLine,
   RiLightbulbLine,
   RiLinkedinBoxFill,
+  RiInstagramFill,
   RiMailLine,
   RiUser3Line,
   RiBuilding2Line,
@@ -91,8 +92,16 @@ const getServices = (language: string) =>
 
 const getTeam = (language: string) => [
   {
+    name: "Mahmodul Hoque Misho",
+    role: language === "en" ? "Founder" : "প্রতিষ্ঠাতা",
+    specialty: language === "en" ? "Building Information Modelling (BIM)" : "বিল্ডিং ইনফরমেশন মডেলিং (বিআইএম)",
+    image: "/team-members/Mahmodul Hoque Misho.jpg",
+    instagram: "https://www.instagram.com/misho.mh",
+    email: "misho@vdcbd.com"
+  },
+  {
     name: "Engr. Md. Maruf Ahmed",
-    role: language === "en" ? "Founder & Managing Director" : "প্রতিষ্ঠাতা ও ব্যবস্থাপনা পরিচালক",
+    role: language === "en" ? "Managing Director" : "ব্যবস্থাপনা পরিচালক",
     specialty: language === "en" ? "Structural & Civil Engineering" : "স্ট্রাকচারাল ও সিভিল ইঞ্জিনিয়ারিং",
     image: "https://images.unsplash.com/photo-1560250097-0b93528c311a?auto=format&fit=crop&q=80&w=400",
     linkedin: "#",
@@ -380,6 +389,17 @@ export default function AboutPage() {
                       title="LinkedIn"
                     >
                       <RiLinkedinBoxFill className="text-base" />
+                    </a>
+                  )}
+                  {member.instagram && (
+                    <a
+                      href={member.instagram}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="w-8 h-8 rounded bg-white text-primary flex items-center justify-center transition-all hover:scale-105 shadow-md"
+                      title="Instagram"
+                    >
+                      <RiInstagramFill className="text-base" />
                     </a>
                   )}
                   {member.email && (
