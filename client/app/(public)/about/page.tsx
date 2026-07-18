@@ -2,6 +2,9 @@
 
 import { CmsContent } from "@/components/cms-content";
 import { useTranslation } from "@/hooks/useTranslation";
+import Link from "next/link";
+import { useQuery } from "@tanstack/react-query";
+import { serviceService } from "@/services/service.service";
 import {
   RiCompass3Line,
   RiBuilding4Line,
@@ -12,7 +15,27 @@ import {
   RiLinkedinBoxFill,
   RiMailLine,
   RiUser3Line,
+  RiBuilding2Line,
+  RiSettings4Line,
+  RiShareLine,
+  RiBuildingLine,
+  RiPencilRulerLine,
+  RiHammerLine,
+  RiBox3Line,
 } from "react-icons/ri";
+
+function getServiceIcon(name?: string) {
+  const cls = "text-base";
+  switch (name) {
+    case "beam":         return <RiBuilding2Line className={cls} />;
+    case "settings":     return <RiSettings4Line className={cls} />;
+    case "network":      return <RiShareLine className={cls} />;
+    case "architecture": return <RiBuildingLine className={cls} />;
+    case "interior":     return <RiPencilRulerLine className={cls} />;
+    case "construction": return <RiHammerLine className={cls} />;
+    default:             return <RiBox3Line className={cls} />;
+  }
+}
 
 const getValues = (language: string) => [
   {
@@ -106,6 +129,15 @@ export default function AboutPage() {
   const values = getValues(language);
   const services = getServices(language);
   const team = getTeam(language);
+
+  const { data: servicesData } = useQuery({
+    queryKey: ["services-about"],
+    queryFn: () => serviceService.getAll(true),
+  });
+  const dbServices = servicesData?.data ?? [];
+  const servicesList = dbServices.length > 0
+    ? dbServices.map((s) => ({ title: s.title, iconName: s.iconName, id: s.id }))
+    : services.map((s) => ({ title: s, iconName: "architecture", id: "" }));
 
   return (
     <div className="about-gsap-load space-y-24 py-16 bg-[#FAFAFA] text-foreground">
@@ -259,18 +291,40 @@ export default function AboutPage() {
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            {services.map((service, i) => (
-              <div
-                key={i}
-                className="rounded border border-border bg-card p-6 flex items-center gap-4 hover:border-primary/40 transition-all duration-300 shadow-sm blueprint-corners"
-              >
-                <div className="blueprint-corners-inner" />
-                <div className="w-8 h-8 rounded bg-primary/10 text-primary flex items-center justify-center flex-shrink-0">
-                  <RiBuilding4Line className="text-base" />
+            {servicesList.map((service, i) => {
+              const CardContent = (
+                <>
+                  <div className="blueprint-corners-inner" />
+                  <div className="w-8 h-8 rounded bg-primary/10 text-primary flex items-center justify-center flex-shrink-0 group-hover:bg-primary group-hover:text-primary-foreground transition-all duration-300">
+                    {getServiceIcon(service.iconName)}
+                  </div>
+                  <span className="font-heading font-bold text-xs text-heading group-hover:text-primary transition-colors">
+                    {service.title}
+                  </span>
+                </>
+              );
+
+              if (service.id) {
+                return (
+                  <Link
+                    key={service.id}
+                    href={`/services/${service.id}`}
+                    className="rounded border border-border bg-card p-6 flex items-center gap-4 hover:border-primary/40 transition-all duration-300 shadow-sm blueprint-corners group cursor-pointer hover:shadow-md"
+                  >
+                    {CardContent}
+                  </Link>
+                );
+              }
+
+              return (
+                <div
+                  key={i}
+                  className="rounded border border-border bg-card p-6 flex items-center gap-4 hover:border-primary/40 transition-all duration-300 shadow-sm blueprint-corners group"
+                >
+                  {CardContent}
                 </div>
-                <span className="font-heading font-bold text-xs text-heading">{service}</span>
-              </div>
-            ))}
+              );
+            })}
           </div>
         </div>
       </section>
