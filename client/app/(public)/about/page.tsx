@@ -100,37 +100,13 @@ const getTeam = (language: string) => [
     email: "misho@vdcbd.com"
   },
   {
-    name: "Engr. Md. Maruf Ahmed",
-    role: language === "en" ? "Managing Director" : "ব্যবস্থাপনা পরিচালক",
-    specialty: language === "en" ? "Structural & Civil Engineering" : "স্ট্রাকচারাল ও সিভিল ইঞ্জিনিয়ারিং",
-    image: "https://images.unsplash.com/photo-1560250097-0b93528c311a?auto=format&fit=crop&q=80&w=400",
-    linkedin: "#",
-    email: "maruf@vdcbd.com"
+    name: "Md. Maruf Sarker",
+    role: language === "en" ? "Software Engineer" : "সফটওয়্যার ইঞ্জিনিয়ার",
+    specialty: language === "en" ? "Full-Stack Web Development & DevOps" : "ফুল-স্ট্যাক ওয়েব ডেভেলপমেন্ট ও ডেভঅপ্স",
+    image: "/team-members/Md. Maruf Sarker.png",
+    linkedin: "https://www.linkedin.com/in/mdmarufsarker/",
+    email: "marufsarker.dev@gmail.com"
   },
-  {
-    name: "Ar. Tasnim Rahman",
-    role: language === "en" ? "Chief Architect" : "প্রধান স্থপতি",
-    specialty: language === "en" ? "Modern Architecture & Planning" : "আধুনিক স্থাপত্য ও পরিকল্পনা",
-    image: "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&q=80&w=400",
-    linkedin: "#",
-    email: "tasnim@vdcbd.com"
-  },
-  {
-    name: "Engr. Naimul Islam",
-    role: language === "en" ? "Lead Construction Manager" : "প্রধান নির্মাণ ব্যবস্থাপক",
-    specialty: language === "en" ? "Site Operations & Safety" : "সাইট অপারেশন ও নিরাপত্তা",
-    image: "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?auto=format&fit=crop&q=80&w=400",
-    linkedin: "#",
-    email: "naimul@vdcbd.com"
-  },
-  {
-    name: "Sarah Chowdhury",
-    role: language === "en" ? "Head of Interior Design" : "ইন্টেরিয়র ডিজাইন প্রধান",
-    specialty: language === "en" ? "Residential & Commercial Styling" : "আবাসিক ও বাণিজ্যিক স্টাইলিং",
-    image: "https://images.unsplash.com/photo-1580489944761-15a19d654956?auto=format&fit=crop&q=80&w=400",
-    linkedin: "#",
-    email: "sarah@vdcbd.com"
-  }
 ];
 
 export default function AboutPage() {
