@@ -649,6 +649,51 @@ namespace VDCBD.API.Data
                     await context.SaveChangesAsync();
                 }
             }
+
+            // ── Seed FAQs ────────────────────────────────────────────────────────
+            if (!await context.Faqs.AnyAsync())
+            {
+                context.Faqs.AddRange(new List<Faq>
+                {
+                    new()
+                    {
+                        Id = Guid.NewGuid(),
+                        Question = "What services does Victory Design & Construction Ltd offer?",
+                        Answer = "We offer a wide range of engineering and construction solutions, including architectural design, structural engineering & analysis, MEP coordination, interior design, quantity takeoff, and project supervision.",
+                        DisplayOrder = 1,
+                        IsPublished = true,
+                        CreatedAt = DateTime.UtcNow
+                    },
+                    new()
+                    {
+                        Id = Guid.NewGuid(),
+                        Question = "Do you comply with Bangladesh National Building Code (BNBC)?",
+                        Answer = "Yes, absolutely. All our structural designs, architectural layouts, and engineering calculations are strictly compliant with the latest BNBC codes and municipal guidelines to ensure ultimate safety and approval.",
+                        DisplayOrder = 2,
+                        IsPublished = true,
+                        CreatedAt = DateTime.UtcNow
+                    },
+                    new()
+                    {
+                        Id = Guid.NewGuid(),
+                        Question = "Can I get a custom interior design package for my space?",
+                        Answer = "Yes! We specialize in custom luxury interior design for both residential and commercial spaces. Our design package includes detailed 2D layouts, 3D renderings, and material specifications suited to your budget.",
+                        DisplayOrder = 3,
+                        IsPublished = true,
+                        CreatedAt = DateTime.UtcNow
+                    },
+                    new()
+                    {
+                        Id = Guid.NewGuid(),
+                        Question = "How do we get started with a new construction project?",
+                        Answer = "You can schedule a consultation with our engineers directly via our contact page. We will assess your requirements, conduct a site survey, and prepare a detailed cost estimation and project blueprint for you.",
+                        DisplayOrder = 4,
+                        IsPublished = true,
+                        CreatedAt = DateTime.UtcNow
+                    }
+                });
+                await context.SaveChangesAsync();
+            }
         }
     }
 }

@@ -146,6 +146,7 @@ builder.Services.AddScoped<IUserService, UserService>();
 builder.Services.AddScoped<ICertificateService, CertificateService>();
 builder.Services.AddScoped<IJobService, JobService>();
 builder.Services.AddScoped<IServiceService, ServiceService>();
+builder.Services.AddScoped<IFaqService, FaqService>();
 
 var app = builder.Build();
 

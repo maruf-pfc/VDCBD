@@ -23,6 +23,7 @@ namespace VDCBD.API.Configs
         public DbSet<JobPost> JobPosts { get; set; }
         public DbSet<CourseFeedback> CourseFeedbacks { get; set; }
         public DbSet<Service> Services { get; set; }
+        public DbSet<Faq> Faqs { get; set; }
 
         protected override void OnModelCreating(ModelBuilder builder)
         {
