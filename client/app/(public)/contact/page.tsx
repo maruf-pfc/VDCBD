@@ -20,6 +20,7 @@ import {
 import dynamic from "next/dynamic";
 import { useTranslation } from "@/hooks/useTranslation";
 import { CmsContent } from "@/components/cms-content";
+import { FaqAccordion } from "@/components/faq-accordion";
 
 const ContactMap = dynamic(() => import("@/components/contact-map"), {
   ssr: false,
@@ -368,6 +369,24 @@ function ContactContent() {
             activeBranch={activeBranch}
           />
         </div>
+      </section>
+
+      {/* ── FAQ Section ───────────────────────────────────────────────────── */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-12">
+        <div className="space-y-4 max-w-xl mx-auto">
+          <span className="inline-block px-3 py-1 rounded-full bg-primary/10 border border-primary/20 text-primary text-[10px] font-heading font-bold uppercase tracking-wider">
+            {language === "en" ? "Common Questions" : "সাধারণ প্রশ্নসমূহ"}
+          </span>
+          <h2 className="text-2xl sm:text-3xl font-heading font-extrabold tracking-tight text-heading">
+            {language === "en" ? "Frequently Asked Questions" : "সচরাচর জিজ্ঞাস্য প্রশ্নাবলী"}
+          </h2>
+          <p className="text-xs text-muted-foreground leading-relaxed font-sans">
+            {language === "en"
+              ? "Have questions before getting started? Browse our common answers or submit your inquiry below."
+              : "শুরু করার আগে কোনো প্রশ্ন আছে? আমাদের সাধারণ প্রশ্নোত্তরের তালিকা দেখুন অথবা নিচে আপনার জিজ্ঞাসাটি সাবমিট করুন।"}
+          </p>
+        </div>
+        <FaqAccordion />
       </section>
 
       {/* ── CTA Banner ────────────────────────────────────────────────────── */}

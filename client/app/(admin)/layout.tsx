@@ -19,6 +19,7 @@ import {
   RiRobotLine,
   RiCloseLine,
   RiSettings4Line,
+  RiQuestionLine,
 } from "react-icons/ri";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
@@ -29,6 +30,7 @@ const getAdminNavItems = (language: string) => [
   { label: language === "en" ? "Manage Courses" : "কোর্সসমূহ নিয়ন্ত্রণ", href: "/admin/courses", icon: RiBookOpenLine },
   { label: language === "en" ? "Manage Projects" : "প্রজেক্টসমূহ নিয়ন্ত্রণ", href: "/admin/projects", icon: RiBuildingLine },
   { label: language === "en" ? "Manage Services" : "সার্ভিসসমূহ নিয়ন্ত্রণ", href: "/admin/services", icon: RiSettings4Line },
+  { label: language === "en" ? "Manage FAQs" : "এফএকিউসমূহ নিয়ন্ত্রণ", href: "/admin/faqs", icon: RiQuestionLine },
   { label: language === "en" ? "Manage Reviews" : "রিভিউসমূহ নিয়ন্ত্রণ", href: "/admin/feedbacks", icon: RiDoubleQuotesL },
   { label: language === "en" ? "Manage Careers" : "নিয়োগ বিজ্ঞপ্তি নিয়ন্ত্রণ", href: "/admin/careers", icon: RiBriefcaseLine },
   { label: language === "en" ? "Chatbot Context" : "চ্যাটবট কনটেক্সট", href: "/admin/chatbot-context", icon: RiRobotLine },

@@ -210,3 +210,13 @@ export interface ServiceResponseDto {
   createdAt: string;
   updatedAt?: string;
 }
+
+export interface FaqResponseDto {
+  id: string;
+  question: string;
+  answer: string;
+  isPublished: boolean;
+  displayOrder: number;
+  createdAt: string;
+  updatedAt?: string;
+}

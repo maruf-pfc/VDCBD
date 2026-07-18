@@ -32,6 +32,7 @@ import type { CourseResponseDto, ProjectResponseDto, ServiceResponseDto } from "
 import { Navbar } from "@/components/layout/navbar";
 import { Footer } from "@/components/layout/footer";
 import { CmsContent } from "@/components/cms-content";
+import { FaqAccordion } from "@/components/faq-accordion";
 
 if (typeof window !== "undefined") {
   gsap.registerPlugin(ScrollTrigger);
@@ -1018,6 +1019,26 @@ export default function HomePage() {
               </div>
             </div>
 
+          </div>
+        </section>
+
+        {/* ── FAQ Section ───────────────────────────────────────────────────── */}
+        <section className="py-20 border-t border-border bg-[#F5F7F8]/40 dark:bg-zinc-950/20">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-12">
+            <div className="space-y-4 max-w-xl mx-auto">
+              <span className="inline-block px-3 py-1 rounded-full bg-primary/10 border border-primary/20 text-primary text-[10px] font-heading font-bold uppercase tracking-wider">
+                {language === "en" ? "Common Questions" : "সাধারণ প্রশ্নসমূহ"}
+              </span>
+              <h2 className="text-2xl sm:text-3xl font-heading font-extrabold tracking-tight text-heading">
+                {language === "en" ? "Frequently Asked Questions" : "সচরাচর জিজ্ঞাস্য প্রশ্নাবলী"}
+              </h2>
+              <p className="text-xs text-muted-foreground leading-relaxed font-sans">
+                {language === "en"
+                  ? "Find answers to commonly asked questions about our architectural designs, structural certifications, and consultancy services."
+                  : "আমাদের আর্কিটেকচারাল ডিজাইন, স্ট্রাকচারাল ডিজাইন এবং কনসালটেন্সি সার্ভিস সম্পর্কিত সাধারণ প্রশ্নের উত্তর এখানে জানুন।"}
+              </p>
+            </div>
+            <FaqAccordion />
           </div>
         </section>
 
