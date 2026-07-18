@@ -248,14 +248,6 @@ export default function DedicatedServicePage() {
                 <p className="text-xs text-muted-foreground">Request a custom proposal compliant with BNBC/LOD engineering standards.</p>
               </div>
               <div className="flex items-center gap-3 w-full sm:w-auto">
-                {service.learnMoreUrl && (
-                  <Link
-                    href={service.learnMoreUrl}
-                    className="flex-1 sm:flex-none px-5 py-2.5 rounded-xl border border-border bg-card text-foreground text-xs font-heading font-bold hover:bg-muted text-center transition-all"
-                  >
-                    View Documentation
-                  </Link>
-                )}
                 <Link
                   href={`/contact?serviceId=${service.id}&subject=Consultation:%20${encodeURIComponent(service.title)}`}
                   className="flex-1 sm:flex-none px-6 py-2.5 rounded-xl bg-primary text-primary-foreground text-xs font-heading font-bold hover:bg-primary/95 text-center transition-all shadow-md shadow-primary/10"
