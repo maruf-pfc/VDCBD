@@ -7,7 +7,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { useMutation } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { RiMailLine, RiLockLine, RiEyeLine, RiEyeOffLine, RiGraduationCapLine, RiGoogleFill } from "react-icons/ri";
+import { RiMailLine, RiLockLine, RiEyeLine, RiEyeOffLine, RiGraduationCapLine } from "react-icons/ri";
 import { useState } from "react";
 import { authService } from "@/services/auth.service";
 import { useAuth } from "@/hooks/use-auth";
@@ -44,27 +44,6 @@ export default function LoginPage() {
     },
     onError: (err: Error) => toast.error(err.message),
   });
-
-  const googleMutation = useMutation({
-    mutationFn: (data: { email: string; fullName: string; idToken: string }) =>
-      authService.googleLogin(data),
-    onSuccess: (res) => {
-      if (!res.data) { toast.error(res.message); return; }
-      login(res.data);
-      toast.success(language === "en" ? "Welcome back with Google! 👋" : "গুগল দিয়ে সফলভাবে লগইন হয়েছে! 👋");
-      const role = res.data.role;
-      router.push(role === "Admin" ? "/admin" : "/dashboard");
-    },
-    onError: (err: Error) => toast.error(err.message),
-  });
-
-  const handleGoogleLogin = () => {
-    googleMutation.mutate({
-      email: "student@vdcbd.com",
-      fullName: "Google Student",
-      idToken: "google-oauth-token-12345",
-    });
-  };
 
   return (
     <div className="w-full max-w-sm bg-card border border-border p-8 rounded shadow-sm relative blueprint-corners">
@@ -148,27 +127,6 @@ export default function LoginPage() {
               : (language === "en" ? "Sign In" : "লগইন করুন")}
           </button>
 
-          {/* Divider */}
-          <div className="relative flex py-2 items-center">
-            <div className="flex-grow border-t border-border/60"></div>
-            <span className="flex-shrink mx-3 text-[10px] text-muted-foreground uppercase font-bold font-mono tracking-wider">
-              {language === "en" ? "Or Continue With" : "অথবা"}
-            </span>
-            <div className="flex-grow border-t border-border/60"></div>
-          </div>
-
-          <button
-            type="button"
-            onClick={handleGoogleLogin}
-            disabled={googleMutation.isPending}
-            className="w-full flex items-center justify-center gap-1.5 py-2.5 rounded border border-border bg-card hover:bg-muted text-xs font-heading font-bold uppercase tracking-wider transition-colors shadow-sm cursor-pointer text-foreground"
-          >
-            <RiGoogleFill className="text-red-500 text-sm" />
-            {googleMutation.isPending 
-              ? (language === "en" ? "Connecting..." : "সংযোগ হচ্ছে...") 
-              : (language === "en" ? "Sign in with Google" : "গুগল দিয়ে লগইন")}
-          </button>
-
           {/* Demo credentials */}
           <div className="rounded border border-border bg-muted/20 p-4 space-y-2.5">
             <p className="text-[9px] font-mono font-bold text-muted-foreground uppercase tracking-wider">
@@ -178,7 +136,7 @@ export default function LoginPage() {
               <button
                 type="button"
                 className="flex flex-col items-start gap-0.5 px-3 py-1.5 rounded border border-primary/20 bg-primary/5 hover:bg-primary/10 transition-all text-left cursor-pointer"
-                onClick={() => { setValue("email", "admin@vdcbd.com"); setValue("password", "Admin@123!"); }}
+                onClick={() => { setValue("email", "admin@vtclbd.com"); setValue("password", "Admin@123!"); }}
               >
                 <span className="text-[9px] text-muted-foreground font-mono font-bold">ADMIN</span>
                 <span className="text-[11px] text-primary font-bold">{language === "en" ? "👑 Fill Admin" : "👑 অ্যাডমিন"}</span>
@@ -186,7 +144,7 @@ export default function LoginPage() {
               <button
                 type="button"
                 className="flex flex-col items-start gap-0.5 px-3 py-1.5 rounded border-green-500/20 bg-green-500/5 hover:bg-green-500/10 transition-all text-left cursor-pointer"
-                onClick={() => { setValue("email", "student@vdcbd.com"); setValue("password", "Student@123!"); }}
+                onClick={() => { setValue("email", "student@vtclbd.com"); setValue("password", "Student@123!"); }}
               >
                 <span className="text-[9px] text-muted-foreground font-mono font-bold">STUDENT</span>
                 <span className="text-[11px] text-green-600 font-bold">{language === "en" ? "🎓 Fill Student" : "🎓 স্টুডেন্ট"}</span>

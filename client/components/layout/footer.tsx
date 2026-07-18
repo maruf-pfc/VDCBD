@@ -32,18 +32,22 @@ export function Footer() {
         { label: language === "en" ? "Steel Detailing" : "স্টিল ডিটেইলিং", href: "/" },
       ];
 
-  const servicesCol1 = servicesLinks.slice(0, 4);
-  const servicesCol2 = servicesLinks.slice(4);
-
   const getFooterLinks = () => ({
     [language === "en" ? "Explore" : "এক্সপ্লোর"]: [
       { label: language === "en" ? "Home" : "হোম", href: "/" },
+      { label: language === "en" ? "About Us" : "আমাদের সম্পর্কে", href: "/about" },
       { label: language === "en" ? "Projects" : "প্রজেক্টস", href: "/projects" },
       { label: language === "en" ? "Interior" : "ইন্টেরিয়র", href: "/interior" },
-      { label: language === "en" ? "Trainings" : "ট্রেনিং", href: "/courses" },
+      { label: language === "en" ? "Careers" : "নিয়োগ বিজ্ঞপ্তি", href: "/career" },
+      { label: language === "en" ? "Contact" : "যোগাযোগ", href: "/contact" },
     ],
-    [language === "en" ? "Services I" : "সার্ভিসেস ১"]: servicesCol1,
-    [language === "en" ? "Services II" : "সার্ভিসেস ২"]: servicesCol2,
+    [language === "en" ? "Resources" : "রিসোর্সসমূহ"]: [
+      { label: language === "en" ? "Courses & Trainings" : "কোর্স এবং ট্রেনিং", href: "/courses" },
+      { label: language === "en" ? "Insights & Blogs" : "ব্লগ ও আর্টিকেল", href: "/blogs" },
+      { label: language === "en" ? "Privacy Policy" : "গোপনীয়তার নীতি", href: "/privacy" },
+      { label: language === "en" ? "Terms & Conditions" : "শর্তাবলী", href: "/terms" },
+    ],
+    [language === "en" ? "Services" : "সার্ভিসসমূহ"]: servicesLinks.slice(0, 6),
   });
 
   const legalLinks = [
@@ -75,14 +79,16 @@ export function Footer() {
             </p>
             <div className="flex items-center gap-3 pt-1">
               {[
-                { icon: RiFacebookLine, href: "#" },
-                { icon: RiInstagramLine, href: "#" },
-                { icon: RiLinkedinLine, href: "#" },
-                { icon: RiYoutubeLine, href: "#" },
+                { icon: RiFacebookLine, href: "https://www.facebook.com/profile.php?id=61561600921317" },
+                { icon: RiInstagramLine, href: "https://www.instagram.com/misho.mh" },
+                { icon: RiLinkedinLine, href: "https://www.linkedin.com/in/mdmarufsarker/" },
+                { icon: RiYoutubeLine, href: "https://www.youtube.com/@vdcbd" },
               ].map(({ icon: Icon, href }, i) => (
                 <a
                   key={i}
                   href={href}
+                  target="_blank"
+                  rel="noopener noreferrer"
                   className="w-8 h-8 rounded border border-border flex items-center justify-center text-muted-foreground hover:text-foreground hover:border-primary/45 transition-colors cursor-pointer bg-background"
                 >
                   <Icon className="text-sm" />
