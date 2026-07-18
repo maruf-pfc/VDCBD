@@ -90,8 +90,7 @@ export default function AdminServicesPage() {
     onSuccess: () => {
       toast.success("Service created successfully!");
       queryClient.invalidateQueries({ queryKey: ["admin-services"] });
-      queryClient.invalidateQueries({ queryKey: ["services-navbar"] });
-      queryClient.invalidateQueries({ queryKey: ["services-contact"] });
+      queryClient.invalidateQueries({ queryKey: ["services"] });
       reset();
       setShowForm(false);
     },
@@ -108,8 +107,7 @@ export default function AdminServicesPage() {
     onSuccess: () => {
       toast.success("Service updated!");
       queryClient.invalidateQueries({ queryKey: ["admin-services"] });
-      queryClient.invalidateQueries({ queryKey: ["services-navbar"] });
-      queryClient.invalidateQueries({ queryKey: ["services-contact"] });
+      queryClient.invalidateQueries({ queryKey: ["services"] });
       setEditing(null);
       reset();
     },
@@ -121,8 +119,7 @@ export default function AdminServicesPage() {
     onSuccess: () => {
       toast.success("Service deleted.");
       queryClient.invalidateQueries({ queryKey: ["admin-services"] });
-      queryClient.invalidateQueries({ queryKey: ["services-navbar"] });
-      queryClient.invalidateQueries({ queryKey: ["services-contact"] });
+      queryClient.invalidateQueries({ queryKey: ["services"] });
     },
     onError: (err: Error) => toast.error(err.message),
   });
