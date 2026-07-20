@@ -19,7 +19,13 @@ export const useAuthStore = create<AuthState>()(
       login: (data) =>
         set({
           token: data.token,
-          user: { email: data.email, fullName: data.fullName, role: data.role },
+          user: { 
+            id: data.id || data.userId, 
+            userId: data.userId || data.id, 
+            email: data.email, 
+            fullName: data.fullName, 
+            role: data.role 
+          },
           isAuthenticated: true,
         }),
       logout: () =>

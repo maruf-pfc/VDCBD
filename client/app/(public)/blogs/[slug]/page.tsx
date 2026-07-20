@@ -99,7 +99,7 @@ export default function BlogDetailsPage() {
 
   // Recursive Comment Component
   const CommentNode = ({ comment }: { comment: BlogCommentResponseDto }) => {
-    const isOwner = user && comment.userId === user.id;
+    const isOwner = user && user.id ? comment.userId === user.id : false;
     const isAdmin = user && user.role === "Admin";
     const canDelete = isOwner || isAdmin;
     const isReplying = replyToId === comment.id;
