@@ -31,7 +31,6 @@ export default function AdminPaymentsPage() {
     queryFn: () => paymentService.getAllPayments(),
   });
 
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const payments: any[] = data?.data ?? [];
 
   // Sort latest transactions at the top

@@ -135,7 +135,6 @@ export default function AdminDashboardPage() {
     : language === "en" ? "Inactive" : "নিষ্ক্রিয়";
   const jobs = jobsRes?.data || [];
   const users = usersRes?.data || [];
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const payments: any[] = paymentsRes?.data || [];
 
   // ── Derived metrics ──

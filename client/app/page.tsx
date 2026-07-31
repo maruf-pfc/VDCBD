@@ -126,7 +126,6 @@ function getCourseImage(title: string): string {
   return "https://images.unsplash.com/photo-1504307651254-35680f356dfd?w=800&auto=format&fit=crop&q=80";
 }
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
 type ServiceType = any;
 
 function getServiceBannerImage(service: ServiceType): string {
