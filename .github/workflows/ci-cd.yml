@@ -9,7 +9,7 @@ on:
 jobs:
   # Backend Build & Test
   backend:
-    name: Backend CI
+    name: Backend CI (.NET 10 & xUnit)
     runs-on: ubuntu-latest
     steps:
       - name: Checkout Code
@@ -26,40 +26,50 @@ jobs:
       - name: Build Solution
         run: dotnet build VDCBD.slnx --configuration Release --no-restore
 
-      - name: Run Tests
+      - name: Run Backend Unit Tests (xUnit)
         run: dotnet test VDCBD.slnx --configuration Release --no-build --verbosity normal
 
-  # Frontend Build & Lint
+  # Frontend Build, Test & Lint
   frontend:
-    name: Frontend CI
+    name: Frontend CI (Bun, Vitest & Next.js 16)
     runs-on: ubuntu-latest
     steps:
       - name: Checkout Code
         uses: actions/checkout@v4
 
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
+      - name: Setup Bun Environment
+        uses: oven-sh/setup-bun@v2
         with:
-          node-version: '20'
+          bun-version: latest
 
-      - name: Install Dependencies
+      - name: Install Frontend Dependencies
         run: |
           cd client
-          npm install --legacy-peer-deps
+          bun install
+
+      - name: Typecheck TypeScript
+        run: |
+          cd client
+          bun run typecheck
 
       - name: Lint Code
         run: |
           cd client
-          npm run lint || echo "Lint issues ignored for CI build validation"
+          bun run lint
 
-      - name: Build Next.js
-        env:
-          NEXT_PUBLIC_API_URL: "http://localhost:5237/api"
+      - name: Run Frontend Unit Tests (Vitest)
         run: |
           cd client
-          npm run build
+          bun run test
 
-  # Docker Validation
+      - name: Build Next.js Web App
+        env:
+          NEXT_PUBLIC_API_URL: "http://localhost:5240/api"
+        run: |
+          cd client
+          bun run build
+
+  # Docker Build Validation
   docker:
     name: Docker Build Validation
     runs-on: ubuntu-latest

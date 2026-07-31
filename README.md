@@ -1,141 +1,160 @@
 # 🏗️ VDCBD (Victory Design & Construction Ltd)
 
-VDCBD is a state-of-the-art construction, structural engineering, architectural design, and technical training platform engineered to empower civil engineering and design professionals across Bangladesh. It offers immersive video courses, interactive course progress tracking, automated certified credentials, and an advanced administrative panel to monitor student lifecycle, payments, and page copy (CMS) dynamically.
+[![CI/CD Pipeline](https://github.com/maruf-pfc/BuildCraft-Academy/actions/workflows/ci-cd.yml/badge.svg)](https://github.com/maruf-pfc/BuildCraft-Academy/actions/workflows/ci-cd.yml)
+[![Framework](https://img.shields.io/badge/Next.js-16-black?style=flat-square&logo=next.js)](https://nextjs.org/)
+[![Backend](https://img.shields.io/badge/.NET-10.0-purple?style=flat-square&logo=dotnet)](https://dotnet.microsoft.com/)
+[![Database](https://img.shields.io/badge/PostgreSQL-16-blue?style=flat-square&logo=postgresql)](https://www.postgresql.org/)
+
+**VDCBD** is an enterprise-grade construction engineering, structural design, architectural modeling, and technical academy platform engineered to empower civil engineering and design professionals across Bangladesh. It combines interactive video mastercourses, real-time seminar scheduling, automated credential certification, and a comprehensive administrative suite.
 
 ---
 
 ## 🚀 Key Features
 
-*   **🎓 Interactive Student Dashboard**: Immersive video player, modular lesson checkoffs, resource links download, and dynamic course completion progress bars.
-*   **📝 Full-Stack Blog Platform**: A markdown-based publications hub with a split-pane live-preview editor, admin management panels, and nested, recursive comments for authenticated student discussions.
-*   **🗺️ Interactive Project Map**: Beautifully integrated LeafletJS map tracking structural design, MEP coordination, and interior projects completed in key locations across Bangladesh.
-*   **💬 Dynamic FAQs Engine**: Admin-manageable FAQ directory injected dynamically across courses and service pages to assist prospective students and clients.
-*   **📜 Automated Certificate Verification**: Immediate auto-issuance of unique, trackable PDF certificates upon 100% course progress checkoff.
-*   **💳 BKash/SSLCommerz Payment Flow**: Real-time payment requests and an admin approval interface linked to course auto-enrollment.
-*   **🛠️ Admin Control Suite**: Full role management (User ⇄ Admin), real-time user deletion, manual course enroll/unenroll, showcase project publishing, and inline live copies configuration (CMS).
-*   **🎨 Premium frosted-glass design**: Clean responsive layouts built with modern CSS variables, glassmorphism UI, smooth hover animations, and high accessibility ratios.
-*   **🤖 Smart Chatbot Integration**: Fully integrated customer support chatbot using unified prompt formatting and regex-based fallbacks for context-aware branch and course inquiries.
+*   **🎓 Interactive Student Academy**: Video course player, modular lesson checkoffs, resource link downloads, and dynamic course completion progress tracking.
+*   **🎯 Free & Paid Seminars Manager**: Admin panel to publish live masterclass/seminar schedules with Google Form registration links, bilingual date/time badges, and homepage integration.
+*   **🌐 Full Bilingual Support (English & বাংলা)**: Instant language switcher toggle in the navigation bar supporting full bilingual copy across all sections, course cards, and modal dialogs.
+*   **📝 Full-Stack Blog Platform**: A markdown-based publications hub with a split-pane live-preview editor, admin management panels, and nested, recursive comments for student discussions.
+*   **🗺️ Interactive Project Map**: Integrated LeafletJS map tracking structural design, MEP coordination, and interior projects completed in key locations across Bangladesh.
+*   **💬 Dynamic FAQs & Services Engine**: Admin-manageable FAQ directory and service offerings injected dynamically across courses and client landing pages.
+*   **📜 Automated Certificate Verification**: Immediate auto-issuance of unique, trackable PDF certificates upon 100% course completion.
+*   **💳 bKash/SSLCommerz Payment Flow**: Real-time payment requests and admin approval interface linked to automated course enrollment.
+*   **🛠️ Admin Control Suite**: Full user role management (User ⇄ Admin), real-time user status toggles, seminar management, project publishing, and dynamic CMS content configuration.
+*   **⚡ Strict Code Quality**: Fully typed with TypeScript, tested with **xUnit** (Backend) and **Vitest** (Frontend), with zero lint or build errors.
 
 ---
 
-## 🛠️ Architecture & Technology Stack
+## 🛠️ Architecture & System Design
 
 ```mermaid
 graph TD
-    A[Next.js 16 Frontend Client] <-->|HTTPS / JSON REST API| B[.NET 10.0 Web API Server]
-    B <-->|Entity Framework Core| C[(PostgreSQL Database)]
-    B -->|Third-Party Integrations| D[Cloudinary / SSLCommerz / bKash]
+    User([🌐 Browser / Client]) <-->|HTTPS / JSON REST API| Next[Next.js 16 Client App]
+    Next <-->|Zustand & React Query| API[.NET 10 Web API Server]
+    API <-->|Entity Framework Core 10| DB[(PostgreSQL Database)]
+    API -->|Third-Party Services| Services[SSLCommerz / bKash / Google Forms]
 ```
 
-### Frontend Client
-*   **Framework**: Next.js 16 (App Router)
-*   **Styling**: Modern CSS variables & Tailwind CSS
-*   **State & Querying**: `@tanstack/react-query`, `Zustand` & `Axios`
-*   **Form Management**: `react-hook-form` & `Zod`
-*   **Hydration Architecture**: Protected `useAuth` hook wrappers to eliminate SSR/Client state mismatches.
-*   **Modularity**: Decoupled `useCurriculumManager` hook isolates curriculum queries and nested module mutations from dashboard page layouts.
+### Component Architecture
+```mermaid
+graph LR
+    subgraph Client Application
+        Nav[Navbar & Lang Toggle] --> Store[Language & Auth Zustand Stores]
+        Seminars[Seminars Section] --> SeminarSvc[Seminar API Service]
+        Courses[Courses & Lessons] --> CourseSvc[Course API Service]
+        Admin[Admin Dashboard] --> AdminSvcs[Services / FAQs / Seminars / Users APIs]
+    end
+```
 
-### Backend Server
-*   **Runtime**: .NET Core 10.0
-*   **Database**: PostgreSQL
-*   **ORM**: Entity Framework Core
-*   **Authentication**: JWT Bearer Tokens & ASP.NET Core Identity
+### Technology Stack
+
+| Layer | Technology |
+| :--- | :--- |
+| **Frontend** | Next.js 16 (App Router), React 19, TypeScript |
+| **Styling** | Modern CSS Variables, Tailwind CSS 4, Glassmorphism UI |
+| **State & Querying** | TanStack React Query v5, Zustand, Axios |
+| **Frontend Testing** | Vitest, React Testing Library |
+| **Backend Runtime** | .NET Core 10.0 Web API |
+| **ORM & DB** | Entity Framework Core 10, PostgreSQL |
+| **Backend Testing** | xUnit, EF Core InMemory |
+| **Build & CI/CD** | Bun, GitHub Actions, Docker & Docker Compose |
 
 ---
 
 ## 📦 Getting Started (Local Development)
 
 ### Prerequisites
-*   Node.js (v22+) or Bun
+*   Node.js (v20+) or Bun (v1.2+)
 *   .NET 10.0 SDK
 *   PostgreSQL running locally (or via Docker)
 
-### 1. Setting Up the Database & Backend
-1.  Navigate to the `server/VDCBD.API` folder.
-2.  Set up your local Connection String inside `appsettings.json` (or `.env.local`):
-    ```json
-    "ConnectionStrings": {
-      "DefaultConnection": "Host=localhost;Database=vdcbd_academy;Username=postgres;Password=yourpassword"
-    }
-    ```
-3.  Apply entity migrations and seed initial demo data:
-    ```bash
-    dotnet ef database update
-    ```
-4.  Run the API server:
-    ```bash
-    dotnet run
-    ```
-    *The API will be available at `http://localhost:5237`.*
+### 1. Setting Up Backend (.NET 10 API)
+1. Navigate to `server/VDCBD.API`.
+2. Configure your connection string in `appsettings.json`:
+   ```json
+   "ConnectionStrings": {
+     "DefaultConnection": "Host=localhost;Port=5432;Database=vdcbd_db;Username=postgres;Password=yourpassword"
+   }
+   ```
+3. Apply database migrations:
+   ```bash
+   dotnet ef database update
+   ```
+4. Run the API server:
+   ```bash
+   dotnet run
+   ```
+   *The API will start on `http://localhost:5240`.*
 
-### 2. Setting Up the Frontend
-1.  Navigate to the `client` directory.
-2.  Create a `.env.local` file:
-    ```env
-    NEXT_PUBLIC_API_URL=http://localhost:5237/api
-    ```
-3.  Install dependencies:
-    ```bash
-    npm install
-    # or
-    bun install
-    ```
-4.  Launch the development server:
-    ```bash
-    npm run dev
-    # or
-    bun run dev
-    ```
-    *Open `http://localhost:3000` to interact with the platform.*
+### 2. Setting Up Frontend (Next.js 16 Client)
+1. Navigate to the `client` directory.
+2. Create `.env.local`:
+   ```env
+   NEXT_PUBLIC_API_URL=http://localhost:5240/api
+   ```
+3. Install dependencies and start the dev server:
+   ```bash
+   bun install
+   bun run dev
+   ```
+   *Access the web application at `http://localhost:3000`.*
 
 ---
 
-## 🐳 Docker Deployment & Orchestration
+## 🧪 Testing & Verification Commands
 
-The application is fully containerized using multi-stage build files. To protect sensitive credentials, all connection parameters, database passwords, and secrets are read from a local `.env` file instead of being exposed inside the Compose file.
+### Frontend Tests & Code Quality
+```bash
+cd client
 
-1.  Create a `.env` file in the root directory:
-    ```env
-    # Database Configurations
-    DB_NAME=vdcbd_academy
-    DB_USER=vdcbd_admin
-    DB_PASSWORD=vdcbd_secure_password_2026
+# Run Vitest unit tests
+bun run test
 
-    # JWT Security Credentials
-    JWT_KEY=VDCBD_SuperSecretPremiumJWTKey_2026_SecureSecurityKey
-    JWT_ISSUER=VDCBD
-    JWT_AUDIENCE=VDCBD_Students
+# Run TypeScript type checker
+bun run typecheck
 
-    # API Endpoint Configurations
-    NEXT_PUBLIC_API_URL=http://localhost:5237/api
-    ```
+# Run ESLint check
+bun run lint
+```
 
-2.  Launch the entire stack seamlessly with a single command:
-    ```bash
-    docker compose up --build -d
-    ```
+### Backend Tests
+```bash
+cd server/VDCBD.Tests
 
-### Docker Services Exposed
-*   **Frontend client**: `http://localhost:3000`
-*   **Backend server**: `http://localhost:5237`
+# Run xUnit test suite
+dotnet test
+```
+
+---
+
+## 🐳 Docker Deployment
+
+The application is containerized using multi-stage Docker builds. Launch the full production stack:
+
+```bash
+docker compose up --build -d
+```
+
+### Exposed Services
+*   **Frontend Client**: `http://localhost:3000`
+*   **Backend Web API**: `http://localhost:5240`
 *   **PostgreSQL DB**: `localhost:5432`
 
 ---
 
 ## 🛡️ Default Seeded Accounts
 
-The database comes fully populated with rich demo courses, modules, videos, projects, and CMS blocks. Log in with the following default credentials to test:
+The database seeds automatically with initial demo courses, seminars, projects, and accounts:
 
-| Role | Username / Email | Password |
+| Role | Email | Password |
 | :--- | :--- | :--- |
 | **Administrator** | `admin@vdcbd.com` | `Admin@123` |
 | **Student** | `student@vdcbd.com` | `Student@123` |
 
 ---
 
-## ⚙️ CI/CD Workflow Pipeline
+## ⚙️ CI/CD Workflow
 
-A robust, production-grade GitHub Actions pipeline is active on push/PR to main branches. The steps validated automatically are:
-1.  **Backend CI**: Restores dependencies, builds target files in release mode, and runs unit tests.
-2.  **Frontend CI**: Installs modules, runs eslint checkups, and validates Next.js static builds.
-3.  **Docker Dry Run**: Executes build steps for both backend and frontend Dockerfiles to ensure zero compilation drift.
+The `.github/workflows/ci-cd.yml` pipeline automates validation on every commit and pull request:
+1. **Backend CI**: Restores solution dependencies, compiles in Release mode, and runs **xUnit** tests.
+2. **Frontend CI**: Sets up Bun, executes TypeScript `typecheck`, validates **ESLint**, runs **Vitest** tests, and compiles static Next.js production bundles.
+3. **Docker Dry Run**: Verifies container build integrity for both frontend and backend Dockerfiles.
