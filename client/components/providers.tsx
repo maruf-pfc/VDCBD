@@ -2,6 +2,7 @@
 
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { ThemeProvider } from "@/components/theme-provider";
+import { SmoothScrollProvider } from "@/components/smooth-scroll-provider";
 import { Toaster } from "sonner";
 import { useState, useEffect } from "react";
 import { useLanguageStore } from "@/stores/language.store";
@@ -34,16 +35,18 @@ export function Providers({ children }: { children: React.ReactNode }) {
   return (
     <QueryClientProvider client={queryClient}>
       <ThemeProvider>
-        {children}
-        <Toaster
-          position="top-right"
-          richColors
-          expand
-          closeButton
-          toastOptions={{
-            style: { fontFamily: "var(--font-sans)" },
-          }}
-        />
+        <SmoothScrollProvider>
+          {children}
+          <Toaster
+            position="top-right"
+            richColors
+            expand
+            closeButton
+            toastOptions={{
+              style: { fontFamily: "var(--font-sans)" },
+            }}
+          />
+        </SmoothScrollProvider>
       </ThemeProvider>
     </QueryClientProvider>
   );
