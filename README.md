@@ -1,6 +1,6 @@
 # 🏗️ VDCBD (Victory Design & Construction Ltd)
 
-[![CI/CD Pipeline](https://github.com/maruf-pfc/BuildCraft-Academy/actions/workflows/ci-cd.yml/badge.svg)](https://github.com/maruf-pfc/BuildCraft-Academy/actions/workflows/ci-cd.yml)
+[![CI/CD Pipeline](https://github.com/maruf-pfc/VictoryTechnologiesAndConstructionLtd/actions/workflows/ci-cd.yml/badge.svg)](https://github.com/maruf-pfc/VictoryTechnologiesAndConstructionLtd/actions/workflows/ci-cd.yml)
 [![Framework](https://img.shields.io/badge/Next.js-16-black?style=flat-square&logo=next.js)](https://nextjs.org/)
 [![Backend](https://img.shields.io/badge/.NET-10.0-purple?style=flat-square&logo=dotnet)](https://dotnet.microsoft.com/)
 [![Database](https://img.shields.io/badge/PostgreSQL-16-blue?style=flat-square&logo=postgresql)](https://www.postgresql.org/)
