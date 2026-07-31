@@ -125,12 +125,12 @@ export default function AboutPage() {
     : services.map((s) => ({ title: s, iconName: "architecture", id: "" }));
 
   return (
-    <div className="about-gsap-load space-y-24 py-16 bg-[#FAFAFA] text-foreground">
+    <div className="about-gsap-load text-foreground">
       <title>{language === "en" ? "About Us | Victory Design & Construction Ltd" : "আমাদের সম্পর্কে | ভিক্টরি ডিজাইন অ্যান্ড কনস্ট্রাকশন লিমিটেড"}</title>
 
       {/* Hero Banner */}
       <section
-        className="relative pt-24 pb-20 overflow-hidden"
+        className="section section-surface-0 !pt-20 !pb-12 overflow-hidden"
         style={{
           background:
             "radial-gradient(ellipse 80% 60% at 50% -10%, hsl(var(--primary) / 0.12), transparent)",
@@ -155,8 +155,8 @@ export default function AboutPage() {
       </section>
 
       {/* Who We Are Split */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+      <section className="section section-surface-1">
+        <div className="section-inner">
           <div className="lg:col-span-7 space-y-6">
             <div className="flex items-center gap-3">
               <div className="h-0.5 w-8 bg-primary rounded-full" />
@@ -219,7 +219,8 @@ export default function AboutPage() {
       </section>
 
       {/* Core Values */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
+      <section className="section section-surface-0">
+        <div className="section-inner space-y-12">
         <div className="text-center max-w-2xl mx-auto space-y-3">
           <div className="flex justify-center items-center gap-3">
             <div className="h-0.5 w-6 bg-primary rounded-full" />
@@ -256,11 +257,12 @@ export default function AboutPage() {
             );
           })}
         </div>
+        </div>
       </section>
 
       {/* Services Section */}
-      <section className="bg-muted/40 border-y border-border/80 py-16">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
+      <section className="section section-surface-2">
+        <div className="section-inner space-y-12">
           <div className="text-center max-w-2xl mx-auto space-y-3">
             <span className="text-xs font-mono font-bold text-primary uppercase tracking-widest">
               {language === "en" ? "Specialized Operations" : "বিশেষায়িত সেবাসমূহ"}
@@ -315,7 +317,8 @@ export default function AboutPage() {
       </section>
 
       {/* Team Members Section */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
+      <section className="section section-surface-1">
+        <div className="section-inner space-y-12">
         <div className="text-center max-w-2xl mx-auto space-y-3">
           <div className="flex justify-center items-center gap-3">
             <div className="h-0.5 w-6 bg-primary/80 rounded-full" />
@@ -405,10 +408,12 @@ export default function AboutPage() {
             </div>
           ))}
         </div>
+        </div>
       </section>
 
       {/* Start project CTA banner */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <section className="section section-surface-0 !pb-24">
+        <div className="section-inner">
         <div className="relative rounded-3xl overflow-hidden bg-primary text-white p-8 sm:p-12 md:p-16 shadow-xl border border-primary/20">
           
           {/* Concentric rings on the right */}
@@ -450,7 +455,8 @@ export default function AboutPage() {
             </div>
           </div>
         </div>
-      </section>
+      </div>
+    </section>
     </div>
   );
 }

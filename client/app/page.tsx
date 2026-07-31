@@ -588,7 +588,7 @@ export default function HomePage() {
       <main className="flex-1 pt-16">
         {/* HERO — surface-0: pure page bg, full bleed */}
         <section className="section section-surface-0 !pt-8 lg:!pt-14 !pb-0">
-          <div className="section-inner max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="section-inner">
 
             <div className="relative overflow-hidden rounded-[32px] border border-border shadow-xl bg-card h-[340px] xs:h-[350px] sm:h-[420px] lg:h-[560px]">
 
@@ -696,7 +696,7 @@ export default function HomePage() {
 
         {/* ── Stats Section ─────────────────────────────────────────────────── */}
         <section ref={statsRef} className="section section-surface-1 !py-12 stat-card-trigger">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="section-inner">
             <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
               {stats.map(({ label, value, icon: Icon }) => (
                 <div
@@ -718,107 +718,109 @@ export default function HomePage() {
 
         {/* ── Featured Services ─────────────────────────────────────────────── */}
         <section className="section section-surface-0 capability-trigger">
-          <div className="text-center max-w-2xl mx-auto mb-12">
-            <p className="text-primary text-xs font-semibold uppercase tracking-wider mb-2">{t("home.capabilities")}</p>
-            <h2 className="text-3xl font-heading font-bold text-heading">{t("home.servicesTitle")}</h2>
-            <p className="text-sm text-muted-foreground mt-2 font-sans">
-              {language === "en"
-                ? "From detailed structural planning to bespoke interior design solutions, we deliver precision-guided engineering designs."
-                : "বিস্তারিত স্ট্রাকচারাল প্ল্যানিং থেকে শুরু করে কাস্টম ইন্টেরিয়র ডিজাইন সমাধান পর্যন্ত, আমরা নিখুঁত ইঞ্জিনিয়ারিং ডিজাইন প্রদান করি।"}
-            </p>
-          </div>
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-8">
-            {displayServices.map((service: any, idx: number) => (
-              <div
-                key={service.id || idx}
-                className="capability-card-anim rounded-2xl border border-border bg-card overflow-hidden flex flex-col justify-between text-foreground hover:border-primary/40 hover:shadow-xl hover:shadow-primary/5 transition-all duration-300 relative group"
-              >
-                <div>
-                  {/* Content Panel */}
-                  <div className="p-6 lg:p-8 space-y-4">
-                    {/* Header info (Icon, Title, Category) */}
-                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                      <div className="flex items-center gap-3">
-                        <div className="w-10 h-10 rounded-xl bg-primary/10 border border-primary/20 text-primary flex items-center justify-center shrink-0 shadow-sm">
-                          {getServiceIcon(service.iconName)}
-                        </div>
-                        <div>
-                          <h3 className="font-heading font-extrabold text-lg tracking-tight text-heading group-hover:text-primary transition-colors">
-                            {getTranslatedService(service, "title")}
-                          </h3>
-                        </div>
-                      </div>
-                      {service.category && (
-                        <div className="self-start sm:self-auto">
-                          <span className="text-[9px] font-mono font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-primary/10 text-primary border border-primary/20 shadow-sm">
-                            {service.category}
-                          </span>
-                        </div>
-                      )}
-                    </div>
-                    <p className="text-xs text-primary font-bold">
-                      {service.subtitle || (language === "en" ? "Intelligent Design Solutions" : "ইন্টেলিজেন্ট ডিজাইন সলিউশন")}
-                    </p>
-
-                    <p className="text-xs text-muted-foreground leading-relaxed font-sans">
-                      {getTranslatedService(service, "description")}
-                    </p>
-
-                    {/* Features */}
-                    {service.features && service.features.length > 0 && (
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-2 pt-4 border-t border-border/60">
-                        {service.features.map((feat: string, fIdx: number) => (
-                          <div key={fIdx} className="flex items-center gap-2 text-foreground/80">
-                            <RiCheckboxCircleLine className="text-primary text-sm shrink-0" />
-                            <span className="text-xs font-semibold truncate">{feat}</span>
+          <div className="section-inner">
+            <div className="text-center max-w-2xl mx-auto mb-12">
+              <p className="text-primary text-xs font-semibold uppercase tracking-wider mb-2">{t("home.capabilities")}</p>
+              <h2 className="text-3xl font-heading font-bold text-heading">{t("home.servicesTitle")}</h2>
+              <p className="text-sm text-muted-foreground mt-2 font-sans">
+                {language === "en"
+                  ? "From detailed structural planning to bespoke interior design solutions, we deliver precision-guided engineering designs."
+                  : "বিস্তারিত স্ট্রাকচারাল প্ল্যানিং থেকে শুরু করে কাস্টম ইন্টেরিয়র ডিজাইন সমাধান পর্যন্ত, আমরা নিখুঁত ইঞ্জিনিয়ারিং ডিজাইন প্রদান করি।"}
+              </p>
+            </div>
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-8">
+              {displayServices.map((service: any, idx: number) => (
+                <div
+                  key={service.id || idx}
+                  className="capability-card-anim rounded-2xl border border-border bg-card overflow-hidden flex flex-col justify-between text-foreground hover:border-primary/40 hover:shadow-xl hover:shadow-primary/5 transition-all duration-300 relative group"
+                >
+                  <div>
+                    {/* Content Panel */}
+                    <div className="p-6 lg:p-8 space-y-4">
+                      {/* Header info (Icon, Title, Category) */}
+                      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div className="flex items-center gap-3">
+                          <div className="w-10 h-10 rounded-xl bg-primary/10 border border-primary/20 text-primary flex items-center justify-center shrink-0 shadow-sm">
+                            {getServiceIcon(service.iconName)}
                           </div>
-                        ))}
+                          <div>
+                            <h3 className="font-heading font-extrabold text-lg tracking-tight text-heading group-hover:text-primary transition-colors">
+                              {getTranslatedService(service, "title")}
+                            </h3>
+                          </div>
+                        </div>
+                        {service.category && (
+                          <div className="self-start sm:self-auto">
+                            <span className="text-[9px] font-mono font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-primary/10 text-primary border border-primary/20 shadow-sm">
+                              {service.category}
+                            </span>
+                          </div>
+                        )}
                       </div>
-                    )}
+                      <p className="text-xs text-primary font-bold">
+                        {service.subtitle || (language === "en" ? "Intelligent Design Solutions" : "ইন্টেলিজেন্ট ডিজাইন সলিউশন")}
+                      </p>
 
-                    {/* Workflow */}
-                    {service.workflowSteps && service.workflowSteps.length > 0 && (
-                      <div className="mt-4 space-y-2">
-                        <span className="text-[9px] font-bold text-muted-foreground/60 uppercase tracking-widest block">
-                          Workflow
-                        </span>
-                        <div className="flex flex-wrap gap-1.5">
-                          {service.workflowSteps.map((step: string, sIdx: number) => (
-                            <div
-                              key={sIdx}
-                              className={`px-3 py-1.5 rounded-lg text-[10px] font-bold border transition-colors ${
-                                sIdx === 0
-                                  ? "bg-primary text-primary-foreground border-primary font-extrabold shadow-sm shadow-primary/20"
-                                  : "bg-muted/60 text-muted-foreground border-border"
-                              }`}
-                            >
-                              {sIdx + 1}. {step}
+                      <p className="text-xs text-muted-foreground leading-relaxed font-sans">
+                        {getTranslatedService(service, "description")}
+                      </p>
+
+                      {/* Features */}
+                      {service.features && service.features.length > 0 && (
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-2 pt-4 border-t border-border/60">
+                          {service.features.map((feat: string, fIdx: number) => (
+                            <div key={fIdx} className="flex items-center gap-2 text-foreground/80">
+                              <RiCheckboxCircleLine className="text-primary text-sm shrink-0" />
+                              <span className="text-xs font-semibold truncate">{feat}</span>
                             </div>
                           ))}
                         </div>
-                      </div>
-                    )}
+                      )}
+
+                      {/* Workflow */}
+                      {service.workflowSteps && service.workflowSteps.length > 0 && (
+                        <div className="mt-4 space-y-2">
+                          <span className="text-[9px] font-bold text-muted-foreground/60 uppercase tracking-widest block">
+                            Workflow
+                          </span>
+                          <div className="flex flex-wrap gap-1.5">
+                            {service.workflowSteps.map((step: string, sIdx: number) => (
+                              <div
+                                key={sIdx}
+                                className={`px-3 py-1.5 rounded-lg text-[10px] font-bold border transition-colors ${
+                                  sIdx === 0
+                                    ? "bg-primary text-primary-foreground border-primary font-extrabold shadow-sm shadow-primary/20"
+                                    : "bg-muted/60 text-muted-foreground border-border"
+                                }`}
+                              >
+                                {sIdx + 1}. {step}
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* Footer Link */}
+                  <div className="px-6 lg:px-8 pb-6 lg:pb-8 pt-4 border-t border-border/60 flex items-center justify-between">
+                    <Link
+                      href={`/services/${service.id || idx}`}
+                      id={`home-service-learn-${service.id || idx}`}
+                      className="inline-flex items-center gap-1.5 text-xs font-bold text-primary hover:text-primary/80 hover:underline cursor-pointer"
+                    >
+                      {language === "en" ? "Learn More" : "বিস্তারিত জানুন"} <RiArrowRightLine />
+                    </Link>
                   </div>
                 </div>
-
-                {/* Footer Link */}
-                <div className="px-6 lg:px-8 pb-6 lg:pb-8 pt-4 border-t border-border/60 flex items-center justify-between">
-                  <Link
-                    href={`/services/${service.id || idx}`}
-                    id={`home-service-learn-${service.id || idx}`}
-                    className="inline-flex items-center gap-1.5 text-xs font-bold text-primary hover:text-primary/80 hover:underline cursor-pointer"
-                  >
-                    {language === "en" ? "Learn More" : "বিস্তারিত জানুন"} <RiArrowRightLine />
-                  </Link>
-                </div>
-              </div>
-            ))}
+              ))}
+            </div>
           </div>
         </section>
 
         {/* ── Featured Courses ───────────────────────────────────────────────── */}
         <section className="section section-surface-2 courses-section">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="section-inner">
             <div className="flex items-end justify-between mb-12">
               <div>
                 <p className="text-primary text-xs font-semibold uppercase tracking-wider mb-2">{t("home.learnSkills")}</p>
