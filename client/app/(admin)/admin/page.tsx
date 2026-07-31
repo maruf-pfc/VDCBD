@@ -55,6 +55,46 @@ const BAR_COLORS = [
   "#06b6d4", // Vibrant Cyan
 ];
 
+// Shared chart card wrapper
+function ChartCard({
+  title,
+  icon: Icon,
+  children,
+  loading,
+  empty,
+  emptyMsg,
+}: {
+  title: string;
+  icon: React.ElementType;
+  children: React.ReactNode;
+  loading?: boolean;
+  empty?: boolean;
+  emptyMsg?: string;
+}) {
+  return (
+    <div className="rounded-2xl border border-border bg-card p-5 relative blueprint-corners shadow-sm">
+      <div className="blueprint-corners-inner" />
+      <h3 className="font-heading font-bold text-[11px] text-heading border-b border-border/60 pb-3 flex items-center gap-2 relative z-10 uppercase tracking-wider mb-4">
+        <Icon className="text-primary text-base" />
+        <span>{title}</span>
+      </h3>
+      <div className="relative z-10">
+        {loading ? (
+          <div className="h-48 flex items-center justify-center">
+            <div className="w-10 h-10 rounded-full border-2 border-primary/30 border-t-primary animate-spin" />
+          </div>
+        ) : empty ? (
+          <div className="h-48 flex items-center justify-center text-xs text-muted-foreground font-mono">
+            {emptyMsg}
+          </div>
+        ) : (
+          children
+        )}
+      </div>
+    </div>
+  );
+}
+
 export default function AdminDashboardPage() {
   const { language } = useTranslation();
   const [mounted, setMounted] = React.useState(false);
@@ -95,7 +135,8 @@ export default function AdminDashboardPage() {
     : language === "en" ? "Inactive" : "নিষ্ক্রিয়";
   const jobs = jobsRes?.data || [];
   const users = usersRes?.data || [];
-  const payments = paymentsRes?.data || [];
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const payments: any[] = paymentsRes?.data || [];
 
   // ── Derived metrics ──
   const totalRevenue = payments
@@ -207,44 +248,6 @@ export default function AdminDashboardPage() {
     : 0;
 
   const systemAlertsCount = pendingPayments + (chatbotRes?.data?.isActive ? 0 : 1);
-
-  // Shared chart card wrapper
-  const ChartCard = ({
-    title,
-    icon: Icon,
-    children,
-    loading,
-    empty,
-    emptyMsg,
-  }: {
-    title: string;
-    icon: React.ElementType;
-    children: React.ReactNode;
-    loading?: boolean;
-    empty?: boolean;
-    emptyMsg?: string;
-  }) => (
-    <div className="rounded-2xl border border-border bg-card p-5 relative blueprint-corners shadow-sm">
-      <div className="blueprint-corners-inner" />
-      <h3 className="font-heading font-bold text-[11px] text-heading border-b border-border/60 pb-3 flex items-center gap-2 relative z-10 uppercase tracking-wider mb-4">
-        <Icon className="text-primary text-base" />
-        <span>{title}</span>
-      </h3>
-      <div className="relative z-10">
-        {!mounted || loading ? (
-          <div className="h-48 flex items-center justify-center">
-            <div className="w-10 h-10 rounded-full border-2 border-primary/30 border-t-primary animate-spin" />
-          </div>
-        ) : empty ? (
-          <div className="h-48 flex items-center justify-center text-xs text-muted-foreground font-mono">
-            {emptyMsg}
-          </div>
-        ) : (
-          children
-        )}
-      </div>
-    </div>
-  );
 
   // Custom tooltip style
   const chartTooltipStyle = {

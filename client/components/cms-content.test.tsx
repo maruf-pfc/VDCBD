@@ -10,10 +10,12 @@ vi.mock("@tanstack/react-query", () => ({
 
 import { useQuery } from "@tanstack/react-query";
 
+const mockUseQuery = useQuery as unknown as { mockReturnValue: (val: unknown) => void };
+
 describe("CmsContent Component", () => {
   it("renders loading state skeleton when loading and no data is present", () => {
     // Arrange
-    (useQuery as any).mockReturnValue({
+    mockUseQuery.mockReturnValue({
       data: null,
       isLoading: true,
     });
@@ -31,7 +33,7 @@ describe("CmsContent Component", () => {
 
   it("renders fallback content when loading completes with empty data", () => {
     // Arrange
-    (useQuery as any).mockReturnValue({
+    mockUseQuery.mockReturnValue({
       data: { data: null },
       isLoading: false,
     });
@@ -47,7 +49,7 @@ describe("CmsContent Component", () => {
 
   it("renders CMS content when query returns success", () => {
     // Arrange
-    (useQuery as any).mockReturnValue({
+    mockUseQuery.mockReturnValue({
       data: { data: { content: "Dynamic CMS Content Text" } },
       isLoading: false,
     });

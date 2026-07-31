@@ -189,9 +189,10 @@ export default function CourseDetailClient({ id, initialCourse }: { id: string; 
       }
     },
     onSuccess: (res) => {
-      if (res.data?.gatewayPageURL) {
+      const gatewayUrl = (res.data as { gatewayPageURL?: string } | undefined)?.gatewayPageURL;
+      if (gatewayUrl) {
         toast.success(language === "en" ? "Redirecting to SSLCommerz payment gateway..." : "অনলাইন পেমেন্ট গেটওয়েতে পাঠানো হচ্ছে...");
-        window.location.href = res.data.gatewayPageURL;
+        window.location.href = gatewayUrl;
       } else {
         toast.success(
           language === "en"
@@ -474,7 +475,7 @@ export default function CourseDetailClient({ id, initialCourse }: { id: string; 
                     </div>
                   </div>
                   <p className="text-xs text-muted-foreground leading-relaxed italic font-sans">
-                    "{f.comment}"
+                    &quot;{f.comment}&quot;
                   </p>
                 </div>
               ))}
@@ -563,9 +564,7 @@ export default function CourseDetailClient({ id, initialCourse }: { id: string; 
               </div>
             )}
 
-            {/* Submission Form */}
             <form onSubmit={handleSubmit(onSubmit)} className="space-y-4 text-xs font-sans">
-              {/* Prefilled User Info */}
               <div className="grid grid-cols-2 gap-4">
                 <div>
                   <label className="block text-[10px] font-mono font-bold text-muted-foreground uppercase tracking-wider mb-1">

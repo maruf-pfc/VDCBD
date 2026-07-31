@@ -19,13 +19,13 @@ export const paymentService = {
     transactionId: string;
     phoneNumber: string;
     amount: number;
-  }) => api.post<ApiResponse<any>>("/payment/enroll-request", data).then((r) => r.data),
+  }) => api.post<ApiResponse<Record<string, unknown>>>("/payment/enroll-request", data).then((r) => r.data),
 
   initiateSSLCommerz: (courseId: string) =>
     api.post<ApiResponse<{ gatewayPageURL: string; transactionId: string }>>("/payment/sslcommerz/initiate", { courseId }).then((r) => r.data),
 
   getAllPayments: () =>
-    api.get<ApiResponse<any[]>>("/payment").then((r) => r.data),
+    api.get<ApiResponse<Record<string, unknown>[]>>("/payment").then((r) => r.data),
 
   approvePayment: (paymentId: string) =>
     api.post<ApiResponse<boolean>>(`/payment/approve/${paymentId}`).then((r) => r.data),

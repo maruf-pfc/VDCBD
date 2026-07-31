@@ -7,19 +7,19 @@ export function useTranslation() {
   
   const t = (key: string): string => {
     const keys = key.split(".");
-    let current: any = translations[language];
+    let current: Record<string, unknown> | string | undefined = translations[language] as Record<string, unknown>;
     
     for (const k of keys) {
-      if (current === undefined || current[k] === undefined) {
+      if (current === undefined || typeof current !== "object" || (current as Record<string, unknown>)[k] === undefined) {
         // Fallback to English if key is missing in Bengali
-        let englishCurrent: any = translations["en"];
+        let englishCurrent: Record<string, unknown> | string | undefined = translations["en"] as Record<string, unknown>;
         for (const ek of keys) {
-          if (englishCurrent === undefined || englishCurrent[ek] === undefined) return key;
-          englishCurrent = englishCurrent[ek];
+          if (englishCurrent === undefined || typeof englishCurrent !== "object" || (englishCurrent as Record<string, unknown>)[ek] === undefined) return key;
+          englishCurrent = (englishCurrent as Record<string, unknown>)[ek] as Record<string, unknown> | string;
         }
         return englishCurrent as string;
       }
-      current = current[k];
+      current = (current as Record<string, unknown>)[k] as Record<string, unknown> | string;
     }
     return current as string;
   };

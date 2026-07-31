@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, Suspense } from "react";
+import { useState, Suspense } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 
@@ -14,7 +14,7 @@ function InteriorContent() {
   const [search, setSearch] = useState("");
   const searchParams = useSearchParams();
   const categoryParam = searchParams.get("category")?.toLowerCase() || "all";
-  const { t, language } = useTranslation();
+  const { language } = useTranslation();
 
   const { data, isLoading } = useQuery({
     queryKey: ["projects"],

@@ -10,10 +10,10 @@ export const faqService = {
   getById: (id: string) =>
     api.get<ApiResponse<FaqResponseDto>>(`/faq/${id}`).then((r) => r.data),
 
-  create: (data: any) =>
+  create: (data: Record<string, unknown>) =>
     api.post<ApiResponse<FaqResponseDto>>("/faq", data).then((r) => r.data),
 
-  update: (id: string, data: any) =>
+  update: (id: string, data: Record<string, unknown>) =>
     api.put<ApiResponse<FaqResponseDto>>(`/faq/${id}`, data).then((r) => r.data),
 
   delete: (id: string) =>

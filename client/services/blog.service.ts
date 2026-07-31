@@ -13,10 +13,10 @@ export const blogService = {
   getBySlug: (slug: string) =>
     api.get<ApiResponse<BlogPostResponseDto>>(`/blog/slug/${slug}`).then((r) => r.data),
 
-  create: (data: any) =>
+  create: (data: Record<string, unknown>) =>
     api.post<ApiResponse<BlogPostResponseDto>>("/blog", data).then((r) => r.data),
 
-  update: (id: string, data: any) =>
+  update: (id: string, data: Record<string, unknown>) =>
     api.put<ApiResponse<BlogPostResponseDto>>(`/blog/${id}`, data).then((r) => r.data),
 
   delete: (id: string) =>

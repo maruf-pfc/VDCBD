@@ -16,12 +16,6 @@ export function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const navRef = useRef<HTMLElement>(null);
 
-  const [mounted, setMounted] = useState(false);
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
-
   const dynamicNavLinks = [
     { label: "Home", href: "/" },
     {

@@ -8,7 +8,6 @@ import {
   RiArrowRightLine,
   RiGraduationCapLine,
   RiSearchLine,
-  RiTimeLine,
   RiUserLine,
 } from "react-icons/ri";
 import { courseService } from "@/services/course.service";
@@ -41,7 +40,7 @@ function getCourseImage(title: string): string {
 
 export default function CoursesPage() {
   const [search, setSearch] = useState("");
-  const { t, language } = useTranslation();
+  const { language } = useTranslation();
 
   const { data, isLoading } = useQuery({
     queryKey: ["courses"],

@@ -4,13 +4,7 @@ import React from "react";
 import Link from "next/link";
 import { 
   RiCompass3Line, 
-  RiBookOpenLine, 
-  RiUser3Line, 
-  RiCheckDoubleLine, 
-  RiArrowRightLine,
-  RiArrowLeftLine,
-  RiBuildingLine,
-  RiCalendarEventLine
+  RiArrowRightLine
 } from "react-icons/ri";
 
 export default function DesignPreviewPage() {

@@ -14,7 +14,6 @@ import {
   RiGraduationCapLine,
   RiMedalLine,
   RiTeamLine,
-  RiPlayCircleLine,
   RiServiceLine,
   RiDoubleQuotesL,
   RiCloseLine,
@@ -28,7 +27,7 @@ import {
 import { courseService } from "@/services/course.service";
 import { projectService } from "@/services/project.service";
 import { serviceService } from "@/services/service.service";
-import type { CourseResponseDto, ProjectResponseDto, ServiceResponseDto } from "@/types";
+import type { CourseResponseDto, ServiceResponseDto } from "@/types";
 import { Navbar } from "@/components/layout/navbar";
 import { Footer } from "@/components/layout/footer";
 import { CmsContent } from "@/components/cms-content";
@@ -127,7 +126,10 @@ function getCourseImage(title: string): string {
   return "https://images.unsplash.com/photo-1504307651254-35680f356dfd?w=800&auto=format&fit=crop&q=80";
 }
 
-function getServiceBannerImage(service: any): string {
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type ServiceType = any;
+
+function getServiceBannerImage(service: ServiceType): string {
   if (service.imageUrl && service.imageUrl.trim() !== "") {
     return service.imageUrl;
   }
@@ -311,7 +313,7 @@ export default function HomePage() {
   const containerRef = useRef<HTMLDivElement>(null);
   const statsRef = useRef<HTMLDivElement>(null);
   const [currentBanner, setCurrentBanner] = useState(0);
-  const [selectedService, setSelectedService] = useState<any>(null);
+  const [selectedService, setSelectedService] = useState<ServiceType | null>(null);
   const [clientFeedbackIdx, setClientFeedbackIdx] = useState(0);
   const [studentFeedbackIdx, setStudentFeedbackIdx] = useState(0);
   const { t, language } = useTranslation();
@@ -402,7 +404,7 @@ export default function HomePage() {
     return label;
   };
 
-  const getTranslatedService = (service: any, key: "title" | "description" | "details") => {
+  const getTranslatedService = (service: ServiceType, key: "title" | "description" | "details") => {
     if (language === "bn") {
       const idx = services.findIndex(s => s.title === service.title);
       switch (idx) {
@@ -529,7 +531,6 @@ export default function HomePage() {
   });
 
   const courses: CourseResponseDto[] = coursesData?.data?.slice(0, 3) ?? [];
-  const projects: ProjectResponseDto[] = projectsData?.data?.slice(0, 3) ?? [];
   const dbFeedbacks = feedbacksData?.data ?? [];
   const displayServices = servicesData?.data && servicesData.data.length > 0
     ? servicesData.data
@@ -733,7 +734,7 @@ export default function HomePage() {
               </p>
             </div>
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-8">
-              {displayServices.map((service: any, idx: number) => (
+              {displayServices.map((service: ServiceType, idx: number) => (
                 <div
                   key={service.id || idx}
                   className="capability-card-anim rounded-2xl border border-border bg-card overflow-hidden flex flex-col justify-between text-foreground hover:border-primary/40 hover:shadow-xl hover:shadow-primary/5 transition-all duration-300 relative group"

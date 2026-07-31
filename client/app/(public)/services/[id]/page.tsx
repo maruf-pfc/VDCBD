@@ -11,7 +11,6 @@ import {
   RiShareLine,
   RiCheckboxCircleLine,
   RiArrowLeftLine,
-  RiArrowRightLine,
   RiLoader4Line,
   RiBuildingLine,
   RiPencilRulerLine,
@@ -32,7 +31,7 @@ function ServiceIcon({ name, className }: { name?: string; className?: string })
   }
 }
 
-function getServiceBannerImage(service: any): string {
+function getServiceBannerImage(service: { imageUrl?: string; title?: string }): string {
   if (service.imageUrl && service.imageUrl.trim() !== "") {
     return service.imageUrl;
   }

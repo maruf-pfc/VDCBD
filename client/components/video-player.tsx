@@ -29,25 +29,22 @@ export function VideoPlayer({ videoUrl, title }: VideoPlayerProps) {
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
   const [srcUrl, setSrcUrl] = useState<string>("");
-  const [domainAllowed, setDomainAllowed] = useState(true);
   const [showControls, setShowControls] = useState(true);
   const controlsTimeoutRef = useRef<NodeJS.Timeout | null>(null);
 
-  // 1. Restrict Domains
-  useEffect(() => {
+  const [domainAllowed] = useState(() => {
     if (typeof window !== "undefined") {
       const allowedDomains = ["localhost", "127.0.0.1", "itsniloy.eu.org", "victorydesign", "vdcbd", "vtclbd"];
       const hostname = window.location.hostname;
-      const isAllowed = allowedDomains.some((domain) => hostname.includes(domain));
-      setDomainAllowed(isAllowed);
+      return allowedDomains.some((domain) => hostname.includes(domain));
     }
-  }, []);
+    return true;
+  });
 
   // 2. Hide Direct URL using Blob URL loading
   useEffect(() => {
     if (!videoUrl || !domainAllowed) return;
 
-    setIsLoading(true);
     let active = true;
     let objectUrl = "";
 
@@ -64,7 +61,7 @@ export function VideoPlayer({ videoUrl, title }: VideoPlayerProps) {
           setIsLoading(false);
         }
       })
-      .catch((err) => {
+      .catch(() => {
         // Fallback to direct URL if CORS or fetch fails, protected by overlay/controls
         if (active) {
           console.warn("CORS/Fetch blocked Blob URL creation. Falling back to secure direct streaming.");

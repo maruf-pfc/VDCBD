@@ -1,5 +1,5 @@
 import api from "@/lib/api";
-import type { ApiResponse, CourseResponseDto } from "@/types";
+import type { ApiResponse } from "@/types";
 
 export interface UserEnrollmentDto {
   courseId: string;

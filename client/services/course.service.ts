@@ -1,5 +1,5 @@
 import api from "@/lib/api";
-import type { ApiResponse, CourseResponseDto, ModuleResponseDto, FeedbackResponseDto, CreateFeedbackDto } from "@/types";
+import type { ApiResponse, CourseResponseDto, ModuleResponseDto, FeedbackResponseDto, CreateFeedbackDto, VideoLessonSummaryDto } from "@/types";
 
 export const courseService = {
   getAll: (publishedOnly = true) =>
@@ -12,7 +12,7 @@ export const courseService = {
     api.get<ApiResponse<CourseResponseDto>>(`/course/${id}`).then((r) => r.data),
 
   getModules: (courseId: string) =>
-    api.get<ApiResponse<ModuleResponseDto[]>>(`/coursemodule/by-course/${courseId}`).then((r) => r.data),
+    api.get<ApiResponse<ModuleResponseDto[]>>(`/coursemodule/course/${courseId}`).then((r) => r.data),
 
   create: (data: Partial<CourseResponseDto>) =>
     api.post<ApiResponse<CourseResponseDto>>("/course", data).then((r) => r.data),
@@ -21,7 +21,7 @@ export const courseService = {
     api.put<ApiResponse<CourseResponseDto>>(`/course/${id}`, data).then((r) => r.data),
 
   delete: (id: string) =>
-    api.delete<ApiResponse<string>>(`/course/${id}`).then((r) => r.data),
+    api.delete<ApiResponse<boolean>>(`/course/${id}`).then((r) => r.data),
 
   // Module Operations
   createModule: (data: { courseId: string; title: string; description?: string; order: number; isPublished: boolean }) =>
@@ -35,10 +35,10 @@ export const courseService = {
 
   // Lesson Operations
   addLesson: (data: { moduleId: string; title: string; videoUrl?: string; order: number; durationInSeconds: number; isPublished: boolean }) =>
-    api.post<ApiResponse<any>>("/coursemodule/lessons", data).then((r) => r.data),
+    api.post<ApiResponse<VideoLessonSummaryDto>>("/coursemodule/lessons", data).then((r) => r.data),
 
   updateLesson: (id: string, data: { title: string; videoUrl?: string; order: number; durationInSeconds: number; isPublished: boolean }) =>
-    api.put<ApiResponse<any>>(`/coursemodule/lessons/${id}`, data).then((r) => r.data),
+    api.put<ApiResponse<VideoLessonSummaryDto>>(`/coursemodule/lessons/${id}`, data).then((r) => r.data),
 
   deleteLesson: (id: string) =>
     api.delete<ApiResponse<boolean>>(`/coursemodule/lessons/${id}`).then((r) => r.data),

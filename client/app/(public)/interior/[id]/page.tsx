@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
@@ -38,8 +38,8 @@ const getVimeoEmbedUrl = (url: string) => {
 
 export default function InteriorDetailPage() {
   const { id } = useParams<{ id: string }>();
-  const [activeImage, setActiveImage] = useState<string>("");
-  const { t, language } = useTranslation();
+  const [selectedImage, setSelectedImage] = useState<string | null>(null);
+  const { language } = useTranslation();
 
   const { data, isLoading } = useQuery({
     queryKey: ["project", id],
@@ -48,12 +48,7 @@ export default function InteriorDetailPage() {
   });
 
   const project = data?.data;
-
-  useEffect(() => {
-    if (project) {
-      setActiveImage(project.imageUrl || "");
-    }
-  }, [project]);
+  const activeImage = selectedImage ?? project?.imageUrl ?? "";
 
   if (isLoading) {
     return (
@@ -172,7 +167,7 @@ export default function InteriorDetailPage() {
                 {galleryImages.map((img, index) => (
                   <button
                     key={index}
-                    onClick={() => setActiveImage(img)}
+                    onClick={() => setSelectedImage(img)}
                     className={`relative w-24 h-16 rounded overflow-hidden border transition-all cursor-pointer shrink-0 ${
                       activeImage === img ? "border-primary shadow-sm scale-98" : "border-border/60 opacity-60 hover:opacity-100"
                     }`}

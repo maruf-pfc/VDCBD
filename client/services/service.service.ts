@@ -10,10 +10,10 @@ export const serviceService = {
   getById: (id: string) =>
     api.get<ApiResponse<ServiceResponseDto>>(`/service/${id}`).then((r) => r.data),
 
-  create: (data: any) =>
+  create: (data: Record<string, unknown>) =>
     api.post<ApiResponse<ServiceResponseDto>>("/service", data).then((r) => r.data),
 
-  update: (id: string, data: any) =>
+  update: (id: string, data: Record<string, unknown>) =>
     api.put<ApiResponse<ServiceResponseDto>>(`/service/${id}`, data).then((r) => r.data),
 
   delete: (id: string) =>

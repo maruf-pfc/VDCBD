@@ -25,7 +25,7 @@ export function useCurriculumManager(
 
   // Mutations
   const saveModuleMutation = useMutation({
-    mutationFn: (payload: any) => {
+    mutationFn: (payload: { id?: string; title: string; description?: string; order: number; isPublished: boolean }) => {
       if (payload.id) {
         return courseService.updateModule(payload.id, payload);
       }
@@ -49,7 +49,7 @@ export function useCurriculumManager(
   });
 
   const saveLessonMutation = useMutation({
-    mutationFn: (payload: any) => {
+    mutationFn: (payload: { id?: string; moduleId: string; title: string; videoUrl?: string; order: number; durationInSeconds: number; isPublished: boolean }) => {
       if (payload.id) {
         return courseService.updateLesson(payload.id, payload);
       }
@@ -73,7 +73,7 @@ export function useCurriculumManager(
   });
 
   const addResourceMutation = useMutation({
-    mutationFn: (payload: any) => courseService.addResourceLink(payload),
+    mutationFn: (payload: { moduleId: string; title: string; url: string; type: string }) => courseService.addResourceLink(payload),
     onSuccess: () => {
       toast.success("Attachment resource added!");
       refetchModules();

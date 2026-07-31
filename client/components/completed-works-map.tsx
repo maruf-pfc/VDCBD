@@ -46,7 +46,7 @@ export default function CompletedWorksMap() {
       container.addEventListener("wheel", wheelHandler);
 
       // Save reference to clean up
-      (map as any)._wheelHandler = wheelHandler;
+      (map as unknown as Record<string, unknown>)._wheelHandler = wheelHandler;
 
       const initialLayer = L.tileLayer("https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png", {
         attribution:
@@ -95,7 +95,7 @@ export default function CompletedWorksMap() {
     return () => {
       if (mapRef.current) {
         const container = mapRef.current.getContainer();
-        const handler = (mapRef.current as any)._wheelHandler;
+        const handler = (mapRef.current as unknown as Record<string, EventListener>)._wheelHandler;
         if (handler) {
           container.removeEventListener("wheel", handler);
         }

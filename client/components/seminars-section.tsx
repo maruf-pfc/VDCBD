@@ -14,7 +14,7 @@ import {
 export function SeminarsSection() {
   const { language } = useTranslation();
 
-  const { data, isLoading } = useQuery({
+  const { data } = useQuery({
     queryKey: ["seminars"],
     queryFn: () => seminarService.getAll(true),
   });
