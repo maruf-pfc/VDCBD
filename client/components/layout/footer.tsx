@@ -84,18 +84,25 @@ export function Footer() {
             {/* Contact info */}
             <div className="space-y-2 pt-1">
               <a
-                href="mailto:info@vdcbd.com"
+                href="mailto:victorydesign72@gmail.com"
                 className="flex items-start gap-2 text-xs text-muted-foreground hover:text-primary transition-colors font-sans font-medium"
               >
                 <span className="mt-0.5 text-primary/70">✉</span>
-                info@vdcbd.com
+                victorydesign72@gmail.com
               </a>
               <a
-                href="tel:+8801XXXXXXXXX"
+                href="tel:+8801779481486"
                 className="flex items-start gap-2 text-xs text-muted-foreground hover:text-primary transition-colors font-sans font-medium"
               >
                 <span className="mt-0.5 text-primary/70">☏</span>
-                +880 1XXX-XXXXXX
+                +88 01779481486
+              </a>
+              <a
+                href="tel:+8801868785980"
+                className="flex items-start gap-2 text-xs text-muted-foreground hover:text-primary transition-colors font-sans font-medium"
+              >
+                <span className="mt-0.5 text-primary/70">☏</span>
+                +88 01868785980
               </a>
               <p className="flex items-start gap-2 text-xs text-muted-foreground font-sans font-medium">
                 <span className="mt-0.5 text-primary/70 flex-shrink-0">⌖</span>
