@@ -26,8 +26,8 @@ export function Footer() {
         { label: language === "en" ? "Structural BIM" : "স্ট্রাকচারাল বিআইএম", href: "/" },
         { label: language === "en" ? "MEP Coordination" : "এমইপি কোঅর্ডিনেশন", href: "/" },
         { label: language === "en" ? "BIM Management" : "বিআইএম ম্যানেজমেন্ট", href: "/" },
-        { label: language === "en" ? "Interior Design" : "ইন্টেরিয়র ডিজাইন", href: "/" },
-        { label: language === "en" ? "Quantity Takeoff" : "কোয়ান্টিটি টেকঅফ", href: "/" },
+        { label: language === "en" ? "Interior Design" : "ইন্টেরিয়র ডিজাইন", href: "/" },
+        { label: language === "en" ? "Quantity Takeoff" : "কোয়ান্টিটি টেকঅফ", href: "/" },
         { label: language === "en" ? "Site Supervision" : "সাইট সুপারভিশন", href: "/" },
         { label: language === "en" ? "Steel Detailing" : "স্টিল ডিটেইলিং", href: "/" },
       ];
@@ -37,21 +37,23 @@ export function Footer() {
       { label: language === "en" ? "Home" : "হোম", href: "/" },
       { label: language === "en" ? "About Us" : "আমাদের সম্পর্কে", href: "/about" },
       { label: language === "en" ? "Projects" : "প্রজেক্টস", href: "/projects" },
-      { label: language === "en" ? "Interior" : "ইন্টেরিয়র", href: "/interior" },
+      { label: language === "en" ? "Interior" : "ইন্টেরিয়র", href: "/interior" },
+      { label: language === "en" ? "Services" : "সার্ভিসেস", href: "/services" },
+      { label: language === "en" ? "Trainings" : "ট্রেনিং", href: "/courses" },
       { label: language === "en" ? "Careers" : "নিয়োগ বিজ্ঞপ্তি", href: "/career" },
       { label: language === "en" ? "Contact" : "যোগাযোগ", href: "/contact" },
     ],
     [language === "en" ? "Resources" : "রিসোর্সসমূহ"]: [
-      { label: language === "en" ? "Courses & Trainings" : "কোর্স এবং ট্রেনিং", href: "/courses" },
-      { label: language === "en" ? "Insights & Blogs" : "ব্লগ ও আর্টিকেল", href: "/blogs" },
+      { label: language === "en" ? "Blogs & Insights" : "ব্লগ ও আর্টিকেল", href: "/blogs" },
+      { label: language === "en" ? "FAQs" : "সাধারণ প্রশ্নাবলী", href: "/#faqs" },
       { label: language === "en" ? "Privacy Policy" : "গোপনীয়তার নীতি", href: "/privacy" },
       { label: language === "en" ? "Terms & Conditions" : "শর্তাবলী", href: "/terms" },
     ],
-    [language === "en" ? "Services" : "সার্ভিসসমূহ"]: servicesLinks.slice(0, 6),
+    [language === "en" ? "Our Services" : "আমাদের সেবা"]: servicesLinks.slice(0, 6),
   });
 
   const legalLinks = [
-    { label: language === "en" ? "Privacy Policy" : "গোপনীয়তার নীতি", href: "/privacy" },
+    { label: language === "en" ? "Privacy Policy" : "গোপনীয়তার নীতি", href: "/privacy" },
     { label: language === "en" ? "Terms of Service" : "ব্যবহারের শর্তাবলী", href: "/terms" },
   ];
 
@@ -61,9 +63,10 @@ export function Footer() {
     <footer className="border-t border-border bg-card mt-20 relative blueprint-corners">
       <div className="blueprint-corners-inner" />
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 relative z-10">
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-10">
-          {/* Brand */}
-          <div className="space-y-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-10">
+
+          {/* Brand + Contact + Social — spans 2 cols on large screens */}
+          <div className="space-y-4 lg:col-span-2">
             <Link href="/" className="flex items-center gap-2 group">
               <div className="w-8 h-8 rounded bg-primary flex items-center justify-center">
                 <RiGraduationCapLine className="text-primary-foreground text-lg" />
@@ -72,11 +75,37 @@ export function Footer() {
                 VDC<span className="text-primary">BD</span>
               </span>
             </Link>
-            <p className="text-xs text-muted-foreground leading-relaxed font-sans font-medium">
-              {language === "en" 
-                ? "Build Knowledge. Build Futures. Expert-led training in construction, design, and engineering." 
-                : "জ্ঞান অর্জন করুন। ভবিষ্যৎ গড়ুন। কনস্ট্রাকশন, ডিজাইন এবং ইঞ্জিনিয়ারিংয়ে বিশেষজ্ঞ-পরিচালিত প্রশিক্ষণ।"}
+            <p className="text-xs text-muted-foreground leading-relaxed font-sans font-medium max-w-xs">
+              {language === "en"
+                ? "Build Knowledge. Build Futures. Expert-led training in construction, design, and engineering."
+                : "জ্ঞান অর্জন করুন। ভবিষ্যৎ গড়ুন। কনস্ট্রাকশন, ডিজাইন এবং ইঞ্জিনিয়ারিংয়ে বিশেষজ্ঞ-পরিচালিত প্রশিক্ষণ।"}
             </p>
+
+            {/* Contact info */}
+            <div className="space-y-2 pt-1">
+              <a
+                href="mailto:info@vdcbd.com"
+                className="flex items-start gap-2 text-xs text-muted-foreground hover:text-primary transition-colors font-sans font-medium"
+              >
+                <span className="mt-0.5 text-primary/70">✉</span>
+                info@vdcbd.com
+              </a>
+              <a
+                href="tel:+8801XXXXXXXXX"
+                className="flex items-start gap-2 text-xs text-muted-foreground hover:text-primary transition-colors font-sans font-medium"
+              >
+                <span className="mt-0.5 text-primary/70">☏</span>
+                +880 1XXX-XXXXXX
+              </a>
+              <p className="flex items-start gap-2 text-xs text-muted-foreground font-sans font-medium">
+                <span className="mt-0.5 text-primary/70 flex-shrink-0">⌖</span>
+                {language === "en"
+                  ? "Dhaka, Bangladesh"
+                  : "ঢাকা, বাংলাদেশ"}
+              </p>
+            </div>
+
+            {/* Social icons */}
             <div className="flex items-center gap-3 pt-1">
               {[
                 { icon: RiFacebookLine, href: "https://www.facebook.com/profile.php?id=61561600921317" },
@@ -97,7 +126,7 @@ export function Footer() {
             </div>
           </div>
 
-          {/* Links */}
+          {/* Link columns */}
           {Object.entries(footerLinks).map(([category, links]) => (
             <div key={category} className="space-y-3">
               <h4 className="font-heading font-bold text-xs uppercase tracking-wider text-heading">{category}</h4>
