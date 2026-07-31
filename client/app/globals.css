@@ -4,17 +4,17 @@
 
 
 @theme inline {
-    --text-xs: 0.85rem;
-    --text-sm: 0.95rem;
-    --text-base: 1.05rem;
-    --text-lg: 1.15rem;
-    --text-xl: clamp(1.1rem, 1vw + 0.75rem, 1.25rem);
-    --text-2xl: clamp(1.25rem, 1.5vw + 0.8rem, 1.5rem);
-    --text-3xl: clamp(1.45rem, 2vw + 0.9rem, 2rem);
-    --text-4xl: clamp(1.75rem, 3vw + 1rem, 2.5rem);
-    --text-5xl: clamp(2rem, 4vw + 1.2rem, 3.25rem);
-    --text-6xl: clamp(2.25rem, 5vw + 1.5rem, 4.25rem);
-    --text-7xl: clamp(2.75rem, 6vw + 1.75rem, 5.5rem);
+    --text-xs: 0.9rem;
+    --text-sm: 1rem;
+    --text-base: 1.1rem;
+    --text-lg: 1.2rem;
+    --text-xl: clamp(1.2rem, 1vw + 0.85rem, 1.35rem);
+    --text-2xl: clamp(1.35rem, 1.5vw + 0.9rem, 1.6rem);
+    --text-3xl: clamp(1.55rem, 2vw + 1rem, 2.1rem);
+    --text-4xl: clamp(1.85rem, 3vw + 1.1rem, 2.65rem);
+    --text-5xl: clamp(2.1rem, 4vw + 1.3rem, 3.4rem);
+    --text-6xl: clamp(2.4rem, 5vw + 1.6rem, 4.4rem);
+    --text-7xl: clamp(2.9rem, 6vw + 1.85rem, 5.75rem);
     --breakpoint-xs: 475px;
     --font-heading: var(--font-heading);
     --font-sans: var(--font-sans);
@@ -420,14 +420,14 @@
 
 /* Global typography sizing overrides to prevent small paragraph texts */
 .text-xs {
-  font-size: 0.85rem !important;
+  font-size: 0.9rem !important;
 }
 .text-sm {
-  font-size: 0.95rem !important;
+  font-size: 1rem !important;
 }
 .text-base {
-  font-size: 1.05rem !important;
+  font-size: 1.1rem !important;
 }
 p {
-  line-height: 1.625 !important;
+  line-height: 1.7 !important;
 }
