@@ -154,6 +154,22 @@
      ========================== */
 
     --radius: 0.6rem;
+
+    /* =========================
+       SECTION SURFACE PALETTE
+       Three subtly distinct
+       background stops that
+       alternate between sections
+     ========================== */
+
+    /* Surface 0 — pure page background (default) */
+    --section-bg-0: oklch(0.99 0.003 220);
+    /* Surface 1 — very faint cool wash */
+    --section-bg-1: oklch(0.975 0.005 220);
+    /* Surface 2 — warm neutral lift */
+    --section-bg-2: oklch(0.972 0.003 200);
+    /* Surface 3 — primary tint wash */
+    --section-bg-3: oklch(0.965 0.008 225);
 }
 
 .dark {
@@ -170,6 +186,10 @@
     --accent-foreground: oklch(0.95 0.005 240);
     --border: oklch(0.24 0.01 240);
     --input: oklch(0.24 0.01 240);
+    --section-bg-0: oklch(0.12 0.01 240);
+    --section-bg-1: oklch(0.15 0.01 240);
+    --section-bg-2: oklch(0.14 0.008 230);
+    --section-bg-3: oklch(0.16 0.012 225);
 }
 
 @layer base {
@@ -197,6 +217,136 @@
   p {
     line-height: 1.625;
   }
+}
+
+/* ==========================================================================
+   SECTION RHYTHM SYSTEM
+   Apply these classes to <section> elements to create a clear visual
+   hierarchy across the page. Sections alternate between surface variants
+   so users can instantly see where one section ends and another begins.
+   ========================================================================== */
+
+/**
+ * .section — Base shared rules for every full-width page section.
+ * Provides consistent vertical padding and a full-bleed background.
+ */
+.section {
+  width: 100%;
+  padding-top: clamp(4rem, 7vw, 7rem);
+  padding-bottom: clamp(4rem, 7vw, 7rem);
+}
+
+/** Inner max-width container used inside .section wrappers */
+.section-inner {
+  max-width: 80rem; /* 1280px — 7xl */
+  margin-left: auto;
+  margin-right: auto;
+  padding-left: clamp(1rem, 3vw, 2rem);
+  padding-right: clamp(1rem, 3vw, 2rem);
+}
+
+/**
+ * Surface variants — alternate these on consecutive sections.
+ * 
+ * 0 — transparent / page default (no visual background shift)
+ * 1 — faint cool wash     (subtle contrast from pure bg)
+ * 2 — warm neutral lift   (a step warmer than surface-1)
+ * 3 — primary-tinted wash (gentle brand hue)
+ */
+.section-surface-0 {
+  background-color: var(--section-bg-0);
+}
+.section-surface-1 {
+  background-color: var(--section-bg-1);
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+}
+.section-surface-2 {
+  background-color: var(--section-bg-2);
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+}
+.section-surface-3 {
+  background-color: var(--section-bg-3);
+  border-top: 1px solid color-mix(in oklch, var(--primary) 15%, transparent);
+  border-bottom: 1px solid color-mix(in oklch, var(--primary) 15%, transparent);
+}
+
+/**
+ * .section-dark — Full primary-colour band for high-contrast CTA blocks.
+ * Text colours flip to white automatically.
+ */
+.section-dark {
+  background-color: var(--primary);
+  color: oklch(0.98 0 0);
+  border-top: none;
+  border-bottom: none;
+}
+.section-dark h1,
+.section-dark h2,
+.section-dark h3,
+.section-dark h4,
+.section-dark h5,
+.section-dark h6 {
+  color: oklch(0.98 0 0);
+}
+.section-dark p {
+  color: oklch(0.9 0.005 220);
+}
+
+/**
+ * .section-divider — A thin decorative rule between sibling sections when
+ * both have the same background, ensuring the boundary is always visible.
+ */
+.section-divider {
+  height: 1px;
+  background: linear-gradient(
+    to right,
+    transparent,
+    var(--border) 20%,
+    var(--border) 80%,
+    transparent
+  );
+  margin: 0;
+}
+
+/**
+ * .section-label — Standardised overline / eyebrow text above section heads.
+ */
+.section-label {
+  display: inline-block;
+  font-family: var(--font-heading);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--primary);
+  margin-bottom: 0.75rem;
+}
+
+/**
+ * .section-heading — Standardised primary heading inside a section.
+ */
+.section-heading {
+  font-family: var(--font-heading);
+  font-size: clamp(1.55rem, 2vw + 1rem, 2.1rem);
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  line-height: 1.2;
+  color: var(--heading);
+  margin-bottom: 1rem;
+}
+
+/**
+ * .section-subheading — Supporting subtitle below a section heading.
+ */
+.section-subheading {
+  font-size: 1rem;
+  line-height: 1.7;
+  color: var(--muted-foreground);
+  max-width: 52ch;
+  margin-left: auto;
+  margin-right: auto;
 }
 
 @keyframes marquee {

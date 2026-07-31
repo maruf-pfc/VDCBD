@@ -586,9 +586,9 @@ export default function HomePage() {
     <div ref={containerRef} className="flex flex-col min-h-screen text-foreground bg-background">
       <Navbar />
       <main className="flex-1 pt-16">
-        {/* HERO */}
-        <section className="relative py-8 lg:py-18">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        {/* HERO — surface-0: pure page bg, full bleed */}
+        <section className="section section-surface-0 !pt-8 lg:!pt-14 !pb-0">
+          <div className="section-inner max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 
             <div className="relative overflow-hidden rounded-[32px] border border-border shadow-xl bg-card h-[340px] xs:h-[350px] sm:h-[420px] lg:h-[560px]">
 
@@ -695,7 +695,7 @@ export default function HomePage() {
         </section>
 
         {/* ── Stats Section ─────────────────────────────────────────────────── */}
-        <section ref={statsRef} className="py-12 border-y border-border bg-muted/20 stat-card-trigger">
+        <section ref={statsRef} className="section section-surface-1 !py-12 stat-card-trigger">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
               {stats.map(({ label, value, icon: Icon }) => (
@@ -717,7 +717,7 @@ export default function HomePage() {
         </section>
 
         {/* ── Featured Services ─────────────────────────────────────────────── */}
-        <section className="py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 border-b border-border capability-trigger">
+        <section className="section section-surface-0 capability-trigger">
           <div className="text-center max-w-2xl mx-auto mb-12">
             <p className="text-primary text-xs font-semibold uppercase tracking-wider mb-2">{t("home.capabilities")}</p>
             <h2 className="text-3xl font-heading font-bold text-heading">{t("home.servicesTitle")}</h2>
@@ -814,10 +814,11 @@ export default function HomePage() {
               </div>
             ))}
           </div>
+          </div>
         </section>
 
         {/* ── Featured Courses ───────────────────────────────────────────────── */}
-        <section className="courses-section py-20 bg-slate-50/40 dark:bg-zinc-950/10 border-b border-border">
+        <section className="section section-surface-2 courses-section">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="flex items-end justify-between mb-12">
               <div>
@@ -885,8 +886,8 @@ export default function HomePage() {
         </section>
 
         {/* ── Client & Partners Carousel ─────────────────────────────────────── */}
-        <section className="py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <section className="section section-surface-1">
+          <div className="section-inner">
             <p className="text-center text-[10px] font-bold uppercase tracking-[0.3em] text-muted-foreground/60 mb-10">
               {language === "en" ? "Supported & Trusted By" : "সমর্থিত ও বিশ্বস্ত অংশীদারগণ"}
             </p>
@@ -928,9 +929,9 @@ export default function HomePage() {
         </section>
 
         {/* ── Double Testimonials Carousel ──────────────────────────────────── */}
-        <section className="py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-12">
-            
+        <section className="section section-surface-0">
+          <div className="section-inner">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-12">
             {/* 1. Client Feedbacks */}
             <div className="space-y-6">
               <div className="flex items-center justify-between border-b border-border pb-3">
@@ -1019,12 +1020,13 @@ export default function HomePage() {
               </div>
             </div>
 
+            </div>
           </div>
         </section>
 
         {/* ── FAQ Section ───────────────────────────────────────────────────── */}
-        <section className="py-20 border-t border-border bg-[#F5F7F8]/40 dark:bg-zinc-950/20">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-12">
+        <section id="faqs" className="section section-surface-3">
+          <div className="section-inner text-center space-y-12">
             <div className="space-y-4 max-w-xl mx-auto">
               <span className="inline-block px-3 py-1 rounded-full bg-primary/10 border border-primary/20 text-primary text-[10px] font-heading font-bold uppercase tracking-wider">
                 {language === "en" ? "Common Questions" : "সাধারণ প্রশ্নসমূহ"}
@@ -1043,10 +1045,9 @@ export default function HomePage() {
         </section>
 
         {/* ── Call to Action Section ─────────────────────────────────────────── */}
-        <section className="py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="relative rounded-3xl overflow-hidden bg-primary text-white p-8 sm:p-12 md:p-16 shadow-xl border border-primary/20">
-            
-            {/* Concentric rings on the right */}
+        <section className="section section-surface-0 !pb-24">
+          <div className="section-inner">
+            <div className="relative rounded-3xl overflow-hidden bg-primary text-white p-8 sm:p-12 md:p-16 shadow-xl border border-primary/20">
             <div className="absolute -right-32 top-1/2 -translate-y-1/2 w-[700px] h-[700px] rounded-full bg-white/[0.03] pointer-events-none" />
             <div className="absolute -right-24 top-1/2 -translate-y-1/2 w-[580px] h-[580px] rounded-full bg-white/[0.06] pointer-events-none" />
             <div className="absolute -right-16 top-1/2 -translate-y-1/2 w-[460px] h-[460px] rounded-full bg-white/[0.09] pointer-events-none" />
