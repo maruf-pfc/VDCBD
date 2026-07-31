@@ -16,9 +16,13 @@ export function Footer() {
 
   const services = data?.data ?? [];
 
+  // Trim verbose service titles — keep only the part before " & " or " - "
+  const shortTitle = (title: string) =>
+    title.split(/ [&\-] /)[0].trim();
+
   const servicesLinks = services.length > 0
     ? services.map((s) => ({
-        label: s.title,
+        label: shortTitle(s.title),
         href: `/services/${s.id}`,
       }))
     : [
