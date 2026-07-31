@@ -814,7 +814,6 @@ export default function HomePage() {
               </div>
             ))}
           </div>
-          </div>
         </section>
 
         {/* ── Featured Courses ───────────────────────────────────────────────── */}
@@ -1086,7 +1085,8 @@ export default function HomePage() {
               </div>
             </div>
           </div>
-        </section>
+        </div>
+      </section>
 
       </main>
       
