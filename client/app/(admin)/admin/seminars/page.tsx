@@ -10,8 +10,6 @@ import {
   RiCalendarEventLine,
   RiAddLine,
   RiDeleteBinLine,
-  RiCheckDoubleLine,
-  RiErrorWarningLine,
   RiEditLine,
   RiCloseLine,
   RiInformationLine,
@@ -65,8 +63,8 @@ export default function AdminSeminarsPage() {
       locationBn: "অনলাইন",
       isFree: true,
       formUrl: "",
-      statusText: "Seminar time is coming soon 🚀",
-      statusTextBn: "শুরু হতে বাকি",
+      statusText: "Seminar time is coming soon 🎉",
+      statusTextBn: "Seminar time is coming soon 🎉",
       isActive: true,
       displayOrder: 0,
     },
@@ -88,7 +86,7 @@ export default function AdminSeminarsPage() {
       closeForm();
     },
     onError: (err: any) => {
-      toast.error(err?.response?.data?.message || "Failed to create seminar session.");
+      toast.error(err?.message || err?.response?.data?.message || "Failed to create seminar session.");
     },
   });
 
@@ -102,7 +100,7 @@ export default function AdminSeminarsPage() {
       closeForm();
     },
     onError: (err: any) => {
-      toast.error(err?.response?.data?.message || "Failed to update seminar session.");
+      toast.error(err?.message || err?.response?.data?.message || "Failed to update seminar session.");
     },
   });
 
@@ -129,10 +127,10 @@ export default function AdminSeminarsPage() {
       locationBn: "অনলাইন",
       isFree: true,
       formUrl: "",
-      statusText: "Seminar time is coming soon 🚀",
-      statusTextBn: "শুরু হতে বাকি",
+      statusText: "Seminar time is coming soon 🎉",
+      statusTextBn: "Seminar time is coming soon 🎉",
       isActive: true,
-      displayOrder: 0,
+      displayOrder: (seminars.length + 1),
     });
     setShowForm(true);
   };
@@ -171,28 +169,36 @@ export default function AdminSeminarsPage() {
   };
 
   return (
-    <div className="space-y-8">
-      {/* Page Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-border pb-6">
-        <div>
-          <div className="flex items-center gap-2 text-xs font-mono font-bold text-primary uppercase tracking-widest mb-1">
-            <RiCalendarEventLine className="text-base" />
-            <span>Admin Control Panel</span>
+    <div className="px-5 py-6 lg:px-6 space-y-6 bg-[#FAFAFA] dark:bg-background min-h-screen">
+      {/* Header Banner */}
+      <div className="relative rounded-2xl overflow-hidden border border-primary/25 bg-gradient-to-br from-primary/5 via-secondary/5 to-transparent p-4 sm:p-6 shadow-sm">
+        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+          <div className="space-y-1">
+            <span className="inline-flex px-2 py-0.5 rounded bg-primary/10 border border-primary/20 text-primary text-[10px] font-mono font-bold uppercase tracking-wider">
+              Seminar Manager
+            </span>
+            <h1 className="font-heading text-xl sm:text-2xl font-extrabold text-heading">
+              Manage Free & Paid Sessions (Seminars)
+            </h1>
+            <p className="text-muted-foreground text-xs mt-0.5">
+              Create and update seminar schedules, set Google Form registration links, and toggle homepage visibility.
+            </p>
           </div>
-          <h1 className="text-2xl font-bold font-heading text-heading">
-            Manage Free & Paid Sessions (Seminars)
-          </h1>
-          <p className="text-xs text-muted-foreground mt-1">
-            Create and update seminar schedules, set Google Form registration links, and toggle visibility.
-          </p>
+          <button
+            onClick={openCreate}
+            className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-primary text-primary-foreground text-xs font-bold hover:bg-primary/90 transition-all shadow-md shadow-primary/10 shrink-0 cursor-pointer"
+          >
+            <RiAddLine className="text-base" /> Add New Seminar
+          </button>
         </div>
-        <button
-          onClick={openCreate}
-          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-primary text-primary-foreground text-xs font-bold font-heading hover:bg-primary/90 transition-all shadow-sm shrink-0 cursor-pointer"
-        >
-          <RiAddLine className="text-base" />
-          <span>Add New Seminar</span>
-        </button>
+      </div>
+
+      {/* Info Tip Box */}
+      <div className="flex items-start gap-2 rounded-xl border border-primary/20 bg-primary/5 px-4 py-3 text-xs text-primary shadow-xs">
+        <RiInformationLine className="mt-0.5 shrink-0 text-base" />
+        <span>
+          Set the <strong>Google Form / Registration URL</strong> for each seminar session. Users who click <strong>"Join Now / যোগ দিন"</strong> on the homepage will be directed to your specified Google Form URL.
+        </span>
       </div>
 
       {/* Form Drawer / Modal */}
@@ -307,7 +313,7 @@ export default function AdminSeminarsPage() {
 
                 {/* Google Form Link */}
                 <div className="space-y-1 sm:col-span-2">
-                  <label className="text-xs font-bold text-heading">Google Form / Registration Link *</label>
+                  <label className="text-xs font-bold text-heading">Google Form / Registration URL *</label>
                   <input
                     {...register("formUrl")}
                     type="url"
@@ -324,7 +330,7 @@ export default function AdminSeminarsPage() {
                   <input
                     {...register("statusText")}
                     type="text"
-                    placeholder="Seminar time is coming soon 🚀"
+                    placeholder="Seminar time is coming soon 🎉"
                     className="w-full px-3 py-2 rounded-lg border border-border bg-background text-xs focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none"
                   />
                 </div>
@@ -335,7 +341,7 @@ export default function AdminSeminarsPage() {
                   <input
                     {...register("statusTextBn")}
                     type="text"
-                    placeholder="শুরু হতে বাকি"
+                    placeholder="Seminar time is coming soon 🎉"
                     className="w-full px-3 py-2 rounded-lg border border-border bg-background text-xs focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none"
                   />
                 </div>
@@ -370,7 +376,7 @@ export default function AdminSeminarsPage() {
                     {...register("isActive")}
                     type="checkbox"
                     id="isActiveCheck"
-                    className="w-4 h-4 rounded text-primary border-border focus:ring-primary"
+                    className="w-4 h-4 rounded text-primary border-border focus:ring-primary cursor-pointer"
                   />
                   <label htmlFor="isActiveCheck" className="text-xs font-bold text-heading cursor-pointer">
                     Active / Published on Homepage
@@ -401,7 +407,7 @@ export default function AdminSeminarsPage() {
 
       {/* Seminars List Table / Cards */}
       {isLoading ? (
-        <div className="p-12 text-center text-xs text-muted-foreground font-mono">
+        <div className="p-12 text-center text-xs text-muted-foreground font-mono bg-card rounded-2xl border border-border">
           Loading seminar sessions...
         </div>
       ) : seminars.length === 0 ? (
@@ -418,18 +424,18 @@ export default function AdminSeminarsPage() {
               className="rounded-2xl border border-border bg-card p-5 shadow-sm hover:border-primary/30 transition-all space-y-4"
             >
               <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-                {/* Left Date / Time Badge */}
-                <div className="flex items-center gap-4">
-                  <div className="px-4 py-3 rounded-xl bg-red-500/10 border border-red-500/20 text-red-600 dark:text-red-400 text-center shrink-0 min-w-[120px]">
+                {/* Left Date / Time Badge & Title */}
+                <div className="flex flex-col sm:flex-row sm:items-center gap-4 flex-1">
+                  <div className="px-4 py-3 rounded-xl bg-primary/10 border border-primary/20 text-primary text-center shrink-0 min-w-[130px]">
                     <p className="text-xs font-bold font-heading">{item.dateText}</p>
                     {item.dateTextBn && <p className="text-[10px] font-sans opacity-80">{item.dateTextBn}</p>}
-                    <div className="flex items-center justify-center gap-1 text-[11px] font-mono mt-1 pt-1 border-t border-red-500/20">
+                    <div className="flex items-center justify-center gap-1 text-[11px] font-mono mt-1 pt-1 border-t border-primary/20">
                       <RiTimeLine className="text-xs" />
                       <span>{item.timeText}</span>
                     </div>
                   </div>
 
-                  <div className="space-y-1">
+                  <div className="space-y-1 flex-1">
                     <div className="flex flex-wrap items-center gap-2">
                       <span className={`px-2 py-0.5 rounded text-[10px] font-mono font-bold uppercase ${item.isFree ? "bg-emerald-500/10 text-emerald-600 border border-emerald-500/20" : "bg-amber-500/10 text-amber-600 border border-amber-500/20"}`}>
                         {item.isFree ? "FREE (ফ্রি)" : "PAID (পেইড)"}
@@ -454,28 +460,28 @@ export default function AdminSeminarsPage() {
                     )}
 
                     <div className="flex items-center gap-2 pt-1">
-                      <span className="text-[10px] font-bold text-muted-foreground uppercase">Form Link:</span>
+                      <span className="text-[10px] font-bold text-muted-foreground uppercase shrink-0">Form Link:</span>
                       <a
                         href={item.formUrl}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="text-xs font-mono text-primary hover:underline inline-flex items-center gap-1 truncate max-w-md"
                       >
-                        {item.formUrl} <RiExternalLinkLine />
+                        {item.formUrl} <RiExternalLinkLine className="shrink-0" />
                       </a>
                     </div>
                   </div>
                 </div>
 
                 {/* Right Action buttons */}
-                <div className="flex items-center gap-2 self-end md:self-center shrink-0">
+                <div className="flex items-center gap-2 self-end md:self-center shrink-0 border-t md:border-t-0 pt-3 md:pt-0 border-border/60">
                   <button
                     onClick={() => openEdit(item)}
-                    className="p-2 rounded-lg border border-border hover:bg-primary/10 hover:text-primary transition-colors text-xs font-bold flex items-center gap-1 cursor-pointer"
+                    className="p-2.5 rounded-xl border border-border bg-background hover:bg-primary/10 hover:text-primary transition-colors text-xs font-bold flex items-center gap-1.5 cursor-pointer shadow-xs"
                     title="Edit Session"
                   >
                     <RiEditLine className="text-base" />
-                    <span className="hidden sm:inline">Edit</span>
+                    <span>Edit</span>
                   </button>
                   <button
                     onClick={() => {
@@ -484,11 +490,11 @@ export default function AdminSeminarsPage() {
                       }
                     }}
                     disabled={deleteMutation.isPending}
-                    className="p-2 rounded-lg border border-destructive/30 text-destructive hover:bg-destructive/10 transition-colors text-xs font-bold flex items-center gap-1 cursor-pointer"
+                    className="p-2.5 rounded-xl border border-destructive/30 bg-background text-destructive hover:bg-destructive/10 transition-colors text-xs font-bold flex items-center gap-1.5 cursor-pointer shadow-xs"
                     title="Delete Session"
                   >
                     <RiDeleteBinLine className="text-base" />
-                    <span className="hidden sm:inline">Delete</span>
+                    <span>Delete</span>
                   </button>
                 </div>
               </div>
