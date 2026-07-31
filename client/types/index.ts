@@ -252,3 +252,63 @@ export interface BlogPostResponseDto {
   authorName?: string;
   comments: BlogCommentResponseDto[];
 }
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Seminars & Free/Paid Sessions
+// ─────────────────────────────────────────────────────────────────────────────
+export interface SeminarResponseDto {
+  id: string;
+  title: string;
+  titleBn?: string;
+  dateText: string;
+  dateTextBn?: string;
+  timeText: string;
+  timeTextBn?: string;
+  scheduledAt?: string;
+  location: string;
+  locationBn?: string;
+  isFree: boolean;
+  formUrl: string;
+  statusText?: string;
+  statusTextBn?: string;
+  isActive: boolean;
+  displayOrder: number;
+  createdAt: string;
+  updatedAt?: string;
+}
+
+export interface CreateSeminarDto {
+  title: string;
+  titleBn?: string;
+  dateText: string;
+  dateTextBn?: string;
+  timeText: string;
+  timeTextBn?: string;
+  scheduledAt?: string;
+  location: string;
+  locationBn?: string;
+  isFree: boolean;
+  formUrl: string;
+  statusText?: string;
+  statusTextBn?: string;
+  isActive: boolean;
+  displayOrder: number;
+}
+
+export interface UpdateSeminarDto {
+  title: string;
+  titleBn?: string;
+  dateText: string;
+  dateTextBn?: string;
+  timeText: string;
+  timeTextBn?: string;
+  scheduledAt?: string;
+  location: string;
+  locationBn?: string;
+  isFree: boolean;
+  formUrl: string;
+  statusText?: string;
+  statusTextBn?: string;
+  isActive: boolean;
+  displayOrder: number;
+}

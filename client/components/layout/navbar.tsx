@@ -3,13 +3,15 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { RiMenuLine, RiCloseLine } from "react-icons/ri";
+import { RiMenuLine, RiCloseLine, RiGlobalLine } from "react-icons/ri";
 import { useAuth } from "@/hooks/use-auth";
+import { useLanguageStore } from "@/stores/language.store";
 import { cn } from "@/lib/utils";
 
 export function Navbar() {
   const pathname = usePathname();
   const { isAuthenticated, user, logout } = useAuth();
+  const { language, setLanguage } = useLanguageStore();
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const navRef = useRef<HTMLElement>(null);
@@ -148,8 +150,21 @@ export function Navbar() {
             })}
           </div>
 
-          {/* Auth Buttons */}
+          {/* Auth & Language Buttons */}
           <div className="hidden lg:flex items-center gap-2 xl:gap-3">
+            {/* Language Switcher Button */}
+            <button
+              onClick={() => setLanguage(language === "en" ? "bn" : "en")}
+              className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-border bg-card hover:bg-muted text-xs font-mono font-bold transition-all shadow-sm cursor-pointer text-foreground mr-1"
+              title={language === "en" ? "Switch to Bangla (বাংলা)" : "Switch to English"}
+              aria-label="Toggle language"
+            >
+              <RiGlobalLine className="text-primary text-sm shrink-0" />
+              <span className={cn(language === "en" ? "text-primary font-extrabold" : "text-muted-foreground")}>EN</span>
+              <span className="text-muted-foreground/30">/</span>
+              <span className={cn(language === "bn" ? "text-primary font-extrabold" : "text-muted-foreground")}>BN</span>
+            </button>
+
             {isAuthenticated ? (
               <>
                 <span className="hidden xl:inline text-xs xl:text-sm font-semibold text-muted-foreground">
@@ -195,14 +210,27 @@ export function Navbar() {
             )}
           </div>
 
-          {/* Mobile Toggle */}
-          <button
-            className="lg:hidden p-2 rounded-md hover:bg-muted text-foreground transition-colors"
-            onClick={() => setMenuOpen(true)}
-            aria-label="Open navigation menu"
-          >
-            <RiMenuLine className="text-xl" />
-          </button>
+          {/* Mobile Actions (Language Switcher + Menu Toggle) */}
+          <div className="flex lg:hidden items-center gap-2">
+            <button
+              onClick={() => setLanguage(language === "en" ? "bn" : "en")}
+              className="flex items-center gap-1 px-2 py-1 rounded-md border border-border bg-card text-xs font-mono font-bold text-foreground"
+              aria-label="Toggle language"
+            >
+              <RiGlobalLine className="text-primary text-xs" />
+              <span className={language === "en" ? "text-primary" : "text-muted-foreground"}>EN</span>
+              <span className="text-muted-foreground/30">/</span>
+              <span className={language === "bn" ? "text-primary" : "text-muted-foreground"}>BN</span>
+            </button>
+
+            <button
+              className="p-2 rounded-md hover:bg-muted text-foreground transition-colors"
+              onClick={() => setMenuOpen(true)}
+              aria-label="Open navigation menu"
+            >
+              <RiMenuLine className="text-xl" />
+            </button>
+          </div>
         </div>
       </div>
 

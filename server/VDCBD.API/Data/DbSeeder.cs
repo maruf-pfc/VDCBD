@@ -730,6 +730,91 @@ namespace VDCBD.API.Data
                 });
                 await context.SaveChangesAsync();
             }
+
+            // ── Seminars ────────────────────────────────────────────────────────
+            if (!await context.Seminars.AnyAsync())
+            {
+                context.Seminars.AddRange(new List<Seminar>
+                {
+                    new()
+                    {
+                        Id = Guid.NewGuid(),
+                        Title = "RCC Building Structural Analysis Design & Detailing Mastercourse",
+                        TitleBn = "আরসিসি বিল্ডিং স্ট্রাকচারাল এনালাইসিস ডিজাইন এবং ডিটেইলিং মাস্টারকোর্স",
+                        DateText = "10 July 2026",
+                        DateTextBn = "১০ জুলাই ২০২৬",
+                        TimeText = "9:00 PM",
+                        TimeTextBn = "৯:০০ PM",
+                        Location = "ONLINE",
+                        LocationBn = "অনলাইন",
+                        IsFree = true,
+                        StatusText = "Seminar time is coming soon 🚀",
+                        StatusTextBn = "শুরু হতে বাকি",
+                        FormUrl = "https://docs.google.com/forms/d/e/1FAIpQLSe-sample-form-1/viewform",
+                        IsActive = true,
+                        DisplayOrder = 1,
+                        CreatedAt = DateTime.UtcNow
+                    },
+                    new()
+                    {
+                        Id = Guid.NewGuid(),
+                        Title = "Professional AutoCAD Mastercourse (Civil & Arch)",
+                        TitleBn = "প্রফেশনাল অটোক্যাড মাস্টারকোর্স (সিভিল ও আর্কিটেকচারাল)",
+                        DateText = "10 July 2026",
+                        DateTextBn = "১০ জুলাই ২০২৬",
+                        TimeText = "8:00 PM",
+                        TimeTextBn = "৮:০০ PM",
+                        Location = "ONLINE",
+                        LocationBn = "অনলাইন",
+                        IsFree = true,
+                        StatusText = "Seminar time is coming soon 🚀",
+                        StatusTextBn = "শুরু হতে বাকি",
+                        FormUrl = "https://docs.google.com/forms/d/e/1FAIpQLSe-sample-form-2/viewform",
+                        IsActive = true,
+                        DisplayOrder = 2,
+                        CreatedAt = DateTime.UtcNow
+                    },
+                    new()
+                    {
+                        Id = Guid.NewGuid(),
+                        Title = "Professional Architectural BIM Modeling Mastercourse",
+                        TitleBn = "প্রফেশনাল আর্কিটেকচারাল বিআইএম মডেলিং মাস্টারকোর্স",
+                        DateText = "13 July 2026",
+                        DateTextBn = "১৩ জুলাই ২০২৬",
+                        TimeText = "9:00 PM",
+                        TimeTextBn = "৯:০০ PM",
+                        Location = "ONLINE",
+                        LocationBn = "অনলাইন",
+                        IsFree = true,
+                        StatusText = "Seminar time is coming soon 🚀",
+                        StatusTextBn = "শুরু হতে বাকি",
+                        FormUrl = "https://docs.google.com/forms/d/e/1FAIpQLSe-sample-form-3/viewform",
+                        IsActive = true,
+                        DisplayOrder = 3,
+                        CreatedAt = DateTime.UtcNow
+                    },
+                    new()
+                    {
+                        Id = Guid.NewGuid(),
+                        Title = "RCC Bridge Design Analysis Mastercourse",
+                        TitleBn = "আরসিসি ব্রিজ ডিজাইন এনালাইসিস মাস্টারকোর্স",
+                        DateText = "14 July 2026",
+                        DateTextBn = "১৪ জুলাই ২০২৬",
+                        TimeText = "8:00 PM",
+                        TimeTextBn = "৮:০০ PM",
+                        Location = "ONLINE",
+                        LocationBn = "অনলাইন",
+                        IsFree = true,
+                        StatusText = "Seminar time is coming soon 🚀",
+                        StatusTextBn = "শুরু হতে বাকি",
+                        FormUrl = "https://docs.google.com/forms/d/e/1FAIpQLSe-sample-form-4/viewform",
+                        IsActive = true,
+                        DisplayOrder = 4,
+                        CreatedAt = DateTime.UtcNow
+                    }
+                });
+                await context.SaveChangesAsync();
+            }
         }
     }
 }

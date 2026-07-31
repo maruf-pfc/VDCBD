@@ -783,6 +783,73 @@ namespace VDCBD.API.Migrations
                     b.ToTable("ResourceLinks");
                 });
 
+            modelBuilder.Entity("VDCBD.API.Models.Seminar", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("DateText")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("DateTextBn")
+                        .HasColumnType("text");
+
+                    b.Property<int>("DisplayOrder")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("FormUrl")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("IsFree")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("Location")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("LocationBn")
+                        .HasColumnType("text");
+
+                    b.Property<DateTime?>("ScheduledAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("StatusText")
+                        .HasColumnType("text");
+
+                    b.Property<string>("StatusTextBn")
+                        .HasColumnType("text");
+
+                    b.Property<string>("TimeText")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("TimeTextBn")
+                        .HasColumnType("text");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("TitleBn")
+                        .HasColumnType("text");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Seminars");
+                });
+
             modelBuilder.Entity("VDCBD.API.Models.Service", b =>
                 {
                     b.Property<Guid>("Id")

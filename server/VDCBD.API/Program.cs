@@ -148,6 +148,7 @@ builder.Services.AddScoped<IJobService, JobService>();
 builder.Services.AddScoped<IServiceService, ServiceService>();
 builder.Services.AddScoped<IFaqService, FaqService>();
 builder.Services.AddScoped<IBlogService, BlogService>();
+builder.Services.AddScoped<ISeminarService, SeminarService>();
 
 var app = builder.Build();
 

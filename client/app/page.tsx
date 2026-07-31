@@ -33,6 +33,7 @@ import { Navbar } from "@/components/layout/navbar";
 import { Footer } from "@/components/layout/footer";
 import { CmsContent } from "@/components/cms-content";
 import { FaqAccordion } from "@/components/faq-accordion";
+import { SeminarsSection } from "@/components/seminars-section";
 
 if (typeof window !== "undefined") {
   gsap.registerPlugin(ScrollTrigger);
@@ -715,6 +716,9 @@ export default function HomePage() {
             </div>
           </div>
         </section>
+
+        {/* ── Free / Paid Seminars Schedule ─────────────────────────────────── */}
+        <SeminarsSection />
 
         {/* ── Featured Services ─────────────────────────────────────────────── */}
         <section className="section section-surface-0 capability-trigger">
