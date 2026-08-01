@@ -40,6 +40,7 @@ export function Navbar() {
       href: "#",
       dropdownItems: [
         { label: "About Us", href: "/about" },
+        { label: "Our Team", href: "/team" },
         { label: "Careers", href: "/career" },
         { label: "Blogs", href: "/blogs" },
       ],

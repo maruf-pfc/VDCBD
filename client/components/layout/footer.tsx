@@ -48,6 +48,7 @@ export function Footer() {
       { label: language === "en" ? "Contact" : "যোগাযোগ", href: "/contact" },
     ],
     [language === "en" ? "Resources" : "রিসোর্সসমূহ"]: [
+      { label: language === "en" ? "Our Team & Hierarchy" : "আমাদের টিম ও কাঠামো", href: "/team" },
       { label: language === "en" ? "Blogs & Insights" : "ব্লগ ও আর্টিকেল", href: "/blogs" },
       { label: language === "en" ? "FAQs" : "সাধারণ প্রশ্নাবলী", href: "/#faqs" },
       { label: language === "en" ? "Privacy Policy" : "গোপনীয়তার নীতি", href: "/privacy" },

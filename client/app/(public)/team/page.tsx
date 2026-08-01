@@ -1,0 +1,492 @@
+"use client";
+
+import { useState } from "react";
+import { useTranslation } from "@/hooks/useTranslation";
+import Link from "next/link";
+import {
+  RiLinkedinBoxFill,
+  RiMailLine,
+  RiFlowChart,
+  RiGroupLine,
+  RiBuildingLine,
+  RiCodeSSlashLine,
+  RiCalculatorLine,
+  RiCompass3Line,
+  RiUserStarLine,
+  RiArrowRightLine,
+  RiCheckLine,
+} from "react-icons/ri";
+
+export interface TeamMember {
+  id: string;
+  name: string;
+  nameBn: string;
+  role: string;
+  roleBn: string;
+  department: "Executive Board" | "Engineering & Design" | "Software & Technology" | "Estimation & Surveying";
+  departmentBn: "নির্বাহী পর্ষদ" | "ইঞ্জিনিয়ারিং ও ডিজাইন" | "সফটওয়্যার ও প্রযুক্তি" | "এস্টিমেশন ও সার্ভেয়িং";
+  specialty: string;
+  specialtyBn: string;
+  image: string;
+  linkedin?: string;
+  email: string;
+  level: "founder" | "director" | "engineer" | "surveyor";
+}
+
+const teamMembers: TeamMember[] = [
+  {
+    id: "misho",
+    name: "Mahmodul Hoque Misho",
+    nameBn: "মাহমুদুল হক মিশো",
+    role: "Founder & Design Director",
+    roleBn: "প্রতিষ্ঠাতা ও ডিজাইন ডিরেক্টর",
+    department: "Executive Board",
+    departmentBn: "নির্বাহী পর্ষদ",
+    specialty: "CAD & BIM (Civil)",
+    specialtyBn: "ক্যাড ও বিআইএম (সিভিল)",
+    image: "/team-members/Mahmodul Hoque Misho.jpg",
+    linkedin: "https://www.linkedin.com/in/mahmodul-hoque-790a1519a/",
+    email: "mahmodulhoque25@gmail.com",
+    level: "founder",
+  },
+  {
+    id: "zahidul",
+    name: "Engr. Zahidul Islam",
+    nameBn: "ইঞ্জি. জাহিদুল ইসলাম",
+    role: "Founder & Project Director",
+    roleBn: "প্রতিষ্ঠাতা ও প্রজেক্ট ডিরেক্টর",
+    department: "Executive Board",
+    departmentBn: "নির্বাহী পর্ষদ",
+    specialty: "Project Management & Construction Direction",
+    specialtyBn: "প্রজেক্ট ম্যানেজমেন্ট ও কনস্ট্রাকশন নির্দেশনা",
+    image: "/team-members/Engr. Zahidul Islam.png",
+    linkedin: "https://www.linkedin.com/",
+    email: "info@vdcbd.com",
+    level: "director",
+  },
+  {
+    id: "maruf",
+    name: "Md. Maruf Sarker",
+    nameBn: "মোঃ মারুফ সরকার",
+    role: "Software Engineer",
+    roleBn: "সফটওয়্যার ইঞ্জিনিয়ার",
+    department: "Software & Technology",
+    departmentBn: "সফটওয়্যার ও প্রযুক্তি",
+    specialty: "Full-Stack Web, AI & DevOps",
+    specialtyBn: "ফুল-স্ট্যাক ওয়েব, এআই ও ডেভঅপ্স",
+    image: "/team-members/Md. Maruf Sarker.png",
+    linkedin: "https://www.linkedin.com/in/mdmarufsarker/",
+    email: "marufsarker.work@gmail.com",
+    level: "engineer",
+  },
+  {
+    id: "lailo",
+    name: "Lailo Akter",
+    nameBn: "লাইলো আক্তার",
+    role: "Quantity Surveyor (QS)",
+    roleBn: "কোয়ান্টিটি সার্ভেয়ার (QS)",
+    department: "Estimation & Surveying",
+    departmentBn: "এস্টিমেশন ও সার্ভেয়িং",
+    specialty: "Cost Estimation & Quantity Surveying",
+    specialtyBn: "কস্ট এস্টিমেশন ও পরিমাণ জরিপ",
+    image: "/team-members/Lailo Akter.png",
+    linkedin: "https://www.linkedin.com/",
+    email: "info@vdcbd.com",
+    level: "surveyor",
+  },
+];
+
+export default function TeamPage() {
+  const { language } = useTranslation();
+  const [activeTab, setActiveTab] = useState<"tree" | "grid">("tree");
+  const [selectedDept, setSelectedDept] = useState<string>("all");
+
+  const founderMisho = teamMembers.find((m) => m.id === "misho");
+  const directorZahidul = teamMembers.find((m) => m.id === "zahidul");
+  const engineerMaruf = teamMembers.find((m) => m.id === "maruf");
+  const surveyorLailo = teamMembers.find((m) => m.id === "lailo");
+
+  const departments = [
+    { id: "all", label: language === "en" ? "All Departments" : "সকল ডিপার্টমেন্ট" },
+    { id: "Executive Board", label: language === "en" ? "Executive Leadership" : "নির্বাহী নেতৃত্ব" },
+    { id: "Software & Technology", label: language === "en" ? "Software & Tech" : "সফটওয়্যার ও প্রযুক্তি" },
+    { id: "Estimation & Surveying", label: language === "en" ? "Estimation & QS" : "এস্টিমেশন ও সার্ভেয়িং" },
+  ];
+
+  const filteredMembers =
+    selectedDept === "all"
+      ? teamMembers
+      : teamMembers.filter((m) => m.department === selectedDept);
+
+  return (
+    <div className="text-foreground min-h-screen">
+      <title>
+        {language === "en"
+          ? "Our Team & Organization Chart | Victory Design & Construction Ltd"
+          : "আমাদের টিম ও সাংগঠনিক কাঠামো | ভিক্টরি ডিজাইন অ্যান্ড কনস্ট্রাকশন লিমিটেড"}
+      </title>
+
+      {/* Hero Header Section */}
+      <section
+        className="section section-surface-0 !pt-20 !pb-12 overflow-hidden border-b border-border"
+        style={{
+          background:
+            "radial-gradient(ellipse 80% 60% at 50% -10%, hsl(var(--primary) / 0.12), transparent)",
+        }}
+      >
+        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-5">
+          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-primary/25 bg-primary/10 text-primary text-xs font-mono font-bold uppercase tracking-wider shadow-xs">
+            <RiFlowChart className="text-sm" />
+            <span>{language === "en" ? "Organizational Chart" : "সাংগঠনিক কাঠামো"}</span>
+          </div>
+
+          <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-heading font-heading leading-tight">
+            {language === "en" ? (
+              <>
+                Leadership & <span className="text-primary">Department Hierarchy</span>
+              </>
+            ) : (
+              <>
+                নেতৃত্ব এবং <span className="text-primary">ডিপার্টমেন্টাল কাঠামো</span>
+              </>
+            )}
+          </h1>
+
+          <p className="max-w-2xl mx-auto text-xs sm:text-sm text-muted-foreground leading-relaxed font-sans">
+            {language === "en"
+              ? "Discover the structural tree and team members driving architectural innovation, engineering precision, software tech, and construction management."
+              : "আমাদের উদ্ভাবনী স্থাপত্য, স্ট্রাকচারাল ইঞ্জিনিয়ারিং, সফটওয়্যার প্রযুক্তি এবং প্রজেক্ট বাস্তবায়নে নিয়োজিত বিশেষজ্ঞ টিম কাঠামো দেখে নিন।"}
+          </p>
+
+          {/* View Mode Toggle Buttons */}
+          <div className="flex items-center justify-center gap-2 pt-2">
+            <button
+              onClick={() => setActiveTab("tree")}
+              className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold font-heading transition-all cursor-pointer shadow-xs ${
+                activeTab === "tree"
+                  ? "bg-primary text-primary-foreground shadow-md shadow-primary/20 scale-102"
+                  : "bg-card border border-border text-muted-foreground hover:text-heading hover:border-primary/40"
+              }`}
+            >
+              <RiFlowChart className="text-sm" />
+              <span>{language === "en" ? "Interactive Tree View" : "ট্রি ভিউ (কাঠামো)"}</span>
+            </button>
+            <button
+              onClick={() => setActiveTab("grid")}
+              className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold font-heading transition-all cursor-pointer shadow-xs ${
+                activeTab === "grid"
+                  ? "bg-primary text-primary-foreground shadow-md shadow-primary/20 scale-102"
+                  : "bg-card border border-border text-muted-foreground hover:text-heading hover:border-primary/40"
+              }`}
+            >
+              <RiGroupLine className="text-sm" />
+              <span>{language === "en" ? "Department Grid View" : "ডিপার্টমেন্ট গ্রিড ভিউ"}</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      {/* Main Content Area */}
+      <section className="section section-surface-1 py-12">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
+          {/* TAB 1: TREE STRUCTURE VIEW */}
+          {activeTab === "tree" && (
+            <div className="space-y-12 animate-in fade-in duration-300">
+              {/* Top Banner Tip */}
+              <div className="flex items-center justify-between gap-4 p-4 rounded-2xl border border-primary/20 bg-primary/5 text-primary text-xs shadow-xs max-w-3xl mx-auto">
+                <div className="flex items-center gap-2.5">
+                  <RiUserStarLine className="text-lg shrink-0" />
+                  <span className="font-medium">
+                    {language === "en"
+                      ? "Executive Founders lead core design & construction operations, branching into specialized technical and surveying departments."
+                      : "প্রতিষ্ঠাতাগণ প্রধান ডিজাইন ও কনস্ট্রাকশন পরিচালনা করেন, যা প্রযুক্তি এবং সার্ভেয়িং ডিপার্টমেন্টের শাখা হিসেবে বিস্তৃত।"}
+                  </span>
+                </div>
+              </div>
+
+              {/* TREE DIAGRAM CONTAINER */}
+              <div className="relative bg-card/60 backdrop-blur-md border border-border/90 rounded-3xl p-6 sm:p-10 lg:p-14 shadow-sm blueprint-corners overflow-x-auto">
+                <div className="blueprint-corners-inner" />
+
+                <div className="min-w-[700px] flex flex-col items-center space-y-10 py-4">
+                  {/* LEVEL 1: EXECUTIVE FOUNDERS ROOT NODE */}
+                  <div className="text-center space-y-4">
+                    <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary/10 border border-primary/20 text-primary text-[11px] font-mono font-bold uppercase tracking-widest">
+                      <span>{language === "en" ? "Level 1: Executive Board & Founders" : "লেভেল ১: বোর্ড ও প্রতিষ্ঠাতাগণ"}</span>
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-6 md:gap-10">
+                      {/* Founder Node 1: Misho */}
+                      {founderMisho && (
+                        <TeamNodeCard member={founderMisho} language={language} isRoot />
+                      )}
+
+                      {/* Founder Node 2: Zahidul */}
+                      {directorZahidul && (
+                        <TeamNodeCard member={directorZahidul} language={language} isRoot />
+                      )}
+                    </div>
+                  </div>
+
+                  {/* CONNECTING TREE BRANCH LINES */}
+                  <div className="w-full flex flex-col items-center">
+                    {/* Vertical Line down from Level 1 */}
+                    <div className="w-0.5 h-10 bg-gradient-to-b from-primary via-primary/60 to-primary/40 rounded-full" />
+                    
+                    {/* Horizontal Connector Line spanning departments */}
+                    <div className="w-[60%] h-0.5 bg-primary/40 relative">
+                      <div className="absolute left-0 top-0 bottom-0 w-2 h-2 -translate-x-1/2 -translate-y-1/3 rounded-full bg-primary" />
+                      <div className="absolute right-0 top-0 bottom-0 w-2 h-2 translate-x-1/2 -translate-y-1/3 rounded-full bg-primary" />
+                      <div className="absolute left-1/2 top-0 bottom-0 w-2 h-2 -translate-x-1/2 -translate-y-1/3 rounded-full bg-primary" />
+                    </div>
+
+                    {/* Vertical Branches down to Level 2 */}
+                    <div className="w-[60%] flex justify-between">
+                      <div className="w-0.5 h-8 bg-primary/30" />
+                      <div className="w-0.5 h-8 bg-primary/30" />
+                    </div>
+                  </div>
+
+                  {/* LEVEL 2: DEPARTMENT BRANCHES */}
+                  <div className="w-full space-y-4">
+                    <div className="text-center">
+                      <span className="px-3 py-1 rounded-full bg-muted text-muted-foreground text-[10px] font-mono font-bold uppercase tracking-wider border border-border">
+                        {language === "en" ? "Level 2: Specialized Department Units" : "লেভেল ২: ডিপার্টমেন্টাল শাখা ইউনিটসমূহ"}
+                      </span>
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-8 md:gap-12 max-w-4xl mx-auto">
+                      {/* Department Branch 1: Technology & Software */}
+                      <div className="flex flex-col items-center space-y-4 border border-border/80 rounded-2xl p-5 bg-background/50 shadow-xs relative">
+                        <div className="flex items-center gap-2 px-3 py-1 rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 text-xs font-heading font-bold">
+                          <RiCodeSSlashLine className="text-sm" />
+                          <span>{language === "en" ? "Software & Tech Unit" : "সফটওয়্যার ও টেক ইউনিট"}</span>
+                        </div>
+                        {engineerMaruf && (
+                          <TeamNodeCard member={engineerMaruf} language={language} />
+                        )}
+                      </div>
+
+                      {/* Department Branch 2: Estimation & Surveying */}
+                      <div className="flex flex-col items-center space-y-4 border border-border/80 rounded-2xl p-5 bg-background/50 shadow-xs relative">
+                        <div className="flex items-center gap-2 px-3 py-1 rounded-lg bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20 text-xs font-heading font-bold">
+                          <RiCalculatorLine className="text-sm" />
+                          <span>{language === "en" ? "Estimation & Surveying Unit" : "এস্টিমেশন ও সার্ভেয়িং ইউনিট"}</span>
+                        </div>
+                        {surveyorLailo && (
+                          <TeamNodeCard member={surveyorLailo} language={language} />
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* TAB 2: DEPARTMENT FILTER GRID VIEW */}
+          {activeTab === "grid" && (
+            <div className="space-y-8 animate-in fade-in duration-300">
+              {/* Filter Pills */}
+              <div className="flex flex-wrap items-center justify-center gap-2">
+                {departments.map((dept) => (
+                  <button
+                    key={dept.id}
+                    onClick={() => setSelectedDept(dept.id)}
+                    className={`px-4 py-2 rounded-full text-xs font-heading font-bold transition-all cursor-pointer border ${
+                      selectedDept === dept.id
+                        ? "bg-primary text-primary-foreground border-primary shadow-sm"
+                        : "bg-card border-border text-muted-foreground hover:text-heading hover:border-primary/40"
+                    }`}
+                  >
+                    {dept.label}
+                  </button>
+                ))}
+              </div>
+
+              {/* Members Grid */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                {filteredMembers.map((member) => (
+                  <TeamGridCard key={member.id} member={member} language={language} />
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+      </section>
+
+      {/* CTA Bottom Banner */}
+      <section className="section section-surface-0 !py-16 border-t border-border">
+        <div className="max-w-4xl mx-auto px-4 text-center space-y-6">
+          <h2 className="text-2xl sm:text-3xl font-bold font-heading text-heading">
+            {language === "en"
+              ? "Want to collaborate with our engineering team?"
+              : "আমাদের ইঞ্জিনিয়ারিং টিমের সাথে কাজ করতে চান?"}
+          </h2>
+          <p className="text-xs sm:text-sm text-muted-foreground font-sans max-w-xl mx-auto">
+            {language === "en"
+              ? "Whether you have a custom architectural design, structural engineering challenge, or software inquiry, our team is ready to assist."
+              : "আপনার আর্কিটেকচারাল ডিজাইন, স্ট্রাকচারাল ইঞ্জিনিয়ারিং বা কনস্ট্রাকশন সংক্রান্ত যেকোনো তথ্যের জন্য আমাদের কল করুন।"}
+          </p>
+          <div className="flex flex-wrap justify-center gap-4 pt-2">
+            <Link
+              href="/contact"
+              className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-primary text-primary-foreground text-xs sm:text-sm font-bold font-heading hover:bg-primary/90 transition-all shadow-md hover:shadow-lg cursor-pointer"
+            >
+              <span>{language === "en" ? "Contact Our Team" : "যোগাযোগ করুন"}</span>
+              <RiArrowRightLine className="text-base" />
+            </Link>
+            <Link
+              href="/about"
+              className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-card border border-border text-heading text-xs sm:text-sm font-bold font-heading hover:bg-muted transition-all cursor-pointer"
+            >
+              <span>{language === "en" ? "About Our Company" : "আমাদের সম্পর্কে বিস্তারিত"}</span>
+            </Link>
+          </div>
+        </div>
+      </section>
+    </div>
+  );
+}
+
+// Tree Node Component
+function TeamNodeCard({
+  member,
+  language,
+  isRoot = false,
+}: {
+  member: TeamMember;
+  language: string;
+  isRoot?: boolean;
+}) {
+  const nameStr = language === "bn" ? member.nameBn : member.name;
+  const roleStr = language === "bn" ? member.roleBn : member.role;
+  const specStr = language === "bn" ? member.specialtyBn : member.specialty;
+
+  return (
+    <div
+      className={`group relative bg-card border ${
+        isRoot ? "border-primary/50 shadow-md" : "border-border/80 shadow-xs"
+      } rounded-2xl p-4 sm:p-5 w-64 md:w-72 hover:border-primary transition-all duration-300 hover:shadow-lg hover:-translate-y-1 text-center flex flex-col items-center space-y-3 blueprint-corners`}
+    >
+      <div className="blueprint-corners-inner" />
+
+      {/* Avatar */}
+      <div className="relative w-20 h-20 sm:w-22 sm:h-22 rounded-full overflow-hidden border-2 border-primary/30 p-0.5 bg-muted shadow-sm group-hover:scale-105 transition-transform duration-300">
+        <img
+          src={member.image}
+          alt={nameStr}
+          className="w-full h-full object-cover rounded-full"
+        />
+      </div>
+
+      {/* Details */}
+      <div className="space-y-1 w-full">
+        <h3 className="font-heading font-extrabold text-sm sm:text-base text-heading group-hover:text-primary transition-colors truncate">
+          {nameStr}
+        </h3>
+        <p className="text-[11px] font-mono font-bold text-primary uppercase tracking-wide">
+          {roleStr}
+        </p>
+        <p className="text-[10px] text-muted-foreground font-medium line-clamp-2 min-h-[28px]">
+          {specStr}
+        </p>
+      </div>
+
+      {/* Social Actions */}
+      <div className="flex items-center justify-center gap-2 pt-2 border-t border-border/60 w-full">
+        {member.linkedin && (
+          <a
+            href={member.linkedin}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="w-7 h-7 rounded-lg bg-primary/10 text-primary hover:bg-primary hover:text-primary-foreground flex items-center justify-center transition-all text-sm"
+            title="LinkedIn Profile"
+          >
+            <RiLinkedinBoxFill />
+          </a>
+        )}
+        {member.email && (
+          <a
+            href={`mailto:${member.email}`}
+            className="w-7 h-7 rounded-lg bg-primary/10 text-primary hover:bg-primary hover:text-primary-foreground flex items-center justify-center transition-all text-sm"
+            title="Send Email"
+          >
+            <RiMailLine />
+          </a>
+        )}
+      </div>
+    </div>
+  );
+}
+
+// Department Grid Card Component
+function TeamGridCard({
+  member,
+  language,
+}: {
+  member: TeamMember;
+  language: string;
+}) {
+  const nameStr = language === "bn" ? member.nameBn : member.name;
+  const roleStr = language === "bn" ? member.roleBn : member.role;
+  const specStr = language === "bn" ? member.specialtyBn : member.specialty;
+  const deptStr = language === "bn" ? member.departmentBn : member.department;
+
+  return (
+    <div className="group rounded-2xl border border-border bg-card overflow-hidden hover:border-primary/40 hover:shadow-md transition-all duration-300 blueprint-corners flex flex-col justify-between">
+      <div className="blueprint-corners-inner" />
+
+      {/* Top Image */}
+      <div className="relative aspect-[4/4.5] bg-muted overflow-hidden">
+        <img
+          src={member.image}
+          alt={nameStr}
+          className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-103"
+        />
+        <div className="absolute top-3 left-3">
+          <span className="px-2.5 py-1 rounded-md bg-background/90 backdrop-blur-md text-primary text-[10px] font-mono font-bold uppercase tracking-wider border border-primary/20 shadow-xs">
+            {deptStr}
+          </span>
+        </div>
+
+        {/* Hover Social Overlay */}
+        <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity duration-200 flex items-center justify-center gap-3">
+          {member.linkedin && (
+            <a
+              href={member.linkedin}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="w-9 h-9 rounded-xl bg-white text-primary flex items-center justify-center transition-all hover:scale-110 shadow-md text-lg"
+              title="LinkedIn"
+            >
+              <RiLinkedinBoxFill />
+            </a>
+          )}
+          {member.email && (
+            <a
+              href={`mailto:${member.email}`}
+              className="w-9 h-9 rounded-xl bg-white text-primary flex items-center justify-center transition-all hover:scale-110 shadow-md text-lg"
+              title="Email"
+            >
+              <RiMailLine />
+            </a>
+          )}
+        </div>
+      </div>
+
+      {/* Info Body */}
+      <div className="p-5 space-y-1.5 text-center">
+        <h3 className="font-heading font-extrabold text-sm text-heading group-hover:text-primary transition-colors">
+          {nameStr}
+        </h3>
+        <p className="text-[11px] font-mono font-bold text-primary uppercase tracking-wide">
+          {roleStr}
+        </p>
+        <p className="text-[11px] text-muted-foreground font-medium font-sans">
+          {specStr}
+        </p>
+      </div>
+    </div>
+  );
+}
