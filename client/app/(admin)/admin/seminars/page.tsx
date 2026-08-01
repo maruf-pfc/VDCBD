@@ -437,7 +437,7 @@ export default function AdminSeminarsPage() {
 
                   <div className="space-y-1 flex-1">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className={`px-2 py-0.5 rounded text-[10px] font-mono font-bold uppercase ${item.isFree ? "bg-emerald-500/10 text-emerald-600 border border-emerald-500/20" : "bg-amber-500/10 text-amber-600 border border-amber-500/20"}`}>
+                      <span className={`px-2.5 py-1 rounded text-[10px] font-mono font-bold uppercase shadow-2xs ${item.isFree ? "bg-emerald-700 text-white border border-emerald-800" : "bg-amber-700 text-white border border-amber-800"}`}>
                         {item.isFree ? "FREE (ফ্রি)" : "PAID (পেইড)"}
                       </span>
                       <span className="px-2 py-0.5 rounded bg-muted text-muted-foreground text-[10px] font-mono font-bold flex items-center gap-1 border border-border">

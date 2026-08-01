@@ -176,11 +176,11 @@ export function SeminarsSection() {
                           {locationStr}
                         </span>
                         {item.isFree ? (
-                          <span className="px-2 py-0.5 rounded-md bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 font-mono font-bold text-[10px] uppercase border border-emerald-500/20">
+                          <span className="px-2.5 py-1 rounded-md bg-emerald-700 text-white dark:bg-emerald-900 dark:text-emerald-100 font-mono font-extrabold text-[10px] uppercase tracking-wider border border-emerald-800 dark:border-emerald-700 shadow-2xs">
                             {language === "bn" ? "ফ্রি সেমিনার" : "FREE SEMINAR"}
                           </span>
                         ) : (
-                          <span className="px-2 py-0.5 rounded-md bg-amber-500/10 text-amber-600 dark:text-amber-400 font-mono font-bold text-[10px] uppercase border border-amber-500/20">
+                          <span className="px-2.5 py-1 rounded-md bg-amber-700 text-white dark:bg-amber-900 dark:text-amber-100 font-mono font-extrabold text-[10px] uppercase tracking-wider border border-amber-800 dark:border-amber-700 shadow-2xs">
                             {language === "bn" ? "পেইড সেমিনার" : "PAID SEMINAR"}
                           </span>
                         )}

@@ -231,16 +231,16 @@ export default function TeamPage() {
 
                     <div className="grid grid-cols-2 gap-8 lg:gap-12 max-w-4xl mx-auto">
                       <div className="flex flex-col items-center space-y-4 border border-border/80 rounded-2xl p-5 bg-background/50 shadow-xs relative">
-                        <div className="flex items-center gap-2 px-3 py-1 rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 text-xs font-heading font-bold">
-                          <RiCodeSSlashLine className="text-sm" />
+                        <div className="flex items-center gap-2 px-3.5 py-1.5 rounded-lg bg-emerald-800 text-white dark:bg-emerald-950 dark:text-emerald-100 border border-emerald-900 dark:border-emerald-700 text-xs font-heading font-extrabold shadow-sm">
+                          <RiCodeSSlashLine className="text-sm text-emerald-200" />
                           <span>{language === "en" ? "Software Engineering & AI Unit" : "সফটওয়্যার ইঞ্জিনিয়ারিং ও এআই ইউনিট"}</span>
                         </div>
                         {engineerMaruf && <TeamNodeCard member={engineerMaruf} language={language} />}
                       </div>
 
                       <div className="flex flex-col items-center space-y-4 border border-border/80 rounded-2xl p-5 bg-background/50 shadow-xs relative">
-                        <div className="flex items-center gap-2 px-3 py-1 rounded-lg bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20 text-xs font-heading font-bold">
-                          <RiCalculatorLine className="text-sm" />
+                        <div className="flex items-center gap-2 px-3.5 py-1.5 rounded-lg bg-amber-800 text-white dark:bg-amber-950 dark:text-amber-100 border border-amber-900 dark:border-amber-700 text-xs font-heading font-extrabold shadow-sm">
+                          <RiCalculatorLine className="text-sm text-amber-200" />
                           <span>{language === "en" ? "Quantity Surveying & Estimation Unit" : "কোয়ান্টিটি সার্ভেয়ার ও এস্টিমেশন ইউনিট"}</span>
                         </div>
                         {surveyorLailo && <TeamNodeCard member={surveyorLailo} language={language} />}
@@ -274,8 +274,8 @@ export default function TeamPage() {
                   {/* Software & AI Unit */}
                   <div className="space-y-4 border border-border/80 rounded-2xl p-4 bg-background/40">
                     <div className="text-center">
-                      <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 text-xs font-heading font-bold">
-                        <RiCodeSSlashLine className="text-sm" />
+                      <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-emerald-800 text-white dark:bg-emerald-950 dark:text-emerald-100 border border-emerald-900 dark:border-emerald-700 text-xs font-heading font-extrabold shadow-sm">
+                        <RiCodeSSlashLine className="text-sm text-emerald-200" />
                         <span>{language === "en" ? "Software Engineering & AI Unit" : "সফটওয়্যার ইঞ্জিনিয়ারিং ও এআই ইউনিট"}</span>
                       </span>
                     </div>
@@ -292,8 +292,8 @@ export default function TeamPage() {
                   {/* Surveying & Estimation Unit */}
                   <div className="space-y-4 border border-border/80 rounded-2xl p-4 bg-background/40">
                     <div className="text-center">
-                      <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20 text-xs font-heading font-bold">
-                        <RiCalculatorLine className="text-sm" />
+                      <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-amber-800 text-white dark:bg-amber-950 dark:text-amber-100 border border-amber-900 dark:border-amber-700 text-xs font-heading font-extrabold shadow-sm">
+                        <RiCalculatorLine className="text-sm text-amber-200" />
                         <span>{language === "en" ? "Quantity Surveying & Estimation Unit" : "কোয়ান্টিটি সার্ভেয়ার ও এস্টিমেশন ইউনিট"}</span>
                       </span>
                     </div>

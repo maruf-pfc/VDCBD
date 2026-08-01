@@ -783,13 +783,13 @@ export default function AdminCoursesPage() {
               className="rounded-2xl border border-border bg-background p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 hover:border-primary/30 transition-all"
             >
               <div className="flex gap-4 items-center min-w-0">
-                <div className={`w-12 h-12 rounded-xl flex items-center justify-center shrink-0 border ${course.isPublished ? "bg-green-500/10 border-green-500/20 text-green-500" : "bg-muted/80 border-border text-muted-foreground/50"}`}>
-                  {course.isPublished ? <RiCheckDoubleLine className="text-xl animate-pulse" /> : <RiErrorWarningLine className="text-lg" />}
+                <div className={`w-12 h-12 rounded-xl flex items-center justify-center shrink-0 border ${course.isPublished ? "bg-emerald-700 border-emerald-800 text-white shadow-2xs" : "bg-muted/80 border-border text-muted-foreground/50"}`}>
+                  {course.isPublished ? <RiCheckDoubleLine className="text-xl" /> : <RiErrorWarningLine className="text-lg" />}
                 </div>
                 <div className="min-w-0">
                   <div className="flex items-center gap-2 flex-wrap">
                     <h3 className="font-bold text-sm text-foreground truncate">{course.title}</h3>
-                    <span className={`inline-block px-2 py-0.5 rounded text-[10px] font-bold border uppercase shrink-0 ${course.isPublished ? "bg-green-500/10 border-green-500/25 text-green-500" : "bg-muted border-border text-muted-foreground"}`}>
+                    <span className={`inline-block px-2.5 py-0.5 rounded text-[10px] font-bold border uppercase shrink-0 ${course.isPublished ? "bg-emerald-700 border-emerald-800 text-white shadow-2xs" : "bg-muted border-border text-muted-foreground"}`}>
                       {course.isPublished ? "Published" : "Draft"}
                     </span>
                   </div>

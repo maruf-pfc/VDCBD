@@ -14,6 +14,7 @@ import {
   RiCoinsLine,
   RiArrowGoBackLine,
   RiLoader2Line,
+  RiRefreshLine,
 } from "react-icons/ri";
 import { paymentService } from "@/services/progress.service";
 import { useTranslation } from "@/hooks/useTranslation";
@@ -71,21 +72,21 @@ export default function AdminPaymentsPage() {
       case "success":
       case "approved":
         return (
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full border border-green-200 bg-green-50 text-green-700 text-xs font-bold">
-            <RiCheckboxCircleLine className="text-sm" /> Verified
+          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full border border-emerald-800 bg-emerald-700 text-white dark:bg-emerald-950 dark:text-emerald-100 dark:border-emerald-700 text-xs font-bold shadow-2xs">
+            <RiCheckboxCircleLine className="text-sm text-emerald-200" /> Verified
           </span>
         );
       case "refunded":
         return (
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full border border-blue-200 bg-blue-50 text-blue-700 text-xs font-bold">
-            <RiArrowGoBackLine className="text-sm" /> Refunded
+          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full border border-blue-800 bg-blue-700 text-white dark:bg-blue-950 dark:text-blue-100 dark:border-blue-700 text-xs font-bold shadow-2xs">
+            <RiRefreshLine className="text-sm text-blue-200" /> Refunded
           </span>
         );
       case "pending":
       default:
         return (
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full border border-amber-200 bg-amber-50 text-amber-700 text-xs font-bold animate-pulse">
-            <RiTimeLine className="text-sm" /> Pending Approval
+          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full border border-amber-800 bg-amber-700 text-white dark:bg-amber-950 dark:text-amber-100 dark:border-amber-700 text-xs font-bold shadow-2xs">
+            <RiTimeLine className="text-sm text-amber-200" /> Pending Approval
           </span>
         );
     }
