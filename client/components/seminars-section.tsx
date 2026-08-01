@@ -177,11 +177,11 @@ export function SeminarsSection() {
                         </span>
                         {item.isFree ? (
                           <span className="px-2 py-0.5 rounded-md bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 font-mono font-bold text-[10px] uppercase border border-emerald-500/20">
-                            {language === "bn" ? "ফ্রি" : "FREE"}
+                            {language === "bn" ? "ফ্রি সেমিনার" : "FREE SEMINAR"}
                           </span>
                         ) : (
                           <span className="px-2 py-0.5 rounded-md bg-amber-500/10 text-amber-600 dark:text-amber-400 font-mono font-bold text-[10px] uppercase border border-amber-500/20">
-                            {language === "bn" ? "পেইড" : "PAID"}
+                            {language === "bn" ? "পেইড সেমিনার" : "PAID SEMINAR"}
                           </span>
                         )}
                       </div>
