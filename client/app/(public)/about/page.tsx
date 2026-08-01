@@ -171,8 +171,8 @@ export default function AboutPage() {
       </section>
 
       {/* Who We Are Split */}
-      <section className="section section-surface-1">
-        <div className="section-inner">
+      <section className="section section-surface-1 py-12 sm:py-16">
+        <div className="section-inner grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
           <div className="lg:col-span-7 space-y-6">
             <div className="flex items-center gap-3">
               <div className="h-0.5 w-8 bg-primary rounded-full" />
@@ -235,7 +235,7 @@ export default function AboutPage() {
       </section>
 
       {/* Core Values */}
-      <section className="section section-surface-0">
+      <section className="section section-surface-0 py-12 sm:py-16">
         <div className="section-inner space-y-12">
         <div className="text-center max-w-2xl mx-auto space-y-3">
           <div className="flex justify-center items-center gap-3">

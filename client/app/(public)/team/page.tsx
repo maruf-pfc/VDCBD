@@ -32,21 +32,6 @@ export interface TeamMember {
 
 const teamMembers: TeamMember[] = [
   {
-    id: "misho",
-    name: "Mahmodul Hoque Misho",
-    nameBn: "মাহমুদুল হক মিশো",
-    role: "Founder & Design Director",
-    roleBn: "প্রতিষ্ঠাতা ও ডিজাইন ডিরেক্টর",
-    department: "Executive Leadership",
-    departmentBn: "নির্বাহী নেতৃত্ব",
-    specialty: "CAD & BIM (Civil)",
-    specialtyBn: "ক্যাড ও বিআইএম (সিভিল)",
-    image: "/team-members/Mahmodul Hoque Misho.jpg",
-    linkedin: "https://www.linkedin.com/in/mahmodul-hoque-790a1519a/",
-    email: "mahmodulhoque25@gmail.com",
-    level: "founder",
-  },
-  {
     id: "zahidul",
     name: "Engr. Zahidul Islam",
     nameBn: "ইঞ্জি. জাহিদুল ইসলাম",
@@ -60,6 +45,21 @@ const teamMembers: TeamMember[] = [
     linkedin: "https://www.linkedin.com/",
     email: "info@vdcbd.com",
     level: "director",
+  },
+  {
+    id: "misho",
+    name: "Mahmodul Hoque Misho",
+    nameBn: "মাহমুদুল হক মিশো",
+    role: "Founder & Design Director",
+    roleBn: "প্রতিষ্ঠাতা ও ডিজাইন ডিরেক্টর",
+    department: "Executive Leadership",
+    departmentBn: "নির্বাহী নেতৃত্ব",
+    specialty: "CAD & BIM (Civil)",
+    specialtyBn: "ক্যাড ও বিআইএম (সিভিল)",
+    image: "/team-members/Mahmodul Hoque Misho.jpg",
+    linkedin: "https://www.linkedin.com/in/mahmodul-hoque-790a1519a/",
+    email: "mahmodulhoque25@gmail.com",
+    level: "founder",
   },
   {
     id: "maruf",
@@ -202,8 +202,8 @@ export default function TeamPage() {
                     </div>
 
                     <div className="grid grid-cols-2 gap-6 lg:gap-10">
-                      {founderMisho && <TeamNodeCard member={founderMisho} language={language} isRoot />}
                       {directorZahidul && <TeamNodeCard member={directorZahidul} language={language} isRoot />}
+                      {founderMisho && <TeamNodeCard member={founderMisho} language={language} isRoot />}
                     </div>
                   </div>
 
@@ -259,8 +259,8 @@ export default function TeamPage() {
                       </span>
                     </div>
                     <div className="flex flex-col items-center gap-4">
-                      {founderMisho && <TeamNodeCard member={founderMisho} language={language} isRoot />}
                       {directorZahidul && <TeamNodeCard member={directorZahidul} language={language} isRoot />}
+                      {founderMisho && <TeamNodeCard member={founderMisho} language={language} isRoot />}
                     </div>
                   </div>
 
