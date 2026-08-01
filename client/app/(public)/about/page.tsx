@@ -103,7 +103,7 @@ const getTeam = (language: string) => [
     name: language === "en" ? "Engr. Zahidul Islam" : "ইঞ্জি. জাহিদুল ইসলাম",
     role: language === "en" ? "Founder & Project Director" : "প্রতিষ্ঠাতা ও প্রজেক্ট ডিরেক্টর",
     specialty: language === "en" ? "Project Management & Construction Direction" : "প্রজেক্ট ম্যানেজমেন্ট ও কনস্ট্রাকশন নির্দেশনা",
-    image: "/team-members/Engr. Zahidul Islam.png",
+    image: "/team-members/Engr. Zahidul Islam.jpeg",
     linkedin: "https://www.linkedin.com/",
     email: "info@vdcbd.com"
   },
@@ -119,9 +119,9 @@ const getTeam = (language: string) => [
     name: language === "en" ? "Lailo Akter" : "লাইলো আক্তার",
     role: language === "en" ? "Quantity Surveyor (QS)" : "কোয়ান্টিটি সার্ভেয়ার (QS)",
     specialty: language === "en" ? "Cost Estimation & Quantity Surveying" : "কস্ট এস্টিমেশন ও পরিমাণ জরিপ",
-    image: "/team-members/Lailo Akter.png",
-    linkedin: "https://www.linkedin.com/",
-    email: "info@vdcbd.com"
+    image: "/team-members/Female.png",
+    linkedin: "https://www.linkedin.com/in/lailo-akter-7a9675337",
+    email: "lailoakter13@gmail.com"
   },
 ];
 
