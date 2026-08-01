@@ -73,17 +73,19 @@ export function Footer() {
           {/* Brand + Contact + Social — spans 2 cols on large screens */}
           <div className="space-y-4 lg:col-span-2">
             <Link href="/" className="flex items-center gap-2 group">
-              <div className="w-8 h-8 rounded bg-primary flex items-center justify-center">
-                <RiGraduationCapLine className="text-primary-foreground text-lg" />
-              </div>
-              <span className="font-heading font-bold text-sm tracking-tight text-heading uppercase">
+              <img
+                src="/logo-transparent.png"
+                alt="VDCBD Logo"
+                className="w-9 h-9 rounded-lg object-contain transition-transform group-hover:scale-110"
+              />
+              <span className="font-heading font-bold text-sm sm:text-base tracking-tight text-heading uppercase">
                 VDC<span className="text-primary">BD</span>
               </span>
             </Link>
             <p className="text-xs text-muted-foreground leading-relaxed font-sans font-medium max-w-xs">
               {language === "en"
-                ? "Build Knowledge. Build Futures. Expert-led training in construction, design, and engineering."
-                : "জ্ঞান অর্জন করুন। ভবিষ্যৎ গড়ুন। কনস্ট্রাকশন, ডিজাইন এবং ইঞ্জিনিয়ারিংয়ে বিশেষজ্ঞ-পরিচালিত প্রশিক্ষণ।"}
+                ? "Victory Design & Construction Ltd — Architectural Design, Structural Engineering, Construction Consultancy & Professional Mastercourses."
+                : "ভিক্টরি ডিজাইন অ্যান্ড কনস্ট্রাকশন লিমিটেড — আর্কিটেকচারাল ডিজাইন, স্ট্রাকচারাল ইঞ্জিনিয়ারিং, কনস্ট্রাকশন কনসালটেন্সি ও পেশাদার প্রশিক্ষণ।"}
             </p>
 
             {/* Contact info */}
