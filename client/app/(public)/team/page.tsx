@@ -137,7 +137,7 @@ export default function TeamPage() {
         <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-5">
           <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-primary/25 bg-primary/10 text-primary text-xs font-mono font-bold uppercase tracking-wider shadow-xs">
             <RiFlowChart className="text-sm" />
-            <span>{language === "en" ? "Organizational Chart" : "সাংগঠনিক কাঠামো"}</span>
+            <span>{language === "en" ? "Team Hierarchy" : "টিম কাঠামো"}</span>
           </div>
 
           <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-heading font-heading leading-tight">
@@ -154,8 +154,8 @@ export default function TeamPage() {
 
           <p className="max-w-2xl mx-auto text-xs sm:text-sm text-muted-foreground leading-relaxed font-sans">
             {language === "en"
-              ? "Discover the structural tree and team members driving architectural innovation, engineering precision, software tech, and construction management."
-              : "আমাদের উদ্ভাবনী স্থাপত্য, স্ট্রাকচারাল ইঞ্জিনিয়ারিং, সফটওয়্যার প্রযুক্তি এবং প্রজেক্ট বাস্তবায়নে নিয়োজিত বিশেষজ্ঞ টিম কাঠামো দেখে নিন।"}
+              ? "Meet the dedicated leaders, engineers, surveyors, and developers driving architectural innovation, structural precision, software tech, and construction management."
+              : "ভিক্টরি ডিজাইন অ্যান্ড কনস্ট্রাকশন লিমিটেডের স্থাপত্য, স্ট্রাকচারাল ইঞ্জিনিয়ারিং, সফটওয়্যার প্রযুক্তি এবং কনস্ট্রাকশন বাস্তবায়নে নিয়োজিত দক্ষ টিম সদস্যদের সাথে পরিচিত হোন।"}
           </p>
 
           {/* View Mode Toggle Buttons */}
@@ -169,7 +169,7 @@ export default function TeamPage() {
               }`}
             >
               <RiFlowChart className="text-sm" />
-              <span>{language === "en" ? "Interactive Tree View" : "ট্রি ভিউ (কাঠামো)"}</span>
+              <span>{language === "en" ? "Tree View" : "ট্রি ভিউ"}</span>
             </button>
             <button
               onClick={() => setActiveTab("grid")}
@@ -180,7 +180,7 @@ export default function TeamPage() {
               }`}
             >
               <RiGroupLine className="text-sm" />
-              <span>{language === "en" ? "Department Grid View" : "ডিপার্টমেন্ট গ্রিড ভিউ"}</span>
+              <span>{language === "en" ? "Department View" : "ডিপার্টমেন্ট ভিউ"}</span>
             </button>
           </div>
         </div>
