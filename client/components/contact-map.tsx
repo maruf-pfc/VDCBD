@@ -13,7 +13,7 @@ interface ContactMapProps {
 
 const locations = {
   dhaka: {
-    coords: [23.7279768, 90.4262174] as [number, number],
+    coords: [23.7313247, 90.4248537] as [number, number],
     title: "VDCBD - Main Branch",
     desc: "Eastern Kamalapur Complex, 2nd Floor, Office No 206, Kamalapur, Dhaka 1000",
   },

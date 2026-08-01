@@ -365,7 +365,7 @@ function ContactContent() {
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="rounded-3xl border border-border overflow-hidden h-96 shadow-sm hover:border-primary/20 transition-all duration-300">
           <ContactMap
-            center={activeBranch === "dhaka" ? [23.7279768, 90.4262174] : [23.4833, 91.0083]}
+            center={activeBranch === "dhaka" ? [23.7313247, 90.4248537] : [23.4833, 91.0083]}
             activeBranch={activeBranch}
           />
         </div>
