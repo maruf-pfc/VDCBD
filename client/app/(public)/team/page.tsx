@@ -11,6 +11,7 @@ import {
   RiCodeSSlashLine,
   RiCalculatorLine,
   RiArrowRightLine,
+  RiBuildingLine,
 } from "react-icons/ri";
 
 export interface TeamMember {
@@ -19,8 +20,8 @@ export interface TeamMember {
   nameBn: string;
   role: string;
   roleBn: string;
-  department: "Executive Board" | "Engineering & Design" | "Software & Technology" | "Estimation & Surveying";
-  departmentBn: "নির্বাহী পর্ষদ" | "ইঞ্জিনিয়ারিং ও ডিজাইন" | "সফটওয়্যার ও প্রযুক্তি" | "এস্টিমেশন ও সার্ভেয়িং";
+  department: "Executive Leadership" | "Engineering & Design" | "Software & Technology" | "Estimation & Surveying";
+  departmentBn: "নির্বাহী নেতৃত্ব" | "ইঞ্জিনিয়ারিং ও ডিজাইন" | "সফটওয়্যার ও প্রযুক্তি" | "এস্টিমেশন ও সার্ভেয়িং";
   specialty: string;
   specialtyBn: string;
   image: string;
@@ -36,8 +37,8 @@ const teamMembers: TeamMember[] = [
     nameBn: "মাহমুদুল হক মিশো",
     role: "Founder & Design Director",
     roleBn: "প্রতিষ্ঠাতা ও ডিজাইন ডিরেক্টর",
-    department: "Executive Board",
-    departmentBn: "নির্বাহী পর্ষদ",
+    department: "Executive Leadership",
+    departmentBn: "নির্বাহী নেতৃত্ব",
     specialty: "CAD & BIM (Civil)",
     specialtyBn: "ক্যাড ও বিআইএম (সিভিল)",
     image: "/team-members/Mahmodul Hoque Misho.jpg",
@@ -51,8 +52,8 @@ const teamMembers: TeamMember[] = [
     nameBn: "ইঞ্জি. জাহিদুল ইসলাম",
     role: "Founder & Project Director",
     roleBn: "প্রতিষ্ঠাতা ও প্রজেক্ট ডিরেক্টর",
-    department: "Executive Board",
-    departmentBn: "নির্বাহী পর্ষদ",
+    department: "Executive Leadership",
+    departmentBn: "নির্বাহী নেতৃত্ব",
     specialty: "Project Management & Construction Direction",
     specialtyBn: "প্রজেক্ট ম্যানেজমেন্ট ও কনস্ট্রাকশন নির্দেশনা",
     image: "/team-members/Engr. Zahidul Islam.jpeg",
@@ -104,7 +105,7 @@ export default function TeamPage() {
 
   const departments = [
     { id: "all", label: language === "en" ? "All Departments" : "সকল ডিপার্টমেন্ট" },
-    { id: "Executive Board", label: language === "en" ? "Executive Leadership" : "নির্বাহী নেতৃত্ব" },
+    { id: "Executive Leadership", label: language === "en" ? "Executive Leadership" : "নির্বাহী নেতৃত্ব" },
     { id: "Software & Technology", label: language === "en" ? "Software & Tech" : "সফটওয়্যার ও প্রযুক্তি" },
     { id: "Estimation & Surveying", label: language === "en" ? "Estimation & QS" : "এস্টিমেশন ও সার্ভেয়িং" },
   ];
@@ -118,8 +119,8 @@ export default function TeamPage() {
     <div className="text-foreground min-h-screen">
       <title>
         {language === "en"
-          ? "Our Team & Organization Chart | Victory Design & Construction Ltd"
-          : "আমাদের টিম ও সাংগঠনিক কাঠামো | ভিক্টরি ডিজাইন অ্যান্ড কনস্ট্রাকশন লিমিটেড"}
+          ? "Our Team & Engineering Partners | Victory Design & Construction Ltd"
+          : "আমাদের টিম ও ইঞ্জিনিয়ারিং পার্টনারগণ | ভিক্টরি ডিজাইন অ্যান্ড কনস্ট্রাকশন লিমিটেড"}
       </title>
 
       {/* Hero Header Section */}
@@ -132,8 +133,8 @@ export default function TeamPage() {
       >
         <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-5">
           <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-primary/25 bg-primary/10 text-primary text-xs font-mono font-bold uppercase tracking-wider shadow-xs">
-            <RiFlowChart className="text-sm" />
-            <span>{language === "en" ? "Team Hierarchy" : "টিম কাঠামো"}</span>
+            <RiBuildingLine className="text-sm" />
+            <span>{language === "en" ? "Civil Engineering Partners" : "সিভিল ইঞ্জিনিয়ারিং পার্টনারগণ"}</span>
           </div>
 
           <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-heading font-heading leading-tight">
@@ -150,8 +151,8 @@ export default function TeamPage() {
 
           <p className="max-w-2xl mx-auto text-xs sm:text-sm text-muted-foreground leading-relaxed font-sans px-2">
             {language === "en"
-              ? "Meet the dedicated leaders, engineers, surveyors, and developers driving architectural innovation, structural precision, software tech, and construction management."
-              : "ভিক্টরি ডিজাইন অ্যান্ড কনস্ট্রাকশন লিমিটেডের স্থাপত্য, স্ট্রাকচারাল ইঞ্জিনিয়ারিং, সফটওয়্যার প্রযুক্তি এবং কনস্ট্রাকশন বাস্তবায়নে নিয়োজিত দক্ষ টিম সদস্যদের সাথে পরিচিত হোন।"}
+              ? "Discover our collaborative network of founders, civil engineers, software specialists, and quantity surveyors working together as dedicated key partners."
+              : "আমাদের প্রতিষ্ঠাতা, সিভিল ইঞ্জিনিয়ার, সফটওয়্যার স্পেশালিস্ট এবং কোয়ান্টিটি সার্ভেয়ার পার্টনারদের সমন্বিত দক্ষ টিম দেখে নিন।"}
           </p>
 
           {/* View Mode Toggle Buttons */}
@@ -165,7 +166,7 @@ export default function TeamPage() {
               }`}
             >
               <RiFlowChart className="text-sm" />
-              <span>{language === "en" ? "Tree View" : "ট্রি ভিউ"}</span>
+              <span>{language === "en" ? "Structure View" : "স্ট্রাকচার ভিউ"}</span>
             </button>
             <button
               onClick={() => setActiveTab("grid")}
@@ -194,10 +195,10 @@ export default function TeamPage() {
 
                 {/* DESKTOP VIEW TREE (md and above) */}
                 <div className="hidden md:flex flex-col items-center space-y-10 py-4 min-w-[650px] overflow-x-auto">
-                  {/* LEVEL 1: EXECUTIVE FOUNDERS ROOT NODE */}
+                  {/* EXECUTIVE FOUNDERS SECTION */}
                   <div className="text-center space-y-4">
                     <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary/10 border border-primary/20 text-primary text-[11px] font-mono font-bold uppercase tracking-widest">
-                      <span>{language === "en" ? "Level 1: Executive Board & Founders" : "লেভেল ১: বোর্ড ও প্রতিষ্ঠাতাগণ"}</span>
+                      <span>{language === "en" ? "Executive & Strategic Leadership" : "নির্বাহী ও স্ট্র্যাটেজিক নেতৃত্ব"}</span>
                     </div>
 
                     <div className="grid grid-cols-2 gap-6 lg:gap-10">
@@ -220,11 +221,11 @@ export default function TeamPage() {
                     </div>
                   </div>
 
-                  {/* LEVEL 2: DEPARTMENT BRANCHES */}
+                  {/* SPECIALIZED DOMAIN UNITS */}
                   <div className="w-full space-y-4">
                     <div className="text-center">
                       <span className="px-3 py-1 rounded-full bg-muted text-muted-foreground text-[10px] font-mono font-bold uppercase tracking-wider border border-border">
-                        {language === "en" ? "Level 2: Specialized Department Units" : "লেভেল ২: ডিপার্টমেন্টাল শাখা ইউনিটসমূহ"}
+                        {language === "en" ? "Technical Engineering & Operations Partners" : "টেকনিক্যাল ইঞ্জিনিয়ারিং ও অপারেশনস পার্টনারবৃন্দ"}
                       </span>
                     </div>
 
@@ -232,7 +233,7 @@ export default function TeamPage() {
                       <div className="flex flex-col items-center space-y-4 border border-border/80 rounded-2xl p-5 bg-background/50 shadow-xs relative">
                         <div className="flex items-center gap-2 px-3 py-1 rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 text-xs font-heading font-bold">
                           <RiCodeSSlashLine className="text-sm" />
-                          <span>{language === "en" ? "Software & Tech Unit" : "সফটওয়্যার ও টেক ইউনিট"}</span>
+                          <span>{language === "en" ? "Software Engineering & AI Unit" : "সফটওয়্যার ইঞ্জিনিয়ারিং ও এআই ইউনিট"}</span>
                         </div>
                         {engineerMaruf && <TeamNodeCard member={engineerMaruf} language={language} />}
                       </div>
@@ -240,7 +241,7 @@ export default function TeamPage() {
                       <div className="flex flex-col items-center space-y-4 border border-border/80 rounded-2xl p-5 bg-background/50 shadow-xs relative">
                         <div className="flex items-center gap-2 px-3 py-1 rounded-lg bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20 text-xs font-heading font-bold">
                           <RiCalculatorLine className="text-sm" />
-                          <span>{language === "en" ? "Estimation & Surveying Unit" : "এস্টিমেশন ও সার্ভেয়িং ইউনিট"}</span>
+                          <span>{language === "en" ? "Quantity Surveying & Estimation Unit" : "কোয়ান্টিটি সার্ভেয়ার ও এস্টিমেশন ইউনিট"}</span>
                         </div>
                         {surveyorLailo && <TeamNodeCard member={surveyorLailo} language={language} />}
                       </div>
@@ -250,11 +251,11 @@ export default function TeamPage() {
 
                 {/* MOBILE VIEW VERTICAL TREE (Below md screen size) */}
                 <div className="block md:hidden space-y-8 py-2">
-                  {/* LEVEL 1: Executive Board */}
+                  {/* Executive Leadership */}
                   <div className="space-y-4">
                     <div className="text-center">
                       <span className="px-3 py-1 rounded-full bg-primary/10 border border-primary/20 text-primary text-[10px] font-mono font-bold uppercase tracking-widest">
-                        {language === "en" ? "Level 1: Executive Leadership" : "লেভেল ১: নির্বাহী নেতৃত্ব"}
+                        {language === "en" ? "Executive Leadership" : "নির্বাহী নেতৃত্ব"}
                       </span>
                     </div>
                     <div className="flex flex-col items-center gap-4">
@@ -270,12 +271,12 @@ export default function TeamPage() {
                     <div className="w-0.5 h-8 bg-gradient-to-b from-primary/30 to-border rounded-full" />
                   </div>
 
-                  {/* LEVEL 2: Software Unit */}
+                  {/* Software & AI Unit */}
                   <div className="space-y-4 border border-border/80 rounded-2xl p-4 bg-background/40">
                     <div className="text-center">
                       <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 text-xs font-heading font-bold">
                         <RiCodeSSlashLine className="text-sm" />
-                        <span>{language === "en" ? "Level 2: Software & Tech Unit" : "লেভেল ২: সফটওয়্যার ও টেক ইউনিট"}</span>
+                        <span>{language === "en" ? "Software Engineering & AI Unit" : "সফটওয়্যার ইঞ্জিনিয়ারিং ও এআই ইউনিট"}</span>
                       </span>
                     </div>
                     <div className="flex justify-center">
@@ -288,12 +289,12 @@ export default function TeamPage() {
                     <div className="w-0.5 h-6 bg-border" />
                   </div>
 
-                  {/* LEVEL 2: Surveying Unit */}
+                  {/* Surveying & Estimation Unit */}
                   <div className="space-y-4 border border-border/80 rounded-2xl p-4 bg-background/40">
                     <div className="text-center">
                       <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20 text-xs font-heading font-bold">
                         <RiCalculatorLine className="text-sm" />
-                        <span>{language === "en" ? "Level 2: Estimation & Surveying Unit" : "লেভেল ২: এস্টিমেশন ও সার্ভেয়িং ইউনিট"}</span>
+                        <span>{language === "en" ? "Quantity Surveying & Estimation Unit" : "কোয়ান্টিটি সার্ভেয়ার ও এস্টিমেশন ইউনিট"}</span>
                       </span>
                     </div>
                     <div className="flex justify-center">
@@ -341,8 +342,8 @@ export default function TeamPage() {
         <div className="max-w-4xl mx-auto px-4 text-center space-y-6">
           <h2 className="text-2xl sm:text-3xl font-bold font-heading text-heading">
             {language === "en"
-              ? "Want to collaborate with our engineering team?"
-              : "আমাদের ইঞ্জিনিয়ারিং টিমের সাথে কাজ করতে চান?"}
+              ? "Want to collaborate with our engineering partners?"
+              : "আমাদের ইঞ্জিনিয়ারিং পার্টনারদের সাথে কাজ করতে চান?"}
           </h2>
           <p className="text-xs sm:text-sm text-muted-foreground font-sans max-w-xl mx-auto">
             {language === "en"
