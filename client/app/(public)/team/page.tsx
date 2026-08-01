@@ -8,13 +8,9 @@ import {
   RiMailLine,
   RiFlowChart,
   RiGroupLine,
-  RiBuildingLine,
   RiCodeSSlashLine,
   RiCalculatorLine,
-  RiCompass3Line,
-  RiUserStarLine,
   RiArrowRightLine,
-  RiCheckLine,
 } from "react-icons/ri";
 
 export interface TeamMember {
@@ -152,17 +148,17 @@ export default function TeamPage() {
             )}
           </h1>
 
-          <p className="max-w-2xl mx-auto text-xs sm:text-sm text-muted-foreground leading-relaxed font-sans">
+          <p className="max-w-2xl mx-auto text-xs sm:text-sm text-muted-foreground leading-relaxed font-sans px-2">
             {language === "en"
               ? "Meet the dedicated leaders, engineers, surveyors, and developers driving architectural innovation, structural precision, software tech, and construction management."
               : "ভিক্টরি ডিজাইন অ্যান্ড কনস্ট্রাকশন লিমিটেডের স্থাপত্য, স্ট্রাকচারাল ইঞ্জিনিয়ারিং, সফটওয়্যার প্রযুক্তি এবং কনস্ট্রাকশন বাস্তবায়নে নিয়োজিত দক্ষ টিম সদস্যদের সাথে পরিচিত হোন।"}
           </p>
 
           {/* View Mode Toggle Buttons */}
-          <div className="flex items-center justify-center gap-2 pt-2">
+          <div className="flex flex-wrap items-center justify-center gap-2 pt-2">
             <button
               onClick={() => setActiveTab("tree")}
-              className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold font-heading transition-all cursor-pointer shadow-xs ${
+              className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold font-heading transition-all cursor-pointer shadow-xs ${
                 activeTab === "tree"
                   ? "bg-primary text-primary-foreground shadow-md shadow-primary/20 scale-102"
                   : "bg-card border border-border text-muted-foreground hover:text-heading hover:border-primary/40"
@@ -173,7 +169,7 @@ export default function TeamPage() {
             </button>
             <button
               onClick={() => setActiveTab("grid")}
-              className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold font-heading transition-all cursor-pointer shadow-xs ${
+              className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold font-heading transition-all cursor-pointer shadow-xs ${
                 activeTab === "grid"
                   ? "bg-primary text-primary-foreground shadow-md shadow-primary/20 scale-102"
                   : "bg-card border border-border text-muted-foreground hover:text-heading hover:border-primary/40"
@@ -187,48 +183,37 @@ export default function TeamPage() {
       </section>
 
       {/* Main Content Area */}
-      <section className="section section-surface-1 py-12">
+      <section className="section section-surface-1 py-8 sm:py-12">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
           {/* TAB 1: TREE STRUCTURE VIEW */}
           {activeTab === "tree" && (
-            <div className="space-y-12 animate-in fade-in duration-300">
+            <div className="space-y-8 animate-in fade-in duration-300">
               {/* TREE DIAGRAM CONTAINER */}
-              <div className="relative bg-card/60 backdrop-blur-md border border-border/90 rounded-3xl p-6 sm:p-10 lg:p-14 shadow-sm blueprint-corners overflow-x-auto">
+              <div className="relative bg-card/60 backdrop-blur-md border border-border/90 rounded-3xl p-4 sm:p-8 lg:p-12 shadow-sm blueprint-corners">
                 <div className="blueprint-corners-inner" />
 
-                <div className="min-w-[700px] flex flex-col items-center space-y-10 py-4">
+                {/* DESKTOP VIEW TREE (md and above) */}
+                <div className="hidden md:flex flex-col items-center space-y-10 py-4 min-w-[650px] overflow-x-auto">
                   {/* LEVEL 1: EXECUTIVE FOUNDERS ROOT NODE */}
                   <div className="text-center space-y-4">
                     <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary/10 border border-primary/20 text-primary text-[11px] font-mono font-bold uppercase tracking-widest">
                       <span>{language === "en" ? "Level 1: Executive Board & Founders" : "লেভেল ১: বোর্ড ও প্রতিষ্ঠাতাগণ"}</span>
                     </div>
 
-                    <div className="grid grid-cols-2 gap-6 md:gap-10">
-                      {/* Founder Node 1: Misho */}
-                      {founderMisho && (
-                        <TeamNodeCard member={founderMisho} language={language} isRoot />
-                      )}
-
-                      {/* Founder Node 2: Zahidul */}
-                      {directorZahidul && (
-                        <TeamNodeCard member={directorZahidul} language={language} isRoot />
-                      )}
+                    <div className="grid grid-cols-2 gap-6 lg:gap-10">
+                      {founderMisho && <TeamNodeCard member={founderMisho} language={language} isRoot />}
+                      {directorZahidul && <TeamNodeCard member={directorZahidul} language={language} isRoot />}
                     </div>
                   </div>
 
                   {/* CONNECTING TREE BRANCH LINES */}
                   <div className="w-full flex flex-col items-center">
-                    {/* Vertical Line down from Level 1 */}
                     <div className="w-0.5 h-10 bg-gradient-to-b from-primary via-primary/60 to-primary/40 rounded-full" />
-                    
-                    {/* Horizontal Connector Line spanning departments */}
                     <div className="w-[60%] h-0.5 bg-primary/40 relative">
                       <div className="absolute left-0 top-0 bottom-0 w-2 h-2 -translate-x-1/2 -translate-y-1/3 rounded-full bg-primary" />
                       <div className="absolute right-0 top-0 bottom-0 w-2 h-2 translate-x-1/2 -translate-y-1/3 rounded-full bg-primary" />
                       <div className="absolute left-1/2 top-0 bottom-0 w-2 h-2 -translate-x-1/2 -translate-y-1/3 rounded-full bg-primary" />
                     </div>
-
-                    {/* Vertical Branches down to Level 2 */}
                     <div className="w-[60%] flex justify-between">
                       <div className="w-0.5 h-8 bg-primary/30" />
                       <div className="w-0.5 h-8 bg-primary/30" />
@@ -243,28 +228,76 @@ export default function TeamPage() {
                       </span>
                     </div>
 
-                    <div className="grid grid-cols-2 gap-8 md:gap-12 max-w-4xl mx-auto">
-                      {/* Department Branch 1: Technology & Software */}
+                    <div className="grid grid-cols-2 gap-8 lg:gap-12 max-w-4xl mx-auto">
                       <div className="flex flex-col items-center space-y-4 border border-border/80 rounded-2xl p-5 bg-background/50 shadow-xs relative">
                         <div className="flex items-center gap-2 px-3 py-1 rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 text-xs font-heading font-bold">
                           <RiCodeSSlashLine className="text-sm" />
                           <span>{language === "en" ? "Software & Tech Unit" : "সফটওয়্যার ও টেক ইউনিট"}</span>
                         </div>
-                        {engineerMaruf && (
-                          <TeamNodeCard member={engineerMaruf} language={language} />
-                        )}
+                        {engineerMaruf && <TeamNodeCard member={engineerMaruf} language={language} />}
                       </div>
 
-                      {/* Department Branch 2: Estimation & Surveying */}
                       <div className="flex flex-col items-center space-y-4 border border-border/80 rounded-2xl p-5 bg-background/50 shadow-xs relative">
                         <div className="flex items-center gap-2 px-3 py-1 rounded-lg bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20 text-xs font-heading font-bold">
                           <RiCalculatorLine className="text-sm" />
                           <span>{language === "en" ? "Estimation & Surveying Unit" : "এস্টিমেশন ও সার্ভেয়িং ইউনিট"}</span>
                         </div>
-                        {surveyorLailo && (
-                          <TeamNodeCard member={surveyorLailo} language={language} />
-                        )}
+                        {surveyorLailo && <TeamNodeCard member={surveyorLailo} language={language} />}
                       </div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* MOBILE VIEW VERTICAL TREE (Below md screen size) */}
+                <div className="block md:hidden space-y-8 py-2">
+                  {/* LEVEL 1: Executive Board */}
+                  <div className="space-y-4">
+                    <div className="text-center">
+                      <span className="px-3 py-1 rounded-full bg-primary/10 border border-primary/20 text-primary text-[10px] font-mono font-bold uppercase tracking-widest">
+                        {language === "en" ? "Level 1: Executive Leadership" : "লেভেল ১: নির্বাহী নেতৃত্ব"}
+                      </span>
+                    </div>
+                    <div className="flex flex-col items-center gap-4">
+                      {founderMisho && <TeamNodeCard member={founderMisho} language={language} isRoot />}
+                      {directorZahidul && <TeamNodeCard member={directorZahidul} language={language} isRoot />}
+                    </div>
+                  </div>
+
+                  {/* Connecting Vertical Line */}
+                  <div className="flex flex-col items-center">
+                    <div className="w-0.5 h-8 bg-gradient-to-b from-primary via-primary/60 to-primary/30 rounded-full" />
+                    <div className="w-2.5 h-2.5 rounded-full bg-primary animate-pulse" />
+                    <div className="w-0.5 h-8 bg-gradient-to-b from-primary/30 to-border rounded-full" />
+                  </div>
+
+                  {/* LEVEL 2: Software Unit */}
+                  <div className="space-y-4 border border-border/80 rounded-2xl p-4 bg-background/40">
+                    <div className="text-center">
+                      <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 text-xs font-heading font-bold">
+                        <RiCodeSSlashLine className="text-sm" />
+                        <span>{language === "en" ? "Level 2: Software & Tech Unit" : "লেভেল ২: সফটওয়্যার ও টেক ইউনিট"}</span>
+                      </span>
+                    </div>
+                    <div className="flex justify-center">
+                      {engineerMaruf && <TeamNodeCard member={engineerMaruf} language={language} />}
+                    </div>
+                  </div>
+
+                  {/* Connecting Vertical Line */}
+                  <div className="flex flex-col items-center">
+                    <div className="w-0.5 h-6 bg-border" />
+                  </div>
+
+                  {/* LEVEL 2: Surveying Unit */}
+                  <div className="space-y-4 border border-border/80 rounded-2xl p-4 bg-background/40">
+                    <div className="text-center">
+                      <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20 text-xs font-heading font-bold">
+                        <RiCalculatorLine className="text-sm" />
+                        <span>{language === "en" ? "Level 2: Estimation & Surveying Unit" : "লেভেল ২: এস্টিমেশন ও সার্ভেয়িং ইউনিট"}</span>
+                      </span>
+                    </div>
+                    <div className="flex justify-center">
+                      {surveyorLailo && <TeamNodeCard member={surveyorLailo} language={language} />}
                     </div>
                   </div>
                 </div>
@@ -355,7 +388,7 @@ function TeamNodeCard({
     <div
       className={`group relative bg-card border ${
         isRoot ? "border-primary/50 shadow-md" : "border-border/80 shadow-xs"
-      } rounded-2xl p-4 sm:p-5 w-64 md:w-72 hover:border-primary transition-all duration-300 hover:shadow-lg hover:-translate-y-1 text-center flex flex-col items-center space-y-3 blueprint-corners`}
+      } rounded-2xl p-4 sm:p-5 w-full max-w-[280px] sm:w-64 md:w-72 hover:border-primary transition-all duration-300 hover:shadow-lg hover:-translate-y-1 text-center flex flex-col items-center space-y-3 blueprint-corners`}
     >
       <div className="blueprint-corners-inner" />
 
