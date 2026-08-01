@@ -143,11 +143,11 @@ export default function TeamPage() {
           <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-heading font-heading leading-tight">
             {language === "en" ? (
               <>
-                Leadership & <span className="text-primary">Department Hierarchy</span>
+                Our <span className="text-primary">Team</span>
               </>
             ) : (
               <>
-                নেতৃত্ব এবং <span className="text-primary">ডিপার্টমেন্টাল কাঠামো</span>
+                আমাদের <span className="text-primary">টিম</span>
               </>
             )}
           </h1>
@@ -192,18 +192,6 @@ export default function TeamPage() {
           {/* TAB 1: TREE STRUCTURE VIEW */}
           {activeTab === "tree" && (
             <div className="space-y-12 animate-in fade-in duration-300">
-              {/* Top Banner Tip */}
-              <div className="flex items-center justify-between gap-4 p-4 rounded-2xl border border-primary/20 bg-primary/5 text-primary text-xs shadow-xs max-w-3xl mx-auto">
-                <div className="flex items-center gap-2.5">
-                  <RiUserStarLine className="text-lg shrink-0" />
-                  <span className="font-medium">
-                    {language === "en"
-                      ? "Executive Founders lead core design & construction operations, branching into specialized technical and surveying departments."
-                      : "প্রতিষ্ঠাতাগণ প্রধান ডিজাইন ও কনস্ট্রাকশন পরিচালনা করেন, যা প্রযুক্তি এবং সার্ভেয়িং ডিপার্টমেন্টের শাখা হিসেবে বিস্তৃত।"}
-                  </span>
-                </div>
-              </div>
-
               {/* TREE DIAGRAM CONTAINER */}
               <div className="relative bg-card/60 backdrop-blur-md border border-border/90 rounded-3xl p-6 sm:p-10 lg:p-14 shadow-sm blueprint-corners overflow-x-auto">
                 <div className="blueprint-corners-inner" />
