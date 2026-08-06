@@ -108,6 +108,14 @@ const getTeam = (language: string) => [
     email: "mahmodulhoque25@gmail.com"
   },
   {
+    name: language === "en" ? "Md. Nazmul Hasan" : "মোঃ নাজমুল হাসান",
+    role: language === "en" ? "Sr. Architect" : "সিনিয়র আর্কিটেক্ট",
+    specialty: language === "en" ? "Architectural Design & Space Planning" : "আর্কিটেকচারাল ডিজাইন ও স্পেস প্ল্যানিং",
+    image: "/partners/Md. Nazmul Hasan.jpeg",
+    linkedin: "https://www.linkedin.com/in/md-nazmul-hasan-54a396204/",
+    email: "zahidulislamshovo@gmail.com"
+  },
+  {
     name: "Md. Maruf Sarker",
     role: language === "en" ? "Software Engineer" : "সফটওয়্যার ইঞ্জিনিয়ার",
     specialty: language === "en" ? "Full-Stack Web, AI & DevOps" : "ফুল-স্ট্যাক ওয়েব, এআই ও ডেভঅপ্স",
@@ -122,14 +130,6 @@ const getTeam = (language: string) => [
     image: "/partners/Female.png",
     linkedin: "https://www.linkedin.com/in/lailo-akter-7a9675337",
     email: "lailoakter13@gmail.com"
-  },
-  {
-    name: language === "en" ? "Md. Nazmul Hasan" : "মোঃ নাজমুল হাসান",
-    role: language === "en" ? "Sr. Architect" : "সিনিয়র আর্কিটেক্ট",
-    specialty: language === "en" ? "Architectural Design & Space Planning" : "আর্কিটেকচারাল ডিজাইন ও স্পেস প্ল্যানিং",
-    image: "/partners/Md. Nazmul Hasan.jpeg",
-    linkedin: "https://www.linkedin.com/",
-    email: "zahidulislamshovo@gmail.com"
   },
 ];
 
