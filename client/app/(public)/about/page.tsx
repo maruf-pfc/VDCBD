@@ -123,6 +123,14 @@ const getTeam = (language: string) => [
     linkedin: "https://www.linkedin.com/in/lailo-akter-7a9675337",
     email: "lailoakter13@gmail.com"
   },
+  {
+    name: language === "en" ? "Md. Nazmul Hasan" : "মোঃ নাজমুল হাসান",
+    role: language === "en" ? "Sr. Architect" : "সিনিয়র আর্কিটেক্ট",
+    specialty: language === "en" ? "Architectural Design & Space Planning" : "আর্কিটেকচারাল ডিজাইন ও স্পেস প্ল্যানিং",
+    image: "/partners/Md. Nazmul Hasan.jpeg",
+    linkedin: "https://www.linkedin.com/",
+    email: "zahidulislamshovo@gmail.com"
+  },
 ];
 
 export default function AboutPage() {
@@ -339,12 +347,12 @@ export default function AboutPage() {
           <div className="flex justify-center items-center gap-3">
             <div className="h-0.5 w-6 bg-primary/80 rounded-full" />
             <span className="text-xs font-mono font-bold text-primary uppercase tracking-widest">
-              {language === "en" ? "Our Professionals" : "আমাদের বিশেষজ্ঞ টিম"}
+              {language === "en" ? "Our Key Partners" : "আমাদের কি পার্টনারগণ"}
             </span>
             <div className="h-0.5 w-6 bg-primary/80 rounded-full" />
           </div>
           <h2 className="text-2xl font-bold text-heading font-heading">
-            {language === "en" ? "Meet Our Expert Team" : "আমাদের বিশেষজ্ঞ টিম"}
+            {language === "en" ? "Our Partners" : "আমাদের পার্টনারগণ"}
           </h2>
           <p className="text-xs sm:text-sm text-muted-foreground">
             {language === "en"
@@ -353,7 +361,7 @@ export default function AboutPage() {
           </p>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-6">
           {team.map((member, i) => (
             <div
               key={i}
