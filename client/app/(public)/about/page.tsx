@@ -95,7 +95,7 @@ const getTeam = (language: string) => [
     name: language === "en" ? "Engr. Zahidul Islam" : "ইঞ্জি. জাহিদুল ইসলাম",
     role: language === "en" ? "Founder & Project Director" : "প্রতিষ্ঠাতা ও প্রজেক্ট ডিরেক্টর",
     specialty: language === "en" ? "Project Management & Construction Direction" : "প্রজেক্ট ম্যানেজমেন্ট ও কনস্ট্রাকশন নির্দেশনা",
-    image: "/team-members/Engr. Zahidul Islam.jpeg",
+    image: "/partners/Engr. Zahidul Islam.jpeg",
     linkedin: "https://www.linkedin.com/",
     email: "info@vdcbd.com"
   },
@@ -103,7 +103,7 @@ const getTeam = (language: string) => [
     name: "Mahmodul Hoque Misho",
     role: language === "en" ? "Founder & Design Director" : "প্রতিষ্ঠাতা ও ডিজাইন ডিরেক্টর",
     specialty: language === "en" ? "CAD & BIM (Civil)" : "ক্যাড ও বিআইএম (সিভিল)",
-    image: "/team-members/Mahmodul Hoque Misho.jpg",
+    image: "/partners/Mahmodul Hoque Misho.jpg",
     linkedin: "https://www.linkedin.com/in/mahmodul-hoque-790a1519a/",
     email: "mahmodulhoque25@gmail.com"
   },
@@ -111,7 +111,7 @@ const getTeam = (language: string) => [
     name: "Md. Maruf Sarker",
     role: language === "en" ? "Software Engineer" : "সফটওয়্যার ইঞ্জিনিয়ার",
     specialty: language === "en" ? "Full-Stack Web, AI & DevOps" : "ফুল-স্ট্যাক ওয়েব, এআই ও ডেভঅপ্স",
-    image: "/team-members/Md. Maruf Sarker.png",
+    image: "/partners/Md. Maruf Sarker.png",
     linkedin: "https://www.linkedin.com/in/mdmarufsarker/",
     email: "marufsarker.work@gmail.com"
   },
@@ -119,7 +119,7 @@ const getTeam = (language: string) => [
     name: language === "en" ? "Lailo Akter" : "লাইলো আক্তার",
     role: language === "en" ? "Quantity Surveyor (QS)" : "কোয়ান্টিটি সার্ভেয়ার (QS)",
     specialty: language === "en" ? "Cost Estimation & Quantity Surveying" : "কস্ট এস্টিমেশন ও পরিমাণ জরিপ",
-    image: "/team-members/Female.png",
+    image: "/partners/Female.png",
     linkedin: "https://www.linkedin.com/in/lailo-akter-7a9675337",
     email: "lailoakter13@gmail.com"
   },
