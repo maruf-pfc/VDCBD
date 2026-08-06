@@ -198,27 +198,34 @@ bun run lint        # Validates ESLint rules (0 errors)
 
 ---
 
-## 🚀 Live Production Deployment & Maintenance
+## 🚀 Production Deployment & Automated Workflow Scripts
 
-1. **Database Backup**:
-   ```bash
-   pg_dump -U postgres -d vdcbd_db > backup_$(date +%F).sql
-   ```
+### 1. One-Step Workspace Setup & Verification Script
+```bash
+./scripts/setup.sh
+```
+- Validates system runtime dependencies (`.NET 10`, `Bun`/`Node`, `Docker`).
+- Ensures `.env` and `client/.env.local` files are present.
+- Executes `dotnet restore` and runs all 43 backend **xUnit** unit tests.
+- Executes `bun install`, `bun run typecheck`, and 5 frontend **Vitest** component tests.
+- Verifies Next.js 16 production compilation (`34/34` routes).
 
-2. **Database Migration Update**:
-   ```bash
-   cd server/VDCBD.API
-   dotnet ef database update
-   ```
+### 2. One-Command Production Docker Launch
+```bash
+./scripts/deploy.sh
+```
+- Builds multi-stage Docker images in parallel (`server/Dockerfile` & `client/Dockerfile`).
+- Runs `docker compose up -d` for PostgreSQL, ASP.NET Core Web API, and Next.js Frontend.
+- Verifies container health and status.
 
-3. **Restart API Service**:
-   ```bash
-   fuser -k 5240/tcp || true
-   dotnet run
-   ```
-
-4. **Rebuild Frontend Bundle**:
-   ```bash
-   cd client
-   bun run build
-   ```
+### 3. Manual Live Production Commands
+- **Database Migration Update**:
+  ```bash
+  cd server/VDCBD.API
+  dotnet ef database update
+  ```
+- **Rebuild Frontend Production Bundle**:
+  ```bash
+  cd client
+  bun run build
+  ```

@@ -60,7 +60,26 @@ graph LR
 
 ---
 
-## 📦 Getting Started (Local Development)
+## 📦 Quick Start & Automation Scripts
+
+The project includes one-command setup and deployment scripts located in the [`scripts/`](file:///home/maruf/Documents/GitHub/Office%20Projects/VictoryTechnologiesAndConstructionLtd/scripts) directory.
+
+### 1. Automated Environment Setup & Health Check
+Run the complete automated setup, dependency installation, database seed check, typechecking, and test suite verification:
+```bash
+./scripts/setup.sh
+```
+*This script automatically checks prerequisites (.NET 10 SDK, Bun/Node, Docker), verifies `.env` files, builds the backend solution, executes 43 backend xUnit unit tests, checks TypeScript types, runs 5 frontend Vitest tests, and compiles the Next.js production build.*
+
+### 2. One-Command Production Docker Deployment
+Launch the full containerized stack (PostgreSQL 16, ASP.NET Core 10 Web API, Next.js 16 Web Client):
+```bash
+./scripts/deploy.sh
+```
+
+---
+
+## 🛠️ Manual Development Setup
 
 ### Prerequisites
 *   Node.js (v20+) or Bun (v1.2+)
@@ -83,13 +102,13 @@ graph LR
    ```bash
    dotnet run
    ```
-   *The API will start on `http://localhost:5240`.*
+   *The API will start on `http://localhost:5237`.*
 
 ### 2. Setting Up Frontend (Next.js 16 Client)
 1. Navigate to the `client` directory.
 2. Create `.env.local`:
    ```env
-   NEXT_PUBLIC_API_URL=http://localhost:5240/api
+   NEXT_PUBLIC_API_URL=http://localhost:5237/api
    ```
 3. Install dependencies and start the dev server:
    ```bash
@@ -106,7 +125,7 @@ graph LR
 ```bash
 cd client
 
-# Run Vitest unit tests
+# Run Vitest component unit tests
 bun run test
 
 # Run TypeScript type checker
@@ -120,23 +139,24 @@ bun run lint
 ```bash
 cd server/VDCBD.Tests
 
-# Run xUnit test suite
+# Run xUnit test suite (43+ tests)
 dotnet test
 ```
 
 ---
 
-## 🐳 Docker Deployment
+## 🐳 Docker Deployment & Container Orchestration
 
-The application is containerized using multi-stage Docker builds. Launch the full production stack:
+The application is fully containerized using multi-stage Docker builds. Launch or manage the full production stack:
 
 ```bash
+# Launch containers with live build check
 docker compose up --build -d
 ```
 
 ### Exposed Services
 *   **Frontend Client**: `http://localhost:3000`
-*   **Backend Web API**: `http://localhost:5240`
+*   **Backend Web API**: `http://localhost:5237/api`
 *   **PostgreSQL DB**: `localhost:5432`
 
 ---
