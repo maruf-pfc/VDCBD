@@ -84,8 +84,8 @@ export function Footer() {
             </Link>
             <p className="text-xs text-muted-foreground leading-relaxed font-sans font-medium max-w-xs">
               {language === "en"
-                ? "Victory Design & Construction Ltd — Architectural Design, Structural Engineering, Construction Consultancy & Professional Mastercourses."
-                : "ভিক্টরি ডিজাইন অ্যান্ড কনস্ট্রাকশন লিমিটেড — আর্কিটেকচারাল ডিজাইন, স্ট্রাকচারাল ইঞ্জিনিয়ারিং, কনস্ট্রাকশন কনসালটেন্সি ও পেশাদার প্রশিক্ষণ।"}
+                ? "Victory Design & Construction — Architectural Design, Structural Engineering, Construction Consultancy & Professional Mastercourses."
+                : "ভিক্টরি ডিজাইন অ্যান্ড কনস্ট্রাকশন — আর্কিটেকচারাল ডিজাইন, স্ট্রাকচারাল ইঞ্জিনিয়ারিং, কনস্ট্রাকশন কনসালটেন্সি ও পেশাদার প্রশিক্ষণ।"}
             </p>
 
             {/* Contact info */}
