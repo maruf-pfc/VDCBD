@@ -27,6 +27,7 @@ import {
 import { courseService } from "@/services/course.service";
 import { paymentService } from "@/services/progress.service";
 import { useAuthStore } from "@/stores/auth.store";
+import { VideoPlayer } from "@/components/video-player";
 import { useTranslation } from "@/hooks/useTranslation";
 
 // Helper to generate schema based on current language
@@ -368,8 +369,8 @@ export default function CourseDetailClient({ id, initialCourse }: { id: string; 
                 </div>
                 {module.videoLessons.length > 0 && (
                   <ul className="divide-y divide-border/40">
-                    {module.videoLessons.map((lesson) => {
-                      const isFreePreview = idx === 0;
+                    {module.videoLessons.map((lesson, lessonIdx) => {
+                      const isFreePreview = lesson.title.toLowerCase().includes("free preview") || lessonIdx < 2;
                       return (
                         <li
                           key={lesson.id}
@@ -718,14 +719,9 @@ export default function CourseDetailClient({ id, initialCourse }: { id: string; 
               </button>
             </div>
             
-            {/* Video Container */}
+            {/* Secure Video Container */}
             <div className="aspect-video bg-black relative">
-              <video
-                src={previewLesson.videoUrl}
-                controls
-                autoPlay
-                className="w-full h-full object-contain"
-              />
+              <VideoPlayer videoUrl={previewLesson.videoUrl} title={previewLesson.title} />
             </div>
           </div>
         </div>

@@ -20,6 +20,7 @@ namespace VDCBD.API.Controllers
 
         // ── Modules ──────────────────────────────────────────────────────────────
 
+        [HttpGet("course/{courseId}")]
         [HttpGet("by-course/{courseId}")]
         public async Task<ActionResult<ApiResponse<IEnumerable<ModuleResponseDto>>>> GetModulesByCourse(Guid courseId)
         {

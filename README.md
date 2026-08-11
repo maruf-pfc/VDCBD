@@ -11,12 +11,15 @@
 
 ## 🚀 Key Features
 
-*   **🎓 Interactive Student Academy**: Video course player, modular lesson checkoffs, resource link downloads, and dynamic course completion progress tracking.
+*   **🔒 Enterprise DRM Video Protection**: In-memory Blob URL obfuscation (`blob:`), anti-IDM downloader blocking, right-click & drag prevention, shifting student email telemetry watermarks, and focus-loss privacy guards.
+*   **🎓 Interactive Student Academy**: Video course player, free watchable video previews (2-3 lessons per course), modular curriculum syllabus, resource link downloads, and dynamic course completion progress.
 *   **🎯 Free & Paid Seminars Manager**: Admin panel to publish live masterclass/seminar schedules with Google Form registration links, bilingual date/time badges, and homepage integration.
+*   **🤝 Corporate Alliances & Glassmorphism Marquee**: Interactive partner marquee featuring blueprint glass cards, sector badges (Govt Infrastructure, Real Estate, Commercial, Urban, Industrial), and smooth edge-faded animation.
 *   **🌐 Full Bilingual Support (English & বাংলা)**: Instant language switcher toggle in the navigation bar supporting full bilingual copy across all sections, course cards, and modal dialogs.
 *   **📝 Full-Stack Blog Platform**: A markdown-based publications hub with a split-pane live-preview editor, admin management panels, and nested, recursive comments for student discussions.
 *   **🗺️ Interactive Project Map**: Integrated LeafletJS map tracking structural design, MEP coordination, and interior projects completed in key locations across Bangladesh.
 *   **💬 Dynamic FAQs & Services Engine**: Admin-manageable FAQ directory and service offerings injected dynamically across courses and client landing pages.
+*   **🚀 Production Security & SEO Infrastructure**: Google Schema.org JSON-LD structured data, dynamic `sitemap.ts`, `robots.ts`, and strict HTTP security headers (`X-Frame-Options`, `X-Content-Type-Options`, `X-XSS-Protection`).
 *   **📜 Automated Certificate Verification**: Immediate auto-issuance of unique, trackable PDF certificates upon 100% course completion.
 *   **💳 bKash/SSLCommerz Payment Flow**: Real-time payment requests and admin approval interface linked to automated course enrollment.
 *   **🛠️ Admin Control Suite**: Full user role management (User ⇄ Admin), real-time user status toggles, seminar management, project publishing, and dynamic CMS content configuration.

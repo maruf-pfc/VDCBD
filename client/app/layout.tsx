@@ -82,10 +82,48 @@ export const metadata: Metadata = {
   },
 };
 
+export const viewport = {
+  width: "device-width",
+  initialScale: 1,
+  maximumScale: 5,
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
+    { media: "(prefers-color-scheme: dark)", color: "#09090b" },
+  ],
+};
+
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "ProfessionalService",
+    "name": "Victory Design & Construction",
+    "alternateName": "VDCBD",
+    "url": "https://vdcbd.com",
+    "logo": "https://vdcbd.com/logo.png",
+    "image": "https://vdcbd.com/logo.png",
+    "description": "Premier architectural, structural engineering, interior design, construction management, and professional engineering consultancy in Bangladesh.",
+    "address": {
+      "@type": "PostalAddress",
+      "addressLocality": "Dhaka",
+      "addressCountry": "BD"
+    },
+    "telephone": "+8801779481486",
+    "priceRange": "$$",
+    "sameAs": [
+      "https://www.facebook.com/vdcbd",
+      "https://www.linkedin.com/company/vdcbd"
+    ]
+  };
+
   return (
     <html lang="en" suppressHydrationWarning className={cn(fontSans.variable, fontHeading.variable, fontBangla.variable)}>
-      <body className="antialiased font-sans">
+      <head>
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        />
+      </head>
+      <body className="antialiased font-sans overflow-x-hidden">
         <Providers>
           {children}
           <AiChatbot />

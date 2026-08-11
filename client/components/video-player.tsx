@@ -11,6 +11,7 @@ import {
   RiShieldUserLine,
   RiLoader4Line,
 } from "react-icons/ri";
+import { useAuthStore } from "@/stores/auth.store";
 
 interface VideoPlayerProps {
   videoUrl?: string | null;
@@ -20,6 +21,7 @@ interface VideoPlayerProps {
 export function VideoPlayer({ videoUrl, title }: VideoPlayerProps) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
+  const authUser = useAuthStore((s) => s.user);
 
   const [isPlaying, setIsPlaying] = useState(false);
   const [currentTime, setCurrentTime] = useState(0);
@@ -30,7 +32,37 @@ export function VideoPlayer({ videoUrl, title }: VideoPlayerProps) {
   const [isLoading, setIsLoading] = useState(true);
   const [srcUrl, setSrcUrl] = useState<string>("");
   const [showControls, setShowControls] = useState(true);
+  const [isWindowBlurred, setIsWindowBlurred] = useState(false);
+  const [watermarkPosIndex, setWatermarkPosIndex] = useState(0);
   const controlsTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+
+  // Focus loss & Screen Recording protection (pause & obscure frame when window loses focus)
+  useEffect(() => {
+    const handleBlur = () => {
+      setIsWindowBlurred(true);
+      if (videoRef.current && !videoRef.current.paused) {
+        videoRef.current.pause();
+      }
+    };
+    const handleFocus = () => {
+      setIsWindowBlurred(false);
+    };
+
+    window.addEventListener("blur", handleBlur);
+    window.addEventListener("focus", handleFocus);
+    return () => {
+      window.removeEventListener("blur", handleBlur);
+      window.removeEventListener("focus", handleFocus);
+    };
+  }, []);
+
+  // Watermark position shifting every 6 seconds to deter screen recording tools
+  useEffect(() => {
+    const watermarkInterval = setInterval(() => {
+      setWatermarkPosIndex((prev) => (prev + 1) % 4);
+    }, 6000);
+    return () => clearInterval(watermarkInterval);
+  }, []);
 
   const [domainAllowed] = useState(() => {
     if (typeof window !== "undefined") {
@@ -218,8 +250,36 @@ export function VideoPlayer({ videoUrl, title }: VideoPlayerProps) {
         onClick={togglePlay}
         onDoubleClick={toggleFullscreen}
         onContextMenu={(e) => e.preventDefault()}
+        onDragStart={(e) => e.preventDefault()}
         className="absolute inset-0 z-10 cursor-pointer"
       />
+
+      {/* Dynamic Shifting Telemetry Watermark */}
+      <div
+        className={`absolute z-10 pointer-events-none opacity-30 select-none flex items-center gap-1.5 bg-black/70 px-2.5 py-1 rounded border border-white/10 text-[9px] font-mono font-bold text-white tracking-widest uppercase transition-all duration-700 ${
+          watermarkPosIndex === 0
+            ? "top-4 left-4"
+            : watermarkPosIndex === 1
+            ? "top-4 right-4"
+            : watermarkPosIndex === 2
+            ? "bottom-16 right-4"
+            : "top-1/2 left-6 -translate-y-1/2"
+        }`}
+      >
+        <RiShieldUserLine className="text-cyan-400 text-xs shrink-0" />
+        <span>{authUser?.email || authUser?.fullName || "VDCBD PROTECTED STREAM"}</span>
+      </div>
+
+      {/* Focus Loss / Anti-Screen Recording Privacy Shield */}
+      {isWindowBlurred && isPlaying && (
+        <div className="absolute inset-0 z-20 bg-black/90 backdrop-blur-xl flex flex-col items-center justify-center p-6 text-center text-zinc-300 space-y-2">
+          <RiShieldUserLine className="text-4xl text-cyan-400 animate-pulse" />
+          <h5 className="font-bold text-sm text-white">PROTECTED ACADEMY STREAM</h5>
+          <p className="text-[11px] text-zinc-400 max-w-xs font-sans">
+            Playback paused automatically while window focus is inactive to protect proprietary class materials.
+          </p>
+        </div>
+      )}
 
       {/* Cloudinary Stream / HTML5 Secure Tag */}
       {srcUrl && (
@@ -233,6 +293,7 @@ export function VideoPlayer({ videoUrl, title }: VideoPlayerProps) {
           onWaiting={() => setIsLoading(true)}
           onPlaying={() => setIsLoading(false)}
           onContextMenu={(e) => e.preventDefault()}
+          onDragStart={(e) => e.preventDefault()}
           disablePictureInPicture
           controlsList="nodownload nofullscreen noremoteplayback"
           className="w-full h-full object-contain pointer-events-none"

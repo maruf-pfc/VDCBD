@@ -159,6 +159,19 @@ erDiagram
 
 ---
 
+## 🔒 Enterprise Video DRM & Security Architecture
+
+The platform embeds a multi-layered video DRM engine (`client/components/video-player.tsx`):
+
+1. **Transient Blob URL Obfuscation:** Video streams are loaded into memory as `blob:http://...`, hiding raw Cloudinary/S3 source URLs from browser DevTools inspect element.
+2. **Sniffer & IDM Blocker:** Configured `controlsList="nodownload nofullscreen noremoteplayback"`, `disablePictureInPicture`, `onContextMenu={(e) => e.preventDefault()}`, and pointer overlay traps to prevent video download extensions.
+3. **Focus Loss Privacy Guard:** Listens to `window.blur` and `visibilitychange` events; automatically pauses video and displays a blurred **"PROTECTED ACADEMY STREAM"** privacy screen when students switch windows or launch screen recording software.
+4. **Dynamic Shifting Telemetry Watermark:** Animates the authenticated student's email (`user?.email`) across 4 screen positions every 6 seconds to deter hardware/software screen pirating.
+
+> For a complete deep-dive on implementation details, code snippets, and routing architectures, see [TECHNICAL_IMPLEMENTATION_GUIDE.md](file:///home/maruf/Documents/GitHub/Office%20Projects/VictoryTechnologiesAndConstructionLtd/docs/TECHNICAL_IMPLEMENTATION_GUIDE.md).
+
+---
+
 ## 🌐 State Management & Internationalization (i18n)
 
 ### Bilingual Toggle Architecture
