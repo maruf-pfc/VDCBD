@@ -136,8 +136,8 @@ export default function TeamPage() {
     <div className="text-foreground min-h-screen">
       <title>
         {language === "en"
-          ? "Our Partners | Victory Design & Construction Ltd"
-          : "আমাদের পার্টনারগণ | ভিক্টরি ডিজাইন অ্যান্ড কনস্ট্রাকশন লিমিটেড"}
+          ? "Our Partners | Victory Design & Construction"
+          : "আমাদের পার্টনারগণ | ভিক্টরি ডিজাইন অ্যান্ড কনস্ট্রাকশন"}
       </title>
 
       {/* Hero Header Section */}

@@ -26,7 +26,7 @@ describe("FaqAccordion Component", () => {
 
     render(<FaqAccordion />);
 
-    expect(screen.getByText("What services does Victory Design & Construction Ltd offer?")).toBeInTheDocument();
+    expect(screen.getByText("What services does Victory Design & Construction offer?")).toBeInTheDocument();
   });
 
   it("expands FAQ answer when question heading is clicked", () => {
@@ -37,7 +37,7 @@ describe("FaqAccordion Component", () => {
 
     render(<FaqAccordion />);
 
-    const questionButton = screen.getByText("What services does Victory Design & Construction Ltd offer?");
+    const questionButton = screen.getByText("What services does Victory Design & Construction offer?");
     fireEvent.click(questionButton);
 
     expect(screen.getByText(/We offer a wide range of engineering and construction solutions/i)).toBeInTheDocument();

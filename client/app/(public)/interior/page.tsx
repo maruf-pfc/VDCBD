@@ -64,7 +64,7 @@ function InteriorContent() {
 
   return (
     <div className="min-h-screen pt-24 bg-[#FAFAFA]">
-      <title>{language === "en" ? "Signature Interior Design Portfolio | Victory Design & Construction Ltd" : "ইন্টেরিয়র ডিজাইন শোকেস | ভিক্টরি ডিজাইন অ্যান্ড কনস্ট্রাকশন লিমিটেড"}</title>
+      <title>{language === "en" ? "Signature Interior Design Portfolio | Victory Design & Construction" : "ইন্টেরিয়র ডিজাইন শোকেস | ভিক্টরি ডিজাইন অ্যান্ড কনস্ট্রাকশন"}</title>
       
       {/* Header section */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">

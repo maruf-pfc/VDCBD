@@ -191,7 +191,7 @@ namespace VDCBD.API.Controllers
 
                 if (courseLines.Count > 0)
                 {
-                    return $"Victory Design & Construction Ltd offers the following professional courses:\n\n{string.Join("\n", courseLines)}\n\nTo enroll, visit our Training page or call us directly!";
+                    return $"Victory Design & Construction offers the following professional courses:\n\n{string.Join("\n", courseLines)}\n\nTo enroll, visit our Training page or call us directly!";
                 }
             }
 

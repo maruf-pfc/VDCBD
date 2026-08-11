@@ -63,7 +63,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
               ))}
             </div>
           </div>
-          <p className="text-white/40 text-[10px] font-mono">© {new Date().getFullYear()} Victory Design & Construction Ltd.</p>
+          <p className="text-white/40 text-[10px] font-mono">© {new Date().getFullYear()} Victory Design & Construction</p>
         </div>
       </div>
 

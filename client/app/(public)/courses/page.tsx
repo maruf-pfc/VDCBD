@@ -57,7 +57,7 @@ export default function CoursesPage() {
 
   return (
     <div className="min-h-screen pt-24">
-      <title>{language === "en" ? "Professional Courses | Victory Design & Construction Ltd" : "প্রফেশনাল কোর্সসমূহ | ভিক্টরি ডিজাইন অ্যান্ড কনস্ট্রাকশন লিমিটেড"}</title>
+      <title>{language === "en" ? "Professional Courses | Victory Design & Construction" : "প্রফেশনাল কোর্সসমূহ | ভিক্টরি ডিজাইন অ্যান্ড কনস্ট্রাকশন"}</title>
       
       {/* Header */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">

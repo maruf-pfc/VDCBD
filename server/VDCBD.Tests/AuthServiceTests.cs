@@ -38,7 +38,7 @@ namespace VDCBD.Tests
 
             // Mock Configuration for JwtHelper
             var inMemorySettings = new Dictionary<string, string> {
-                {"Jwt:Key", "SuperSecretKeyForVictoryTechnologiesAndConstructionLtd123!"},
+                {"Jwt:Key", "SuperSecretKeyForVictoryTechnologiesAndConstruction123!"},
                 {"Jwt:Issuer", "VDCBD.API"},
                 {"Jwt:Audience", "VDCBD.Client"},
                 {"Jwt:ExpireDays", "7"}

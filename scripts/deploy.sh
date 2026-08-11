@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Production Deployment Script for Victory Technologies & Construction Ltd (VDCBD)
+# Production Deployment Script for Victory Technologies & Construction (VDCBD)
 # Author: DeepMind AI Pair Programmer
 # Description: Builds production Docker images, orchestrates containers via Docker Compose,
 #              monitors service health, and verifies endpoint deployment.
@@ -13,7 +13,7 @@ RED='\033[0;31m'
 NC='\033[0m' # No Color
 
 echo -e "${CYAN}========================================================================${NC}"
-echo -e "${CYAN}   Victory Technologies & Construction Ltd — Production Deployment${NC}"
+echo -e "${CYAN}   Victory Technologies & Construction — Production Deployment${NC}"
 echo -e "${CYAN}========================================================================${NC}"
 
 PROJECT_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"

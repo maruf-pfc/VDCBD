@@ -75,7 +75,7 @@ function ProjectsContent() {
 
   return (
     <div className="min-h-screen pt-24 bg-[#FAFAFA]">
-      <title>{language === "en" ? "Signature Infrastructure & Building Projects | Victory Design & Construction Ltd" : "সিভিল ইঞ্জিনিয়ারিং শোকেস | ভিক্টরি ডিজাইন অ্যান্ড কনস্ট্রাকশন লিমিটেড"}</title>
+      <title>{language === "en" ? "Signature Infrastructure & Building Projects | Victory Design & Construction" : "সিভিল ইঞ্জিনিয়ারিং শোকেস | ভিক্টরি ডিজাইন অ্যান্ড কনস্ট্রাকশন"}</title>
       
       {/* Header section */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">

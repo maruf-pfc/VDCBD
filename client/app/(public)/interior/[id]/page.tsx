@@ -123,7 +123,7 @@ export default function InteriorDetailPage() {
 
   return (
     <div className="min-h-screen pt-20 bg-[#FAFAFA] text-foreground">
-      <title>{`${project.title} | Victory Design & Construction Ltd`}</title>
+      <title>{`${project.title} | Victory Design & Construction`}</title>
       
       {/* Back Button Navigation */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8">

@@ -22,8 +22,8 @@ export function FaqAccordion() {
   const fallbackFaqs = [
     {
       question: language === "en" 
-        ? "What services does Victory Design & Construction Ltd offer?" 
-        : "ভিক্টরি ডিজাইন অ্যান্ড কনস্ট্রাকশন লিমিটেড কী কী সেবা প্রদান করে?",
+        ? "What services does Victory Design & Construction offer?" 
+        : "ভিক্টরি ডিজাইন অ্যান্ড কনস্ট্রাকশন কী কী সেবা প্রদান করে?",
       answer: language === "en"
         ? "We offer a wide range of engineering and construction solutions, including architectural design, structural engineering & analysis, MEP coordination, interior design, quantity takeoff, and project supervision."
         : "আমরা আর্কিটেকচারাল ডিজাইন, স্ট্রাকচারাল ইঞ্জিনিয়ারিং ও অ্যানালাইসিস, এমইপি কোঅর্ডিনেশন, ইন্টেরিয়র ডিজাইন, কোয়ান্টিটি টেকঅফ এবং প্রজেক্ট সুপারভিশনসহ নানাবিধ ইঞ্জিনিয়ারিং সেবা প্রদান করি।"

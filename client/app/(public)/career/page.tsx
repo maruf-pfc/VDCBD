@@ -28,7 +28,7 @@ export default function CareerPage() {
 
   return (
     <div className="space-y-16 py-16 min-h-screen bg-[#FAFAFA] text-foreground">
-      <title>{language === "en" ? "Careers & Opportunities | Victory Design & Construction Ltd" : "ক্যারিয়ার সুযোগ | ভিক্টরি ডিজাইন অ্যান্ড কনস্ট্রাকশন লিমিটেড"}</title>
+      <title>{language === "en" ? "Careers & Opportunities | Victory Design & Construction" : "ক্যারিয়ার সুযোগ | ভিক্টরি ডিজাইন অ্যান্ড কনস্ট্রাকশন"}</title>
       
       {/* Hero section */}
       <section

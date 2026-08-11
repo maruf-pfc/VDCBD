@@ -243,7 +243,7 @@ const partners = [
     logo: "/partners/Victory Design.png",
   },
   {
-    name: "Dhanmondi Developers Ltd",
+    name: "Dhanmondi Developers",
     logo: "/partners/Victory Design.png",
   },
   {

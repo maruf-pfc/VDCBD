@@ -1,4 +1,4 @@
-# 🏗️ VDCBD (Victory Design & Construction Ltd)
+# 🏗️ VDCBD (Victory Design & Construction)
 
 [![CI/CD Pipeline](https://github.com/maruf-pfc/VictoryTechnologiesAndConstructionLtd/actions/workflows/ci-cd.yml/badge.svg)](https://github.com/maruf-pfc/VictoryTechnologiesAndConstructionLtd/actions/workflows/ci-cd.yml)
 [![Framework](https://img.shields.io/badge/Next.js-16-black?style=flat-square&logo=next.js)](https://nextjs.org/)

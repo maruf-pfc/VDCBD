@@ -19,14 +19,14 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   const course = await getCourse(id);
   if (!course) {
     return {
-      title: "Course Not Found | Victory Design & Construction Ltd",
+      title: "Course Not Found | Victory Design & Construction",
     };
   }
   return {
-    title: `${course.title} | Victory Design & Construction Ltd`,
+    title: `${course.title} | Victory Design & Construction`,
     description: course.description || "Enroll in VDCBD Professional Engineering Training. Industry-standard practical courses in Bangladesh.",
     openGraph: {
-      title: `${course.title} | Victory Design & Construction Ltd`,
+      title: `${course.title} | Victory Design & Construction`,
       description: course.description || "Enroll in VDCBD Professional Engineering Training. Industry-standard practical courses in Bangladesh.",
       type: "website",
       images: [
@@ -54,7 +54,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
         "description": course.description,
         "provider": {
           "@type": "Organization",
-          "name": "Victory Design & Construction Ltd",
+          "name": "Victory Design & Construction",
           "sameAs": "https://vdcbd.com"
         },
         "hasCourseInstance": {

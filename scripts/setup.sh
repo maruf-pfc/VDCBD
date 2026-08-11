@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Setup & Health Check Script for Victory Technologies & Construction Ltd (VDCBD)
+# Setup & Health Check Script for Victory Technologies & Construction (VDCBD)
 # Author: DeepMind AI Pair Programmer
 # Description: Validates environment dependencies, installs node/dotnet packages,
 #              executes frontend/backend test suites, and prepares the workspace for deployment.
@@ -13,7 +13,7 @@ RED='\033[0;31m'
 NC='\033[0m' # No Color
 
 echo -e "${CYAN}========================================================================${NC}"
-echo -e "${CYAN}   Victory Technologies & Construction Ltd — Environment Setup & Verification${NC}"
+echo -e "${CYAN}   Victory Technologies & Construction — Environment Setup & Verification${NC}"
 echo -e "${CYAN}========================================================================${NC}"
 
 PROJECT_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"

@@ -16,11 +16,11 @@ const fontBangla = Noto_Sans_Bengali({
 export const metadata: Metadata = {
   metadataBase: new URL("https://vdcbd.com"),
   title: {
-    default: "Victory Design & Construction Ltd | Architectural & Structural Consultancy",
-    template: "%s | Victory Design & Construction Ltd",
+    default: "Victory Design & Construction | Architectural & Structural Consultancy",
+    template: "%s | Victory Design & Construction",
   },
   description:
-    "Victory Design & Construction Ltd is a premier architectural, structural engineering, interior design, construction management, and professional engineering consultancy in Bangladesh.",
+    "Victory Design & Construction is a premier architectural, structural engineering, interior design, construction management, and professional engineering consultancy in Bangladesh.",
   keywords: [
     "Victory Design & Construction",
     "VDCBD",
@@ -33,9 +33,9 @@ export const metadata: Metadata = {
     "RCC Building Structural Design",
     "Civil Engineering Courses Bangladesh",
   ],
-  authors: [{ name: "Victory Design & Construction Ltd" }],
-  creator: "Victory Design & Construction Ltd",
-  publisher: "Victory Design & Construction Ltd",
+  authors: [{ name: "Victory Design & Construction" }],
+  creator: "Victory Design & Construction",
+  publisher: "Victory Design & Construction",
   formatDetection: {
     email: false,
     address: false,
@@ -47,17 +47,17 @@ export const metadata: Metadata = {
     apple: "/logo-transparent.png",
   },
   openGraph: {
-    title: "Victory Design & Construction Ltd",
+    title: "Victory Design & Construction",
     description:
       "Transforming ideas into functional, sustainable, and visually compelling architectural & engineering spaces across Bangladesh.",
     url: "https://vdcbd.com",
-    siteName: "Victory Design & Construction Ltd",
+    siteName: "Victory Design & Construction",
     images: [
       {
         url: "/logo.png",
         width: 1254,
         height: 1254,
-        alt: "Victory Design & Construction Ltd Logo",
+        alt: "Victory Design & Construction Logo",
       },
     ],
     locale: "en_US",
@@ -65,7 +65,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Victory Design & Construction Ltd",
+    title: "Victory Design & Construction",
     description: "Architectural, Structural Engineering & Construction Consultancy in Bangladesh.",
     images: ["/logo.png"],
   },

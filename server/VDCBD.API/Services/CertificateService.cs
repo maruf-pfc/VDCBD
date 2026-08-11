@@ -64,7 +64,7 @@ namespace VDCBD.API.Services
                         .Column(header =>
                         {
                             header.Item().AlignCenter()
-                                .Text("VICTORY DESIGN & CONSTRUCTION LTD")
+                                .Text("VICTORY DESIGN & CONSTRUCTION")
                                 .FontSize(16)
                                 .Bold()
                                 .FontColor(Colors.White)
@@ -179,7 +179,7 @@ namespace VDCBD.API.Services
                                         .LetterSpacing(0.05f);
                                     rc.Item().AlignRight().Height(1).Background("#c9a84c");
                                     rc.Item().AlignRight().PaddingTop(3)
-                                        .Text("Director, Victory Design & Construction Ltd")
+                                        .Text("Director, Victory Design & Construction")
                                         .FontSize(10)
                                         .Bold()
                                         .FontColor("#222222");

@@ -111,8 +111,8 @@ export default function CertificatesPage() {
         </h1>
         <p className="text-muted-foreground text-xs mt-1 font-sans">
           {language === "en" 
-            ? "View and download your official Victory Design & Construction Ltd credentials." 
-            : "ভিক্টরি ডিজাইন অ্যান্ড কনস্ট্রাকশন লিমিটেডের অফিসিয়াল সার্টিফিকেটসমূহ দেখুন এবং ডাউনলোড করুন।"}
+            ? "View and download your official Victory Design & Construction credentials." 
+            : "ভিক্টরি ডিজাইন অ্যান্ড কনস্ট্রাকশন-এর অফিসিয়াল সার্টিফিকেটসমূহ দেখুন এবং ডাউনলোড করুন।"}
         </p>
       </div>
 

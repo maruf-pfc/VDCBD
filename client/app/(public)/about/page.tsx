@@ -150,7 +150,7 @@ export default function AboutPage() {
 
   return (
     <div className="about-gsap-load text-foreground">
-      <title>{language === "en" ? "About Us | Victory Design & Construction Ltd" : "আমাদের সম্পর্কে | ভিক্টরি ডিজাইন অ্যান্ড কনস্ট্রাকশন লিমিটেড"}</title>
+      <title>{language === "en" ? "About Us | Victory Design & Construction" : "আমাদের সম্পর্কে | ভিক্টরি ডিজাইন অ্যান্ড কনস্ট্রাকশন"}</title>
 
       {/* Hero Banner */}
       <section

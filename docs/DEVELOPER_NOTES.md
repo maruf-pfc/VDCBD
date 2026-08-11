@@ -1,6 +1,6 @@
 # 📖 VDCBD Developer Notes & Technical Reference
 
-This document serves as the comprehensive technical guide for developers, system administrators, and maintainers working on the **Victory Design & Construction Ltd (VDCBD)** codebase.
+This document serves as the comprehensive technical guide for developers, system administrators, and maintainers working on the **Victory Design & Construction (VDCBD)** codebase.
 
 ---
 
