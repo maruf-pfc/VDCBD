@@ -77,6 +77,21 @@ const teamMembers: TeamMember[] = [
     level: "engineer",
   },
   {
+    id: "ratul",
+    name: "Md. Tanvir Ahmed Ratul",
+    nameBn: "মোঃ তানভীর আহমেদ রাতুল",
+    role: "Lead Designer & Trainer",
+    roleBn: "লিড ডিজাইনার ও ট্রেইনার",
+    department: "Engineering & Design",
+    departmentBn: "ইঞ্জিনিয়ারিং ও ডিজাইন",
+    specialty: "3D Visualization & CAD/BIM Training",
+    specialtyBn: "3D ভিজ্যুয়ালাইজেশন ও ক্যাড/বিআইএম প্রশিক্ষণ",
+    image: "/partners/MD. TANVIR AHMED RATUL.jpeg",
+    linkedin: "https://www.linkedin.com/",
+    email: "info@vdcbd.com",
+    level: "engineer",
+  },
+  {
     id: "maruf",
     name: "Md. Maruf Sarker",
     nameBn: "মোঃ মারুফ সরকার",
@@ -118,6 +133,7 @@ export default function TeamPage() {
   const engineerMaruf = teamMembers.find((m) => m.id === "maruf");
   const surveyorLailo = teamMembers.find((m) => m.id === "lailo");
   const architectNazmul = teamMembers.find((m) => m.id === "nazmul");
+  const designerRatul = teamMembers.find((m) => m.id === "ratul");
 
   const departments = [
     { id: "all", label: language === "en" ? "All Departments" : "সকল ডিপার্টমেন্ট" },
@@ -253,7 +269,10 @@ export default function TeamPage() {
                           <RiBuildingLine className="text-sm text-blue-200" />
                           <span>{language === "en" ? "Architectural & Design Unit" : "আর্কিটেকচারাল ও ডিজাইন ইউনিট"}</span>
                         </div>
-                        {architectNazmul && <TeamNodeCard member={architectNazmul} language={language} />}
+                        <div className="flex flex-col gap-4 items-center w-full">
+                          {architectNazmul && <TeamNodeCard member={architectNazmul} language={language} />}
+                          {designerRatul && <TeamNodeCard member={designerRatul} language={language} />}
+                        </div>
                       </div>
 
                       {/* Unit 2: Software Engineering & AI */}
@@ -307,8 +326,9 @@ export default function TeamPage() {
                         <span>{language === "en" ? "Architectural & Design Unit" : "আর্কিটেকচারাল ও ডিজাইন ইউনিট"}</span>
                       </span>
                     </div>
-                    <div className="flex justify-center">
+                    <div className="flex flex-col items-center gap-4">
                       {architectNazmul && <TeamNodeCard member={architectNazmul} language={language} />}
+                      {designerRatul && <TeamNodeCard member={designerRatul} language={language} />}
                     </div>
                   </div>
 
@@ -373,7 +393,7 @@ export default function TeamPage() {
               </div>
 
               {/* Members Grid */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-6">
+              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-3 xl:grid-cols-6 gap-6">
                 {filteredMembers.map((member) => (
                   <TeamGridCard key={member.id} member={member} language={language} />
                 ))}

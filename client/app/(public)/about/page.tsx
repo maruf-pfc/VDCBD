@@ -116,6 +116,14 @@ const getTeam = (language: string) => [
     email: "zahidulislamshovo@gmail.com"
   },
   {
+    name: language === "en" ? "Md. Tanvir Ahmed Ratul" : "মোঃ তানভীর আহমেদ রাতুল",
+    role: language === "en" ? "Lead Designer & Trainer" : "লিড ডিজাইনার ও ট্রেইনার",
+    specialty: language === "en" ? "3D Visualization & CAD/BIM Training" : "3D ভিজ্যুয়ালাইজেশন ও ক্যাড/বিআইএম প্রশিক্ষণ",
+    image: "/partners/MD. TANVIR AHMED RATUL.jpeg",
+    linkedin: "https://www.linkedin.com/",
+    email: "info@vdcbd.com"
+  },
+  {
     name: "Md. Maruf Sarker",
     role: language === "en" ? "Software Engineer" : "সফটওয়্যার ইঞ্জিনিয়ার",
     specialty: language === "en" ? "Full-Stack Web, AI & DevOps" : "ফুল-স্ট্যাক ওয়েব, এআই ও ডেভঅপ্স",
@@ -361,7 +369,7 @@ export default function AboutPage() {
           </p>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-6">
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-3 xl:grid-cols-6 gap-6">
           {team.map((member, i) => (
             <div
               key={i}
