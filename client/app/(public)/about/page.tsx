@@ -1,6 +1,7 @@
 "use client";
 
 import { CmsContent } from "@/components/cms-content";
+import { PartnerSlider } from "@/components/partner-slider";
 import { useTranslation } from "@/hooks/useTranslation";
 import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
@@ -369,66 +370,7 @@ export default function AboutPage() {
           </p>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-3 xl:grid-cols-6 gap-6">
-          {team.map((member, i) => (
-            <div
-              key={i}
-              className="group rounded border border-border bg-card overflow-hidden hover:border-primary/30 hover:shadow-md transition-all duration-300 blueprint-corners"
-            >
-              <div className="blueprint-corners-inner" />
-              {/* Image with zoom effect */}
-              <div className="relative aspect-[4/5] bg-muted overflow-hidden">
-                {member.image ? (
-                  <img
-                    src={member.image}
-                    alt={member.name}
-                    className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-103"
-                  />
-                ) : (
-                  <div className="w-full h-full flex items-center justify-center bg-primary/5 text-primary/30">
-                    <RiUser3Line className="text-5xl" />
-                  </div>
-                )}
-                {/* Overlay social actions */}
-                <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity duration-200 flex items-center justify-center gap-3">
-                  {member.linkedin && (
-                    <a
-                      href={member.linkedin}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="w-8 h-8 rounded bg-white text-primary flex items-center justify-center transition-all hover:scale-105 shadow-md"
-                      title="LinkedIn"
-                    >
-                      <RiLinkedinBoxFill className="text-base" />
-                    </a>
-                  )}
-                  {member.email && (
-                    <a
-                      href={`mailto:${member.email}`}
-                      className="w-8 h-8 rounded bg-white text-primary flex items-center justify-center transition-all hover:scale-105 shadow-md"
-                      title="Email"
-                    >
-                      <RiMailLine className="text-base" />
-                    </a>
-                  )}
-                </div>
-              </div>
-
-              {/* Info panel */}
-              <div className="p-5 space-y-1 text-center">
-                <h3 className="font-heading font-bold text-xs text-heading truncate group-hover:text-primary transition-colors">
-                  {member.name}
-                </h3>
-                <p className="text-[10px] font-mono font-bold text-primary uppercase tracking-wide">
-                  {member.role}
-                </p>
-                <p className="text-[10px] text-muted-foreground font-medium font-sans">
-                  {member.specialty}
-                </p>
-              </div>
-            </div>
-          ))}
-        </div>
+          <PartnerSlider partners={team} />
         </div>
       </section>
 
