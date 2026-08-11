@@ -262,11 +262,11 @@ export default function TeamPage() {
                       </span>
                     </div>
 
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8 max-w-5xl mx-auto">
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8 max-w-5xl mx-auto items-start">
                       {/* Unit 1: Architectural & Design */}
-                      <div className="flex flex-col items-center space-y-4 border border-border/80 rounded-2xl p-5 bg-background/50 shadow-xs relative">
-                        <div className="flex items-center gap-2 px-3.5 py-1.5 rounded-lg bg-blue-800 text-white dark:bg-blue-950 dark:text-blue-100 border border-blue-900 dark:border-blue-700 text-xs font-heading font-extrabold shadow-sm">
-                          <RiBuildingLine className="text-sm text-blue-200" />
+                      <div className="flex flex-col items-center space-y-4 w-full">
+                        <div className="flex items-center justify-center gap-2 px-3.5 py-1.5 rounded-lg bg-blue-800 text-white dark:bg-blue-950 dark:text-blue-100 border border-blue-900 dark:border-blue-700 text-xs font-heading font-extrabold shadow-sm h-12 w-full text-center">
+                          <RiBuildingLine className="text-sm text-blue-200 shrink-0" />
                           <span>{language === "en" ? "Architectural & Design Unit" : "আর্কিটেকচারাল ও ডিজাইন ইউনিট"}</span>
                         </div>
                         <div className="flex flex-col gap-4 items-center w-full">
@@ -276,18 +276,18 @@ export default function TeamPage() {
                       </div>
 
                       {/* Unit 2: Software Engineering & AI */}
-                      <div className="flex flex-col items-center space-y-4 border border-border/80 rounded-2xl p-5 bg-background/50 shadow-xs relative">
-                        <div className="flex items-center gap-2 px-3.5 py-1.5 rounded-lg bg-emerald-800 text-white dark:bg-emerald-950 dark:text-emerald-100 border border-emerald-900 dark:border-emerald-700 text-xs font-heading font-extrabold shadow-sm">
-                          <RiCodeSSlashLine className="text-sm text-emerald-200" />
+                      <div className="flex flex-col items-center space-y-4 w-full">
+                        <div className="flex items-center justify-center gap-2 px-3.5 py-1.5 rounded-lg bg-emerald-800 text-white dark:bg-emerald-950 dark:text-emerald-100 border border-emerald-900 dark:border-emerald-700 text-xs font-heading font-extrabold shadow-sm h-12 w-full text-center">
+                          <RiCodeSSlashLine className="text-sm text-emerald-200 shrink-0" />
                           <span>{language === "en" ? "Software Engineering & AI Unit" : "সফটওয়্যার ইঞ্জিনিয়ারিং ও এআই ইউনিট"}</span>
                         </div>
                         {engineerMaruf && <TeamNodeCard member={engineerMaruf} language={language} />}
                       </div>
 
                       {/* Unit 3: Quantity Surveying & Estimation */}
-                      <div className="flex flex-col items-center space-y-4 border border-border/80 rounded-2xl p-5 bg-background/50 shadow-xs relative">
-                        <div className="flex items-center gap-2 px-3.5 py-1.5 rounded-lg bg-amber-800 text-white dark:bg-amber-950 dark:text-amber-100 border border-amber-900 dark:border-amber-700 text-xs font-heading font-extrabold shadow-sm">
-                          <RiCalculatorLine className="text-sm text-amber-200" />
+                      <div className="flex flex-col items-center space-y-4 w-full">
+                        <div className="flex items-center justify-center gap-2 px-3.5 py-1.5 rounded-lg bg-amber-800 text-white dark:bg-amber-950 dark:text-amber-100 border border-amber-900 dark:border-amber-700 text-xs font-heading font-extrabold shadow-sm h-12 w-full text-center">
+                          <RiCalculatorLine className="text-sm text-amber-200 shrink-0" />
                           <span>{language === "en" ? "Quantity Surveying & Estimation Unit" : "কোয়ান্টিটি সার্ভেয়ার ও এস্টিমেশন ইউনিট"}</span>
                         </div>
                         {surveyorLailo && <TeamNodeCard member={surveyorLailo} language={language} />}
@@ -319,7 +319,7 @@ export default function TeamPage() {
                   </div>
 
                   {/* Architectural & Design Unit */}
-                  <div className="space-y-4 border border-border/80 rounded-2xl p-4 bg-background/40">
+                  <div className="space-y-4">
                     <div className="text-center">
                       <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-blue-800 text-white dark:bg-blue-950 dark:text-blue-100 border border-blue-900 dark:border-blue-700 text-xs font-heading font-extrabold shadow-sm">
                         <RiBuildingLine className="text-sm text-blue-200" />
@@ -338,7 +338,7 @@ export default function TeamPage() {
                   </div>
 
                   {/* Software & AI Unit */}
-                  <div className="space-y-4 border border-border/80 rounded-2xl p-4 bg-background/40">
+                  <div className="space-y-4">
                     <div className="text-center">
                       <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-emerald-800 text-white dark:bg-emerald-950 dark:text-emerald-100 border border-emerald-900 dark:border-emerald-700 text-xs font-heading font-extrabold shadow-sm">
                         <RiCodeSSlashLine className="text-sm text-emerald-200" />
@@ -356,7 +356,7 @@ export default function TeamPage() {
                   </div>
 
                   {/* Surveying & Estimation Unit */}
-                  <div className="space-y-4 border border-border/80 rounded-2xl p-4 bg-background/40">
+                  <div className="space-y-4">
                     <div className="text-center">
                       <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-amber-800 text-white dark:bg-amber-950 dark:text-amber-100 border border-amber-900 dark:border-amber-700 text-xs font-heading font-extrabold shadow-sm">
                         <RiCalculatorLine className="text-sm text-amber-200" />
@@ -455,12 +455,12 @@ function TeamNodeCard({
     <div
       className={`group relative bg-card border ${
         isRoot ? "border-primary/50 shadow-md" : "border-border/80 shadow-xs"
-      } rounded-2xl p-4 sm:p-5 w-full max-w-[280px] sm:w-64 md:w-72 hover:border-primary transition-all duration-300 hover:shadow-lg hover:-translate-y-1 text-center flex flex-col items-center space-y-3 blueprint-corners`}
+      } rounded-2xl p-4 sm:p-5 w-full max-w-[280px] sm:w-64 md:w-72 hover:border-primary transition-all duration-300 hover:shadow-lg hover:-translate-y-1 text-center flex flex-col items-center justify-between space-y-2 blueprint-corners h-[265px]`}
     >
       <div className="blueprint-corners-inner" />
 
       {/* Avatar */}
-      <div className="relative w-20 h-20 sm:w-22 sm:h-22 rounded-full overflow-hidden border-2 border-primary/30 p-0.5 bg-muted shadow-sm group-hover:scale-105 transition-transform duration-300">
+      <div className="relative w-20 h-20 sm:w-22 sm:h-22 rounded-full overflow-hidden border-2 border-primary/30 p-0.5 bg-muted shadow-sm group-hover:scale-105 transition-transform duration-300 shrink-0">
         <img
           src={member.image}
           alt={nameStr}
@@ -469,20 +469,20 @@ function TeamNodeCard({
       </div>
 
       {/* Details */}
-      <div className="space-y-1 w-full">
+      <div className="space-y-1 w-full flex-1 flex flex-col justify-center">
         <h3 className="font-heading font-extrabold text-sm sm:text-base text-heading group-hover:text-primary transition-colors truncate">
           {nameStr}
         </h3>
         <p className="text-[11px] font-mono font-bold text-primary uppercase tracking-wide">
           {roleStr}
         </p>
-        <p className="text-[10px] text-muted-foreground font-medium line-clamp-2 min-h-[28px]">
+        <p className="text-[10px] text-muted-foreground font-medium line-clamp-2">
           {specStr}
         </p>
       </div>
 
       {/* Social Actions */}
-      <div className="flex items-center justify-center gap-2 pt-2 border-t border-border/60 w-full">
+      <div className="flex items-center justify-center gap-2 pt-2 border-t border-border/60 w-full shrink-0">
         {member.linkedin && (
           <a
             href={member.linkedin}
@@ -522,11 +522,11 @@ function TeamGridCard({
   const deptStr = language === "bn" ? member.departmentBn : member.department;
 
   return (
-    <div className="group rounded-2xl border border-border bg-card overflow-hidden hover:border-primary/40 hover:shadow-md transition-all duration-300 blueprint-corners flex flex-col justify-between">
+    <div className="group rounded-2xl border border-border bg-card overflow-hidden hover:border-primary/40 hover:shadow-md transition-all duration-300 blueprint-corners flex flex-col justify-between h-full">
       <div className="blueprint-corners-inner" />
 
       {/* Top Image */}
-      <div className="relative aspect-[4/4.5] bg-muted overflow-hidden">
+      <div className="relative aspect-[4/4.5] bg-muted overflow-hidden shrink-0">
         <img
           src={member.image}
           alt={nameStr}
@@ -564,7 +564,7 @@ function TeamGridCard({
       </div>
 
       {/* Info Body */}
-      <div className="p-5 space-y-1.5 text-center">
+      <div className="p-5 space-y-1.5 text-center flex-1 flex flex-col justify-center">
         <h3 className="font-heading font-extrabold text-sm text-heading group-hover:text-primary transition-colors">
           {nameStr}
         </h3>

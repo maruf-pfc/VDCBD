@@ -18,6 +18,9 @@ import {
   RiDoubleQuotesL,
   RiCloseLine,
   RiBuilding2Line,
+  RiBuilding3Line,
+  RiBuilding4Line,
+  RiHomeOfficeLine,
   RiSettings4Line,
   RiShareLine,
   RiPencilRulerLine,
@@ -240,23 +243,43 @@ const services = [
 const partners = [
   {
     name: "Bangladesh Highways Authority",
-    logo: "/partners/Victory Design.png",
+    nameBn: "বাংলাদেশ হাইওয়ে কর্তৃপক্ষ",
+    sector: "Govt Infrastructure",
+    sectorBn: "সরকারি অবকাঠামো",
+    logo: "/logo-transparent.png",
+    icon: RiBuilding4Line,
   },
   {
     name: "Dhanmondi Developers",
-    logo: "/partners/Victory Design.png",
+    nameBn: "ধানমন্ডি ডেভেলপারস",
+    sector: "Real Estate & Housing",
+    sectorBn: "রিয়েল এস্টেট ও হাউজিং",
+    logo: "/logo-transparent.png",
+    icon: RiBuilding2Line,
   },
   {
     name: "Cumilla Trade Center",
-    logo: "/partners/Victory Design.png",
+    nameBn: "কুমিল্লা ট্রেড সেন্টার",
+    sector: "Commercial Complex",
+    sectorBn: "কমার্শিয়াল কমপ্লেক্স",
+    logo: "/logo-transparent.png",
+    icon: RiBuilding3Line,
   },
   {
     name: "Dhaka Urban Housing Co",
-    logo: "/partners/Victory Design.png",
+    nameBn: "ঢাকা আরবান হাউজিং",
+    sector: "Urban Residential",
+    sectorBn: "আর্বান রেসিডেন্সিয়াল",
+    logo: "/logo-transparent.png",
+    icon: RiHomeOfficeLine,
   },
   {
     name: "Apex Steel & Concrete",
-    logo: "/partners/Victory Design.png",
+    nameBn: "অ্যাপেক্স স্টিল অ্যান্ড কনক্রিট",
+    sector: "Industrial Construction",
+    sectorBn: "ইন্ডাস্ট্রিয়াল কনস্ট্রাকশন",
+    logo: "/logo-transparent.png",
+    icon: RiHammerLine,
   },
 ];
 
@@ -893,41 +916,52 @@ export default function HomePage() {
         {/* ── Client & Partners Carousel ─────────────────────────────────────── */}
         <section className="section section-surface-1">
           <div className="section-inner">
-            <p className="text-center text-[10px] font-bold uppercase tracking-[0.3em] text-muted-foreground/60 mb-10">
-              {language === "en" ? "Supported & Trusted By" : "সমর্থিত ও বিশ্বস্ত অংশীদারগণ"}
-            </p>
+            <div className="text-center max-w-2xl mx-auto mb-12">
+              <p className="text-primary text-xs font-semibold uppercase tracking-wider mb-2">
+                {language === "en" ? "Corporate Alliances" : "আমাদের ক্লায়েন্ট ও অংশীদারগণ"}
+              </p>
+              <h2 className="text-3xl font-heading font-bold text-heading">
+                {language === "en" ? "Supported & Trusted By" : "সমর্থিত ও বিশ্বস্ত সংস্থা সমূহ"}
+              </h2>
+              <p className="text-sm text-muted-foreground mt-2 font-sans">
+                {language === "en"
+                  ? "Proudly collaborating with leading government authorities, real estate developers, and construction enterprises across Bangladesh."
+                  : "বাংলাদেশের শীর্ষস্থানীয় সরকারি কর্তৃপক্ষ, রিয়েল এস্টেট ডেভেলপার এবং নির্মাণ প্রতিষ্ঠানের সাথে যৌথভাবে কাজ করতে আমরা গর্বিত।"}
+              </p>
+            </div>
 
-            <div className="relative overflow-hidden">
-              {/* fade left */}
-              <div className="absolute left-0 top-0 z-10 h-full w-20 bg-gradient-to-r from-background to-transparent pointer-events-none" />
+            <div className="relative overflow-hidden py-4">
+              {/* side gradient masks */}
+              <div className="absolute left-0 top-0 z-10 h-full w-24 bg-gradient-to-r from-background via-background/90 to-transparent pointer-events-none" />
+              <div className="absolute right-0 top-0 z-10 h-full w-24 bg-gradient-to-l from-background via-background/90 to-transparent pointer-events-none" />
 
-              {/* fade right */}
-              <div className="absolute right-0 top-0 z-10 h-full w-20 bg-gradient-to-l from-background to-transparent pointer-events-none" />
+              <div className="flex items-center gap-6 animate-marquee whitespace-nowrap hover:[animation-play-state:paused]">
+                {partners.concat(partners).concat(partners).map((partner, idx) => {
+                  const Icon = partner.icon;
+                  const partnerName = language === "bn" ? partner.nameBn : partner.name;
+                  const sectorName = language === "bn" ? partner.sectorBn : partner.sector;
 
-              <div className="flex items-center gap-20 animate-marquee whitespace-nowrap">
-                {partners.concat(partners).map((partner, idx) => (
-                  <div
-                    key={idx}
-                    className="group flex items-center justify-center shrink-0"
-                  >
-                    <img
-                      src={partner.logo}
-                      alt={partner.name}
-                      className="
-                        h-14 sm:h-16 md:h-20
-                        w-auto
-                        object-contain
-                        opacity-60
-                        grayscale
-                        transition-all
-                        duration-300
-                        group-hover:opacity-100
-                        group-hover:grayscale-0
-                        group-hover:scale-105
-                      " 
-                    />
-                  </div>
-                ))}
+                  return (
+                    <div
+                      key={idx}
+                      className="group flex items-center gap-4 px-5 py-3.5 rounded-2xl border border-border bg-card/90 backdrop-blur-md shadow-xs hover:border-primary/50 hover:shadow-lg hover:shadow-primary/5 transition-all duration-300 shrink-0 blueprint-corners cursor-pointer"
+                    >
+                      <div className="blueprint-corners-inner" />
+                      <div className="w-10 h-10 rounded-xl bg-primary/10 border border-primary/20 text-primary flex items-center justify-center shrink-0 group-hover:bg-primary group-hover:text-primary-foreground transition-all duration-300 shadow-xs">
+                        <Icon className="text-xl" />
+                      </div>
+
+                      <div className="space-y-0.5 text-left">
+                        <h4 className="font-heading font-extrabold text-xs sm:text-sm text-heading group-hover:text-primary transition-colors">
+                          {partnerName}
+                        </h4>
+                        <span className="inline-block text-[9px] font-mono font-bold uppercase tracking-wider text-muted-foreground group-hover:text-muted-foreground/80">
+                          {sectorName}
+                        </span>
+                      </div>
+                    </div>
+                  );
+                })}
               </div>
             </div>
           </div>
@@ -941,9 +975,6 @@ export default function HomePage() {
             <div className="space-y-6">
               <div className="flex items-center justify-between border-b border-border pb-3">
                 <div>
-                  <p className="text-primary text-[10px] font-bold uppercase tracking-wider">
-                    {language === "en" ? "Consultancy Reviews" : "কনসালটেন্সি রিভিউ"}
-                  </p>
                   <h3 className="text-lg font-bold text-heading">
                     {language === "en" ? "Client Feedbacks" : "ক্লায়েন্ট মতামত"}
                   </h3>
@@ -986,9 +1017,6 @@ export default function HomePage() {
             <div className="space-y-6">
               <div className="flex items-center justify-between border-b border-border pb-3">
                 <div>
-                  <p className="text-primary text-[10px] font-bold uppercase tracking-wider">
-                    {language === "en" ? "LMS Academy Reviews" : "একাডেমি রিভিউ"}
-                  </p>
                   <h3 className="font-heading text-lg font-bold text-heading">{t("home.successStories")}</h3>
                 </div>
                 <div className="flex gap-1.5">
