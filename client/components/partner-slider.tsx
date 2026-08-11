@@ -7,8 +7,6 @@ import {
   RiLinkedinBoxFill,
   RiMailLine,
   RiUser3Line,
-  RiPauseCircleLine,
-  RiPlayCircleLine,
 } from "@remixicon/react";
 
 export interface Partner {
@@ -99,28 +97,9 @@ export function PartnerSlider({ partners }: PartnerSliderProps) {
       aria-label="Our Key Partners Slider"
     >
       {/* Slider Controls Header */}
-      <div className="flex items-center justify-between pb-2 border-b border-border/40">
-        <div className="flex items-center gap-2 text-xs font-mono font-bold text-muted-foreground">
-          <span>{String(currentIndex + 1).padStart(2, "0")}</span>
-          <span className="text-primary">/</span>
-          <span>{String(maxIndex + 1).padStart(2, "0")}</span>
-        </div>
+      <div className="flex items-center justify-end pb-2 border-b border-border/40">
 
         <div className="flex items-center gap-2">
-          {/* Autoplay Pause/Play toggle */}
-          <button
-            onClick={() => setIsAutoplay(!isAutoplay)}
-            className="p-1.5 rounded-full text-muted-foreground hover:text-primary transition-colors"
-            title={isAutoplay ? "Pause Autoplay" : "Start Autoplay"}
-            aria-label={isAutoplay ? "Pause Autoplay" : "Start Autoplay"}
-          >
-            {isAutoplay ? (
-              <RiPauseCircleLine className="text-lg" />
-            ) : (
-              <RiPlayCircleLine className="text-lg" />
-            )}
-          </button>
-
           {/* Previous Button */}
           <button
             onClick={prevSlide}
