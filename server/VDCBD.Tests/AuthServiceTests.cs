@@ -29,22 +29,22 @@ namespace VDCBD.Tests
             // Mock User Store & User Manager
             var userStoreMock = new Mock<IUserStore<ApplicationUser>>();
             _mockUserManager = new Mock<UserManager<ApplicationUser>>(
-                userStoreMock.Object, null, null, null, null, null, null, null, null);
+                userStoreMock.Object, null!, null!, null!, null!, null!, null!, null!, null!);
 
             // Mock Role Store & Role Manager
             var roleStoreMock = new Mock<IRoleStore<IdentityRole>>();
             _mockRoleManager = new Mock<RoleManager<IdentityRole>>(
-                roleStoreMock.Object, null, null, null, null);
+                roleStoreMock.Object, null!, null!, null!, null!);
 
             // Mock Configuration for JwtHelper
-            var inMemorySettings = new Dictionary<string, string> {
+            var inMemorySettings = new Dictionary<string, string?> {
                 {"Jwt:Key", "SuperSecretKeyForVictoryTechnologiesAndConstruction123!"},
                 {"Jwt:Issuer", "VDCBD.API"},
                 {"Jwt:Audience", "VDCBD.Client"},
-                {"Jwt:ExpireDays", "7"}
+                {"Jwt:DurationInMinutes", "60"}
             };
             IConfiguration configuration = new ConfigurationBuilder()
-                .AddInMemoryCollection(inMemorySettings!)
+                .AddInMemoryCollection(inMemorySettings)
                 .Build();
 
             _jwtHelper = new JwtHelper(configuration);

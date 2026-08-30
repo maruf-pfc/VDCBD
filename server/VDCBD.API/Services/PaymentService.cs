@@ -5,8 +5,6 @@ using VDCBD.API.Interfaces;
 using VDCBD.API.Models;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Identity;
-using Microsoft.Extensions.Configuration;
-using System.Net.Http;
 
 namespace VDCBD.API.Services
 {
@@ -70,22 +68,7 @@ namespace VDCBD.API.Services
                 // Upgrade role to Student
                 var user = await _userManager.FindByIdAsync(userId);
                 if (user != null)
-                {
-                    var roles = await _userManager.GetRolesAsync(user);
-                    if (roles.Contains("User") && !roles.Contains("Student") && !roles.Contains("Admin"))
-                    {
-                        user.Role = "Student";
-                        await _userManager.UpdateAsync(user);
-                        await _userManager.RemoveFromRoleAsync(user, "User");
-                        await _userManager.AddToRoleAsync(user, "Student");
-                    }
-                    else if (!roles.Contains("Student") && !roles.Contains("Admin"))
-                    {
-                        user.Role = "Student";
-                        await _userManager.UpdateAsync(user);
-                        await _userManager.AddToRoleAsync(user, "Student");
-                    }
-                }
+                    await UpgradeUserToStudentRoleAsync(user);
 
                 await _context.SaveChangesAsync();
 
@@ -182,26 +165,7 @@ namespace VDCBD.API.Services
             // 3. Upgrade user role to Student if they are currently just a "User"
             var user = payment.User;
             if (user != null)
-            {
-                var roles = await _userManager.GetRolesAsync(user);
-                if (roles.Contains("User") && !roles.Contains("Student") && !roles.Contains("Admin"))
-                {
-                    // Update user model property
-                    user.Role = "Student";
-                    await _userManager.UpdateAsync(user);
-
-                    // Update ASP.NET Identity roles
-                    await _userManager.RemoveFromRoleAsync(user, "User");
-                    await _userManager.AddToRoleAsync(user, "Student");
-                }
-                else if (!roles.Contains("Student") && !roles.Contains("Admin"))
-                {
-                    // Just in case they had no role assigned
-                    user.Role = "Student";
-                    await _userManager.UpdateAsync(user);
-                    await _userManager.AddToRoleAsync(user, "Student");
-                }
-            }
+                await UpgradeUserToStudentRoleAsync(user);
 
             await _context.SaveChangesAsync();
             return true;
@@ -422,27 +386,32 @@ namespace VDCBD.API.Services
                 // Upgrade role to Student
                 var user = payment.User;
                 if (user != null)
-                {
-                    var roles = await _userManager.GetRolesAsync(user);
-                    if (roles.Contains("User") && !roles.Contains("Student") && !roles.Contains("Admin"))
-                    {
-                        user.Role = "Student";
-                        await _userManager.UpdateAsync(user);
-                        await _userManager.RemoveFromRoleAsync(user, "User");
-                        await _userManager.AddToRoleAsync(user, "Student");
-                    }
-                    else if (!roles.Contains("Student") && !roles.Contains("Admin"))
-                    {
-                        user.Role = "Student";
-                        await _userManager.UpdateAsync(user);
-                        await _userManager.AddToRoleAsync(user, "Student");
-                    }
-                }
+                    await UpgradeUserToStudentRoleAsync(user);
 
                 await _context.SaveChangesAsync();
             }
 
             return $"{frontendUrl}/dashboard?payment=success&tranId={tranId}";
+        }
+        /// <summary>
+        /// Upgrades a user's role to "Student" if they do not already hold a Student or Admin role.
+        /// Handles both the Identity role table and the denormalized <see cref="ApplicationUser.Role"/> property.
+        /// </summary>
+        private async Task UpgradeUserToStudentRoleAsync(ApplicationUser user)
+        {
+            var roles = await _userManager.GetRolesAsync(user);
+
+            // Already a Student or Admin — nothing to do
+            if (roles.Contains("Student") || roles.Contains("Admin"))
+                return;
+
+            user.Role = "Student";
+            await _userManager.UpdateAsync(user);
+
+            if (roles.Contains("User"))
+                await _userManager.RemoveFromRoleAsync(user, "User");
+
+            await _userManager.AddToRoleAsync(user, "Student");
         }
     }
 }

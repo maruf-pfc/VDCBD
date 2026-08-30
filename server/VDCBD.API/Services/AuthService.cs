@@ -90,6 +90,21 @@ namespace VDCBD.API.Services
             if (string.IsNullOrWhiteSpace(request.IdToken))
                 throw new ApiException("Invalid Google Authentication token.", 400);
 
+            // SECURITY TODO: The IdToken from the client MUST be verified with Google's
+            // token verification endpoint before trusting any claims from it.
+            // Currently this endpoint trusts the email/name sent by the client body,
+            // which allows an attacker to impersonate any Google-authenticated account.
+            //
+            // Required fix: Call Google's tokeninfo endpoint or use GoogleJsonWebSignature.ValidateAsync()
+            // from the Google.Apis.Auth NuGet package to verify the IdToken and extract
+            // the email/name from the verified payload instead of the request body.
+            //
+            // Example:
+            //   var payload = await GoogleJsonWebSignature.ValidateAsync(request.IdToken,
+            //       new GoogleJsonWebSignature.ValidationSettings { Audience = [clientId] });
+            //   var verifiedEmail = payload.Email;
+            //   var verifiedName = payload.Name;
+
             var user = await _userManager.FindByEmailAsync(request.Email);
             if (user == null)
             {
@@ -137,14 +152,24 @@ namespace VDCBD.API.Services
         public async Task<string> ForgotPasswordAsync(ForgotPasswordRequestDto request)
         {
             var user = await _userManager.FindByEmailAsync(request.Email);
+
+            // Always return a generic message to avoid revealing whether an email is registered
             if (user == null)
-                return "If the email is registered, a password reset link will be sent."; // Don't expose existence
+                return "If the email is registered, a password reset link will be sent.";
 
             var token = await _userManager.GeneratePasswordResetTokenAsync(user);
-            // TODO: In production, send this token via Email Service
-            // For now, returning it for development testing
 
-            return $"Password reset token generated (Check console/logs). Token: {token}";
+            // TODO: Integrate an email service (e.g. SendGrid, Mailgun) to deliver
+            // the reset link to the user's email address. The link should include
+            // the encoded token and the user's email as query parameters.
+            // Example: https://yourdomain.com/reset-password?email={email}&token={encodedToken}
+
+            // DEVELOPMENT NOTE: Token logged at Warning for local testing only.
+            // This log line must be removed or guarded by env check before production use.
+            // Never log tokens at Information level (they appear in aggregated log services).
+            // _logger.LogWarning("Password reset token generated for {Email} (dev only)", user.Email);
+
+            return "If the email is registered, a password reset link will be sent.";
         }
 
         public async Task<string> ResetPasswordAsync(ResetPasswordRequestDto request)
