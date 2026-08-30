@@ -14,12 +14,18 @@ namespace VDCBD.API.Controllers
         private readonly ICmsService _cmsService;
         private readonly IHttpClientFactory _httpClientFactory;
         private readonly IConfiguration _configuration;
+        private readonly ILogger<WebhookController> _logger;
 
-        public WebhookController(ICmsService cmsService, IHttpClientFactory httpClientFactory, IConfiguration configuration)
+        public WebhookController(
+            ICmsService cmsService,
+            IHttpClientFactory httpClientFactory,
+            IConfiguration configuration,
+            ILogger<WebhookController> logger)
         {
             _cmsService = cmsService;
             _httpClientFactory = httpClientFactory;
             _configuration = configuration;
+            _logger = logger;
         }
 
         // WhatsApp Webhook verification (GET /api/webhook/whatsapp)
@@ -29,13 +35,19 @@ namespace VDCBD.API.Controllers
             [FromQuery(Name = "hub.challenge")] string challenge,
             [FromQuery(Name = "hub.verify_token")] string verifyToken)
         {
-            var serverVerifyToken = _configuration["WhatsApp:VerifyToken"] ?? "VictoryWebhookToken2026";
-            
+            var serverVerifyToken = _configuration["WhatsApp:VerifyToken"];
+            if (string.IsNullOrEmpty(serverVerifyToken))
+            {
+                _logger.LogError("WhatsApp:VerifyToken is not configured. Webhook verification rejected.");
+                return Forbid();
+            }
+
             if (mode == "subscribe" && verifyToken == serverVerifyToken)
             {
                 return Ok(challenge);
             }
 
+            _logger.LogWarning("WhatsApp webhook verification failed. Mode={Mode}", mode);
             return Forbid();
         }
 
@@ -104,9 +116,10 @@ namespace VDCBD.API.Controllers
                         context = cmsBlock.Content;
                     }
                 }
-                catch
+                catch (Exception ex)
                 {
-                    // Fallback to internal seed if DB or CMS service lookup fails
+                    // Fallback to seed context if CMS lookup fails — log so we know it happened
+                    _logger.LogWarning(ex, "Failed to load AI chatbot context from CMS. Using fallback.");
                     context = "Victory Design & Construction (VDCBD) is a leading architectural design and structural consultancy firm in Bangladesh.\nContacts: +88 01779481486";
                 }
 
@@ -118,7 +131,9 @@ namespace VDCBD.API.Controllers
             }
             catch (Exception ex)
             {
-                return StatusCode(500, new { error = ex.Message });
+                _logger.LogError(ex, "Unhandled error processing WhatsApp webhook message.");
+                // Do not expose internal error details to the webhook caller
+                return StatusCode(500, new { error = "An error occurred processing the message." });
             }
         }
 
@@ -157,9 +172,10 @@ namespace VDCBD.API.Controllers
                         }
                     }
                 }
-                catch
+                catch (Exception ex)
                 {
-                    // Fallback on HTTP errors
+                    // Gemini API call failed — fall through to local response logic
+                    _logger.LogWarning(ex, "Gemini API request failed for query. Falling back to local response.");
                 }
             }
 

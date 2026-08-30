@@ -179,10 +179,13 @@ if (app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 
-// Enable CORS
+// Enable CORS — origins are configured per environment in Cors:AllowedOrigins
+var allowedOrigins = builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>()
+    ?? ["http://localhost:3000"];
+
 app.UseCors(options =>
 {
-    options.AllowAnyOrigin()
+    options.WithOrigins(allowedOrigins)
            .AllowAnyHeader()
            .AllowAnyMethod();
 });

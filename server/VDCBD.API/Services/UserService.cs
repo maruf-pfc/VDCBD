@@ -25,20 +25,39 @@ namespace VDCBD.API.Services
 
         public async Task<IEnumerable<UserDetailDto>> GetAllUsersAsync()
         {
-            var users = await _context.Users.ToListAsync();
+            var users = await _context.Users
+                .AsNoTracking()
+                .OrderByDescending(u => u.CreatedAt)
+                .ToListAsync();
+
+            // Load all user-role assignments in a single query instead of N+1 calls
+            var userRoles = await _context.UserRoles
+                .Join(_context.Roles,
+                    ur => ur.RoleId,
+                    r => r.Id,
+                    (ur, r) => new { ur.UserId, RoleName = r.Name })
+                .ToListAsync();
+
+            var rolesByUserId = userRoles
+                .GroupBy(ur => ur.UserId)
+                .ToDictionary(g => g.Key, g => g.Select(ur => ur.RoleName).ToList());
+
             var enrollments = await _context.Enrollments
+                .AsNoTracking()
                 .Include(e => e.Course)
                 .ToListAsync();
 
-            var result = new List<UserDetailDto>();
+            var enrollmentsByUserId = enrollments
+                .GroupBy(e => e.UserId)
+                .ToDictionary(g => g.Key, g => g.ToList());
 
-            foreach (var user in users)
+            var result = users.Select(user =>
             {
-                var roles = await _userManager.GetRolesAsync(user);
-                var role = roles.FirstOrDefault() ?? user.Role;
+                rolesByUserId.TryGetValue(user.Id, out var roles);
+                var role = roles?.FirstOrDefault() ?? user.Role;
 
-                var userEnrollments = enrollments
-                    .Where(e => e.UserId == user.Id)
+                enrollmentsByUserId.TryGetValue(user.Id, out var userEnrollments);
+                var enrollmentDtos = (userEnrollments ?? [])
                     .Select(e => new UserEnrollmentDto
                     {
                         CourseId = e.CourseId,
@@ -46,7 +65,7 @@ namespace VDCBD.API.Services
                         EnrolledAt = e.EnrolledAt
                     }).ToList();
 
-                result.Add(new UserDetailDto
+                return new UserDetailDto
                 {
                     Id = user.Id,
                     Email = user.Email ?? string.Empty,
@@ -54,11 +73,11 @@ namespace VDCBD.API.Services
                     Role = role,
                     IsActive = user.IsActive,
                     CreatedAt = user.CreatedAt,
-                    EnrolledCourses = userEnrollments
-                });
-            }
+                    EnrolledCourses = enrollmentDtos
+                };
+            });
 
-            return result.OrderByDescending(u => u.CreatedAt);
+            return result;
         }
 
         public async Task<bool> UpdateUserRoleAsync(string userId, string newRole)

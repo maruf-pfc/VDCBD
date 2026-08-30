@@ -87,31 +87,41 @@ Launch the full containerized stack (PostgreSQL 16, ASP.NET Core 10 Web API, Nex
 ### Prerequisites
 *   Node.js (v20+) or Bun (v1.2+)
 *   .NET 10.0 SDK
-*   PostgreSQL running locally (or via Docker)
+*   PostgreSQL running locally (or use Neon/Supabase cloud)
 
 ### 1. Setting Up Backend (.NET 10 API)
 1. Navigate to `server/VDCBD.API`.
-2. Configure your connection string in `appsettings.json`:
-   ```json
-   "ConnectionStrings": {
-     "DefaultConnection": "Host=localhost;Port=5432;Database=vdcbd_db;Username=postgres;Password=yourpassword"
-   }
-   ```
-3. Apply database migrations:
+2. Copy the example environment file and fill in your values:
    ```bash
-   dotnet ef database update
+   cp server/.env.example server/VDCBD.API/.env.local
+   # then edit server/VDCBD.API/.env.local with real values
    ```
-4. Run the API server:
+   Key variables required:
+   ```env
+   ConnectionStrings__DefaultConnection="Host=...;Database=vdcbd;..."
+   Jwt__Key="your-32+-char-secret"
+   Cloudinary__CloudName="..."
+   Admin__Password="..."
+   ```
+3. Run the API (migrations and seed data are applied automatically on startup):
    ```bash
-   dotnet run
+   dotnet run --project server/VDCBD.API
    ```
-   *The API will start on `http://localhost:5237`.*
+   *The API will start on `http://localhost:5237`. Swagger UI: `http://localhost:5237/swagger`*
 
 ### 2. Setting Up Frontend (Next.js 16 Client)
 1. Navigate to the `client` directory.
-2. Create `.env.local`:
+2. Copy the example environment file and fill in values:
+   ```bash
+   cp client/.env.example client/.env.local
+   # then edit client/.env.local
+   ```
+   Required variables:
    ```env
-   NEXT_PUBLIC_API_URL=http://localhost:5237/api
+   NEXT_PUBLIC_API_URL=https://your-api-domain.com/api
+   NEXT_PUBLIC_LOCAL_API_URL=http://localhost:5237/api
+   GEMINI_API_KEY=your_gemini_api_key
+   NEXT_PUBLIC_WEB3FORMS_ACCESS_KEY=your_web3forms_key
    ```
 3. Install dependencies and start the dev server:
    ```bash
@@ -140,10 +150,8 @@ bun run lint
 
 ### Backend Tests
 ```bash
-cd server/VDCBD.Tests
-
-# Run xUnit test suite (43+ tests)
-dotnet test
+# Run xUnit test suite from repo root
+dotnet test VDCBD.slnx
 ```
 
 ---
@@ -153,25 +161,30 @@ dotnet test
 The application is fully containerized using multi-stage Docker builds. Launch or manage the full production stack:
 
 ```bash
-# Launch containers with live build check
+# 1. Configure environment variables (optional - defaults provided in compose file)
+cp .env.example .env
+
+# 2. Launch containers with live build check
 docker compose up --build -d
 ```
 
 ### Exposed Services
 *   **Frontend Client**: `http://localhost:3000`
-*   **Backend Web API**: `http://localhost:5237/api`
+*   **Backend Web API**: `http://localhost:5237/api` (Swagger UI: `http://localhost:5237/swagger`)
 *   **PostgreSQL DB**: `localhost:5432`
 
 ---
 
-## 🛡️ Default Seeded Accounts
+## 🛡️ Seeded Accounts
 
-The database seeds automatically with initial demo courses, seminars, projects, and accounts:
+On first startup, the database is seeded with demo accounts. Credentials come from environment variables:
 
 | Role | Email | Password |
 | :--- | :--- | :--- |
-| **Administrator** | `admin@vdcbd.com` | `Admin@123` |
-| **Student** | `student@vdcbd.com` | `Student@123` |
+| **Administrator** | Value of `Admin__Email` in `.env.local` | Value of `Admin__Password` in `.env.local` |
+| **Student** | `student@vdcbd.com` | Set in `DbSeeder.cs` (change before production) |
+
+> ⚠️ **Always change seeded credentials before deploying to a production environment.**
 
 ---
 
