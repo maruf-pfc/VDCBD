@@ -6,6 +6,9 @@ const nextConfig = {
       { protocol: "https", hostname: "res.cloudinary.com" },
       { protocol: "https", hostname: "img.freepik.com" },
       { protocol: "https", hostname: "images.freepik.com" },
+      { protocol: "https", hostname: "i.ibb.co" },
+      { protocol: "https", hostname: "ibb.co" },
+      { protocol: "https", hostname: "ibb.co.com" },
     ],
   },
   async headers() {

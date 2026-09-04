@@ -41,7 +41,7 @@ const teamMembers: TeamMember[] = [
     departmentBn: "নির্বাহী নেতৃত্ব",
     specialty: "Project Management & Construction Direction",
     specialtyBn: "প্রজেক্ট ম্যানেজমেন্ট ও কনস্ট্রাকশন নির্দেশনা",
-    image: "/partners/Engr. Zahidul Islam.jpeg",
+    image: "https://i.ibb.co/1tj5QX7c/01948646-97d3-4831-8300-191d69640741.jpg",
     linkedin: "https://www.linkedin.com/",
     email: "info@vdcbd.com",
     level: "director",
@@ -60,6 +60,21 @@ const teamMembers: TeamMember[] = [
     linkedin: "https://www.linkedin.com/in/mahmodul-hoque-790a1519a/",
     email: "mahmodulhoque25@gmail.com",
     level: "founder",
+  },
+  {
+    id: "tushar",
+    name: "Tushar Ahammed Khan",
+    nameBn: "তুষার আহমেদ খান",
+    role: "Head of Business Development",
+    roleBn: "হেড অব বিজনেস ডেভেলপমেন্ট",
+    department: "Executive Leadership",
+    departmentBn: "নির্বাহী নেতৃত্ব",
+    specialty: "Business Development & Strategic Growth",
+    specialtyBn: "বিজনেস ডেভেলপমেন্ট ও স্ট্র্যাটেজিক গ্রোথ",
+    image: "https://i.ibb.co/JjgCCJ91/Whats-App-Image-2026-09-04-at-11-11-11-PM.jpg",
+    linkedin: "https://www.linkedin.com/",
+    email: "info@vdcbd.com",
+    level: "director",
   },
   {
     id: "nazmul",
@@ -130,6 +145,7 @@ export default function TeamPage() {
 
   const founderMisho = teamMembers.find((m) => m.id === "misho");
   const directorZahidul = teamMembers.find((m) => m.id === "zahidul");
+  const headTushar = teamMembers.find((m) => m.id === "tushar");
   const engineerMaruf = teamMembers.find((m) => m.id === "maruf");
   const surveyorLailo = teamMembers.find((m) => m.id === "lailo");
   const architectNazmul = teamMembers.find((m) => m.id === "nazmul");
@@ -234,9 +250,10 @@ export default function TeamPage() {
                       <span>{language === "en" ? "Executive & Strategic Leadership" : "নির্বাহী ও স্ট্র্যাটেজিক নেতৃত্ব"}</span>
                     </div>
 
-                    <div className="grid grid-cols-2 gap-6 lg:gap-10">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8 justify-center">
                       {directorZahidul && <TeamNodeCard member={directorZahidul} language={language} isRoot />}
                       {founderMisho && <TeamNodeCard member={founderMisho} language={language} isRoot />}
+                      {headTushar && <TeamNodeCard member={headTushar} language={language} isRoot />}
                     </div>
                   </div>
 
@@ -308,6 +325,7 @@ export default function TeamPage() {
                     <div className="flex flex-col items-center gap-4">
                       {directorZahidul && <TeamNodeCard member={directorZahidul} language={language} isRoot />}
                       {founderMisho && <TeamNodeCard member={founderMisho} language={language} isRoot />}
+                      {headTushar && <TeamNodeCard member={headTushar} language={language} isRoot />}
                     </div>
                   </div>
 
