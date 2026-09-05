@@ -394,12 +394,12 @@ export default function TeamPage() {
           {activeTab === "grid" && (
             <div className="space-y-8 animate-in fade-in duration-300">
               {/* Filter Pills */}
-              <div className="flex flex-wrap items-center justify-center gap-2">
+              <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-2.5">
                 {departments.map((dept) => (
                   <button
                     key={dept.id}
                     onClick={() => setSelectedDept(dept.id)}
-                    className={`px-4 py-2 rounded-full text-xs font-heading font-bold transition-all cursor-pointer border ${
+                    className={`px-3.5 py-1.5 sm:px-4 sm:py-2 rounded-full text-xs sm:text-sm font-heading font-bold transition-all cursor-pointer border ${
                       selectedDept === dept.id
                         ? "bg-primary text-primary-foreground border-primary shadow-sm"
                         : "bg-card border-border text-muted-foreground hover:text-heading hover:border-primary/40"
@@ -411,7 +411,7 @@ export default function TeamPage() {
               </div>
 
               {/* Members Grid */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-3 xl:grid-cols-6 gap-6">
+              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-3 xl:grid-cols-4 gap-5 sm:gap-6 lg:gap-8">
                 {filteredMembers.map((member) => (
                   <TeamGridCard key={member.id} member={member} language={language} />
                 ))}
@@ -540,24 +540,19 @@ function TeamGridCard({
   const deptStr = language === "bn" ? member.departmentBn : member.department;
 
   return (
-    <div className="group rounded-2xl border border-border bg-card overflow-hidden hover:border-primary/40 hover:shadow-md transition-all duration-300 blueprint-corners flex flex-col justify-between h-full">
+    <div className="group rounded-2xl border border-border bg-card overflow-hidden hover:border-primary/50 hover:shadow-lg transition-all duration-300 blueprint-corners flex flex-col justify-between h-full w-full max-w-sm mx-auto sm:max-w-none">
       <div className="blueprint-corners-inner" />
 
       {/* Top Image */}
-      <div className="relative aspect-[4/4.5] bg-muted overflow-hidden shrink-0">
+      <div className="relative aspect-[4/4.5] w-full bg-muted overflow-hidden shrink-0">
         <img
           src={member.image}
           alt={nameStr}
-          className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-103"
+          className="w-full h-full object-cover object-top transition-transform duration-300 group-hover:scale-103"
         />
-        <div className="absolute top-3 left-3">
-          <span className="px-2.5 py-1 rounded-md bg-background/90 backdrop-blur-md text-primary text-[10px] font-mono font-bold uppercase tracking-wider border border-primary/20 shadow-xs">
-            {deptStr}
-          </span>
-        </div>
 
-        {/* Hover Social Overlay */}
-        <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity duration-200 flex items-center justify-center gap-3">
+        {/* Desktop Hover Social Overlay */}
+        <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity duration-200 hidden sm:flex items-center justify-center gap-3">
           {member.linkedin && (
             <a
               href={member.linkedin}
@@ -582,16 +577,42 @@ function TeamGridCard({
       </div>
 
       {/* Info Body */}
-      <div className="p-5 space-y-1.5 text-center flex-1 flex flex-col justify-center">
-        <h3 className="font-heading font-extrabold text-sm text-heading group-hover:text-primary transition-colors">
-          {nameStr}
-        </h3>
-        <p className="text-[11px] font-mono font-bold text-primary uppercase tracking-wide">
-          {roleStr}
-        </p>
-        <p className="text-[11px] text-muted-foreground font-medium font-sans">
-          {specStr}
-        </p>
+      <div className="p-4 sm:p-5 space-y-2 text-center flex-1 flex flex-col justify-between">
+        <div className="space-y-1">
+          <h3 className="font-heading font-extrabold text-sm sm:text-base text-heading group-hover:text-primary transition-colors line-clamp-1">
+            {nameStr}
+          </h3>
+          <p className="text-[11px] sm:text-xs font-mono font-bold text-primary uppercase tracking-wide">
+            {roleStr}
+          </p>
+          <p className="text-xs text-muted-foreground font-medium font-sans line-clamp-2 pt-1">
+            {specStr}
+          </p>
+        </div>
+
+        {/* Mobile & Accessible Social Row */}
+        <div className="flex sm:hidden items-center justify-center gap-2 pt-3 mt-2 border-t border-border/60">
+          {member.linkedin && (
+            <a
+              href={member.linkedin}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="w-8 h-8 rounded-lg bg-primary/10 text-primary hover:bg-primary hover:text-primary-foreground flex items-center justify-center transition-all text-base"
+              title="LinkedIn Profile"
+            >
+              <RiLinkedinBoxFill />
+            </a>
+          )}
+          {member.email && (
+            <a
+              href={`mailto:${member.email}`}
+              className="w-8 h-8 rounded-lg bg-primary/10 text-primary hover:bg-primary hover:text-primary-foreground flex items-center justify-center transition-all text-base"
+              title="Send Email"
+            >
+              <RiMailLine />
+            </a>
+          )}
+        </div>
       </div>
     </div>
   );

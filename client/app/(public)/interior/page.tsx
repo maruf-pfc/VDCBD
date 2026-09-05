@@ -9,6 +9,17 @@ import { RiArrowRightLine, RiBuildingLine, RiSearchLine, RiMapPinLine, RiHammerL
 import { projectService } from "@/services/project.service";
 import type { ProjectResponseDto } from "@/types";
 import { useTranslation } from "@/hooks/useTranslation";
+import dynamic from "next/dynamic";
+
+const CompletedWorksMap = dynamic(() => import("@/components/completed-works-map"), {
+  ssr: false,
+  loading: () => (
+    <div className="w-full h-full bg-zinc-500/5 flex flex-col items-center justify-center text-sm text-muted-foreground gap-3 animate-pulse">
+      <div className="w-8 h-8 rounded-full border-2 border-primary border-t-transparent animate-spin"></div>
+      Loading Map...
+    </div>
+  ),
+});
 
 function InteriorContent() {
   const [search, setSearch] = useState("");
@@ -228,6 +239,27 @@ function InteriorContent() {
           </>
         )}
       </div>
+
+      {/* ── Completed Works Map Section ─────────────────────────────────── */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 border-t border-border mt-16 space-y-8">
+        <div className="max-w-3xl space-y-2">
+          <span className="inline-block px-3 py-1 rounded-full bg-primary/10 border border-primary/20 text-primary text-[10px] font-heading font-bold uppercase tracking-wider">
+            {language === "en" ? "Service Area" : "কার্যক্ষেত্র"}
+          </span>
+          <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-heading font-heading">
+            {language === "en" ? "Completed Work Locations in Bangladesh" : "বাংলাদেশে সমাপ্ত কাজের স্থানসমূহ"}
+          </h2>
+          <p className="text-muted-foreground text-xs sm:text-sm leading-relaxed font-sans">
+            {language === "en"
+              ? "We have successfully executed engineering consultancy, structural detailing, and interior design projects across major hubs in Bangladesh."
+              : "আমরা সফলভাবে বাংলাদেশের বিভিন্ন গুরুত্বপূর্ণ এলাকায় সিভিল, আর্কিটেকচারাল এবং ইন্টেরিয়র ডিজাইন বাস্তবায়ন করেছি।"}
+          </p>
+        </div>
+
+        <div className="rounded-3xl border border-border overflow-hidden h-[500px] shadow-sm hover:border-primary/20 transition-all duration-300">
+          <CompletedWorksMap />
+        </div>
+      </section>
     </div>
   );
 }

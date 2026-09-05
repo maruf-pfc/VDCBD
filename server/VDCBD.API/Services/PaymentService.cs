@@ -315,7 +315,7 @@ namespace VDCBD.API.Services
         {
             var sslSection = _configuration.GetSection("SSLCommerz");
             var frontendSection = _configuration.GetSection("Frontend");
-            var frontendUrl = frontendSection["BaseUrl"] ?? "http://localhost:3000";
+            var frontendUrl = frontendSection["BaseUrl"] ?? "http://localhost:3001";
 
             var payment = await _context.Payments
                 .Include(p => p.User)

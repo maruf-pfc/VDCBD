@@ -9,13 +9,24 @@ import {
   RiArrowLeftLine,
   RiBuildingLine,
   RiCalendarLine,
-  RiMapPinLine,
+  RiMapPin2Fill,
   RiUserLine,
   RiFlagLine,
   RiDoubleQuotesL,
+  RiPhoneLine,
+  RiMailLine,
+  RiArrowRightLine,
+  RiCheckDoubleLine,
+  RiPushpinFill,
+  RiPaintBrushLine,
 } from "react-icons/ri";
 import { projectService } from "@/services/project.service";
 import { VideoPlayer } from "@/components/video-player";
+import ProjectPhotoCollage from "@/components/project-photo-collage";
+import FloatingProjectPin from "@/components/floating-project-pin";
+import ProjectConsultationCta from "@/components/project-consultation-cta";
+import ProjectConceptSpec from "@/components/project-concept-spec";
+import ProjectTestimonialCard from "@/components/project-testimonial-card";
 import { useTranslation } from "@/hooks/useTranslation";
 
 const getYouTubeEmbedUrl = (url: string) => {
@@ -38,7 +49,6 @@ const getVimeoEmbedUrl = (url: string) => {
 
 export default function InteriorDetailPage() {
   const { id } = useParams<{ id: string }>();
-  const [selectedImage, setSelectedImage] = useState<string | null>(null);
   const { language } = useTranslation();
 
   const { data, isLoading } = useQuery({
@@ -48,7 +58,6 @@ export default function InteriorDetailPage() {
   });
 
   const project = data?.data;
-  const activeImage = selectedImage ?? project?.imageUrl ?? "";
 
   if (isLoading) {
     return (
@@ -77,20 +86,13 @@ export default function InteriorDetailPage() {
         </p>
         <Link
           href="/interior"
-          className="inline-flex items-center gap-2 px-5 py-2.5 rounded bg-primary text-primary-foreground text-xs font-heading font-bold uppercase tracking-wider hover:opacity-90 transition-opacity shadow-sm cursor-pointer"
+          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-primary text-primary-foreground text-xs font-heading font-bold uppercase tracking-wider hover:opacity-90 transition-opacity shadow-sm cursor-pointer"
         >
           <RiArrowLeftLine /> {language === "en" ? "Back to Interior Showcase" : "পোর্টফোলিওতে ফিরে যান"}
         </Link>
       </div>
     );
   }
-
-  // Handle secondary images list
-  const galleryImages = project.secondaryImages
-    ? [project.imageUrl, ...project.secondaryImages.split(",").map(img => img.trim())].filter(Boolean) as string[]
-    : project.imageUrl
-    ? [project.imageUrl]
-    : [];
 
   const getStatusText = (status: string) => {
     const s = status?.toLowerCase();
@@ -110,221 +112,242 @@ export default function InteriorDetailPage() {
   const getStatusColor = (status: string) => {
     switch (status?.toLowerCase()) {
       case "completed":
-        return "bg-green-500/10 text-green-600 border-green-500/20";
+        return "bg-emerald-500/10 text-emerald-600 border-emerald-500/30";
       case "ongoing":
       case "running":
-        return "bg-amber-500/10 text-amber-600 border-amber-500/20";
+        return "bg-amber-500/10 text-amber-600 border-amber-500/30";
       case "upcoming":
-        return "bg-blue-500/10 text-blue-600 border-blue-500/20";
+        return "bg-blue-500/10 text-blue-600 border-blue-500/30";
       default:
-        return "bg-green-500/10 text-green-600 border-green-500/20";
+        return "bg-emerald-500/10 text-emerald-600 border-emerald-500/30";
+    }
+  };
+
+  const completionFormatted = project.completionDate
+    ? new Date(project.completionDate).toLocaleDateString(language === "en" ? "en-BD" : "bn-BD", {
+        year: "numeric",
+        month: "long",
+      })
+    : language === "en"
+    ? "April 2026"
+    : "এপ্রিল ২০২৬";
+
+  // Schema.org JSON-LD Structured Data for SEO
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "RealEstateListing",
+    "name": project.title,
+    "description": project.description,
+    "image": project.imageUrl,
+    "address": {
+      "@type": "PostalAddress",
+      "addressLocality": project.location || "Dhaka",
+      "addressCountry": "BD"
+    },
+    "provider": {
+      "@type": "Organization",
+      "name": "Victory Design & Construction (VDCBD)",
+      "url": "https://vtclbd.com"
     }
   };
 
   return (
-    <div className="min-h-screen pt-20 bg-[#FAFAFA] text-foreground">
-      <title>{`${project.title} | Victory Design & Construction`}</title>
-      
-      {/* Back Button Navigation */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8">
-        <Link
-          href="/interior"
-          className="inline-flex items-center gap-1.5 text-xs font-heading font-bold text-muted-foreground hover:text-foreground transition-colors group uppercase tracking-wider cursor-pointer"
-        >
-          <RiArrowLeftLine className="group-hover:-translate-x-0.5 transition-transform" />
-          {language === "en" ? "Back to Interior Showcase" : "ইন্টেরিয়র পোর্টফোলিওতে ফিরে যান"}
-        </Link>
-      </div>
+    <article className="min-h-screen pt-20 bg-[#FAFAFA] text-foreground font-sans">
+      {/* Dynamic SEO Meta */}
+      <title>{`${project.title} | Interior Portfolio | Victory Design & Construction`}</title>
+      <meta name="description" content={project.description?.slice(0, 160)} />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
 
-      {/* Hero Showcase (Interactive Gallery + Description) */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-12">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
-          
-          {/* Left Side: Images Gallery */}
-          <div className="lg:col-span-7 space-y-4">
-            <div className="relative h-[300px] sm:h-[450px] rounded border border-border/80 overflow-hidden bg-muted shadow-sm blueprint-corners">
-              <div className="blueprint-corners-inner" />
-              {activeImage ? (
-                <div
-                  className="w-full h-full bg-cover bg-center transition-all duration-500"
-                  style={{ backgroundImage: `url(${activeImage})` }}
-                />
-              ) : (
-                <div className="w-full h-full bg-gradient-to-br from-primary/10 to-primary/5 flex items-center justify-center">
-                  <RiBuildingLine className="text-7xl text-primary/30" />
-                </div>
-              )}
-              <div className="absolute top-4 left-4 z-10">
-                <span className="px-3 py-1 rounded bg-primary/95 text-primary-foreground text-[10px] font-mono font-bold uppercase tracking-wider shadow-sm">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-8">
+        {/* Back Navigation Bar */}
+        <div>
+          <Link
+            href="/interior"
+            className="inline-flex items-center gap-1.5 text-xs font-heading font-bold text-muted-foreground hover:text-primary transition-colors group uppercase tracking-wider cursor-pointer"
+          >
+            <RiArrowLeftLine className="group-hover:-translate-x-1 transition-transform text-sm" />
+            {language === "en" ? "Back to Interior Showcase" : "ইন্টেরিয়র পোর্টফোলিওতে ফিরে যান"}
+          </Link>
+        </div>
+
+        {/* ── 1. COMPACT, CLEAN & MINIMAL HEADER ──────────── */}
+        <header className="bg-card rounded-2xl border border-border/80 p-5 sm:p-6 shadow-xs space-y-4">
+          {/* Top Row: Title + Pinned Location Badge */}
+          <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+            <div className="space-y-1.5 min-w-0">
+              <div className="flex flex-wrap items-center gap-2">
+                <span
+                  className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full border text-[10px] font-mono font-bold uppercase tracking-wider ${getStatusColor(
+                    project.status
+                  )}`}
+                >
+                  <RiCheckDoubleLine className="text-xs" />
+                  {getStatusText(project.status)}
+                </span>
+
+                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-primary/10 border border-primary/20 text-primary text-[10px] font-mono font-bold uppercase tracking-wider">
+                  <RiPaintBrushLine className="text-xs" />
                   {project.category || (language === "en" ? "Interior Design" : "ইন্টেরিয়র ডিজাইন")}
                 </span>
               </div>
-            </div>
 
-            {/* Gallery Thumbs */}
-            {galleryImages.length > 1 && (
-              <div className="flex gap-3 overflow-x-auto py-1 shrink-0">
-                {galleryImages.map((img, index) => (
-                  <button
-                    key={index}
-                    onClick={() => setSelectedImage(img)}
-                    className={`relative w-24 h-16 rounded overflow-hidden border transition-all cursor-pointer shrink-0 ${
-                      activeImage === img ? "border-primary shadow-sm scale-98" : "border-border/60 opacity-60 hover:opacity-100"
-                    }`}
-                  >
-                    <div className="w-full h-full bg-cover bg-center" style={{ backgroundImage: `url(${img})` }} />
-                  </button>
-                ))}
-              </div>
-            )}
-          </div>
-
-          {/* Right Side: Title, Status, and Overview */}
-          <div className="lg:col-span-5 space-y-6">
-            <div className="space-y-3">
-              <span className={`inline-flex px-2.5 py-0.5 rounded border text-[10px] font-mono font-bold uppercase tracking-wider bg-card ${getStatusColor(project.status)}`}>
-                {getStatusText(project.status)}
-              </span>
-              <h1 className="text-2xl sm:text-3xl font-bold text-heading tracking-tight leading-tight font-heading">
+              <h1 className="text-2xl sm:text-3xl font-extrabold text-heading tracking-tight font-heading leading-tight truncate">
                 {project.title}
               </h1>
             </div>
 
-            <div className="p-6 rounded border border-border bg-card space-y-5 shadow-sm blueprint-corners">
-              <div className="blueprint-corners-inner" />
-              <h3 className="font-heading font-bold text-xs text-heading uppercase tracking-wider border-b border-border/60 pb-2">
-                {language === "en" ? "Project Quick Facts" : "প্রজেক্টের মূল তথ্য"}
-              </h3>
-              
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                {[
-                  { icon: RiUserLine, label: language === "en" ? "Client Partner" : "ক্লায়েন্ট পার্টনার", value: project.clientName },
-                  { icon: RiMapPinLine, label: language === "en" ? "Site Location" : "প্রজেক্টের অবস্থান", value: project.location },
-                  { icon: RiBuildingLine, label: language === "en" ? "Practice Area" : "কাজের ধরণ", value: project.category },
-                  {
-                    icon: RiCalendarLine,
-                    label: language === "en" ? "Completion" : "সম্পন্নের তারিখ",
-                    value: project.completionDate
-                      ? new Date(project.completionDate).toLocaleDateString(language === "en" ? "en-BD" : "bn-BD", { year: "numeric", month: "long" })
-                      : null
-                  },
-                  { icon: RiFlagLine, label: language === "en" ? "Project Status" : "প্রজেক্টের অবস্থা", value: getStatusText(project.status) }
-                ].map(({ icon: Icon, label, value }) =>
-                  value ? (
-                    <div key={label} className="flex gap-2.5 items-start">
-                      <div className="w-8 h-8 rounded bg-primary/10 flex items-center justify-center shrink-0">
-                        <Icon className="text-primary text-sm" />
-                      </div>
-                      <div className="min-w-0">
-                        <p className="text-[9px] uppercase font-bold text-muted-foreground tracking-wider font-mono">{label}</p>
-                        <p className="text-xs font-semibold text-foreground truncate">{value}</p>
-                      </div>
-                    </div>
-                  ) : null
-                )}
-              </div>
-
-              <div className="pt-4 border-t border-border/60">
-                <Link
-                  href="/contact"
-                  className="w-full flex items-center justify-center gap-2 py-3 rounded bg-primary text-primary-foreground text-xs font-heading font-bold uppercase tracking-wider hover:opacity-95 transition-all shadow-sm cursor-pointer"
-                >
-                  {language === "en" ? "Consult Us on This Project" : "এই প্রজেক্ট নিয়ে পরামর্শ করুন"}
-                </Link>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* Narrative Description & Video Showcase */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10">
-          
-          {/* About Narrative */}
-          <div className="lg:col-span-7 space-y-6">
-            <div className="space-y-4">
-              <h2 className="text-lg font-bold text-heading font-heading uppercase tracking-wider border-b border-border/60 pb-2">
-                {language === "en" ? "Project Profile" : "প্রজেক্ট প্রোফাইল"}
-              </h2>
-              <p className="text-muted-foreground leading-relaxed text-sm whitespace-pre-line font-sans">
-                {project.description}
-              </p>
-            </div>
-
-            {/* Client Testimonial / Review */}
-            {project.clientReview && (
-              <div className="relative p-6 rounded border border-primary/20 bg-primary/[0.01] space-y-4 overflow-hidden blueprint-corners">
-                <div className="blueprint-corners-inner" />
-                <RiDoubleQuotesL className="absolute right-4 top-4 text-primary/5 text-6xl pointer-events-none" />
-                <div className="space-y-2 relative">
-                  <p className="text-xs font-medium text-foreground italic leading-relaxed font-sans">
-                    &ldquo;{project.clientReview}&rdquo;
-                  </p>
-                  {project.clientReviewerName && (
-                    <div className="pt-2">
-                      <h4 className="font-bold text-xs text-primary">{project.clientReviewerName}</h4>
-                      <p className="text-[9px] text-muted-foreground font-mono uppercase font-bold tracking-wider">
-                        {language === "en" ? "Client Representative" : "ক্লায়েন্ট প্রতিনিধি"}
-                      </p>
-                    </div>
-                  )}
-                </div>
+            {/* Location Pill */}
+            {project.location && (
+              <div className="flex items-center gap-1.5 self-start md:self-auto bg-rose-500/10 hover:bg-rose-500/15 border border-rose-500/30 text-rose-700 px-3.5 py-1.5 rounded-full transition-all shadow-xs group">
+                <RiMapPin2Fill className="text-rose-600 text-xs shrink-0 group-hover:scale-110 transition-transform" />
+                <span className="text-xs font-semibold tracking-tight text-rose-800">
+                  {project.location}
+                </span>
               </div>
             )}
           </div>
 
-          {/* Premium Video Showcase */}
-          {project.videoUrl && (
-            <div className="lg:col-span-5 space-y-4">
-              <h2 className="text-lg font-bold text-heading font-heading uppercase tracking-wider border-b border-border/60 pb-2">
-                {language === "en" ? "Video Walkthrough" : "ভিডিও ওয়াকথ্রু"}
-              </h2>
-              
-              <div className="relative rounded border border-border/80 overflow-hidden bg-black shadow-sm aspect-video group blueprint-corners">
-                <div className="blueprint-corners-inner" />
-                {(() => {
-                  const ytUrl = getYouTubeEmbedUrl(project.videoUrl);
-                  const vimeoUrl = getVimeoEmbedUrl(project.videoUrl);
-
-                  if (ytUrl) {
-                    return (
-                      <iframe
-                        src={ytUrl}
-                        className="w-full h-full object-cover"
-                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                        allowFullScreen
-                        title={project.title}
-                      />
-                    );
-                  }
-
-                  if (vimeoUrl) {
-                    return (
-                      <iframe
-                        src={vimeoUrl}
-                        className="w-full h-full object-cover"
-                        allow="autoplay; fullscreen; picture-in-picture"
-                        allowFullScreen
-                        title={project.title}
-                      />
-                    );
-                  }
-
-                  return (
-                    <VideoPlayer videoUrl={project.videoUrl} title={project.title} />
-                  );
-                })()}
+          {/* Minimal Horizontal Quick Facts Bar */}
+          <div className="pt-3 border-t border-border/60 flex flex-wrap items-center gap-x-6 gap-y-2 text-xs text-muted-foreground">
+            {project.clientName && (
+              <div className="flex items-center gap-1.5">
+                <RiUserLine className="text-primary text-xs shrink-0" />
+                <span className="font-mono text-[10px] uppercase font-bold text-muted-foreground/80">
+                  {language === "en" ? "Client:" : "ক্লায়েন্ট:"}
+                </span>
+                <span className="font-semibold text-foreground">{project.clientName}</span>
               </div>
-              {!getYouTubeEmbedUrl(project.videoUrl) && !getVimeoEmbedUrl(project.videoUrl) && (
-                <p className="text-[10px] text-muted-foreground text-center font-mono">
-                  {language === "en" 
-                    ? "* Note: Video download has been disabled to protect copyright." 
-                    : "* নোট: কপিরাইট সুরক্ষার স্বার্থে ভিডিও ডাউনলোড সুবিধা নিষ্ক্রিয় রয়েছে।"}
-                </p>
-              )}
+            )}
+
+            {project.category && (
+              <div className="flex items-center gap-1.5">
+                <RiBuildingLine className="text-primary text-xs shrink-0" />
+                <span className="font-mono text-[10px] uppercase font-bold text-muted-foreground/80">
+                  {language === "en" ? "Practice:" : "কাজের ধরণ:"}
+                </span>
+                <span className="font-semibold text-foreground">{project.category}</span>
+              </div>
+            )}
+
+            <div className="flex items-center gap-1.5">
+              <RiCalendarLine className="text-primary text-xs shrink-0" />
+              <span className="font-mono text-[10px] uppercase font-bold text-muted-foreground/80">
+                {language === "en" ? "Completion:" : "তারিখ:"}
+              </span>
+              <span className="font-semibold text-foreground">{completionFormatted}</span>
             </div>
-          )}
+
+            <div className="flex items-center gap-1.5">
+              <RiFlagLine className="text-primary text-xs shrink-0" />
+              <span className="font-mono text-[10px] uppercase font-bold text-muted-foreground/80">
+                {language === "en" ? "Status:" : "অবস্থা:"}
+              </span>
+              <span className="font-semibold text-emerald-600">{getStatusText(project.status)}</span>
+            </div>
+          </div>
+        </header>
+
+        {/* ── 2. MULTI-IMAGE GALLERY COLLAGE VIEW (AS REQUESTED) ─────────────── */}
+        <section aria-label="Interior Design Photo Gallery" className="space-y-6">
+          <ProjectPhotoCollage projectTitle={project.title} />
+        </section>
+
+        {/* ── 3. PROJECT DETAILS NARRATIVE & FEEDBACK SECTION ────────────────── */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+          {/* Narrative & Specifications */}
+          <div className={`space-y-6 ${project.videoUrl ? "lg:col-span-7" : "lg:col-span-12"}`}>
+            {/* Concept & Space Planning UI Card */}
+            <ProjectConceptSpec
+              description={
+                project.description ||
+                (language === "en"
+                  ? "Complete interior transformation of a 3500 sq ft luxury apartment. Minimalist Scandinavian design, custom joinery, automated blinds, and premium Italian marble finishing throughout."
+                  : "৩৫০০ বর্গফুটের লাক্সারি অ্যাপার্টমেন্টের সম্পূর্ণ ইন্টেরিয়র মেকওভার। মিনিমালিস্ট স্ক্যান্ডিনেভিয়ান ডিজাইন, কাস্টম জয়নারি, অটোমেটেড ব্লাইন্ডস এবং প্রিমিয়াম ইতালিয়ান মার্বেল ফিনিশিং।")
+              }
+              type="interior"
+              language={language}
+            />
+
+            {/* Client Endorsement UI Testimonial Card */}
+            <ProjectTestimonialCard
+              quote={project.clientReview}
+              reviewerName={project.clientReviewerName}
+              projectTitle={project.title}
+              language={language}
+            />
+          </div>
+
+          {/* Video Walkthrough Player */}
+          {project.videoUrl ? (
+            <div className="lg:col-span-5 space-y-4">
+              <div className="bg-card rounded-2xl border border-border/80 p-5 shadow-xs space-y-3">
+                <div className="flex items-center justify-between">
+                  <h3 className="text-xs font-bold text-heading font-heading uppercase tracking-wider">
+                    {language === "en" ? "Video Walkthrough" : "ভিডিও ওয়াকথ্রু"}
+                  </h3>
+                  <span className="text-[10px] font-mono text-muted-foreground uppercase">HD Preview</span>
+                </div>
+
+                <div className="relative rounded-xl overflow-hidden bg-black shadow-inner aspect-video">
+                  {(() => {
+                    const ytUrl = getYouTubeEmbedUrl(project.videoUrl);
+                    const vimeoUrl = getVimeoEmbedUrl(project.videoUrl);
+
+                    if (ytUrl) {
+                      return (
+                        <iframe
+                          src={ytUrl}
+                          className="w-full h-full object-cover"
+                          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                          allowFullScreen
+                          title={project.title}
+                        />
+                      );
+                    }
+
+                    if (vimeoUrl) {
+                      return (
+                        <iframe
+                          src={vimeoUrl}
+                          className="w-full h-full object-cover"
+                          allow="autoplay; fullscreen; picture-in-picture"
+                          allowFullScreen
+                          title={project.title}
+                        />
+                      );
+                    }
+
+                    return <VideoPlayer videoUrl={project.videoUrl} title={project.title} />;
+                  })()}
+                </div>
+              </div>
+            </div>
+          ) : null}
         </div>
+
+        {/* ── 4. MODERN ARCHITECTURAL & INTERIOR CONSULTATION CTA ────────────────── */}
+        <ProjectConsultationCta
+          projectTitle={project.title}
+          category={project.category}
+          location={project.location}
+          type="interior"
+          language={language}
+        />
       </div>
-    </div>
+
+      {/* Floating Animated Location Badge (Minimized into side pill while scrolling) */}
+      <FloatingProjectPin
+        title={project.title}
+        location={project.location || "Dhaka, Bangladesh"}
+        clientName={project.clientName}
+        category={project.category}
+        completionDate={completionFormatted}
+        status={project.status}
+        language={language}
+      />
+    </article>
   );
 }

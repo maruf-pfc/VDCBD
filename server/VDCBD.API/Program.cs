@@ -13,26 +13,43 @@ using Asp.Versioning;
 using Microsoft.AspNetCore.RateLimiting;
 using System.Threading.RateLimiting;
 
-// Load environment variables from .env.local or .env if they exist
-var envPath = System.IO.Path.Combine(System.IO.Directory.GetCurrentDirectory(), ".env.local");
-if (!System.IO.File.Exists(envPath))
+// Load environment variables from .env.local or .env if they exist (checking current directory and parent directory)
+var candidatePaths = new[]
 {
-    envPath = System.IO.Path.Combine(System.IO.Directory.GetCurrentDirectory(), ".env");
-}
-if (System.IO.File.Exists(envPath))
+    System.IO.Path.Combine(System.IO.Directory.GetCurrentDirectory(), ".env.local"),
+    System.IO.Path.Combine(System.IO.Directory.GetCurrentDirectory(), ".env"),
+    System.IO.Path.Combine(System.IO.Directory.GetCurrentDirectory(), "..", ".env.local"),
+    System.IO.Path.Combine(System.IO.Directory.GetCurrentDirectory(), "..", ".env"),
+    System.IO.Path.Combine(AppContext.BaseDirectory, ".env.local"),
+    System.IO.Path.Combine(AppContext.BaseDirectory, ".env"),
+    System.IO.Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", ".env.local"),
+    System.IO.Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", ".env")
+};
+
+foreach (var envFilePath in candidatePaths.Distinct())
 {
-    foreach (var line in System.IO.File.ReadAllLines(envPath))
+    if (System.IO.File.Exists(envFilePath))
     {
-        if (string.IsNullOrWhiteSpace(line) || line.StartsWith("#")) continue;
-        var parts = line.Split('=', 2);
-        if (parts.Length == 2)
+        foreach (var rawLine in System.IO.File.ReadAllLines(envFilePath))
         {
-            var envKey = parts[0].Trim();
-            var envVal = parts[1].Trim();
-            if (envVal.StartsWith("\"") && envVal.EndsWith("\"")) envVal = envVal[1..^1];
-            if (envVal.StartsWith("'") && envVal.EndsWith("'")) envVal = envVal[1..^1];
-            Environment.SetEnvironmentVariable(envKey, envVal);
+            var line = rawLine.Trim();
+            if (string.IsNullOrWhiteSpace(line) || line.StartsWith("#")) continue;
+            var parts = line.Split('=', 2);
+            if (parts.Length == 2)
+            {
+                var envKey = parts[0].Trim();
+                var envVal = parts[1].Trim();
+                if (envVal.EndsWith(",")) envVal = envVal[..^1].Trim();
+                if (envVal.StartsWith("\"") && envVal.EndsWith("\"") && envVal.Length >= 2) envVal = envVal[1..^1];
+                else if (envVal.StartsWith("'") && envVal.EndsWith("'") && envVal.Length >= 2) envVal = envVal[1..^1];
+                
+                if (!string.IsNullOrEmpty(envKey))
+                {
+                    Environment.SetEnvironmentVariable(envKey, envVal);
+                }
+            }
         }
+        break;
     }
 }
 
@@ -181,7 +198,7 @@ app.UseHttpsRedirection();
 
 // Enable CORS — origins are configured per environment in Cors:AllowedOrigins
 var allowedOrigins = builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>()
-    ?? ["http://localhost:3000"];
+    ?? ["http://localhost:3001"];
 
 app.UseCors(options =>
 {

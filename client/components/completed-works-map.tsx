@@ -16,6 +16,16 @@ const completedLocations = [
     coords: [23.6682, 90.4300] as [number, number],
     desc: "Luxury interior design layout and project construction supervision.",
   },
+  {
+    name: "Malibag Baganbari",
+    coords: [23.7535, 90.4185] as [number, number],
+    desc: "Architectural planning, structural design, and modern interior implementation.",
+  },
+  {
+    name: "Shibchor Madaripur",
+    coords: [23.3547, 90.1633] as [number, number],
+    desc: "Structural engineering consultancy, residential planning, and site supervision.",
+  },
 ];
 
 export default function CompletedWorksMap() {
@@ -28,11 +38,12 @@ export default function CompletedWorksMap() {
     if (!mapContainerRef.current) return;
 
     if (!mapRef.current) {
+      const bounds = L.latLngBounds(completedLocations.map((l) => l.coords));
       const map = L.map(mapContainerRef.current, {
         zoomControl: false,
         scrollWheelZoom: false, // default off
         dragging: true,
-      }).setView([23.7808, 90.4125], 11); // Center around Dhaka region
+      }).fitBounds(bounds, { padding: [50, 50], maxZoom: 12 });
 
       // Ctrl key zoom behavior
       const container = map.getContainer();
@@ -48,11 +59,11 @@ export default function CompletedWorksMap() {
       // Save reference to clean up
       (map as unknown as Record<string, unknown>)._wheelHandler = wheelHandler;
 
-      const initialLayer = L.tileLayer("https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png", {
+      const initialLayer = L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
         attribution:
-          '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>',
-        subdomains: "abcd",
-        maxZoom: 20,
+          '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+        subdomains: "abc",
+        maxZoom: 19,
       }).addTo(map);
 
       tileLayerRef.current = initialLayer;
@@ -120,13 +131,14 @@ export default function CompletedWorksMap() {
       url = "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}";
       attribution = "Tiles &copy; Esri &mdash; Source: Esri, i-cubed, USDA, USGS, AEX, GeoEye, Getmapping, Aerogrid, IGN, IGP, UPR-EGP, and the GIS User Community";
     } else {
-      url = "https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png";
-      attribution = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>';
+      url = "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png";
+      attribution = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors';
     }
 
     const newLayer = L.tileLayer(url, {
       attribution,
-      maxZoom: 20,
+      subdomains: "abc",
+      maxZoom: 19,
     }).addTo(mapRef.current);
 
     tileLayerRef.current = newLayer;
