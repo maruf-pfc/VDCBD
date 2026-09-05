@@ -12,40 +12,18 @@ import {
   RiMapPin2Fill,
   RiUserLine,
   RiFlagLine,
-  RiDoubleQuotesL,
-  RiPhoneLine,
-  RiMailLine,
-  RiArrowRightLine,
   RiCheckDoubleLine,
-  RiPushpinFill,
   RiPaintBrushLine,
+  RiFileTextLine,
 } from "react-icons/ri";
 import { projectService } from "@/services/project.service";
-import { VideoPlayer } from "@/components/video-player";
 import ProjectPhotoCollage from "@/components/project-photo-collage";
+import ProjectVideoWalkthrough from "@/components/project-video-walkthrough";
 import FloatingProjectPin from "@/components/floating-project-pin";
 import ProjectConsultationCta from "@/components/project-consultation-cta";
-import ProjectConceptSpec from "@/components/project-concept-spec";
 import ProjectTestimonialCard from "@/components/project-testimonial-card";
 import { useTranslation } from "@/hooks/useTranslation";
-
-const getYouTubeEmbedUrl = (url: string) => {
-  const regExp = /^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|\&v=)([^#\&\?]*).*/;
-  const match = url.match(regExp);
-  if (match && match[2].length === 11) {
-    return `https://www.youtube.com/embed/${match[2]}?autoplay=0&rel=0`;
-  }
-  return null;
-};
-
-const getVimeoEmbedUrl = (url: string) => {
-  const regExp = /vimeo\.com\/(?:video\/)?([0-9]+)/;
-  const match = url.match(regExp);
-  if (match) {
-    return `https://player.vimeo.com/video/${match[1]}`;
-  }
-  return null;
-};
+import type { ProjectImageItem } from "@/types";
 
 export default function InteriorDetailPage() {
   const { id } = useParams<{ id: string }>();
@@ -74,7 +52,7 @@ export default function InteriorDetailPage() {
     return (
       <div className="min-h-screen pt-24 flex flex-col items-center justify-center text-center px-4 bg-[#FAFAFA]">
         <div className="w-16 h-16 rounded bg-red-500/10 flex items-center justify-center mb-4">
-          <RiBuildingLine className="text-red-500 text-3xl" />
+          <RiPaintBrushLine className="text-red-500 text-3xl" />
         </div>
         <h2 className="font-heading text-lg font-bold text-heading mb-2">
           {language === "en" ? "Interior Project Not Found" : "ইন্টেরিয়র প্রজেক্টটি খুঁজে পাওয়া যায়নি"}
@@ -82,13 +60,13 @@ export default function InteriorDetailPage() {
         <p className="text-muted-foreground text-xs max-w-xs mb-6 leading-relaxed">
           {language === "en"
             ? "The interior project you are looking for might have been removed or is temporarily unavailable."
-            : "আপনার অনুসন্ধানকৃত প্রজেক্টটি হয়তো সরিয়ে ফেলা হয়েছে অথবা সাময়িকভাবে অনুপলব্ধ রয়েছে।"}
+            : "আপনার অনুসন্ধানকৃত ইন্টেরিয়র প্রজেক্টটি হয়তো সরিয়ে ফেলা হয়েছে অথবা সাময়িকভাবে অনুপলব্ধ রয়েছে।"}
         </p>
         <Link
           href="/interior"
           className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-primary text-primary-foreground text-xs font-heading font-bold uppercase tracking-wider hover:opacity-90 transition-opacity shadow-sm cursor-pointer"
         >
-          <RiArrowLeftLine /> {language === "en" ? "Back to Interior Showcase" : "পোর্টফোলিওতে ফিরে যান"}
+          <RiArrowLeftLine /> {language === "en" ? "Back to Interior Showcase" : "ইন্টেরিয়র পোর্টফোলিওতে ফিরে যান"}
         </Link>
       </div>
     );
@@ -150,6 +128,45 @@ export default function InteriorDetailPage() {
       "url": "https://vtclbd.com"
     }
   };
+
+  // Parse gallery images from secondaryImages or project properties
+  let galleryImages: ProjectImageItem[] = [];
+  if (project.galleryImages && project.galleryImages.length > 0) {
+    galleryImages = project.galleryImages;
+  } else if (project.secondaryImages) {
+    try {
+      const parsed = JSON.parse(project.secondaryImages);
+      if (Array.isArray(parsed)) {
+        galleryImages = parsed.map((item: any, idx: number) => {
+          if (typeof item === "string") {
+            return { id: `img-${idx}`, url: item, title: `${project.title} - View ${idx + 1}` };
+          }
+          return item;
+        });
+      }
+    } catch {
+      galleryImages = project.secondaryImages
+        .split(",")
+        .filter(Boolean)
+        .map((url, idx) => ({
+          id: `img-${idx}`,
+          url: url.trim(),
+          title: `${project.title} - View ${idx + 1}`,
+        }));
+    }
+  }
+
+  // Fallback to project main cover image if gallery has only 1 image or empty
+  if (galleryImages.length === 0 && project.imageUrl) {
+    galleryImages = [
+      {
+        id: "cover-img",
+        url: project.imageUrl,
+        title: project.title,
+        isCover: true,
+      },
+    ];
+  }
 
   return (
     <article className="min-h-screen pt-20 bg-[#FAFAFA] text-foreground font-sans">
@@ -226,7 +243,7 @@ export default function InteriorDetailPage() {
               <div className="flex items-center gap-1.5">
                 <RiBuildingLine className="text-primary text-xs shrink-0" />
                 <span className="font-mono text-[10px] uppercase font-bold text-muted-foreground/80">
-                  {language === "en" ? "Practice:" : "কাজের ধরণ:"}
+                  {language === "en" ? "Category:" : "কাজের ধরণ:"}
                 </span>
                 <span className="font-semibold text-foreground">{project.category}</span>
               </div>
@@ -250,85 +267,52 @@ export default function InteriorDetailPage() {
           </div>
         </header>
 
-        {/* ── 2. MULTI-IMAGE GALLERY COLLAGE VIEW (AS REQUESTED) ─────────────── */}
+        {/* ── 2. MULTI-IMAGE GALLERY COLLAGE VIEW ─────────────────────────────── */}
         <section aria-label="Interior Design Photo Gallery" className="space-y-6">
-          <ProjectPhotoCollage projectTitle={project.title} />
+          <ProjectPhotoCollage
+            galleryImages={galleryImages.length > 0 ? galleryImages : undefined}
+            projectTitle={project.title}
+          />
         </section>
 
-        {/* ── 3. PROJECT DETAILS NARRATIVE & FEEDBACK SECTION ────────────────── */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-          {/* Narrative & Specifications */}
-          <div className={`space-y-6 ${project.videoUrl ? "lg:col-span-7" : "lg:col-span-12"}`}>
-            {/* Concept & Space Planning UI Card */}
-            <ProjectConceptSpec
-              description={
-                project.description ||
-                (language === "en"
-                  ? "Complete interior transformation of a 3500 sq ft luxury apartment. Minimalist Scandinavian design, custom joinery, automated blinds, and premium Italian marble finishing throughout."
-                  : "৩৫০০ বর্গফুটের লাক্সারি অ্যাপার্টমেন্টের সম্পূর্ণ ইন্টেরিয়র মেকওভার। মিনিমালিস্ট স্ক্যান্ডিনেভিয়ান ডিজাইন, কাস্টম জয়নারি, অটোমেটেড ব্লাইন্ডস এবং প্রিমিয়াম ইতালিয়ান মার্বেল ফিনিশিং।")
-              }
-              type="interior"
-              language={language}
-            />
+        {/* ── 3. VIDEO WALKTHROUGH SECTION (Directly after Gallery) ──────────── */}
+        {project.videoUrl && (
+          <ProjectVideoWalkthrough
+            videoUrl={project.videoUrl}
+            projectTitle={project.title}
+            language={language}
+          />
+        )}
+
+        {/* ── 4. PROJECT DESCRIPTION NARRATIVE & CLIENT ENDORSEMENT ───────────── */}
+        {(project.description?.trim() || project.clientReview?.trim()) && (
+          <div className="space-y-6">
+            {/* Project Narrative Overview Card */}
+            {project.description?.trim() && (
+              <div className="bg-card rounded-2xl border border-border/80 p-6 sm:p-8 shadow-xs space-y-3">
+                <div className="flex items-center gap-2 text-primary font-heading font-bold text-xs uppercase tracking-wider">
+                  <RiFileTextLine className="text-base" />
+                  <span>{language === "en" ? "Interior Design Overview & Space Planning" : "ইন্টেরিয়র ডিজাইন পরিকল্পনা ও বিবরণ"}</span>
+                </div>
+                <p className="text-sm leading-relaxed text-muted-foreground whitespace-pre-line font-sans">
+                  {project.description}
+                </p>
+              </div>
+            )}
 
             {/* Client Endorsement UI Testimonial Card */}
-            <ProjectTestimonialCard
-              quote={project.clientReview}
-              reviewerName={project.clientReviewerName}
-              projectTitle={project.title}
-              language={language}
-            />
+            {project.clientReview?.trim() && (
+              <ProjectTestimonialCard
+                quote={project.clientReview}
+                reviewerName={project.clientReviewerName}
+                projectTitle={project.title}
+                language={language}
+              />
+            )}
           </div>
+        )}
 
-          {/* Video Walkthrough Player */}
-          {project.videoUrl ? (
-            <div className="lg:col-span-5 space-y-4">
-              <div className="bg-card rounded-2xl border border-border/80 p-5 shadow-xs space-y-3">
-                <div className="flex items-center justify-between">
-                  <h3 className="text-xs font-bold text-heading font-heading uppercase tracking-wider">
-                    {language === "en" ? "Video Walkthrough" : "ভিডিও ওয়াকথ্রু"}
-                  </h3>
-                  <span className="text-[10px] font-mono text-muted-foreground uppercase">HD Preview</span>
-                </div>
-
-                <div className="relative rounded-xl overflow-hidden bg-black shadow-inner aspect-video">
-                  {(() => {
-                    const ytUrl = getYouTubeEmbedUrl(project.videoUrl);
-                    const vimeoUrl = getVimeoEmbedUrl(project.videoUrl);
-
-                    if (ytUrl) {
-                      return (
-                        <iframe
-                          src={ytUrl}
-                          className="w-full h-full object-cover"
-                          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                          allowFullScreen
-                          title={project.title}
-                        />
-                      );
-                    }
-
-                    if (vimeoUrl) {
-                      return (
-                        <iframe
-                          src={vimeoUrl}
-                          className="w-full h-full object-cover"
-                          allow="autoplay; fullscreen; picture-in-picture"
-                          allowFullScreen
-                          title={project.title}
-                        />
-                      );
-                    }
-
-                    return <VideoPlayer videoUrl={project.videoUrl} title={project.title} />;
-                  })()}
-                </div>
-              </div>
-            </div>
-          ) : null}
-        </div>
-
-        {/* ── 4. MODERN ARCHITECTURAL & INTERIOR CONSULTATION CTA ────────────────── */}
+        {/* ── 5. MODERN ARCHITECTURAL & INTERIOR CONSULTATION CTA ────────────────── */}
         <ProjectConsultationCta
           projectTitle={project.title}
           category={project.category}

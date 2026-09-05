@@ -263,30 +263,6 @@ export default function AdminDashboardPage() {
     <div className="px-4 py-6 sm:px-6 space-y-6 bg-[#FAFAFA] min-h-screen">
       <title>{language === "en" ? "Dashboard Overview | VDCBD Admin" : "ড্যাশবোর্ড ওভারভিউ | অ্যাডমিন প্যানেল"}</title>
 
-      {/* Header Banner */}
-      <div className="relative rounded-2xl overflow-hidden border border-primary/25 bg-gradient-to-br from-primary/5 via-secondary/5 to-transparent p-4 sm:p-6 blueprint-corners">
-        <div className="blueprint-corners-inner" />
-        <div className="relative z-10 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
-          <div className="space-y-1">
-            <span className="inline-flex px-2 py-0.5 rounded bg-primary/10 border border-primary/20 text-primary text-[10px] font-mono font-bold uppercase tracking-wider">
-              {language === "en" ? "System Control Center" : "সিস্টেম কন্ট্রোল সেন্টার"}
-            </span>
-            <h1 className="font-heading text-xl sm:text-2xl font-extrabold text-heading">
-              {language === "en" ? "Admin Analytics & System Overview" : "অ্যাডমিন অ্যানালিটিক্স ও সিস্টেম ওভারভিউ"}
-            </h1>
-            <p className="text-muted-foreground text-xs mt-0.5">
-              {language === "en"
-                ? "Revenue metrics, enrollment analytics, user distribution, and project pipeline status."
-                : "রাজস্ব পরিসংখ্যান, এনরোলমেন্ট অ্যানালিটিক্স, ব্যবহারকারী বিভাজন এবং প্রজেক্ট পাইপলাইন।"}
-            </p>
-          </div>
-          <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-card border border-border text-xs font-mono font-bold text-muted-foreground shadow-sm shrink-0">
-            <span className="w-2 h-2 rounded-full bg-green-500 animate-ping" />
-            <span>{language === "en" ? "API GATEWAY: ONLINE" : "এপিআই গেটওয়ে: অনলাইন"}</span>
-          </div>
-        </div>
-      </div>
-
       {/* Stats Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {stats.map(({ label, value, loading, icon: Icon, color }) => (

@@ -36,7 +36,21 @@ function InteriorContent() {
 
   // Filter projects by Category and Search query
   const filtered = projects.filter((p) => {
-    const matchesCategory = categoryParam === "all" || p.category?.toLowerCase() === categoryParam;
+    const projectCategory = (p.category ?? "").toLowerCase();
+    const isInterior = projectCategory.includes("interior");
+
+    let matchesCategory = false;
+    if (categoryParam === "all") {
+      // Default view on interior page shows all interior projects (Interior Design & Interior Construction)
+      matchesCategory = isInterior;
+    } else if (categoryParam === "design" || categoryParam.includes("design")) {
+      matchesCategory = isInterior && projectCategory.includes("design");
+    } else if (categoryParam === "construction" || categoryParam.includes("construction")) {
+      matchesCategory = isInterior && projectCategory.includes("construction");
+    } else {
+      matchesCategory = isInterior && (projectCategory === categoryParam || projectCategory.includes(categoryParam));
+    }
+
     const matchesSearch =
       p.title.toLowerCase().includes(search.toLowerCase()) ||
       p.description.toLowerCase().includes(search.toLowerCase()) ||

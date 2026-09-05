@@ -137,11 +137,21 @@ export interface CertificateResponseDto {
 // ─────────────────────────────────────────────────────────────────────────────
 // Projects
 // ─────────────────────────────────────────────────────────────────────────────
+export interface ProjectImageItem {
+  id?: string;
+  url: string;
+  publicId?: string;
+  title: string;
+  isCover?: boolean;
+  order?: number;
+}
+
 export interface ProjectResponseDto {
   id: string;
   title: string;
   description: string;
   imageUrl?: string;
+  imagePublicId?: string;
   category?: string;
   clientName?: string;
   location?: string;
@@ -151,8 +161,10 @@ export interface ProjectResponseDto {
   clientReview?: string;
   clientReviewerName?: string;
   secondaryImages?: string;
+  galleryImages?: ProjectImageItem[];
   isPublished: boolean;
   createdAt: string;
+  updatedAt?: string;
 }
 
 // ─────────────────────────────────────────────────────────────────────────────

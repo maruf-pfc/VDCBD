@@ -340,23 +340,25 @@ export default function HomePage() {
   const [studentFeedbackIdx, setStudentFeedbackIdx] = useState(0);
   const { t, language } = useTranslation();
 
-  const getTranslatedClientFeedback = (idx: number, key: "name" | "role" | "text") => {
-    const feedback = clientFeedbacks[idx];
+  const getTranslatedClientFeedback = (feedback: (typeof clientFeedbacks)[0] | { name: string; role: string; text: string }, key: "name" | "role" | "text") => {
     if (!feedback) return "";
     if (language === "bn") {
-      switch (idx) {
-        case 0:
-          if (key === "name") return "ইঞ্জি. জাহিদ হাসান";
-          if (key === "role") return "প্রজেক্ট ডিরেক্টর, বিএইচএ";
-          return "ভিক্টরি ডিজাইন অ্যান্ড কনস্ট্রাকশন আমাদের অফিস ভবনের সম্প্রসারণের কাজ সময়ের আগেই বুঝিয়ে দিয়েছে। তাদের কারিগরি নির্ভুলতা, স্বচ্ছ রিপোর্টিং এবং বিএনবিসি কমপ্লায়েন্স অসাধারণ ছিল।";
-        case 1:
-          if (key === "name") return "মোসাঃ রেহানা আক্তার";
-          if (key === "role") return "ম্যানেজিং ডিরেক্টর, ধানমন্ডি দেবস";
-          return "ধানমন্ডিতে আমাদের ফ্ল্যাগশিপ হেড অফিসের ইন্টেরিয়র ডিজাইনের জন্য আমরা তাদের নিয়োজিত করি। তাদের গ্লাস মরফিক পার্টিশন, অ্যাকোস্টিক ব্যালেন্স এবং কাস্টমাইজড লেআউট আমাদের প্রত্যাশাকেও ছাড়িয়ে গেছে!";
-        case 2:
-          if (key === "name") return "জনাব কামাল উদ্দিন";
-          if (key === "role") return "বাণিজ্যিক ভবন মালিক";
-          return "তাদের স্ট্রাকচারাল সেফটি অডিট ও পরামর্শ আমাদের রেট্রোফিটিংয়ের লাখ লাখ টাকা বাঁচিয়েছে। খুবই সৎ, পেশাদার এবং অত্যন্ত জ্ঞানী দল।";
+      const idx = clientFeedbacks.findIndex(f => f.name === feedback.name);
+      if (idx !== -1) {
+        switch (idx) {
+          case 0:
+            if (key === "name") return "ইঞ্জি. জাহিদ হাসান";
+            if (key === "role") return "প্রজেক্ট ডিরেক্টর, বিএইচএ";
+            return "ভিক্টরি ডিজাইন অ্যান্ড কনস্ট্রাকশন আমাদের অফিস ভবনের সম্প্রসারণের কাজ সময়ের আগেই বুঝিয়ে দিয়েছে। তাদের কারিগরি নির্ভুলতা, স্বচ্ছ রিপোর্টিং এবং বিএনবিসি কমপ্লায়েন্স অসাধারণ ছিল।";
+          case 1:
+            if (key === "name") return "মোসাঃ রেহানা আক্তার";
+            if (key === "role") return "ম্যানেজিং ডিরেক্টর, ধানমন্ডি দেবস";
+            return "ধানমন্ডিতে আমাদের ফ্ল্যাগশিপ হেড অফিসের ইন্টেরিয়র ডিজাইনের জন্য আমরা তাদের নিয়োজিত করি। তাদের গ্লাস মরফিক পার্টিশন, অ্যাকোস্টিক ব্যালেন্স এবং কাস্টমাইজড লেআউট আমাদের প্রত্যাশাকেও ছাড়িয়ে গেছে!";
+          case 2:
+            if (key === "name") return "জনাব কামাল উদ্দিন";
+            if (key === "role") return "বাণিজ্যিক ভবন মালিক";
+            return "তাদের স্ট্রাকচারাল সেফটি অডিট ও পরামর্শ আমাদের রেট্রোফিটিংয়ের লাখ লাখ টাকা বাঁচিয়েছে। খুবই সৎ, পেশাদার এবং অত্যন্ত জ্ঞানী দল।";
+        }
       }
     }
     return feedback[key];
@@ -554,6 +556,19 @@ export default function HomePage() {
 
   const courses: CourseResponseDto[] = coursesData?.data?.slice(0, 3) ?? [];
   const dbFeedbacks = feedbacksData?.data ?? [];
+  const dbProjects = projectsData?.data ?? [];
+
+  const dbProjectFeedbacks = dbProjects
+    .filter((p) => p.clientReview && p.clientReview.trim().length > 0)
+    .map((p) => ({
+      name: p.clientReviewerName || p.clientName || "Valued Client",
+      role: p.clientName ? `${p.title} • ${p.clientName}` : p.title,
+      text: p.clientReview!,
+    }));
+
+  const displayClientFeedbacks =
+    dbProjectFeedbacks.length > 0 ? dbProjectFeedbacks : clientFeedbacks;
+
   const displayServices = servicesData?.data && servicesData.data.length > 0
     ? servicesData.data
     : services;
@@ -981,13 +996,13 @@ export default function HomePage() {
                 </div>
                 <div className="flex gap-1.5">
                   <button
-                    onClick={() => setClientFeedbackIdx((prev) => (prev - 1 + clientFeedbacks.length) % clientFeedbacks.length)}
+                    onClick={() => setClientFeedbackIdx((prev) => (prev - 1 + displayClientFeedbacks.length) % displayClientFeedbacks.length)}
                     className="p-1.5 rounded-lg border border-border hover:bg-muted text-xs transition-all cursor-pointer"
                   >
                     <RiArrowLeftLine />
                   </button>
                   <button
-                    onClick={() => setClientFeedbackIdx((prev) => (prev + 1) % clientFeedbacks.length)}
+                    onClick={() => setClientFeedbackIdx((prev) => (prev + 1) % displayClientFeedbacks.length)}
                     className="p-1.5 rounded-lg border border-border hover:bg-muted text-xs transition-all cursor-pointer"
                   >
                     <RiArrowRightLine />
@@ -999,15 +1014,15 @@ export default function HomePage() {
                 <div className="blueprint-corners-inner" />
                 <RiDoubleQuotesL className="text-3xl text-secondary/20 absolute top-4 left-4" />
                 <p className="text-xs text-muted-foreground leading-relaxed italic pt-4 pl-4 relative z-10 font-sans">
-                  {getTranslatedClientFeedback(clientFeedbackIdx, "text")}
+                  {getTranslatedClientFeedback(displayClientFeedbacks[clientFeedbackIdx % displayClientFeedbacks.length], "text")}
                 </p>
                 <div className="flex items-center gap-3 border-t border-border/60 pt-4 mt-4">
                   <div className="w-8 h-8 rounded-full bg-secondary/15 flex items-center justify-center font-bold text-secondary text-xs">
-                    {getTranslatedClientFeedback(clientFeedbackIdx, "name").charAt(0)}
+                    {getTranslatedClientFeedback(displayClientFeedbacks[clientFeedbackIdx % displayClientFeedbacks.length], "name").charAt(0)}
                   </div>
                   <div>
-                    <h5 className="font-heading font-bold text-xs text-heading">{getTranslatedClientFeedback(clientFeedbackIdx, "name")}</h5>
-                    <p className="text-[10px] text-muted-foreground font-mono">{getTranslatedClientFeedback(clientFeedbackIdx, "role")}</p>
+                    <h5 className="font-heading font-bold text-xs text-heading">{getTranslatedClientFeedback(displayClientFeedbacks[clientFeedbackIdx % displayClientFeedbacks.length], "name")}</h5>
+                    <p className="text-[10px] text-muted-foreground font-mono">{getTranslatedClientFeedback(displayClientFeedbacks[clientFeedbackIdx % displayClientFeedbacks.length], "role")}</p>
                   </div>
                 </div>
               </div>

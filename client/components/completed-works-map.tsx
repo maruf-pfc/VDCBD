@@ -7,7 +7,7 @@ import { RiMap2Line, RiCompass3Line } from "react-icons/ri";
 
 const completedLocations = [
   {
-    name: "Uttara ABC Tower",
+    name: "Uttara Rajuk 3rd phase",
     coords: [23.8728, 90.3857] as [number, number],
     desc: "MEP Coordination, 3D modeling, and BNBC building code compliance design.",
   },
