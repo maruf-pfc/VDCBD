@@ -96,7 +96,7 @@ const getTeam = (language: string) => [
     name: language === "en" ? "Engr. Zahidul Islam" : "ইঞ্জি. জাহিদুল ইসলাম",
     role: language === "en" ? "Founder & Project Director" : "প্রতিষ্ঠাতা ও প্রজেক্ট ডিরেক্টর",
     specialty: language === "en" ? "Project Management & Construction Direction" : "প্রজেক্ট ম্যানেজমেন্ট ও কনস্ট্রাকশন নির্দেশনা",
-    image: "https://i.ibb.co/1tj5QX7c/01948646-97d3-4831-8300-191d69640741.jpg",
+    image: "/partners/Engr. Zahidul Islam.png",
     linkedin: "https://www.linkedin.com/",
     email: "info@vdcbd.com"
   },
@@ -112,7 +112,7 @@ const getTeam = (language: string) => [
     name: "Tushar Ahammed Khan",
     role: language === "en" ? "Head of Business Development" : "হেড অব বিজনেস ডেভেলপমেন্ট",
     specialty: language === "en" ? "Business Development & Strategic Growth" : "বিজনেস ডেভেলপমেন্ট ও স্ট্র্যাটেজিক গ্রোথ",
-    image: "https://i.ibb.co/JjgCCJ91/Whats-App-Image-2026-09-04-at-11-11-11-PM.jpg",
+    image: "/partners/Tushar Ahammed Khan.jpg",
     linkedin: "https://www.linkedin.com/",
     email: "info@vdcbd.com"
   },
