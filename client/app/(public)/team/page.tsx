@@ -72,8 +72,8 @@ const teamMembers: TeamMember[] = [
     specialty: "Business Development & Strategic Growth",
     specialtyBn: "বিজনেস ডেভেলপমেন্ট ও স্ট্র্যাটেজিক গ্রোথ",
     image: "/partners/Tushar Ahammed Khan.jpg",
-    linkedin: "https://www.linkedin.com/",
-    email: "info@vdcbd.com",
+    linkedin: "https://www.linkedin.com/in/toshar-ahammed-khan-03b7a5365/",
+    email: "Khantoshar626@gmail.com",
     level: "director",
   },
   {
