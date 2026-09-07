@@ -38,6 +38,6 @@ docker compose ps
 echo -e "\n${CYAN}========================================================================${NC}"
 echo -e "${GREEN}   ✓ DEPLOYMENT SUCCESSFUL — Services Are Live!${NC}"
 echo -e "${GREEN}   • Frontend Next.js App: http://localhost:3000${NC}"
-echo -e "${GREEN}   • Backend ASP.NET API:  http://localhost:5237/api${NC}"
+echo -e "${GREEN}   • Backend ASP.NET API:  http://localhost:5240/api${NC}"
 echo -e "${GREEN}   • PostgreSQL Database:  localhost:5432 (vdcbd_db)${NC}"
 echo -e "${CYAN}========================================================================${NC}"

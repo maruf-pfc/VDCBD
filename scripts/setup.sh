@@ -58,7 +58,7 @@ DB_PASSWORD=SecureVDCBD_Pass2026!
 JWT_KEY=VDCBD_Super_Secret_Jwt_Security_Key_2026_With_Minimum_32_Characters
 JWT_ISSUER=VDCBD_Auth_Authority
 JWT_AUDIENCE=VDCBD_Web_Client
-NEXT_PUBLIC_API_URL=http://localhost:5237/api
+NEXT_PUBLIC_API_URL=http://localhost:5240/api
 EOT
     echo -e "${GREEN}✓ Created root .env${NC}"
 else
@@ -68,7 +68,8 @@ fi
 if [ ! -f "$PROJECT_ROOT/client/.env.local" ]; then
     echo -e "${YELLOW}Creating client/.env.local from defaults...${NC}"
     cat <<EOT > "$PROJECT_ROOT/client/.env.local"
-NEXT_PUBLIC_API_URL=http://localhost:5237/api
+NEXT_PUBLIC_API_URL=http://localhost:5240/api
+NEXT_PUBLIC_LOCAL_API_URL=http://localhost:5240/api
 EOT
     echo -e "${GREEN}✓ Created client/.env.local${NC}"
 else

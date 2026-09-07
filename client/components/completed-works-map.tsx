@@ -7,7 +7,7 @@ import { RiMap2Line, RiCompass3Line } from "react-icons/ri";
 
 const completedLocations = [
   {
-    name: "Uttara Rajuk 3rd phase",
+    name: "সেক্টর নং-১৫/ই, রোড নং-৪/এ, প্লট নং-৩১",
     coords: [23.8728, 90.3857] as [number, number],
     desc: "MEP Coordination, 3D modeling, and BNBC building code compliance design.",
   },
