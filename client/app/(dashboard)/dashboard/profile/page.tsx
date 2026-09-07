@@ -7,6 +7,7 @@ import { useAuth } from "@/hooks/use-auth";
 import { useAuthStore } from "@/stores/auth.store";
 import { useTranslation } from "@/hooks/useTranslation";
 import { userService } from "@/services/user.service";
+import { authService } from "@/services/auth.service";
 import { toast } from "sonner";
 import {
   RiUser3Line,
@@ -20,6 +21,10 @@ import {
   RiUpload2Line,
   RiArrowRightLine,
   RiSparklingLine,
+  RiLockPasswordLine,
+  RiEyeLine,
+  RiEyeOffLine,
+  RiShieldKeyholeLine,
 } from "react-icons/ri";
 
 export default function ProfilePage() {
@@ -100,6 +105,69 @@ export default function ProfilePage() {
       );
     },
   });
+
+  // Password Change State
+  const [currentPassword, setCurrentPassword] = useState("");
+  const [newPassword, setNewPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [showCurrentPassword, setShowCurrentPassword] = useState(false);
+  const [showNewPassword, setShowNewPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+
+  // Change Password Mutation
+  const changePasswordMutation = useMutation({
+    mutationFn: (data: { currentPassword: string; newPassword: string }) =>
+      authService.changePassword(data),
+    onSuccess: (res) => {
+      setCurrentPassword("");
+      setNewPassword("");
+      setConfirmPassword("");
+      toast.success(
+        res?.message ||
+          (language === "en"
+            ? "Password changed successfully!"
+            : "পাসওয়ার্ড সফলভাবে পরিবর্তন করা হয়েছে!")
+      );
+    },
+    onError: (err: any) => {
+      const message =
+        err?.response?.data?.message ||
+        err?.response?.data?.errors?.[0] ||
+        (language === "en"
+          ? "Failed to change password. Please verify your current password."
+          : "পাসওয়ার্ড পরিবর্তন করতে ব্যর্থ হয়েছে। আপনার বর্তমান পাসওয়ার্ড যাচাই করুন।");
+      toast.error(message);
+    },
+  });
+
+  const handleChangePassword = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!currentPassword) {
+      toast.error(
+        language === "en"
+          ? "Please enter your current password."
+          : "অনুগ্রহ করে আপনার বর্তমান পাসওয়ার্ড দিন।"
+      );
+      return;
+    }
+    if (!newPassword || newPassword.length < 6) {
+      toast.error(
+        language === "en"
+          ? "New password must be at least 6 characters long."
+          : "নতুন পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে।"
+      );
+      return;
+    }
+    if (newPassword !== confirmPassword) {
+      toast.error(
+        language === "en"
+          ? "New password and confirmation do not match."
+          : "নতুন পাসওয়ার্ড দুটি মেলেনি।"
+      );
+      return;
+    }
+    changePasswordMutation.mutate({ currentPassword, newPassword });
+  };
 
   const handleFileSelect = (file: File | null) => {
     if (!file) return;
@@ -414,6 +482,152 @@ export default function ProfilePage() {
                 </p>
               </div>
             </div>
+          </div>
+
+          {/* Change Password / Security Card */}
+          <div className="technical-card p-6 rounded-xl border border-border bg-card shadow-sm space-y-5 relative blueprint-corners">
+            <div className="blueprint-corners-inner" />
+
+            <div className="flex items-center justify-between pb-3 border-b border-border/80">
+              <div className="space-y-0.5">
+                <h2 className="font-heading text-xs font-bold text-heading uppercase tracking-wider flex items-center gap-2">
+                  <RiShieldKeyholeLine className="text-primary text-base" />
+                  {language === "en" ? "Change Password" : "পাসওয়ার্ড পরিবর্তন"}
+                </h2>
+                <p className="text-[10px] text-muted-foreground">
+                  {language === "en"
+                    ? "Update your account password with at least 6 characters"
+                    : "কমপক্ষে ৬ অক্ষরের একটি নতুন শক্তিশালী পাসওয়ার্ড সেট করুন"}
+                </p>
+              </div>
+              <span className="text-[10px] font-mono text-muted-foreground border border-border px-2 py-0.5 rounded bg-muted/30">
+                AUTH_SEC
+              </span>
+            </div>
+
+            <form onSubmit={handleChangePassword} className="space-y-4">
+              {/* Current Password */}
+              <div className="space-y-1.5">
+                <label className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground flex items-center gap-1">
+                  <RiLockPasswordLine className="text-primary" />
+                  {language === "en" ? "Current Password" : "বর্তমান পাসওয়ার্ড"}
+                </label>
+                <div className="relative">
+                  <input
+                    type={showCurrentPassword ? "text" : "password"}
+                    value={currentPassword}
+                    onChange={(e) => setCurrentPassword(e.target.value)}
+                    placeholder={
+                      language === "en"
+                        ? "Enter your current password"
+                        : "বর্তমান পাসওয়ার্ড লিখুন"
+                    }
+                    className="w-full text-xs font-mono px-3 py-2 pr-10 rounded-lg border border-border bg-background focus:outline-none focus:ring-1 focus:ring-primary focus:border-primary transition-all"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowCurrentPassword(!showCurrentPassword)}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
+                  >
+                    {showCurrentPassword ? (
+                      <RiEyeOffLine className="text-sm" />
+                    ) : (
+                      <RiEyeLine className="text-sm" />
+                    )}
+                  </button>
+                </div>
+              </div>
+
+              {/* Grid for New & Confirm Password */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                {/* New Password */}
+                <div className="space-y-1.5">
+                  <label className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground flex items-center gap-1">
+                    <RiLockPasswordLine className="text-primary" />
+                    {language === "en" ? "New Password" : "নতুন পাসওয়ার্ড"}
+                  </label>
+                  <div className="relative">
+                    <input
+                      type={showNewPassword ? "text" : "password"}
+                      value={newPassword}
+                      onChange={(e) => setNewPassword(e.target.value)}
+                      placeholder={
+                        language === "en"
+                          ? "Min. 6 characters"
+                          : "কমপক্ষে ৬ অক্ষর"
+                      }
+                      className="w-full text-xs font-mono px-3 py-2 pr-10 rounded-lg border border-border bg-background focus:outline-none focus:ring-1 focus:ring-primary focus:border-primary transition-all"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowNewPassword(!showNewPassword)}
+                      className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
+                    >
+                      {showNewPassword ? (
+                        <RiEyeOffLine className="text-sm" />
+                      ) : (
+                        <RiEyeLine className="text-sm" />
+                      )}
+                    </button>
+                  </div>
+                </div>
+
+                {/* Confirm New Password */}
+                <div className="space-y-1.5">
+                  <label className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground flex items-center gap-1">
+                    <RiLockPasswordLine className="text-primary" />
+                    {language === "en"
+                      ? "Confirm New Password"
+                      : "পাসওয়ার্ড নিশ্চিত করুন"}
+                  </label>
+                  <div className="relative">
+                    <input
+                      type={showConfirmPassword ? "text" : "password"}
+                      value={confirmPassword}
+                      onChange={(e) => setConfirmPassword(e.target.value)}
+                      placeholder={
+                        language === "en"
+                          ? "Repeat new password"
+                          : "নতুন পাসওয়ার্ড আবার দিন"
+                      }
+                      className="w-full text-xs font-mono px-3 py-2 pr-10 rounded-lg border border-border bg-background focus:outline-none focus:ring-1 focus:ring-primary focus:border-primary transition-all"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                      className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
+                    >
+                      {showConfirmPassword ? (
+                        <RiEyeOffLine className="text-sm" />
+                      ) : (
+                        <RiEyeLine className="text-sm" />
+                      )}
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              {/* Action Button */}
+              <div className="flex justify-end pt-1">
+                <button
+                  type="submit"
+                  disabled={changePasswordMutation.isPending}
+                  className="px-4 py-2 rounded-lg bg-primary text-primary-foreground text-xs font-heading font-bold uppercase tracking-wider hover:opacity-90 transition-all flex items-center gap-2 shadow-sm disabled:opacity-50 cursor-pointer"
+                >
+                  {changePasswordMutation.isPending ? (
+                    <>
+                      <div className="w-3.5 h-3.5 border-2 border-primary-foreground border-t-transparent rounded-full animate-spin" />
+                      {language === "en" ? "Updating..." : "আপডেট হচ্ছে..."}
+                    </>
+                  ) : (
+                    <>
+                      <RiShieldKeyholeLine className="text-sm" />
+                      {language === "en" ? "Update Password" : "পাসওয়ার্ড আপডেট করুন"}
+                    </>
+                  )}
+                </button>
+              </div>
+            </form>
           </div>
 
           {/* Enrolled Courses Summary */}

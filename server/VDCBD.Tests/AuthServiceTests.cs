@@ -167,5 +167,82 @@ namespace VDCBD.Tests
             Assert.Equal(400, exception.StatusCode);
             Assert.Contains("Invalid Google", exception.Message);
         }
+
+        [Fact]
+        public async Task ChangePasswordAsync_WithValidCredentials_ReturnsTrue()
+        {
+            // Arrange
+            var testUser = new ApplicationUser
+            {
+                Id = "user-123",
+                Email = "user@example.com",
+                UserName = "user@example.com"
+            };
+
+            _mockUserManager.Setup(m => m.FindByIdAsync("user-123"))
+                .ReturnsAsync(testUser);
+
+            _mockUserManager.Setup(m => m.ChangePasswordAsync(testUser, "OldPassword123!", "NewPassword123!"))
+                .ReturnsAsync(IdentityResult.Success);
+
+            var request = new ChangePasswordRequestDto
+            {
+                CurrentPassword = "OldPassword123!",
+                NewPassword = "NewPassword123!"
+            };
+
+            // Act
+            var result = await _authService.ChangePasswordAsync("user-123", request);
+
+            // Assert
+            Assert.True(result);
+        }
+
+        [Fact]
+        public async Task ChangePasswordAsync_UserNotFound_ThrowsNotFoundException()
+        {
+            // Arrange
+            _mockUserManager.Setup(m => m.FindByIdAsync("non-existent-user"))
+                .ReturnsAsync((ApplicationUser?)null);
+
+            var request = new ChangePasswordRequestDto
+            {
+                CurrentPassword = "OldPassword123!",
+                NewPassword = "NewPassword123!"
+            };
+
+            // Act & Assert
+            await Assert.ThrowsAsync<NotFoundException>(() => _authService.ChangePasswordAsync("non-existent-user", request));
+        }
+
+        [Fact]
+        public async Task ChangePasswordAsync_InvalidCurrentPassword_ThrowsApiException()
+        {
+            // Arrange
+            var testUser = new ApplicationUser
+            {
+                Id = "user-123",
+                Email = "user@example.com",
+                UserName = "user@example.com"
+            };
+
+            _mockUserManager.Setup(m => m.FindByIdAsync("user-123"))
+                .ReturnsAsync(testUser);
+
+            var identityError = new IdentityError { Description = "Incorrect password." };
+            _mockUserManager.Setup(m => m.ChangePasswordAsync(testUser, "WrongPassword123!", "NewPassword123!"))
+                .ReturnsAsync(IdentityResult.Failed(identityError));
+
+            var request = new ChangePasswordRequestDto
+            {
+                CurrentPassword = "WrongPassword123!",
+                NewPassword = "NewPassword123!"
+            };
+
+            // Act & Assert
+            var ex = await Assert.ThrowsAsync<ApiException>(() => _authService.ChangePasswordAsync("user-123", request));
+            Assert.Equal(400, ex.StatusCode);
+            Assert.Contains("Incorrect password", ex.Message);
+        }
     }
 }

@@ -38,6 +38,11 @@ export interface GoogleLoginRequestDto {
   idToken: string;
 }
 
+export interface ChangePasswordRequestDto {
+  currentPassword: string;
+  newPassword: string;
+}
+
 // ─────────────────────────────────────────────────────────────────────────────
 // Courses
 // ─────────────────────────────────────────────────────────────────────────────

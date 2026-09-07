@@ -9,5 +9,6 @@ namespace VDCBD.API.Interfaces
         Task<AuthResponseDto> GoogleLoginAsync(GoogleLoginRequestDto request);
         Task<string> ForgotPasswordAsync(ForgotPasswordRequestDto request);
         Task<string> ResetPasswordAsync(ResetPasswordRequestDto request);
+        Task<bool> ChangePasswordAsync(string userId, ChangePasswordRequestDto request);
     }
 }

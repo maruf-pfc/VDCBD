@@ -190,5 +190,21 @@ namespace VDCBD.API.Services
 
             return "Password has been reset successfully.";
         }
+
+        public async Task<bool> ChangePasswordAsync(string userId, ChangePasswordRequestDto request)
+        {
+            var user = await _userManager.FindByIdAsync(userId);
+            if (user == null)
+                throw new NotFoundException("User not found.");
+
+            var result = await _userManager.ChangePasswordAsync(user, request.CurrentPassword, request.NewPassword);
+            if (!result.Succeeded)
+            {
+                var errors = string.Join(", ", result.Errors.Select(e => e.Description));
+                throw new ApiException(errors, 400);
+            }
+
+            return true;
+        }
     }
 }

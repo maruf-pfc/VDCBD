@@ -50,5 +50,17 @@ namespace VDCBD.API.Controllers
             var result = await _authService.ResetPasswordAsync(request);
             return Ok(ApiResponse<string>.SuccessResponse(result));
         }
+
+        [HttpPost("change-password")]
+        [Microsoft.AspNetCore.Authorization.Authorize]
+        public async Task<ActionResult<ApiResponse<bool>>> ChangePassword([FromBody] ChangePasswordRequestDto request)
+        {
+            var userId = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
+            if (string.IsNullOrEmpty(userId))
+                return Unauthorized(ApiResponse<bool>.FailureResponse("User not authenticated."));
+
+            var result = await _authService.ChangePasswordAsync(userId, request);
+            return Ok(ApiResponse<bool>.SuccessResponse(result, "Password changed successfully."));
+        }
     }
 }

@@ -1,5 +1,12 @@
 import api from "@/lib/api";
-import type { ApiResponse, AuthResponseDto, LoginRequestDto, RegisterRequestDto, GoogleLoginRequestDto } from "@/types";
+import type {
+  ApiResponse,
+  AuthResponseDto,
+  LoginRequestDto,
+  RegisterRequestDto,
+  GoogleLoginRequestDto,
+  ChangePasswordRequestDto,
+} from "@/types";
 
 export const authService = {
   register: (data: RegisterRequestDto) =>
@@ -16,4 +23,7 @@ export const authService = {
 
   resetPassword: (data: { email: string; token: string; newPassword: string }) =>
     api.post<ApiResponse<string>>("/auth/reset-password", data).then((r) => r.data),
+
+  changePassword: (data: ChangePasswordRequestDto) =>
+    api.post<ApiResponse<boolean>>("/auth/change-password", data).then((r) => r.data),
 };
