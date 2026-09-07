@@ -123,7 +123,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
       </head>
-      <body className="antialiased font-sans overflow-x-hidden">
+      <body suppressHydrationWarning className="antialiased font-sans overflow-x-hidden">
         <Providers>
           {children}
           <AiChatbot />

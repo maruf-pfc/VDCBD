@@ -21,7 +21,7 @@
 *   **💬 Dynamic FAQs & Services Engine**: Admin-manageable FAQ directory and service offerings injected dynamically across courses and client landing pages.
 *   **🚀 Production Security & SEO Infrastructure**: Google Schema.org JSON-LD structured data, dynamic `sitemap.ts`, `robots.ts`, and strict HTTP security headers (`X-Frame-Options`, `X-Content-Type-Options`, `X-XSS-Protection`).
 *   **📜 Automated Certificate Verification**: Immediate auto-issuance of unique, trackable PDF certificates upon 100% course completion.
-*   **💳 bKash/SSLCommerz Payment Flow**: Real-time payment requests and admin approval interface linked to automated course enrollment.
+*   **👤 User Profile & Avatar Management**: Secure profile picture upload system (`JPG`, `PNG`, `WEBP` up to 5MB) via Cloudinary storage, interactive drag & drop with live preview, removal control, and instant avatar synchronization across desktop/mobile navigation bars, student dashboard, and admin sidebar.
 *   **🛠️ Admin Control Suite**: Full user role management (User ⇄ Admin), real-time user status toggles, seminar management, project publishing, and dynamic CMS content configuration.
 *   **⚡ Strict Code Quality**: Fully typed with TypeScript, tested with **xUnit** (Backend) and **Vitest** (Frontend), with zero lint or build errors.
 

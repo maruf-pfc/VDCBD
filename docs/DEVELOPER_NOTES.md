@@ -242,3 +242,19 @@ bun run lint        # Validates ESLint rules (0 errors)
   cd client
   bun run build
   ```
+
+---
+
+## 👤 User Profile & Avatar Management System
+
+### Architecture
+- **Storage**: Profile images are uploaded to Cloudinary under `vdcbd/profiles` via `IFileUploadService`.
+- **Allowed Formats & Limits**: PNG, JPG, JPEG, WEBP; Maximum file size: 5MB.
+- **Security & Authorization**:
+  - `GET /api/user/me`: Authenticated endpoint returning full user profile (`UserDetailDto`).
+  - `POST /api/user/profile-picture`: Authenticated upload endpoint extracting `ClaimTypes.NameIdentifier` from JWT claims to prevent unauthorized cross-user modifications.
+  - `DELETE /api/user/profile-picture`: Authenticated removal endpoint resetting `ProfilePictureUrl` to null.
+- **Frontend Synchronization**:
+  - `useAuthStore` stores `profilePictureUrl` in Zustand state (`vdcbd-auth` localStorage).
+  - Calling `updateProfilePicture(url)` triggers immediate reactive updates across desktop navbar, mobile drawer, student dashboard sidebar, and admin layout.
+  - Interactive profile management interface accessible at `/dashboard/profile`.
