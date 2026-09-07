@@ -13,6 +13,7 @@ import {
   RiLogoutBoxLine,
   RiHomeLine,
   RiCloseLine,
+  RiUser3Line,
 } from "react-icons/ri";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
@@ -21,6 +22,7 @@ const getNavItems = (language: string) => [
   { label: language === "en" ? "Overview" : "ওভারভিউ", href: "/dashboard", icon: RiDashboardLine },
   { label: language === "en" ? "My Courses" : "আমার কোর্সসমূহ", href: "/dashboard/courses", icon: RiBookOpenLine },
   { label: language === "en" ? "Certificates" : "সার্টিফিকেট", href: "/dashboard/certificates", icon: RiMedalLine },
+  { label: language === "en" ? "Profile & Settings" : "প্রোফাইল ও সেটিংস", href: "/dashboard/profile", icon: RiUser3Line },
 ];
 
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {
@@ -59,17 +61,28 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
         </div>
 
         {/* User info */}
-        <div className="px-4 py-4 border-b border-border/60 relative z-10">
+        <Link
+          href="/dashboard/profile"
+          className="px-4 py-4 border-b border-border/60 relative z-10 hover:bg-muted/30 transition-colors block group"
+        >
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-full bg-primary/10 flex items-center justify-center text-primary font-bold text-sm shrink-0 border border-primary/20">
-              {user?.fullName?.charAt(0).toUpperCase()}
-            </div>
+            {user?.profilePictureUrl ? (
+              <img
+                src={user.profilePictureUrl}
+                alt={user.fullName}
+                className="w-9 h-9 rounded-full object-cover shrink-0 border border-primary/30 group-hover:border-primary transition-colors"
+              />
+            ) : (
+              <div className="w-9 h-9 rounded-full bg-primary/10 flex items-center justify-center text-primary font-bold text-sm shrink-0 border border-primary/20 group-hover:border-primary transition-colors">
+                {user?.fullName?.charAt(0).toUpperCase()}
+              </div>
+            )}
             <div className="min-w-0">
-              <p className="text-xs font-bold text-heading truncate">{user?.fullName}</p>
+              <p className="text-xs font-bold text-heading truncate group-hover:text-primary transition-colors">{user?.fullName}</p>
               <p className="text-[10px] text-muted-foreground truncate font-mono">{user?.email}</p>
             </div>
           </div>
-        </div>
+        </Link>
 
         {/* Nav */}
         <nav className="flex-1 px-3 py-4 space-y-1 relative z-10">
@@ -164,17 +177,29 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
         </div>
 
         {/* User Info Badge */}
-        <div className="px-6 py-4 border-b border-border bg-muted/20 relative z-10">
+        <Link
+          href="/dashboard/profile"
+          onClick={() => setMobileMenuOpen(false)}
+          className="px-6 py-4 border-b border-border bg-muted/20 relative z-10 hover:bg-muted/40 transition-colors block group"
+        >
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-full bg-primary/10 flex items-center justify-center text-primary font-bold text-sm shrink-0 border border-primary/20">
-              {user?.fullName?.charAt(0).toUpperCase()}
-            </div>
+            {user?.profilePictureUrl ? (
+              <img
+                src={user.profilePictureUrl}
+                alt={user.fullName}
+                className="w-9 h-9 rounded-full object-cover shrink-0 border border-primary/30 group-hover:border-primary transition-colors"
+              />
+            ) : (
+              <div className="w-9 h-9 rounded-full bg-primary/10 flex items-center justify-center text-primary font-bold text-sm shrink-0 border border-primary/20 group-hover:border-primary transition-colors">
+                {user?.fullName?.charAt(0).toUpperCase()}
+              </div>
+            )}
             <div className="min-w-0">
-              <p className="text-xs font-bold text-heading truncate">{user?.fullName}</p>
+              <p className="text-xs font-bold text-heading truncate group-hover:text-primary transition-colors">{user?.fullName}</p>
               <p className="text-[10px] text-muted-foreground truncate font-mono">{user?.email}</p>
             </div>
           </div>
-        </div>
+        </Link>
 
         {/* Navigation */}
         <nav className="flex-1 px-4 py-4 space-y-1 overflow-y-auto relative z-10">

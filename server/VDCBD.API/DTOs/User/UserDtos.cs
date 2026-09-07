@@ -9,6 +9,7 @@ namespace VDCBD.API.DTOs.User
         public string Email { get; set; } = string.Empty;
         public string FullName { get; set; } = string.Empty;
         public string Role { get; set; } = "User";
+        public string? ProfilePictureUrl { get; set; }
         public bool IsActive { get; set; }
         public DateTime CreatedAt { get; set; }
         public List<UserEnrollmentDto> EnrolledCourses { get; set; } = new();

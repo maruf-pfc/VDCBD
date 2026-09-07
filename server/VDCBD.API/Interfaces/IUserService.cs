@@ -8,6 +8,9 @@ namespace VDCBD.API.Interfaces
     public interface IUserService
     {
         Task<IEnumerable<UserDetailDto>> GetAllUsersAsync();
+        Task<UserDetailDto> GetUserProfileAsync(string userId);
+        Task<string> UploadProfilePictureAsync(string userId, Microsoft.AspNetCore.Http.IFormFile file);
+        Task<bool> DeleteProfilePictureAsync(string userId);
         Task<bool> UpdateUserRoleAsync(string userId, string newRole);
         Task<bool> ToggleUserStatusAsync(string userId, bool isActive);
         Task<bool> ManuallyEnrollUserAsync(string userId, Guid courseId);

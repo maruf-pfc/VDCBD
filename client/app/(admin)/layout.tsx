@@ -80,19 +80,31 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         </div>
 
         {/* User Info Badge */}
-        <div className="px-4 py-4 border-b border-white/5 bg-white/[0.02]">
+        <Link
+          href="/dashboard/profile"
+          className="px-4 py-4 border-b border-white/5 bg-white/[0.02] hover:bg-white/[0.05] transition-colors block group"
+          title={language === "en" ? "My Profile & Settings" : "আমার প্রোফাইল ও সেটিংস"}
+        >
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-full bg-primary/20 flex items-center justify-center text-white font-bold text-sm shrink-0 border border-primary/30">
-              {user?.fullName?.charAt(0).toUpperCase()}
-            </div>
+            {user?.profilePictureUrl ? (
+              <img
+                src={user.profilePictureUrl}
+                alt={user.fullName}
+                className="w-9 h-9 rounded-full object-cover shrink-0 border border-primary/40 group-hover:border-primary transition-colors"
+              />
+            ) : (
+              <div className="w-9 h-9 rounded-full bg-primary/20 flex items-center justify-center text-white font-bold text-sm shrink-0 border border-primary/30 group-hover:border-primary transition-colors">
+                {user?.fullName?.charAt(0).toUpperCase()}
+              </div>
+            )}
             <div className="min-w-0">
-              <p className="text-xs font-bold text-white truncate">{user?.fullName}</p>
+              <p className="text-xs font-bold text-white truncate group-hover:text-primary transition-colors">{user?.fullName}</p>
               <span className="inline-block px-1.5 py-0.5 rounded bg-primary/20 border border-primary/30 text-[9px] font-mono font-bold text-primary uppercase mt-0.5">
                 {user?.role}
               </span>
             </div>
           </div>
-        </div>
+        </Link>
 
         {/* Navigation */}
         <nav className="flex-1 px-3 py-4 space-y-1 overflow-y-auto">
@@ -187,19 +199,31 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
           </div>
 
           {/* Drawer User Info */}
-          <div className="px-6 py-4 border-b border-white/5 bg-white/[0.02]">
+          <Link
+            href="/dashboard/profile"
+            onClick={() => setMobileMenuOpen(false)}
+            className="px-6 py-4 border-b border-white/5 bg-white/[0.02] hover:bg-white/[0.05] transition-colors block group"
+          >
             <div className="flex items-center gap-3">
-              <div className="w-9 h-9 rounded-full bg-primary/20 flex items-center justify-center text-white font-bold text-sm shrink-0 border border-primary/30">
-                {user?.fullName?.charAt(0).toUpperCase()}
-              </div>
+              {user?.profilePictureUrl ? (
+                <img
+                  src={user.profilePictureUrl}
+                  alt={user.fullName}
+                  className="w-9 h-9 rounded-full object-cover shrink-0 border border-primary/40 group-hover:border-primary transition-colors"
+                />
+              ) : (
+                <div className="w-9 h-9 rounded-full bg-primary/20 flex items-center justify-center text-white font-bold text-sm shrink-0 border border-primary/30 group-hover:border-primary transition-colors">
+                  {user?.fullName?.charAt(0).toUpperCase()}
+                </div>
+              )}
               <div className="min-w-0">
-                <p className="text-xs font-bold text-white truncate">{user?.fullName}</p>
+                <p className="text-xs font-bold text-white truncate group-hover:text-primary transition-colors">{user?.fullName}</p>
                 <span className="inline-block px-1.5 py-0.5 rounded bg-primary/20 border border-primary/30 text-[9px] font-mono font-bold text-primary uppercase mt-0.5">
                   {user?.role}
                 </span>
               </div>
             </div>
-          </div>
+          </Link>
 
           {/* Drawer Nav */}
           <nav className="flex-1 px-4 py-4 space-y-1 overflow-y-auto">

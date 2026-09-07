@@ -12,12 +12,31 @@ export interface UserDetailDto {
   email: string;
   fullName: string;
   role: string;
+  profilePictureUrl?: string;
   isActive: boolean;
   createdAt: string;
   enrolledCourses: UserEnrollmentDto[];
 }
 
 export const userService = {
+  getProfile: () =>
+    api.get<ApiResponse<UserDetailDto>>("/user/me").then((r) => r.data),
+
+  uploadProfilePicture: (file: File) => {
+    const formData = new FormData();
+    formData.append("file", file);
+    return api
+      .post<ApiResponse<string>>("/user/profile-picture", formData, {
+        headers: {
+          "Content-Type": "multipart/form-data",
+        },
+      })
+      .then((r) => r.data);
+  },
+
+  deleteProfilePicture: () =>
+    api.delete<ApiResponse<boolean>>("/user/profile-picture").then((r) => r.data),
+
   getAll: () =>
     api.get<ApiResponse<UserDetailDto[]>>("/user").then((r) => r.data),
 

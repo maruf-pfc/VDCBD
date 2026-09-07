@@ -54,7 +54,8 @@ namespace VDCBD.API.Services
                 Token = token,
                 Email = user.Email ?? string.Empty,
                 FullName = user.FullName,
-                Role = "User"
+                Role = "User",
+                ProfilePictureUrl = user.ProfilePictureUrl
             };
         }
 
@@ -81,7 +82,8 @@ namespace VDCBD.API.Services
                 Token = token,
                 Email = user.Email ?? string.Empty,
                 FullName = user.FullName,
-                Role = role
+                Role = role,
+                ProfilePictureUrl = user.ProfilePictureUrl
             };
         }
 
@@ -145,7 +147,8 @@ namespace VDCBD.API.Services
                 Token = token,
                 Email = user.Email ?? string.Empty,
                 FullName = user.FullName,
-                Role = role
+                Role = role,
+                ProfilePictureUrl = user.ProfilePictureUrl
             };
         }
 

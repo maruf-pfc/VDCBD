@@ -18,6 +18,7 @@ export interface AuthResponseDto {
   email: string;
   fullName: string;
   role: "Admin" | "Student" | "User";
+  profilePictureUrl?: string;
 }
 
 export interface RegisterRequestDto {

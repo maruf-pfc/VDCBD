@@ -162,9 +162,26 @@ export function Navbar() {
 
             {isAuthenticated ? (
               <>
-                <span className="hidden xl:inline text-xs xl:text-sm font-semibold text-muted-foreground">
-                  Hi, {user?.fullName?.split(" ")[0]} 👋
-                </span>
+                <Link
+                  href={user?.role === "Admin" ? "/admin" : "/dashboard/profile"}
+                  className="flex items-center gap-2 px-2 py-1 rounded-lg hover:bg-muted transition-colors group"
+                  title={language === "en" ? "My Profile" : "আমার প্রোফাইল"}
+                >
+                  {user?.profilePictureUrl ? (
+                    <img
+                      src={user.profilePictureUrl}
+                      alt={user.fullName}
+                      className="w-7 h-7 rounded-full object-cover border border-primary/40 group-hover:border-primary shrink-0"
+                    />
+                  ) : (
+                    <div className="w-7 h-7 rounded-full bg-primary/10 flex items-center justify-center text-primary font-bold text-xs border border-primary/30 group-hover:border-primary shrink-0">
+                      {user?.fullName?.charAt(0).toUpperCase()}
+                    </div>
+                  )}
+                  <span className="hidden xl:inline text-xs xl:text-sm font-semibold text-muted-foreground group-hover:text-foreground transition-colors">
+                    Hi, {user?.fullName?.split(" ")[0]}
+                  </span>
+                </Link>
                 {user?.role === "Admin" ? (
                   <Link
                     href="/admin"
@@ -311,9 +328,27 @@ export function Navbar() {
           <div className="pt-6 border-t border-border/80 flex flex-col gap-3">
             {isAuthenticated ? (
               <>
-                <div className="px-4 text-[10px] font-mono text-muted-foreground uppercase tracking-wider">
-                  USER: {user?.fullName?.split(" ")[0]}
-                </div>
+                <Link
+                  href={user?.role === "Admin" ? "/admin" : "/dashboard/profile"}
+                  onClick={() => setMenuOpen(false)}
+                  className="flex items-center gap-3 px-4 py-2 rounded-lg bg-muted/40 hover:bg-muted transition-colors group"
+                >
+                  {user?.profilePictureUrl ? (
+                    <img
+                      src={user.profilePictureUrl}
+                      alt={user.fullName}
+                      className="w-8 h-8 rounded-full object-cover border border-primary/40 shrink-0"
+                    />
+                  ) : (
+                    <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center text-primary font-bold text-xs border border-primary/30 shrink-0">
+                      {user?.fullName?.charAt(0).toUpperCase()}
+                    </div>
+                  )}
+                  <div className="min-w-0">
+                    <p className="text-xs font-bold text-heading truncate">{user?.fullName}</p>
+                    <p className="text-[10px] font-mono text-muted-foreground truncate">{user?.email}</p>
+                  </div>
+                </Link>
                 {user?.role === "Admin" ? (
                   <Link
                     href="/admin"

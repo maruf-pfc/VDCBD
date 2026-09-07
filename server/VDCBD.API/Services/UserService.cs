@@ -7,6 +7,7 @@ using VDCBD.API.Configs;
 using VDCBD.API.DTOs.User;
 using VDCBD.API.Interfaces;
 using VDCBD.API.Models;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
@@ -16,11 +17,13 @@ namespace VDCBD.API.Services
     {
         private readonly AppDbContext _context;
         private readonly UserManager<ApplicationUser> _userManager;
+        private readonly IFileUploadService _fileUploadService;
 
-        public UserService(AppDbContext context, UserManager<ApplicationUser> userManager)
+        public UserService(AppDbContext context, UserManager<ApplicationUser> userManager, IFileUploadService fileUploadService)
         {
             _context = context;
             _userManager = userManager;
+            _fileUploadService = fileUploadService;
         }
 
         public async Task<IEnumerable<UserDetailDto>> GetAllUsersAsync()
@@ -71,6 +74,7 @@ namespace VDCBD.API.Services
                     Email = user.Email ?? string.Empty,
                     FullName = user.FullName,
                     Role = role,
+                    ProfilePictureUrl = user.ProfilePictureUrl,
                     IsActive = user.IsActive,
                     CreatedAt = user.CreatedAt,
                     EnrolledCourses = enrollmentDtos
@@ -78,6 +82,78 @@ namespace VDCBD.API.Services
             });
 
             return result;
+        }
+
+        public async Task<UserDetailDto> GetUserProfileAsync(string userId)
+        {
+            var user = await _userManager.FindByIdAsync(userId);
+            if (user == null)
+                throw new NotFoundException("User not found.");
+
+            var roles = await _userManager.GetRolesAsync(user);
+            var role = roles.FirstOrDefault() ?? user.Role;
+
+            var enrollments = await _context.Enrollments
+                .AsNoTracking()
+                .Where(e => e.UserId == userId && e.IsActive)
+                .Include(e => e.Course)
+                .ToListAsync();
+
+            return new UserDetailDto
+            {
+                Id = user.Id,
+                Email = user.Email ?? string.Empty,
+                FullName = user.FullName,
+                Role = role,
+                ProfilePictureUrl = user.ProfilePictureUrl,
+                IsActive = user.IsActive,
+                CreatedAt = user.CreatedAt,
+                EnrolledCourses = enrollments.Select(e => new UserEnrollmentDto
+                {
+                    CourseId = e.CourseId,
+                    CourseTitle = e.Course?.Title ?? "Unknown Course",
+                    EnrolledAt = e.EnrolledAt
+                }).ToList()
+            };
+        }
+
+        public async Task<string> UploadProfilePictureAsync(string userId, IFormFile file)
+        {
+            if (file == null || file.Length == 0)
+                throw new ApiException("No image file provided.", 400);
+
+            if (!file.ContentType.StartsWith("image/"))
+                throw new ApiException("Only image files (JPG, PNG, WEBP) are allowed.", 400);
+
+            if (file.Length > 5 * 1024 * 1024)
+                throw new ApiException("Image file size must not exceed 5MB.", 400);
+
+            var user = await _userManager.FindByIdAsync(userId);
+            if (user == null)
+                throw new NotFoundException("User not found.");
+
+            var uploadResult = await _fileUploadService.UploadFileAsync(file, "vdcbd/profiles");
+
+            user.ProfilePictureUrl = uploadResult.Url;
+            var result = await _userManager.UpdateAsync(user);
+            if (!result.Succeeded)
+            {
+                var errors = string.Join(", ", result.Errors.Select(e => e.Description));
+                throw new ApiException($"Failed to update profile picture: {errors}", 500);
+            }
+
+            return uploadResult.Url;
+        }
+
+        public async Task<bool> DeleteProfilePictureAsync(string userId)
+        {
+            var user = await _userManager.FindByIdAsync(userId);
+            if (user == null)
+                throw new NotFoundException("User not found.");
+
+            user.ProfilePictureUrl = null;
+            var result = await _userManager.UpdateAsync(user);
+            return result.Succeeded;
         }
 
         public async Task<bool> UpdateUserRoleAsync(string userId, string newRole)

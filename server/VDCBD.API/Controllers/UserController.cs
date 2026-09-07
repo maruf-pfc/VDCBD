@@ -1,17 +1,19 @@
 using System;
 using System.Collections.Generic;
+using System.Security.Claims;
 using System.Threading.Tasks;
 using VDCBD.API.Common;
 using VDCBD.API.DTOs.User;
 using VDCBD.API.Interfaces;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 
 namespace VDCBD.API.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
-    [Authorize(Roles = "Admin")]
+    [Authorize]
     public class UserController : ControllerBase
     {
         private readonly IUserService _userService;
@@ -21,7 +23,41 @@ namespace VDCBD.API.Controllers
             _userService = userService;
         }
 
+        [HttpGet("me")]
+        public async Task<ActionResult<ApiResponse<UserDetailDto>>> GetCurrentUserProfile()
+        {
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (string.IsNullOrEmpty(userId))
+                return Unauthorized(ApiResponse<UserDetailDto>.FailureResponse("User not authenticated."));
+
+            var result = await _userService.GetUserProfileAsync(userId);
+            return Ok(ApiResponse<UserDetailDto>.SuccessResponse(result));
+        }
+
+        [HttpPost("profile-picture")]
+        public async Task<ActionResult<ApiResponse<string>>> UploadProfilePicture(IFormFile file)
+        {
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (string.IsNullOrEmpty(userId))
+                return Unauthorized(ApiResponse<string>.FailureResponse("User not authenticated."));
+
+            var url = await _userService.UploadProfilePictureAsync(userId, file);
+            return Ok(ApiResponse<string>.SuccessResponse(url, "Profile picture updated successfully."));
+        }
+
+        [HttpDelete("profile-picture")]
+        public async Task<ActionResult<ApiResponse<bool>>> DeleteProfilePicture()
+        {
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (string.IsNullOrEmpty(userId))
+                return Unauthorized(ApiResponse<bool>.FailureResponse("User not authenticated."));
+
+            var result = await _userService.DeleteProfilePictureAsync(userId);
+            return Ok(ApiResponse<bool>.SuccessResponse(result, "Profile picture removed successfully."));
+        }
+
         [HttpGet]
+        [Authorize(Roles = "Admin")]
         public async Task<ActionResult<ApiResponse<IEnumerable<UserDetailDto>>>> GetAllUsers()
         {
             var result = await _userService.GetAllUsersAsync();
@@ -29,6 +65,7 @@ namespace VDCBD.API.Controllers
         }
 
         [HttpPut("{id}/role")]
+        [Authorize(Roles = "Admin")]
         public async Task<ActionResult<ApiResponse<bool>>> UpdateUserRole(string id, [FromBody] UpdateRoleDto dto)
         {
             var result = await _userService.UpdateUserRoleAsync(id, dto.Role);
@@ -36,6 +73,7 @@ namespace VDCBD.API.Controllers
         }
 
         [HttpPatch("{id}/status")]
+        [Authorize(Roles = "Admin")]
         public async Task<ActionResult<ApiResponse<bool>>> ToggleUserStatus(string id, [FromBody] UpdateStatusDto dto)
         {
             var result = await _userService.ToggleUserStatusAsync(id, dto.IsActive);
@@ -43,6 +81,7 @@ namespace VDCBD.API.Controllers
         }
 
         [HttpPost("{id}/enroll")]
+        [Authorize(Roles = "Admin")]
         public async Task<ActionResult<ApiResponse<bool>>> ManuallyEnroll(string id, [FromBody] ManualEnrollDto dto)
         {
             var result = await _userService.ManuallyEnrollUserAsync(id, dto.CourseId);
@@ -50,6 +89,7 @@ namespace VDCBD.API.Controllers
         }
 
         [HttpPost("{id}/unenroll")]
+        [Authorize(Roles = "Admin")]
         public async Task<ActionResult<ApiResponse<bool>>> ManuallyUnenroll(string id, [FromBody] ManualEnrollDto dto)
         {
             var result = await _userService.ManuallyUnenrollUserAsync(id, dto.CourseId);
@@ -57,6 +97,7 @@ namespace VDCBD.API.Controllers
         }
 
         [HttpDelete("{id}")]
+        [Authorize(Roles = "Admin")]
         public async Task<ActionResult<ApiResponse<bool>>> DeleteUser(string id)
         {
             var result = await _userService.DeleteUserAsync(id);

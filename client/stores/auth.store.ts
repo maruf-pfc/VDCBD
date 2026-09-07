@@ -7,6 +7,8 @@ interface AuthState {
   token: string | null;
   isAuthenticated: boolean;
   login: (data: AuthResponseDto) => void;
+  updateProfilePicture: (url: string | null) => void;
+  updateUser: (data: Partial<Omit<AuthResponseDto, "token">>) => void;
   logout: () => void;
 }
 
@@ -24,10 +26,19 @@ export const useAuthStore = create<AuthState>()(
             userId: data.userId || data.id, 
             email: data.email, 
             fullName: data.fullName, 
-            role: data.role 
+            role: data.role,
+            profilePictureUrl: data.profilePictureUrl
           },
           isAuthenticated: true,
         }),
+      updateProfilePicture: (url) =>
+        set((state) => ({
+          user: state.user ? { ...state.user, profilePictureUrl: url || undefined } : null,
+        })),
+      updateUser: (data) =>
+        set((state) => ({
+          user: state.user ? { ...state.user, ...data } : null,
+        })),
       logout: () =>
         set({ user: null, token: null, isAuthenticated: false }),
     }),
