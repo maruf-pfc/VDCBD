@@ -196,15 +196,39 @@ if (app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 
-// Enable CORS — origins are configured per environment in Cors:AllowedOrigins
-var allowedOrigins = builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>()
-    ?? ["http://localhost:3001"];
+// Enable CORS — origins are configured per environment in Cors:AllowedOrigins with dynamic preview URL matching
+var configuredOrigins = builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>()
+    ?? ["http://localhost:3000", "http://localhost:3001", "https://vdcbd.vercel.app"];
 
 app.UseCors(options =>
 {
-    options.WithOrigins(allowedOrigins)
-           .AllowAnyHeader()
-           .AllowAnyMethod();
+    options.SetIsOriginAllowed(origin =>
+    {
+        if (string.IsNullOrWhiteSpace(origin)) return false;
+
+        // Exact match against configured origins
+        if (configuredOrigins.Any(o => o.TrimEnd('/').Equals(origin.TrimEnd('/'), StringComparison.OrdinalIgnoreCase)))
+            return true;
+
+        if (Uri.TryCreate(origin, UriKind.Absolute, out var uri))
+        {
+            // Allow localhost on any port
+            if (uri.Host.Equals("localhost", StringComparison.OrdinalIgnoreCase) || uri.Host.Equals("127.0.0.1", StringComparison.OrdinalIgnoreCase))
+                return true;
+
+            // Allow all Vercel deployments (*.vercel.app)
+            if (uri.Host.EndsWith(".vercel.app", StringComparison.OrdinalIgnoreCase) || uri.Host.Equals("vercel.app", StringComparison.OrdinalIgnoreCase))
+                return true;
+
+            // Allow custom production domains
+            if (uri.Host.EndsWith("vdcbd.com", StringComparison.OrdinalIgnoreCase) || uri.Host.EndsWith("itsniloy.eu.org", StringComparison.OrdinalIgnoreCase))
+                return true;
+        }
+
+        return false;
+    })
+    .AllowAnyHeader()
+    .AllowAnyMethod();
 });
 
 // Security Headers Middleware
