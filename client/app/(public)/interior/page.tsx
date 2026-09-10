@@ -88,7 +88,7 @@ function InteriorContent() {
   };
 
   return (
-    <div className="min-h-screen pt-24 bg-[#FAFAFA]">
+    <div className="min-h-screen pt-24 bg-background">
       <title>{language === "en" ? "Signature Interior Design Portfolio | Victory Design & Construction" : "ইন্টেরিয়র ডিজাইন শোকেস | ভিক্টরি ডিজাইন অ্যান্ড কনস্ট্রাকশন"}</title>
       
       {/* Header section */}
@@ -280,7 +280,7 @@ function InteriorContent() {
 
 export default function InteriorPage() {
   return (
-    <Suspense fallback={<div className="min-h-screen pt-24 flex items-center justify-center bg-[#FAFAFA] text-muted-foreground text-sm font-semibold">Loading...</div>}>
+    <Suspense fallback={<div className="min-h-screen pt-24 flex items-center justify-center bg-background text-muted-foreground text-sm font-semibold">Loading...</div>}>
       <InteriorContent />
     </Suspense>
   );

@@ -441,7 +441,7 @@ function ContactContent() {
 export default function ContactPage() {
   return (
     <Suspense fallback={
-      <div className="min-h-screen flex items-center justify-center bg-[#FAFAFA]">
+      <div className="min-h-screen flex items-center justify-center bg-background">
         <div className="flex flex-col items-center gap-3 text-muted-foreground text-sm font-medium">
           <div className="w-8 h-8 rounded-full border-2 border-primary border-t-transparent animate-spin" />
           Loading Contact Form...

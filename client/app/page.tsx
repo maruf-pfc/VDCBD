@@ -479,7 +479,7 @@ export default function HomePage() {
       subtitle: "Expert-led courses in AutoCAD, Revit, ETABS, and Site Engineering. Learn at your own pace and earn a verified professional certificate.",
       cta: "Explore Courses",
       link: "/courses",
-      bgGradient: "from-[#135c7c]/20 via-[#39c2e3]/10 to-transparent",
+      bgGradient: "from-primary/20 via-secondary/10 to-transparent",
     },
     {
       badge: "Victory Design & Construction",
@@ -487,7 +487,7 @@ export default function HomePage() {
       subtitle: "Victory Design & Construction provides comprehensive structural, architectural, and interior solutions across Bangladesh.",
       cta: "View Our Portfolio",
       link: "/projects",
-      bgGradient: "from-cyan-500/10 via-[#135c7c]/15 to-transparent",
+      bgGradient: "from-secondary/15 via-primary/15 to-transparent",
     },
     {
       badge: "Innovative Civil & Design Solutions",
@@ -495,7 +495,7 @@ export default function HomePage() {
       subtitle: "From initial concept sketches to project completion, our team of dedicated engineers delivers quality with transparency.",
       cta: "Get Consultation",
       link: "/contact",
-      bgGradient: "from-[#135c7c]/25 via-emerald-500/5 to-transparent",
+      bgGradient: "from-primary/25 via-secondary/10 to-transparent",
     },
     {
       badge: "VDCBD Professional Academy",
@@ -503,7 +503,7 @@ export default function HomePage() {
       subtitle: "Gain practical skills in Revit, AutoCAD, and Structural Analysis from seasoned industry experts.",
       cta: "Browse Curriculum",
       link: "/courses",
-      bgGradient: "from-[#135c7c]/30 via-blue-500/10 to-transparent",
+      bgGradient: "from-primary/30 via-secondary/15 to-transparent",
     }
   ];
 

@@ -27,16 +27,12 @@ export default function CareerPage() {
   const jobs: JobResponseDto[] = apiResponse?.data || [];
 
   return (
-    <div className="space-y-16 py-16 min-h-screen bg-[#FAFAFA] text-foreground">
+    <div className="space-y-16 py-16 min-h-screen bg-background text-foreground">
       <title>{language === "en" ? "Careers & Opportunities | Victory Design & Construction" : "ক্যারিয়ার সুযোগ | ভিক্টরি ডিজাইন অ্যান্ড কনস্ট্রাকশন"}</title>
       
       {/* Hero section */}
       <section
-        className="relative pt-24 pb-8 overflow-hidden"
-        style={{
-          background:
-            "radial-gradient(ellipse 70% 50% at 50% -10%, hsl(var(--primary) / 0.12), transparent)",
-        }}
+        className="relative pt-24 pb-8 overflow-hidden bg-primary/5"
       >
         <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-4">
           <span className="inline-block px-4 py-1.5 rounded border border-primary/20 bg-primary/5 text-primary text-xs font-mono font-bold uppercase tracking-wider">
@@ -163,7 +159,7 @@ export default function CareerPage() {
             <div className="blueprint-corners-inner" />
             
             {/* Header */}
-            <div className="p-6 border-b border-border/60 bg-[#FAFAFA] relative">
+            <div className="p-6 border-b border-border/60 bg-card relative">
               <button
                 onClick={() => setActiveJob(null)}
                 className="absolute top-4 right-4 p-1.5 rounded border border-border hover:border-primary/20 text-muted-foreground hover:text-primary transition-all shadow-sm cursor-pointer"
@@ -228,7 +224,7 @@ export default function CareerPage() {
             </div>
 
             {/* Footer Apply CTA */}
-            <div className="p-6 border-t border-border/60 bg-[#FAFAFA] flex flex-wrap gap-4 items-center justify-between shrink-0">
+            <div className="p-6 border-t border-border/60 bg-card flex flex-wrap gap-4 items-center justify-between shrink-0">
               <div className="flex items-center gap-1.5 text-[10px] font-sans text-muted-foreground">
                 <RiShieldUserLine className="text-base text-primary" />
                 <span>{language === "en" ? "Your privacy is protected under our hiring policies." : "নিয়োগ নীতিমালা অনুযায়ী তথ্যের নিরাপত্তা নিশ্চিত থাকবে।"}</span>

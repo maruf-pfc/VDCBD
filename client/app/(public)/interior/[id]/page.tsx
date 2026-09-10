@@ -39,7 +39,7 @@ export default function InteriorDetailPage() {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen pt-24 flex flex-col items-center justify-center bg-[#FAFAFA]">
+      <div className="min-h-screen pt-24 flex flex-col items-center justify-center bg-background">
         <div className="w-10 h-10 rounded-full border-2 border-primary border-t-transparent animate-spin mb-4" />
         <p className="text-muted-foreground text-xs font-mono font-bold uppercase tracking-wider">
           {language === "en" ? "Loading interior details..." : "ইন্টেরিয়র প্রজেক্ট লোড হচ্ছে..."}
@@ -50,9 +50,9 @@ export default function InteriorDetailPage() {
 
   if (!project) {
     return (
-      <div className="min-h-screen pt-24 flex flex-col items-center justify-center text-center px-4 bg-[#FAFAFA]">
-        <div className="w-16 h-16 rounded bg-red-500/10 flex items-center justify-center mb-4">
-          <RiPaintBrushLine className="text-red-500 text-3xl" />
+      <div className="min-h-screen pt-24 flex flex-col items-center justify-center text-center px-4 bg-background">
+        <div className="w-16 h-16 rounded bg-destructive/10 flex items-center justify-center mb-4">
+          <RiPaintBrushLine className="text-destructive text-3xl" />
         </div>
         <h2 className="font-heading text-lg font-bold text-heading mb-2">
           {language === "en" ? "Interior Project Not Found" : "ইন্টেরিয়র প্রজেক্টটি খুঁজে পাওয়া যায়নি"}
@@ -169,7 +169,7 @@ export default function InteriorDetailPage() {
   }
 
   return (
-    <article className="min-h-screen pt-20 bg-[#FAFAFA] text-foreground font-sans">
+    <article className="min-h-screen pt-20 bg-background text-foreground font-sans">
       {/* Dynamic SEO Meta */}
       <title>{`${project.title} | Interior Portfolio | Victory Design & Construction`}</title>
       <meta name="description" content={project.description?.slice(0, 160)} />
