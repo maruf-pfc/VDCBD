@@ -7,7 +7,7 @@ import {
   RiLinkedinBoxFill,
   RiMailLine,
   RiUser3Line,
-} from "@remixicon/react";
+} from "react-icons/ri";
 
 export interface Partner {
   name: string;
