@@ -121,7 +121,7 @@ export default function AdminCoursesPage() {
   };
 
   return (
-    <div className="px-5 py-6 lg:px-6 space-y-8 bg-[#FAFAFA] min-h-screen">
+    <div className="px-5 py-6 lg:px-6 space-y-8 bg-background min-h-screen">
       {/* Title Header welcome banner */}
       <div className="relative rounded-2xl overflow-hidden border border-primary/25 bg-gradient-to-br from-primary/5 via-secondary/5 to-transparent p-4 sm:p-6 blueprint-corners">
         <div className="blueprint-corners-inner" />

@@ -169,7 +169,7 @@ export default function AdminSeminarsPage() {
   };
 
   return (
-    <div className="px-5 py-6 lg:px-6 space-y-6 bg-[#FAFAFA] dark:bg-background min-h-screen">
+    <div className="px-5 py-6 lg:px-6 space-y-6 bg-background min-h-screen">
       {/* Header Banner */}
       <div className="relative rounded-2xl overflow-hidden border border-primary/25 bg-gradient-to-br from-primary/5 via-secondary/5 to-transparent p-4 sm:p-6 shadow-sm">
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">

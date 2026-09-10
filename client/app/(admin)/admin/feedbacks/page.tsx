@@ -50,7 +50,7 @@ export default function AdminFeedbacksPage() {
   };
 
   return (
-    <div className="px-5 py-6 lg:px-6 space-y-8 bg-[#FAFAFA] min-h-screen text-foreground">
+    <div className="px-5 py-6 lg:px-6 space-y-8 bg-background min-h-screen text-foreground">
       {/* Page Header */}
       <div className="relative rounded-2xl overflow-hidden border border-primary/25 bg-gradient-to-br from-primary/5 via-secondary/5 to-transparent p-4 sm:p-6 blueprint-corners">
         <div className="blueprint-corners-inner" />
@@ -206,7 +206,7 @@ export default function AdminFeedbacksPage() {
                     </td>
 
                     {/* Rating */}
-                    <td className="py-4 px-6 font-bold text-sm text-[#1A1A1A]">
+                    <td className="py-4 px-6 font-bold text-sm text-heading">
                       {f.rating} / 5
                     </td>
 

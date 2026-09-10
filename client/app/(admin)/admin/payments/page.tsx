@@ -72,21 +72,24 @@ export default function AdminPaymentsPage() {
       case "success":
       case "approved":
         return (
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full border border-emerald-800 bg-emerald-700 text-white dark:bg-emerald-950 dark:text-emerald-100 dark:border-emerald-700 text-xs font-bold shadow-2xs">
-            <RiCheckboxCircleLine className="text-sm text-emerald-200" /> Verified
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border border-green-500/30 bg-green-500/10 text-green-600 dark:text-green-400 text-[11px] font-mono font-bold">
+            <span className="w-1.5 h-1.5 rounded-full bg-green-500" />
+            Verified
           </span>
         );
       case "refunded":
         return (
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full border border-blue-800 bg-blue-700 text-white dark:bg-blue-950 dark:text-blue-100 dark:border-blue-700 text-xs font-bold shadow-2xs">
-            <RiRefreshLine className="text-sm text-blue-200" /> Refunded
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border border-primary/30 bg-primary/10 text-primary text-[11px] font-mono font-bold">
+            <RiRefreshLine className="text-xs" />
+            Refunded
           </span>
         );
       case "pending":
       default:
         return (
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full border border-amber-800 bg-amber-700 text-white dark:bg-amber-950 dark:text-amber-100 dark:border-amber-700 text-xs font-bold shadow-2xs">
-            <RiTimeLine className="text-sm text-amber-200" /> Pending Approval
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border border-amber-500/30 bg-amber-500/10 text-amber-600 dark:text-amber-400 text-[11px] font-mono font-bold">
+            <span className="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse" />
+            Pending Approval
           </span>
         );
     }
@@ -108,7 +111,7 @@ export default function AdminPaymentsPage() {
   });
 
   return (
-    <div className="px-5 py-6 lg:px-6 space-y-8 bg-[#FAFAFA] min-h-screen">
+    <div className="px-5 py-6 lg:px-6 space-y-8 bg-background min-h-screen">
       {/* Title Header welcome banner */}
       <div className="relative rounded-2xl overflow-hidden border border-primary/25 bg-gradient-to-br from-primary/5 via-secondary/5 to-transparent p-4 sm:p-6 blueprint-corners">
         <div className="blueprint-corners-inner" />

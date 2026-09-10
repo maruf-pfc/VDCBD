@@ -114,7 +114,7 @@ export default function AdminFaqsPage() {
   };
 
   return (
-    <div className="px-5 py-6 lg:px-6 space-y-8 bg-[#FAFAFA] min-h-screen">
+    <div className="px-5 py-6 lg:px-6 space-y-8 bg-background min-h-screen">
       {/* Header */}
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 pb-6 border-b border-border">
         <div>

@@ -34,25 +34,25 @@ import {
   CartesianGrid,
 } from "recharts";
 
-// Chart colour palette
+// Chart colour palette mapped to design system tokens
 const PALETTE = {
-  primary: "#3b82f6", // Vibrant Blue
-  green: "#10b981",   // Vibrant Emerald Green
-  amber: "#f59e0b",   // Vibrant Amber/Orange
-  red: "#ef4444",     // Vibrant Red
-  cyan: "#06b6d4",    // Vibrant Cyan
-  violet: "#8b5cf6",  // Vibrant Violet/Purple
-  rose: "#f43f5e",    // Vibrant Rose Pink
-  slate: "#64748b",   // Slate Gray
+  primary: "#135c7c", // Brand Petrol Blue (--primary)
+  secondary: "#39c2e3", // Brand Cyan (--secondary)
+  green: "#16a34a",   // Semantic Success
+  amber: "#d97706",   // Semantic Warning
+  red: "#dc2626",     // Semantic Destructive
+  cyan: "#0284c7",    // Technical Cyan
+  slate: "#64748b",   // Muted Slate
+  dark: "#0f172a",    // Heading Slate
 };
 
 const BAR_COLORS = [
-  "#3b82f6", // Vibrant Blue
-  "#10b981", // Vibrant Emerald Green
-  "#8b5cf6", // Vibrant Purple
-  "#f59e0b", // Vibrant Amber
-  "#ec4899", // Vibrant Pink
-  "#06b6d4", // Vibrant Cyan
+  "#135c7c", // Primary Petrol
+  "#39c2e3", // Secondary Cyan
+  "#0284c7", // Sky/Blue
+  "#16a34a", // Emerald Green
+  "#d97706", // Amber
+  "#64748b", // Slate
 ];
 
 // Shared chart card wrapper
@@ -172,7 +172,7 @@ export default function AdminDashboardPage() {
 
   const userRolesData = [
     { name: language === "en" ? "Students" : "শিক্ষার্থী", value: studentUsers, color: PALETTE.primary },
-    { name: language === "en" ? "Admins" : "অ্যাডমিন", value: adminUsers, color: PALETTE.violet },
+    { name: language === "en" ? "Admins" : "অ্যাডমিন", value: adminUsers, color: PALETTE.secondary },
     { name: language === "en" ? "Users" : "ব্যবহারকারী", value: regularUsers, color: PALETTE.cyan },
   ].filter((d) => d.value > 0);
 
@@ -250,17 +250,17 @@ export default function AdminDashboardPage() {
 
   // Custom tooltip style
   const chartTooltipStyle = {
-    backgroundColor: "hsl(var(--card))",
-    border: "1px solid hsl(var(--border))",
-    borderRadius: "10px",
+    backgroundColor: "var(--card)",
+    border: "1px solid var(--border)",
+    borderRadius: "8px",
     fontSize: "11px",
     fontFamily: "monospace",
-    color: "hsl(var(--foreground))",
-    boxShadow: "0 4px 20px rgba(0,0,0,0.1)",
+    color: "var(--foreground)",
+    boxShadow: "0 4px 20px rgba(0,0,0,0.08)",
   };
 
   return (
-    <div className="px-4 py-6 sm:px-6 space-y-6 bg-[#FAFAFA] min-h-screen">
+    <div className="px-4 py-6 sm:px-6 space-y-6 bg-background min-h-screen">
       <title>{language === "en" ? "Dashboard Overview | VDCBD Admin" : "ড্যাশবোর্ড ওভারভিউ | অ্যাডমিন প্যানেল"}</title>
 
       {/* Stats Cards */}
@@ -347,15 +347,15 @@ export default function AdminDashboardPage() {
         >
           <ResponsiveContainer width="100%" height={220}>
             <BarChart data={enrollmentBarData} margin={{ top: 5, right: 10, left: -20, bottom: 5 }}>
-              <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" vertical={false} />
+              <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" vertical={false} />
               <XAxis
                 dataKey="name"
-                tick={{ fontSize: 10, fontFamily: "monospace", fill: "hsl(var(--muted-foreground))" }}
+                tick={{ fontSize: 10, fontFamily: "monospace", fill: "var(--muted-foreground)" }}
                 axisLine={false}
                 tickLine={false}
               />
               <YAxis
-                tick={{ fontSize: 10, fontFamily: "monospace", fill: "hsl(var(--muted-foreground))" }}
+                tick={{ fontSize: 10, fontFamily: "monospace", fill: "var(--muted-foreground)" }}
                 axisLine={false}
                 tickLine={false}
                 allowDecimals={false}

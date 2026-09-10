@@ -65,16 +65,16 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   if (!mounted || !isAuthenticated || user?.role !== "Admin") return null;
 
   return (
-    <div className="min-h-screen bg-[#FAFAFA] text-foreground font-sans">
+    <div className="min-h-screen bg-background text-foreground font-sans">
 
       {/* ── Desktop Fixed Sidebar (hidden on mobile) ── */}
-      <aside className="hidden md:flex w-64 flex-col fixed inset-y-0 left-0 border-r border-white/5 bg-[#0B1E29] text-zinc-300 z-40 overflow-hidden">
+      <aside className="hidden md:flex w-64 flex-col fixed inset-y-0 left-0 border-r border-sidebar-border bg-sidebar text-sidebar-foreground z-40 overflow-hidden">
         {/* Logo */}
-        <div className="h-16 flex items-center px-6 border-b border-white/5 shrink-0">
+        <div className="h-16 flex items-center px-6 border-b border-sidebar-border shrink-0">
           <Link href="/" className="flex items-center gap-2">
             <img src="/logo-transparent.png" alt="Logo" className="w-8 h-8 object-contain" />
-            <span className="font-heading font-bold text-xs uppercase tracking-wider text-white">
-              VDCBD <span className="text-primary font-bold">{language === "en" ? "Admin" : "অ্যাডমিন"}</span>
+            <span className="font-heading font-bold text-xs uppercase tracking-wider text-sidebar-foreground">
+              VDCBD <span className="text-secondary font-bold">{language === "en" ? "Admin" : "অ্যাডমিন"}</span>
             </span>
           </Link>
         </div>
@@ -82,7 +82,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         {/* User Info Badge */}
         <Link
           href="/dashboard/profile"
-          className="px-4 py-4 border-b border-white/5 bg-white/[0.02] hover:bg-white/[0.05] transition-colors block group"
+          className="px-4 py-4 border-b border-sidebar-border bg-sidebar-accent/30 hover:bg-sidebar-accent/60 transition-colors block group"
           title={language === "en" ? "My Profile & Settings" : "আমার প্রোফাইল ও সেটিংস"}
         >
           <div className="flex items-center gap-3">
@@ -90,16 +90,16 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
               <img
                 src={user.profilePictureUrl}
                 alt={user.fullName}
-                className="w-9 h-9 rounded-full object-cover shrink-0 border border-primary/40 group-hover:border-primary transition-colors"
+                className="w-9 h-9 rounded-full object-cover shrink-0 border border-secondary/40 group-hover:border-secondary transition-colors"
               />
             ) : (
-              <div className="w-9 h-9 rounded-full bg-primary/20 flex items-center justify-center text-white font-bold text-sm shrink-0 border border-primary/30 group-hover:border-primary transition-colors">
+              <div className="w-9 h-9 rounded-full bg-secondary/20 flex items-center justify-center text-sidebar-foreground font-bold text-sm shrink-0 border border-secondary/30 group-hover:border-secondary transition-colors">
                 {user?.fullName?.charAt(0).toUpperCase()}
               </div>
             )}
             <div className="min-w-0">
-              <p className="text-xs font-bold text-white truncate group-hover:text-primary transition-colors">{user?.fullName}</p>
-              <span className="inline-block px-1.5 py-0.5 rounded bg-primary/20 border border-primary/30 text-[9px] font-mono font-bold text-primary uppercase mt-0.5">
+              <p className="text-xs font-bold text-sidebar-foreground truncate group-hover:text-secondary transition-colors">{user?.fullName}</p>
+              <span className="inline-block px-1.5 py-0.5 rounded bg-secondary/20 border border-secondary/30 text-[9px] font-mono font-bold text-secondary uppercase mt-0.5">
                 {user?.role}
               </span>
             </div>
@@ -115,8 +115,8 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
               className={cn(
                 "flex items-center gap-3 px-3 py-2.5 rounded text-xs font-heading font-bold uppercase tracking-wider transition-all",
                 pathname === href
-                  ? "bg-primary/20 text-white border-l-2 border-primary"
-                  : "text-zinc-400 hover:text-zinc-100 hover:bg-white/5"
+                  ? "bg-secondary/20 text-white border-l-2 border-secondary font-extrabold"
+                  : "text-sidebar-foreground/70 hover:text-sidebar-foreground hover:bg-sidebar-accent/50"
               )}
             >
               <Icon className="text-base shrink-0" />
@@ -126,16 +126,16 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         </nav>
 
         {/* Bottom actions */}
-        <div className="px-3 pb-4 space-y-1 border-t border-white/5 pt-3">
+        <div className="px-3 pb-4 space-y-1 border-t border-sidebar-border pt-3">
           <Link
             href="/"
-            className="flex items-center gap-3 px-3 py-2 rounded text-xs font-heading font-bold uppercase tracking-wider text-zinc-400 hover:text-white hover:bg-white/5 transition-all"
+            className="flex items-center gap-3 px-3 py-2 rounded text-xs font-heading font-bold uppercase tracking-wider text-sidebar-foreground/70 hover:text-sidebar-foreground hover:bg-sidebar-accent/50 transition-all"
           >
             <RiHomeLine className="text-base" /> {language === "en" ? "Back to Site" : "মূল সাইটে যান"}
           </Link>
           <button
             onClick={() => { logout(); router.push("/"); toast.success(language === "en" ? "Logged out." : "লগআউট হয়েছে।"); }}
-            className="w-full flex items-center gap-3 px-3 py-2 rounded text-xs font-heading font-bold uppercase tracking-wider text-zinc-400 hover:text-red-400 hover:bg-red-500/10 transition-all text-left cursor-pointer"
+            className="w-full flex items-center gap-3 px-3 py-2 rounded text-xs font-heading font-bold uppercase tracking-wider text-sidebar-foreground/70 hover:text-destructive hover:bg-destructive/10 transition-all text-left cursor-pointer"
           >
             <RiLogoutBoxLine className="text-base" /> {language === "en" ? "Logout" : "লগআউট"}
           </button>
@@ -146,22 +146,22 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
       <div className="md:pl-64">
 
         {/* Mobile Top Bar */}
-        <div className="md:hidden fixed top-0 left-0 right-0 h-14 bg-[#0B1E29] text-white border-b border-white/5 flex items-center justify-between px-4 z-40 shadow-md">
+        <div className="md:hidden fixed top-0 left-0 right-0 h-14 bg-sidebar text-sidebar-foreground border-b border-sidebar-border flex items-center justify-between px-4 z-40 shadow-md">
           <div className="flex items-center gap-2">
             <button
               onClick={() => setMobileMenuOpen(true)}
-              className="p-2 -ml-2 rounded text-zinc-300 hover:text-white hover:bg-white/5 cursor-pointer"
+              className="p-2 -ml-2 rounded text-sidebar-foreground/80 hover:text-sidebar-foreground hover:bg-sidebar-accent/50 cursor-pointer"
               aria-label="Open menu"
             >
               <RiMenuLine className="text-xl" />
             </button>
-            <span className="font-heading font-bold text-xs uppercase tracking-wider text-white">
-              VDCBD {language === "en" ? "Admin" : "অ্যাডমিন"}
+            <span className="font-heading font-bold text-xs uppercase tracking-wider text-sidebar-foreground">
+              VDCBD <span className="text-secondary font-bold">{language === "en" ? "Admin" : "অ্যাডমিন"}</span>
             </span>
           </div>
           <button
             onClick={() => { logout(); router.push("/"); }}
-            className="text-[10px] font-mono font-bold uppercase text-zinc-300 hover:text-white px-2.5 py-1 rounded border border-white/10 cursor-pointer bg-white/5"
+            className="text-[10px] font-mono font-bold uppercase text-sidebar-foreground/80 hover:text-sidebar-foreground px-2.5 py-1 rounded border border-sidebar-border cursor-pointer bg-sidebar-accent/30"
           >
             {language === "en" ? "Logout" : "লগআউট"}
           </button>
@@ -178,21 +178,21 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         {/* Mobile Slide-Over Drawer */}
         <aside
           className={cn(
-            "fixed inset-y-0 left-0 w-72 bg-[#0B1E29] text-zinc-300 border-r border-white/5 z-[60] flex flex-col transition-transform duration-300 ease-out md:hidden overflow-hidden",
+            "fixed inset-y-0 left-0 w-72 bg-sidebar text-sidebar-foreground border-r border-sidebar-border z-[60] flex flex-col transition-transform duration-300 ease-out md:hidden overflow-hidden",
             mobileMenuOpen ? "translate-x-0" : "-translate-x-full"
           )}
         >
           {/* Drawer Header */}
-          <div className="h-16 flex items-center justify-between px-6 border-b border-white/5 shrink-0">
+          <div className="h-16 flex items-center justify-between px-6 border-b border-sidebar-border shrink-0">
             <Link href="/" className="flex items-center gap-2" onClick={() => setMobileMenuOpen(false)}>
               <img src="/logo-transparent.png" alt="Logo" className="w-8 h-8 object-contain" />
-              <span className="font-heading font-bold text-xs uppercase tracking-wider text-white">
-                VDCBD <span className="text-primary font-bold">{language === "en" ? "Admin" : "অ্যাডমিন"}</span>
+              <span className="font-heading font-bold text-xs uppercase tracking-wider text-sidebar-foreground">
+                VDCBD <span className="text-secondary font-bold">{language === "en" ? "Admin" : "অ্যাডমিন"}</span>
               </span>
             </Link>
             <button
               onClick={() => setMobileMenuOpen(false)}
-              className="p-1.5 rounded border border-white/10 text-zinc-400 hover:text-white hover:bg-white/5 cursor-pointer"
+              className="p-1.5 rounded border border-sidebar-border text-sidebar-foreground/70 hover:text-sidebar-foreground hover:bg-sidebar-accent/50 cursor-pointer"
             >
               <RiCloseLine className="text-lg" />
             </button>
@@ -202,23 +202,23 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
           <Link
             href="/dashboard/profile"
             onClick={() => setMobileMenuOpen(false)}
-            className="px-6 py-4 border-b border-white/5 bg-white/[0.02] hover:bg-white/[0.05] transition-colors block group"
+            className="px-6 py-4 border-b border-sidebar-border bg-sidebar-accent/30 hover:bg-sidebar-accent/60 transition-colors block group"
           >
             <div className="flex items-center gap-3">
               {user?.profilePictureUrl ? (
                 <img
                   src={user.profilePictureUrl}
                   alt={user.fullName}
-                  className="w-9 h-9 rounded-full object-cover shrink-0 border border-primary/40 group-hover:border-primary transition-colors"
+                  className="w-9 h-9 rounded-full object-cover shrink-0 border border-secondary/40 group-hover:border-secondary transition-colors"
                 />
               ) : (
-                <div className="w-9 h-9 rounded-full bg-primary/20 flex items-center justify-center text-white font-bold text-sm shrink-0 border border-primary/30 group-hover:border-primary transition-colors">
+                <div className="w-9 h-9 rounded-full bg-secondary/20 flex items-center justify-center text-sidebar-foreground font-bold text-sm shrink-0 border border-secondary/30 group-hover:border-secondary transition-colors">
                   {user?.fullName?.charAt(0).toUpperCase()}
                 </div>
               )}
               <div className="min-w-0">
-                <p className="text-xs font-bold text-white truncate group-hover:text-primary transition-colors">{user?.fullName}</p>
-                <span className="inline-block px-1.5 py-0.5 rounded bg-primary/20 border border-primary/30 text-[9px] font-mono font-bold text-primary uppercase mt-0.5">
+                <p className="text-xs font-bold text-sidebar-foreground truncate group-hover:text-secondary transition-colors">{user?.fullName}</p>
+                <span className="inline-block px-1.5 py-0.5 rounded bg-secondary/20 border border-secondary/30 text-[9px] font-mono font-bold text-secondary uppercase mt-0.5">
                   {user?.role}
                 </span>
               </div>
@@ -235,8 +235,8 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                 className={cn(
                   "flex items-center gap-3 px-3 py-3 rounded text-xs font-heading font-bold uppercase tracking-wider transition-all",
                   pathname === href
-                    ? "bg-primary/20 text-white border-l-2 border-primary"
-                    : "text-zinc-400 hover:text-zinc-100 hover:bg-white/5"
+                    ? "bg-secondary/20 text-white border-l-2 border-secondary font-extrabold"
+                    : "text-sidebar-foreground/70 hover:text-sidebar-foreground hover:bg-sidebar-accent/50"
                 )}
               >
                 <Icon className="text-base shrink-0" />
@@ -246,17 +246,17 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
           </nav>
 
           {/* Drawer Bottom */}
-          <div className="px-4 pb-6 space-y-1 border-t border-white/5 pt-4">
+          <div className="px-4 pb-6 space-y-1 border-t border-sidebar-border pt-4">
             <Link
               href="/"
               onClick={() => setMobileMenuOpen(false)}
-              className="flex items-center gap-3 px-3 py-2.5 rounded text-xs font-heading font-bold uppercase tracking-wider text-zinc-400 hover:text-white hover:bg-white/5 transition-all"
+              className="flex items-center gap-3 px-3 py-2.5 rounded text-xs font-heading font-bold uppercase tracking-wider text-sidebar-foreground/70 hover:text-sidebar-foreground hover:bg-sidebar-accent/50 transition-all"
             >
               <RiHomeLine className="text-base" /> {language === "en" ? "Back to Site" : "মূল সাইটে যান"}
             </Link>
             <button
               onClick={() => { setMobileMenuOpen(false); logout(); router.push("/"); }}
-              className="w-full flex items-center gap-3 px-3 py-2.5 rounded text-xs font-heading font-bold uppercase tracking-wider text-zinc-400 hover:text-red-400 hover:bg-red-500/10 transition-all text-left cursor-pointer"
+              className="w-full flex items-center gap-3 px-3 py-2.5 rounded text-xs font-heading font-bold uppercase tracking-wider text-sidebar-foreground/70 hover:text-destructive hover:bg-destructive/10 transition-all text-left cursor-pointer"
             >
               <RiLogoutBoxLine className="text-base" /> {language === "en" ? "Logout" : "লগআউট"}
             </button>
