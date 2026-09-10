@@ -324,9 +324,9 @@ export function VideoPlayer({ videoUrl, title }: VideoPlayerProps) {
             max={duration || 100}
             value={currentTime}
             onChange={handleSeek}
-            className="flex-1 h-1.5 rounded-full bg-zinc-700 appearance-none cursor-pointer accent-cyan-400 hover:h-2 transition-all"
+            className="flex-1 h-1.5 rounded-full bg-zinc-700 appearance-none cursor-pointer accent-secondary hover:h-2 transition-all"
             style={{
-              background: `linear-gradient(to right, #22d3ee 0%, #22d3ee ${(currentTime / (duration || 1)) * 100}%, #3f3f46 ${(currentTime / (duration || 1)) * 100}%, #3f3f46 100%)`
+              background: `linear-gradient(to right, var(--secondary) 0%, var(--secondary) ${(currentTime / (duration || 1)) * 100}%, #3f3f46 ${(currentTime / (duration || 1)) * 100}%, #3f3f46 100%)`
             }}
           />
           <span className="text-[10px] text-zinc-400 font-medium select-none">

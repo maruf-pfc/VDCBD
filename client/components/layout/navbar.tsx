@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { RiMenuLine, RiCloseLine, RiGlobalLine } from "react-icons/ri";
+import { RiMenuLine, RiCloseLine, RiGlobalLine, RiArrowDownSLine } from "react-icons/ri";
 import { useAuth } from "@/hooks/use-auth";
 import { useLanguageStore } from "@/stores/language.store";
 import { cn } from "@/lib/utils";
@@ -104,14 +104,7 @@ export function Navbar() {
                       )}
                     >
                       {link.label}
-                      <svg
-                        className="w-3.5 h-3.5 opacity-60 transition-transform duration-200 group-hover:rotate-180"
-                        fill="none"
-                        viewBox="0 0 24 24"
-                        stroke="currentColor"
-                      >
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
-                      </svg>
+                      <RiArrowDownSLine className="w-3.5 h-3.5 opacity-60 transition-transform duration-200 group-hover:rotate-180" />
                     </Link>
                     {/* Dropdown Menu */}
                     <div className="absolute left-0 mt-1.5 w-48 rounded-xl border border-border bg-card shadow-lg opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto transition-all duration-200 flex flex-col p-1.5 z-50">

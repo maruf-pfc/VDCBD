@@ -33,7 +33,7 @@ export default function ProjectConsultationCta({
 
   return (
     <section aria-label="Project Consultation Call to Action" className="w-full">
-      <div className="relative rounded-3xl overflow-hidden bg-[#0B0F19] text-white border border-white/10 shadow-2xl p-6 sm:p-10 lg:p-14">
+      <div className="relative rounded-3xl overflow-hidden bg-sidebar text-sidebar-foreground border border-sidebar-border shadow-2xl p-6 sm:p-10 lg:p-14">
         {/* Subtle Architectural Grid Pattern */}
         <div
           className="absolute inset-0 opacity-20 pointer-events-none bg-[radial-gradient(#ffffff20_1px,transparent_1px)] [background-size:24px_24px]"
@@ -46,7 +46,7 @@ export default function ProjectConsultationCta({
           aria-hidden="true"
         />
         <div
-          className="absolute -bottom-24 -left-24 w-96 h-96 rounded-full bg-blue-600/15 blur-3xl pointer-events-none"
+          className="absolute -bottom-24 -left-24 w-96 h-96 rounded-full bg-secondary/15 blur-3xl pointer-events-none"
           aria-hidden="true"
         />
 
