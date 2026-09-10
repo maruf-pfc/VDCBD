@@ -558,8 +558,10 @@ export default function HomePage() {
   const dbFeedbacks = feedbacksData?.data ?? [];
   const dbProjects = projectsData?.data ?? [];
 
-  const dbProjectFeedbacks = dbProjects
-    .filter((p) => p.clientReview && p.clientReview.trim().length > 0)
+  const featuredProjects = dbProjects.filter(p => p.isFeaturedReview && p.clientReview && p.clientReview.trim().length > 0);
+  const sourceProjects = featuredProjects.length > 0 ? featuredProjects.slice(0, 6) : dbProjects.filter(p => p.clientReview && p.clientReview.trim().length > 0).slice(0, 6);
+
+  const dbProjectFeedbacks = sourceProjects
     .map((p) => ({
       name: p.clientReviewerName || p.clientName || "Valued Client",
       role: p.clientName ? `${p.title} • ${p.clientName}` : p.title,
@@ -982,54 +984,125 @@ export default function HomePage() {
           </div>
         </section>
 
-        {/* ── Double Testimonials Carousel ──────────────────────────────────── */}
-        <section className="section section-surface-0">
-          <div className="section-inner">
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-12">
-            {/* 1. Client Feedbacks */}
-            <div className="space-y-6">
-              <div className="flex items-center justify-between border-b border-border pb-3">
-                <div>
-                  <h3 className="text-lg font-bold text-heading">
-                    {language === "en" ? "Client Feedbacks" : "ক্লায়েন্ট মতামত"}
-                  </h3>
-                </div>
-                <div className="flex gap-1.5">
-                  <button
-                    onClick={() => setClientFeedbackIdx((prev) => (prev - 1 + displayClientFeedbacks.length) % displayClientFeedbacks.length)}
-                    className="p-1.5 rounded-lg border border-border hover:bg-muted text-xs transition-all cursor-pointer"
-                  >
-                    <RiArrowLeftLine />
-                  </button>
-                  <button
-                    onClick={() => setClientFeedbackIdx((prev) => (prev + 1) % displayClientFeedbacks.length)}
-                    className="p-1.5 rounded-lg border border-border hover:bg-muted text-xs transition-all cursor-pointer"
-                  >
-                    <RiArrowRightLine />
-                  </button>
-                </div>
-              </div>
+        {/* ── Client Feedbacks (Structured Masonry Design) ───────────────────────────── */}
+        <section className="section section-surface-0 relative overflow-hidden">
+          {/* Abstract background shapes */}
+          <div className="absolute top-0 left-0 w-full h-full pointer-events-none overflow-hidden opacity-30">
+            <div className="absolute -top-[10%] -left-[10%] w-[50%] h-[50%] rounded-full bg-primary/10 blur-[120px]" />
+            <div className="absolute top-[40%] -right-[10%] w-[40%] h-[60%] rounded-full bg-secondary/10 blur-[100px]" />
+          </div>
 
-              <div className="min-h-[160px] rounded-md border border-border bg-card p-6 relative flex flex-col justify-between blueprint-corners">
-                <div className="blueprint-corners-inner" />
-                <RiDoubleQuotesL className="text-3xl text-secondary/20 absolute top-4 left-4" />
-                <p className="text-xs text-muted-foreground leading-relaxed italic pt-4 pl-4 relative z-10 font-sans">
-                  {getTranslatedClientFeedback(displayClientFeedbacks[clientFeedbackIdx % displayClientFeedbacks.length], "text")}
+          <div className="section-inner relative z-10">
+            <div className="max-w-6xl mx-auto space-y-16">
+              
+              {/* Header */}
+              <div className="text-center space-y-4 max-w-2xl mx-auto">
+                <span className="inline-block px-4 py-1.5 rounded-full bg-[#E6F7F9] text-[#0089A7] text-[10px] font-heading font-bold uppercase tracking-widest">
+                  {language === "en" ? "REAL STORIES, REAL IMPACT" : "বাস্তব গল্প, বাস্তব প্রভাব"}
+                </span>
+                <h2 className="text-3xl md:text-4xl lg:text-5xl font-heading font-extrabold text-heading">
+                  {language === "en" ? (
+                    <>Why Clients Trust <span className="text-[#0089A7]">VDCBD</span></>
+                  ) : (
+                    <>কেন ক্লায়েন্টরা <span className="text-[#0089A7]">VDCBD</span> কে বিশ্বাস করেন</>
+                  )}
+                </h2>
+                <p className="text-sm text-muted-foreground font-sans">
+                  {language === "en" 
+                    ? "Hear from civil engineers, architects, and design professionals across Bangladesh who are growing with VDCBD." 
+                    : "সারাদেশের সিভিল ইঞ্জিনিয়ার, আর্কিটেক্ট এবং ডিজাইন প্রফেশনালদের কাছ থেকে শুনুন যারা VDCBD এর সাথে বেড়ে উঠছেন।"}
                 </p>
-                <div className="flex items-center gap-3 border-t border-border/60 pt-4 mt-4">
-                  <div className="w-8 h-8 rounded-full bg-secondary/15 flex items-center justify-center font-bold text-secondary text-xs">
-                    {getTranslatedClientFeedback(displayClientFeedbacks[clientFeedbackIdx % displayClientFeedbacks.length], "name").charAt(0)}
-                  </div>
-                  <div>
-                    <h5 className="font-heading font-bold text-xs text-heading">{getTranslatedClientFeedback(displayClientFeedbacks[clientFeedbackIdx % displayClientFeedbacks.length], "name")}</h5>
-                    <p className="text-[10px] text-muted-foreground font-mono">{getTranslatedClientFeedback(displayClientFeedbacks[clientFeedbackIdx % displayClientFeedbacks.length], "role")}</p>
-                  </div>
-                </div>
               </div>
-            </div>
 
-            {/* 2. Student Feedbacks */}
-            <div className="space-y-6">
+              {/* Masonry Grid */}
+              {displayClientFeedbacks.length > 0 && (
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 items-start">
+                  
+                  {/* Column 1 */}
+                  <div className="flex flex-col gap-6">
+                    {[0, 3].map(idx => {
+                      const feedback = displayClientFeedbacks[idx];
+                      if (!feedback) return null;
+                      return (
+                        <div key={idx} className="p-6 md:p-8 rounded-2xl bg-white shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-gray-100 hover:shadow-[0_8px_30px_rgb(0,0,0,0.08)] transition-all">
+                          <RiDoubleQuotesL className="text-4xl text-[#7DD3E1] mb-4" />
+                          <p className="text-[13px] text-gray-600 leading-relaxed mb-6 font-sans">
+                            "{getTranslatedClientFeedback(feedback, "text")}"
+                          </p>
+                          <div className="flex items-center gap-3">
+                            <div className="w-10 h-10 rounded-full bg-gray-100 flex items-center justify-center font-bold text-gray-500 text-sm shrink-0">
+                              {getTranslatedClientFeedback(feedback, "name").charAt(0)}
+                            </div>
+                            <div>
+                              <h5 className="font-bold text-sm text-gray-900">{getTranslatedClientFeedback(feedback, "name")}</h5>
+                              <p className="text-[11px] text-gray-500">{getTranslatedClientFeedback(feedback, "role")}</p>
+                            </div>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+
+                  {/* Column 2 (Staggered) */}
+                  <div className="flex flex-col gap-6 lg:mt-16">
+                    {[1, 4].map(idx => {
+                      const feedback = displayClientFeedbacks[idx];
+                      if (!feedback) return null;
+                      return (
+                        <div key={idx} className="p-6 md:p-8 rounded-2xl bg-white shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-gray-100 hover:shadow-[0_8px_30px_rgb(0,0,0,0.08)] transition-all">
+                          <RiDoubleQuotesL className="text-4xl text-[#7DD3E1] mb-4" />
+                          <p className="text-[13px] text-gray-600 leading-relaxed mb-6 font-sans">
+                            "{getTranslatedClientFeedback(feedback, "text")}"
+                          </p>
+                          <div className="flex items-center gap-3">
+                            <div className="w-10 h-10 rounded-full bg-gray-100 flex items-center justify-center font-bold text-gray-500 text-sm shrink-0">
+                              {getTranslatedClientFeedback(feedback, "name").charAt(0)}
+                            </div>
+                            <div>
+                              <h5 className="font-bold text-sm text-gray-900">{getTranslatedClientFeedback(feedback, "name")}</h5>
+                              <p className="text-[11px] text-gray-500">{getTranslatedClientFeedback(feedback, "role")}</p>
+                            </div>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+
+                  {/* Column 3 */}
+                  <div className="flex flex-col gap-6">
+                    {[2, 5].map(idx => {
+                      const feedback = displayClientFeedbacks[idx];
+                      if (!feedback) return null;
+                      return (
+                        <div key={idx} className="p-6 md:p-8 rounded-2xl bg-white shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-gray-100 hover:shadow-[0_8px_30px_rgb(0,0,0,0.08)] transition-all">
+                          <RiDoubleQuotesL className="text-4xl text-[#7DD3E1] mb-4" />
+                          <p className="text-[13px] text-gray-600 leading-relaxed mb-6 font-sans">
+                            "{getTranslatedClientFeedback(feedback, "text")}"
+                          </p>
+                          <div className="flex items-center gap-3">
+                            <div className="w-10 h-10 rounded-full bg-gray-100 flex items-center justify-center font-bold text-gray-500 text-sm shrink-0">
+                              {getTranslatedClientFeedback(feedback, "name").charAt(0)}
+                            </div>
+                            <div>
+                              <h5 className="font-bold text-sm text-gray-900">{getTranslatedClientFeedback(feedback, "name")}</h5>
+                              <p className="text-[11px] text-gray-500">{getTranslatedClientFeedback(feedback, "role")}</p>
+                            </div>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+
+                </div>
+              )}
+            </div>
+          </div>
+        </section>
+
+        {/* ── Student Feedbacks Carousel ──────────────────────────────────── */}
+        <section className="section section-surface-3">
+          <div className="section-inner">
+            <div className="space-y-6 max-w-4xl mx-auto">
               <div className="flex items-center justify-between border-b border-border pb-3">
                 <div>
                   <h3 className="font-heading text-lg font-bold text-heading">{t("home.successStories")}</h3>
@@ -1066,8 +1139,6 @@ export default function HomePage() {
                   </div>
                 </div>
               </div>
-            </div>
-
             </div>
           </div>
         </section>

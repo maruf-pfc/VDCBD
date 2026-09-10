@@ -41,6 +41,7 @@ namespace VDCBD.API.Services
                 ClientReviewerName = p.ClientReviewerName,
                 SecondaryImages = p.SecondaryImages,
                 IsPublished = p.IsPublished,
+                IsFeaturedReview = p.IsFeaturedReview,
                 CreatedAt = p.CreatedAt,
                 UpdatedAt = p.UpdatedAt
             }).ToListAsync();
@@ -71,6 +72,7 @@ namespace VDCBD.API.Services
                 ClientReviewerName = p.ClientReviewerName,
                 SecondaryImages = p.SecondaryImages,
                 IsPublished = p.IsPublished,
+                IsFeaturedReview = p.IsFeaturedReview,
                 CreatedAt = p.CreatedAt,
                 UpdatedAt = p.UpdatedAt
             };
@@ -116,6 +118,7 @@ namespace VDCBD.API.Services
                 ClientReviewerName = project.ClientReviewerName,
                 SecondaryImages = project.SecondaryImages,
                 IsPublished = project.IsPublished,
+                IsFeaturedReview = project.IsFeaturedReview,
                 CreatedAt = project.CreatedAt
             };
         }
@@ -141,6 +144,7 @@ namespace VDCBD.API.Services
             if (request.ClientReviewerName != null) project.ClientReviewerName = request.ClientReviewerName;
             if (request.SecondaryImages != null) project.SecondaryImages = request.SecondaryImages;
             if (request.IsPublished.HasValue) project.IsPublished = request.IsPublished.Value;
+            if (request.IsFeaturedReview.HasValue) project.IsFeaturedReview = request.IsFeaturedReview.Value;
 
             project.UpdatedAt = DateTime.UtcNow;
 
@@ -163,6 +167,7 @@ namespace VDCBD.API.Services
                 ClientReviewerName = project.ClientReviewerName,
                 SecondaryImages = project.SecondaryImages,
                 IsPublished = project.IsPublished,
+                IsFeaturedReview = project.IsFeaturedReview,
                 CreatedAt = project.CreatedAt,
                 UpdatedAt = project.UpdatedAt
             };

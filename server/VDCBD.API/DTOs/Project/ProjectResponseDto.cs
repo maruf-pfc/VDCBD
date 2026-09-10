@@ -16,6 +16,7 @@ namespace VDCBD.API.DTOs.Project
         public string? ClientReviewerName { get; set; }
         public string? SecondaryImages { get; set; }
         public bool IsPublished { get; set; }
+        public bool IsFeaturedReview { get; set; }
         public DateTime CreatedAt { get; set; }
         public DateTime? UpdatedAt { get; set; }
     }

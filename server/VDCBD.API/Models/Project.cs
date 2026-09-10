@@ -27,6 +27,7 @@ namespace VDCBD.API.Models
         public string? SecondaryImages { get; set; } // Comma-separated list of extra images
 
         public bool IsPublished { get; set; } = true;
+        public bool IsFeaturedReview { get; set; } = false;
 
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
         public DateTime? UpdatedAt { get; set; }

@@ -39,6 +39,7 @@ const schema = z.object({
   clientReview: z.string().optional(),
   clientReviewerName: z.string().optional(),
   isPublished: z.boolean().optional(),
+  isFeaturedReview: z.boolean().optional(),
 });
 
 type ProjectForm = z.infer<typeof schema>;
@@ -69,6 +70,7 @@ export default function AdminProjectsPage() {
       clientReview: "",
       clientReviewerName: "",
       isPublished: true,
+      isFeaturedReview: false,
     },
   });
 
@@ -135,6 +137,7 @@ export default function AdminProjectsPage() {
       clientReview: "",
       clientReviewerName: "",
       isPublished: true,
+      isFeaturedReview: false,
     });
     setShowAddForm(true);
   };
@@ -218,6 +221,7 @@ export default function AdminProjectsPage() {
     setValue("clientReview", project.clientReview || "");
     setValue("clientReviewerName", project.clientReviewerName || "");
     setValue("isPublished", project.isPublished ?? true);
+    setValue("isFeaturedReview", project.isFeaturedReview ?? false);
   };
 
   const onSubmit = (formData: ProjectForm) => {
@@ -459,19 +463,36 @@ export default function AdminProjectsPage() {
                 </div>
 
                 {/* Published Toggle */}
-                <div className="flex items-center gap-2 pt-6">
-                  <input
-                    id="isPublished"
-                    type="checkbox"
-                    {...register("isPublished")}
-                    className="w-4 h-4 text-primary border-border rounded focus:ring-primary/20 cursor-pointer"
-                  />
-                  <label
-                    htmlFor="isPublished"
-                    className="text-xs font-semibold text-foreground cursor-pointer"
-                  >
-                    Publish to live portfolio immediately
-                  </label>
+                <div className="flex flex-col gap-4 pt-6">
+                  <div className="flex items-center gap-2">
+                    <input
+                      id="isPublished"
+                      type="checkbox"
+                      {...register("isPublished")}
+                      className="w-4 h-4 text-primary border-border rounded focus:ring-primary/20 cursor-pointer"
+                    />
+                    <label
+                      htmlFor="isPublished"
+                      className="text-xs font-semibold text-foreground cursor-pointer"
+                    >
+                      Publish to live portfolio immediately
+                    </label>
+                  </div>
+                  
+                  <div className="flex items-center gap-2">
+                    <input
+                      id="isFeaturedReview"
+                      type="checkbox"
+                      {...register("isFeaturedReview")}
+                      className="w-4 h-4 text-primary border-border rounded focus:ring-primary/20 cursor-pointer"
+                    />
+                    <label
+                      htmlFor="isFeaturedReview"
+                      className="text-xs font-semibold text-foreground cursor-pointer"
+                    >
+                      Feature this client review on the Homepage (Max 6)
+                    </label>
+                  </div>
                 </div>
               </div>
 
@@ -579,6 +600,12 @@ export default function AdminProjectsPage() {
                       {project.status && (
                         <span className="text-[10px] font-mono text-muted-foreground px-2 py-0.5 rounded bg-muted border border-border/60">
                           {project.status}
+                        </span>
+                      )}
+                      
+                      {project.isFeaturedReview && (
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-bold border uppercase shrink-0 bg-blue-500/10 border-blue-500/25 text-blue-600">
+                          Featured Review
                         </span>
                       )}
                     </div>

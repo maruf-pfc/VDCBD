@@ -168,7 +168,8 @@ export interface ProjectResponseDto {
   clientReviewerName?: string;
   secondaryImages?: string;
   galleryImages?: ProjectImageItem[];
-  isPublished: boolean;
+  isPublished?: boolean;
+  isFeaturedReview?: boolean;
   createdAt: string;
   updatedAt?: string;
 }
