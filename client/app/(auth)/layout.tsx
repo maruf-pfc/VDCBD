@@ -68,7 +68,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
       </div>
 
       {/* Right: form area */}
-      <div className="flex-1 flex items-center justify-center p-6 sm:p-10 bg-[#FAFAFA]">
+      <div className="flex-1 flex items-center justify-center p-6 sm:p-10 bg-background">
         {children}
       </div>
     </div>
