@@ -113,7 +113,7 @@ export default function LearnPage() {
 
   if (courseLoading || modulesLoading || progressLoading || enrolledLoading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-[#FAFAFA]">
+      <div className="min-h-screen flex items-center justify-center bg-background">
         <div className="flex flex-col items-center gap-3">
           <div className="w-10 h-10 rounded-full border-2 border-primary border-t-transparent animate-spin" />
           <p className="text-xs font-mono font-bold uppercase tracking-wider text-muted-foreground">
@@ -126,7 +126,7 @@ export default function LearnPage() {
 
   if (!course) {
     return (
-      <div className="min-h-screen flex flex-col items-center justify-center bg-[#FAFAFA] text-center px-4">
+      <div className="min-h-screen flex flex-col items-center justify-center bg-background text-center px-4">
         <h2 className="text-base font-bold font-heading text-heading uppercase tracking-wider mb-2">
           {language === "en" ? "Classroom Not Found" : "ক্লাসরুম খুঁজে পাওয়া যায়নি"}
         </h2>
@@ -142,7 +142,7 @@ export default function LearnPage() {
   const isLessonCompleted = activeLessonId ? completedLessonIds.includes(activeLessonId) : false;
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#FAFAFA] text-foreground">
+    <div className="min-h-screen flex flex-col bg-background text-foreground">
       <title>{course.title} | {language === "en" ? "Classroom Player" : "ক্লাসরুম প্লেয়ার"}</title>
       
       {/* Header Bar */}
@@ -315,7 +315,7 @@ export default function LearnPage() {
         {/* Right: Curriculum Navigation Sidebar */}
         <div className="w-full lg:w-96 border-t lg:border-t-0 lg:border-l border-border bg-card lg:overflow-y-auto shrink-0 flex flex-col h-auto blueprint-corners">
           <div className="blueprint-corners-inner" />
-          <div className="p-4 border-b border-border bg-[#FAFAFA] shrink-0 relative z-10">
+          <div className="p-4 border-b border-border bg-card shrink-0 relative z-10">
             <h3 className="font-heading font-bold text-xs uppercase tracking-wider text-heading">
               {language === "en" ? "Course Curriculum" : "কোর্স কারিকুলাম"}
             </h3>

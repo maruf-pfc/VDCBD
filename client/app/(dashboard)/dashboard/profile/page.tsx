@@ -240,7 +240,7 @@ export default function ProfilePage() {
   const enrolledCount = profile?.enrolledCourses?.length ?? 0;
 
   return (
-    <div className="p-4 sm:p-6 lg:p-8 space-y-6 sm:space-y-8 bg-[#FAFAFA] min-h-screen">
+    <div className="p-4 sm:p-6 lg:p-8 space-y-6 sm:space-y-8 bg-background min-h-screen">
       <title>
         {language === "en"
           ? "Account Settings & Profile | Student Dashboard"

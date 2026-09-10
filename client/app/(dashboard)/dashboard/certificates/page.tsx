@@ -102,7 +102,7 @@ export default function CertificatesPage() {
   const courses: CourseResponseDto[] = coursesData?.data ?? [];
 
   return (
-    <div className="p-6 lg:p-8 space-y-8 bg-[#FAFAFA] min-h-screen">
+    <div className="p-6 lg:p-8 space-y-8 bg-background min-h-screen">
       <title>{language === "en" ? "Certificates | Student Dashboard" : "সার্টিফিকেটসমূহ | স্টুডেন্ট ড্যাশবোর্ড"}</title>
 
       <div>

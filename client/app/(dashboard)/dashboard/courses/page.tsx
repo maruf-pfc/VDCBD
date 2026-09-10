@@ -83,7 +83,7 @@ export default function MyCoursesPage() {
   const courses: CourseResponseDto[] = coursesData?.data ?? [];
 
   return (
-    <div className="p-6 lg:p-8 space-y-8 bg-[#FAFAFA] min-h-screen">
+    <div className="p-6 lg:p-8 space-y-8 bg-background min-h-screen">
       <title>{language === "en" ? "My Courses | Student Dashboard" : "আমার কোর্সসমূহ | স্টুডেন্ট ড্যাশবোর্ড"}</title>
 
       <div>

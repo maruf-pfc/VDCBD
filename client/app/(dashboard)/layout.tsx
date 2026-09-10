@@ -44,7 +44,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   if (!mounted || !isAuthenticated) return null;
 
   return (
-    <div className="flex min-h-screen bg-[#FAFAFA] text-foreground font-sans">
+    <div className="flex min-h-screen bg-background text-foreground font-sans">
       {/* Sidebar (Desktop/Tablet) */}
       <aside className="hidden md:flex w-60 flex-col fixed inset-y-0 border-r border-border bg-card z-40 blueprint-corners">
         <div className="blueprint-corners-inner" />

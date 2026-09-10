@@ -83,7 +83,7 @@ export default function DashboardPage() {
   const courses: CourseResponseDto[] = coursesData?.data ?? [];
 
   return (
-    <div className="p-6 lg:p-8 space-y-8 bg-[#FAFAFA] min-h-screen">
+    <div className="p-6 lg:p-8 space-y-8 bg-background min-h-screen">
       <title>{language === "en" ? "Overview | Student Dashboard" : "সংক্ষিপ্ত বিবরণ | স্টুডেন্ট ড্যাশবোর্ড"}</title>
 
       {/* Header */}
