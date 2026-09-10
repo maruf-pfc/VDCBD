@@ -26,6 +26,10 @@ import {
   RiPencilRulerLine,
   RiHammerLine,
   RiCheckboxCircleLine,
+  RiStarFill,
+  RiBookOpenLine,
+  RiArrowLeftSLine,
+  RiArrowRightSLine,
 } from "react-icons/ri";
 import { courseService } from "@/services/course.service";
 import { projectService } from "@/services/project.service";
@@ -36,6 +40,7 @@ import { Footer } from "@/components/layout/footer";
 import { CmsContent } from "@/components/cms-content";
 import { FaqAccordion } from "@/components/faq-accordion";
 import { SeminarsSection } from "@/components/seminars-section";
+import OrbitingTestimonials from "@/components/orbiting-testimonials";
 
 if (typeof window !== "undefined") {
   gsap.registerPlugin(ScrollTrigger);
@@ -298,25 +303,61 @@ const clientFeedbacks = [
     name: "Mr. Kamal Uddin",
     role: "Commercial Landlord",
     text: "Their structural safety audit and consultancy saved us millions in retrofitting. Honest, professional, and extremely knowledgeable team."
+  },
+  {
+    name: "Engr. Mahmudur Rahman",
+    role: "Chief Structural Consultant, Padma Infra",
+    text: "Their BIM coordination and ETABS modeling eliminated structural clashes on site, saving us weeks of rework. Remarkable engineering rigor."
+  },
+  {
+    name: "Ar. Farzana Yasmin",
+    role: "Principal Architect, Studio Linea",
+    text: "Collaborating with VDCBD on multi-disciplinary MEP and architectural detailing gave us complete confidence in BNBC compliance."
+  },
+  {
+    name: "Tariqul Alam",
+    role: "Project Manager, Apex Infrastructure",
+    text: "Accurate quantity takeoffs, transparent BOQ estimates, and exceptional Revit modeling delivered on time. Highly recommended for commercial builds."
   }
 ];
 
 const studentFeedbacks = [
   {
-    name: "Mahbubur Rahman",
-    role: "Junior Structural Engineer",
-    text: "The Revit and ETABS training course completely transformed my career. The lessons are practical, structured, and focus on real building analysis rather than just software features."
+    name: "Tanvir Islam",
+    nameBn: "তানভীর ইসলাম",
+    role: "Civil Engineer | Dhaka",
+    roleBn: "সিভিল ইঞ্জিনিয়ার | ঢাকা",
+    course: "Structural Design Course",
+    courseBn: "স্ট্রাকচারাল ডিজাইন কোর্স",
+    rating: 5,
+    avatar: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?q=80&w=240&auto=format&fit=crop",
+    text: "VDCBD's courses are very well-structured and practical. The project-based learning approach helped me improve my skills and apply them in real projects. Highly recommended!",
+    textBn: "VDCBD-এর কোর্সগুলো অত্যন্ত সুসংগঠিত এবং ব্যবহারিক। প্রজেক্ট-ভিত্তিক শিক্ষার মাধ্যম আমাকে দ্রুত দক্ষতা বৃদ্ধি করতে এবং বাস্তব প্রজেক্টে প্রয়োগ করতে সাহায্য করেছে। অত্যন্ত প্রশংসনীয়!",
   },
   {
-    name: "Sumiya Tasnim",
-    role: "Interior Design Architect",
-    text: "I enrolled in the Modern Interior Design course. It gave me the skills to draft blueprints, render models in 3ds Max, and manage client expectations. Truly professional!"
+    name: "Nadia Rahman",
+    nameBn: "নদিয়া রহমান",
+    role: "Architect | Chattogram",
+    roleBn: "আর্কিটেক্ট | চট্টগ্রাম",
+    course: "Architectural Modeling Course",
+    courseBn: "আর্কিটেকচারাল মডেলিং কোর্স",
+    rating: 5,
+    avatar: "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?q=80&w=240&auto=format&fit=crop",
+    text: "The video lessons, resources, and real-life project examples made learning so easy and enjoyable. I also loved the certificate verification system. VDCBD is setting a new standard for online engineering education in Bangladesh.",
+    textBn: "ভিডিও লেসন, রিসোর্স এবং বাস্তব জীবনের প্রজেক্ট উদাহরণগুলো শেখাকে অত্যন্ত সহজ ও আনন্দদায়ক করেছে। সার্টিফিকেট ভেরিফিকেশন সিস্টেমটিও দারুণ। VDCBD বাংলাদেশে অনলাইন ইঞ্জিনিয়ারিং শিক্ষার এক নতুন মান তৈরি করছে।",
   },
   {
-    name: "Engr. Nafis Imtiaz",
-    role: "Site Inspector",
-    text: "The Site Engineering and Construction Management course is a must-have for fresh graduates. The field calculations and checklist guidelines are incredibly valuable on site."
-  }
+    name: "Rafiul Hasan",
+    nameBn: "রাফিউল হাসান",
+    role: "MEP Engineer | Sylhet",
+    roleBn: "এমইপি ইঞ্জিনিয়ার | সিলেট",
+    course: "MEP Coordination Course",
+    courseBn: "এমইপি কোঅর্ডিনেশন কোর্স",
+    rating: 5,
+    avatar: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?q=80&w=240&auto=format&fit=crop",
+    text: "The seminar sessions and expert guidance are incredibly valuable. VDCBD brings together industry professionals and makes advanced engineering knowledge accessible for everyone in Bangladesh.",
+    textBn: "সেমিনার সেশন এবং বিশেষজ্ঞদের দিকনির্দেশনা ছিল অত্যন্ত ফলপ্রসূ। VDCBD ইন্ডাস্ট্রি বিশেষজ্ঞদের একত্রিত করে বাংলাদেশে আধুনিক ইঞ্জিনিয়ারিং জ্ঞানকে সবার জন্য উন্মুক্ত করেছে।",
+  },
 ];
 
 function getServiceIcon(name?: string) {
@@ -358,34 +399,52 @@ export default function HomePage() {
             if (key === "name") return "জনাব কামাল উদ্দিন";
             if (key === "role") return "বাণিজ্যিক ভবন মালিক";
             return "তাদের স্ট্রাকচারাল সেফটি অডিট ও পরামর্শ আমাদের রেট্রোফিটিংয়ের লাখ লাখ টাকা বাঁচিয়েছে। খুবই সৎ, পেশাদার এবং অত্যন্ত জ্ঞানী দল।";
+          case 3:
+            if (key === "name") return "ইঞ্জি. মাহমুদুর রহমান";
+            if (key === "role") return "প্রধান কাঠামোগত পরামর্শক, পদ্মা ইনফ্রা";
+            return "তাদের বিআইএম কোঅর্ডিনেশন এবং ইটিএবিএস মডেলিং সাইটে কাঠামোগত সমস্যা দূর করেছে এবং সপ্তাহের পর সপ্তাহ কাজ বাঁচিয়েছে। অসাধারণ প্রকৌশল দক্ষতা।";
+          case 4:
+            if (key === "name") return "আর্কিটেক্ট ফারজানা ইয়াসমিন";
+            if (key === "role") return "প্রধান স্থপতি, স্টুডিও লিনিয়া";
+            return "মাল্টি-ডিসিপ্লিনারি এমইপি এবং আর্কিটেকচারাল ডিটেইলিংয়ে VDCBD-এর সাথে কাজ করা আমাদের বিএনবিসি কমপ্লায়েন্স নিশ্চিত করেছে।";
+          case 5:
+            if (key === "name") return "তারিকুল আলম";
+            if (key === "role") return "প্রজেক্ট ম্যানেজার, অ্যাপেক্স ইনফ্রাস্ট্রাকচার";
+            return "সঠিক কোয়ান্টিটি টেকঅফ, স্বচ্ছ বিওকিউ এস্টিমেট এবং সময়মত রেভিট মডেলিং ডেলিভারি। বাণিজ্যিক নির্মাণের জন্য অত্যন্ত নির্ভরযোগ্য।";
         }
       }
     }
     return feedback[key];
   };
 
-  const getTranslatedStudentFeedback = (feedback: typeof displayStudentFeedbacks[0], key: "name" | "role" | "text") => {
+  const getTranslatedStudentFeedback = (
+    feedback: typeof displayStudentFeedbacks[0],
+    key: "name" | "role" | "text" | "course"
+  ) => {
     if (!feedback) return "";
     if (language === "bn") {
-      const idx = studentFeedbacks.findIndex(f => f.name === feedback.name);
+      const idx = studentFeedbacks.findIndex((f) => f.name === feedback.name);
       if (idx !== -1) {
         switch (idx) {
           case 0:
-            if (key === "name") return "মাহবুবুর রহমান";
-            if (key === "role") return "জুনিয়র স্ট্রাকচারাল ইঞ্জিনিয়ার";
-            return "Revit এবং ETABS ট্রেনিং কোর্সটি আমার ক্যারিয়ারকে সম্পূর্ণ বদলে দিয়েছে। তাদের লেসনগুলো খুবই প্র্যাকটিক্যাল, গোছানো এবং শুধুমাত্র সফটওয়্যারের ফিচার শেখানোর বদলে বাস্তব বিল্ডিং ডিজাইনে জোর দেয়।";
+            if (key === "name") return "তানভীর ইসলাম";
+            if (key === "role") return "সিভিল ইঞ্জিনিয়ার | ঢাকা";
+            if (key === "course") return "স্ট্রাকচারাল ডিজাইন কোর্স";
+            return "VDCBD-এর কোর্সগুলো অত্যন্ত সুসংগঠিত এবং ব্যবহারিক। প্রজেক্ট-ভিত্তিক শিক্ষার মাধ্যম আমাকে দ্রুত দক্ষতা বৃদ্ধি করতে এবং বাস্তব প্রজেক্টে প্রয়োগ করতে সাহায্য করেছে। অত্যন্ত প্রশংসনীয়!";
           case 1:
-            if (key === "name") return "সুমাইয়া তাসনিম";
-            if (key === "role") return "ইন্টেরিয়র ডিজাইন স্থপতি";
-            return "আমি মডার্ন ইন্টেরিয়র ডিজাইন কোর্সে ভর্তি হয়েছিলাম। এটি আমাকে ব্লুপ্রিন্ট ড্রাফট করতে, 3ds Max-এ রেন্ডার করতে এবং ক্লায়েন্টের প্রত্যাশা পূরণ করতে শিখিয়েছে। সত্যিই অসাধারণ!";
+            if (key === "name") return "নদিয়া রহমান";
+            if (key === "role") return "আর্কিটেক্ট | চট্টগ্রাম";
+            if (key === "course") return "আর্কিটেকচারাল মডেলিং কোর্স";
+            return "ভিডিও লেসন, রিসোর্স এবং বাস্তব জীবনের প্রজেক্ট উদাহরণগুলো শেখাকে অত্যন্ত সহজ ও আনন্দদায়ক করেছে। সার্টিফিকেট ভেরিফিকেশন সিস্টেমটিও দারুণ। VDCBD বাংলাদেশে অনলাইন ইঞ্জিনিয়ারিং শিক্ষার এক নতুন মান তৈরি করছে।";
           case 2:
-            if (key === "name") return "ইঞ্জি. নাফিস ইমতিয়াজ";
-            if (key === "role") return "সাইট ইন্সপেক্টর";
-            return "নতুন গ্র্যাজুয়েটদের জন্য সাইট ইঞ্জিনিয়ারিং এবং কনস্ট্রাকশন ম্যানেজমেন্ট কোর্সটি আবশ্যক। মাঠ পর্যায়ের হিসাব-নিকাশ এবং চেকলিস্ট গাইডলাইনগুলো সাইটে কাজ করার সময় অত্যন্ত মূল্যবান ভূমিকা পালন করে।";
+            if (key === "name") return "রাফিউল হাসান";
+            if (key === "role") return "এমইপি ইঞ্জিনিয়ার | সিলেট";
+            if (key === "course") return "এমইপি কোঅর্ডিনেশন কোর্স";
+            return "সেমিনার সেশন এবং বিশেষজ্ঞদের দিকনির্দেশনা ছিল অত্যন্ত ফলপ্রসূ। VDCBD ইন্ডাস্ট্রি বিশেষজ্ঞদের একত্রিত করে বাংলাদেশে আধুনিক ইঞ্জিনিয়ারিং জ্ঞানকে সবার জন্য উন্মুক্ত করেছে।";
         }
       }
     }
-    return feedback[key];
+    return (feedback as Record<string, any>)[key] || "";
   };
 
   const getBannerTitle = (title: string, index: number) => {
@@ -569,16 +628,23 @@ export default function HomePage() {
     }));
 
   const displayClientFeedbacks =
-    dbProjectFeedbacks.length > 0 ? dbProjectFeedbacks : clientFeedbacks;
+    dbProjectFeedbacks.length >= 6
+      ? dbProjectFeedbacks
+      : dbProjectFeedbacks.length > 0
+      ? [...dbProjectFeedbacks, ...clientFeedbacks.slice(dbProjectFeedbacks.length)]
+      : clientFeedbacks;
 
   const displayServices = servicesData?.data && servicesData.data.length > 0
     ? servicesData.data
     : services;
 
   const displayStudentFeedbacks = dbFeedbacks.length > 0
-    ? dbFeedbacks.map((f) => ({
-        name: f.userFullName,
-        role: f.courseTitle,
+    ? dbFeedbacks.map((f, idx) => ({
+        name: f.userFullName || studentFeedbacks[idx % studentFeedbacks.length].name,
+        role: f.courseTitle ? `Student | ${f.courseTitle}` : studentFeedbacks[idx % studentFeedbacks.length].role,
+        course: f.courseTitle || studentFeedbacks[idx % studentFeedbacks.length].course,
+        rating: f.rating || 5,
+        avatar: (f as any).userAvatar || studentFeedbacks[idx % studentFeedbacks.length].avatar,
         text: f.comment,
       }))
     : studentFeedbacks;
@@ -984,7 +1050,7 @@ export default function HomePage() {
           </div>
         </section>
 
-        {/* ── Client Feedbacks (Structured Masonry Design) ───────────────────────────── */}
+        {/* ── Client Feedbacks (3D Orbiting Circular Carousel) ───────────────────────── */}
         <section className="section section-surface-0 relative overflow-hidden">
           {/* Abstract background shapes */}
           <div className="absolute top-0 left-0 w-full h-full pointer-events-none overflow-hidden opacity-30">
@@ -993,153 +1059,182 @@ export default function HomePage() {
           </div>
 
           <div className="section-inner relative z-10">
-            <div className="max-w-6xl mx-auto space-y-16">
-              
-              {/* Header */}
-              <div className="text-center space-y-4 max-w-2xl mx-auto">
-                <span className="inline-block px-4 py-1.5 rounded-full bg-[#E6F7F9] text-[#0089A7] text-[10px] font-heading font-bold uppercase tracking-widest">
-                  {language === "en" ? "REAL STORIES, REAL IMPACT" : "বাস্তব গল্প, বাস্তব প্রভাব"}
-                </span>
-                <h2 className="text-3xl md:text-4xl lg:text-5xl font-heading font-extrabold text-heading">
-                  {language === "en" ? (
-                    <>Why Clients Trust <span className="text-[#0089A7]">VDCBD</span></>
-                  ) : (
-                    <>কেন ক্লায়েন্টরা <span className="text-[#0089A7]">VDCBD</span> কে বিশ্বাস করেন</>
-                  )}
-                </h2>
-                <p className="text-sm text-muted-foreground font-sans">
-                  {language === "en" 
-                    ? "Hear from civil engineers, architects, and design professionals across Bangladesh who are growing with VDCBD." 
-                    : "সারাদেশের সিভিল ইঞ্জিনিয়ার, আর্কিটেক্ট এবং ডিজাইন প্রফেশনালদের কাছ থেকে শুনুন যারা VDCBD এর সাথে বেড়ে উঠছেন।"}
-                </p>
-              </div>
-
-              {/* Masonry Grid */}
-              {displayClientFeedbacks.length > 0 && (
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 items-start">
-                  
-                  {/* Column 1 */}
-                  <div className="flex flex-col gap-6">
-                    {[0, 3].map(idx => {
-                      const feedback = displayClientFeedbacks[idx];
-                      if (!feedback) return null;
-                      return (
-                        <div key={idx} className="p-6 md:p-8 rounded-2xl bg-white shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-gray-100 hover:shadow-[0_8px_30px_rgb(0,0,0,0.08)] transition-all">
-                          <RiDoubleQuotesL className="text-4xl text-[#7DD3E1] mb-4" />
-                          <p className="text-[13px] text-gray-600 leading-relaxed mb-6 font-sans">
-                            "{getTranslatedClientFeedback(feedback, "text")}"
-                          </p>
-                          <div className="flex items-center gap-3">
-                            <div className="w-10 h-10 rounded-full bg-gray-100 flex items-center justify-center font-bold text-gray-500 text-sm shrink-0">
-                              {getTranslatedClientFeedback(feedback, "name").charAt(0)}
-                            </div>
-                            <div>
-                              <h5 className="font-bold text-sm text-gray-900">{getTranslatedClientFeedback(feedback, "name")}</h5>
-                              <p className="text-[11px] text-gray-500">{getTranslatedClientFeedback(feedback, "role")}</p>
-                            </div>
-                          </div>
-                        </div>
-                      );
-                    })}
-                  </div>
-
-                  {/* Column 2 (Staggered) */}
-                  <div className="flex flex-col gap-6 lg:mt-16">
-                    {[1, 4].map(idx => {
-                      const feedback = displayClientFeedbacks[idx];
-                      if (!feedback) return null;
-                      return (
-                        <div key={idx} className="p-6 md:p-8 rounded-2xl bg-white shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-gray-100 hover:shadow-[0_8px_30px_rgb(0,0,0,0.08)] transition-all">
-                          <RiDoubleQuotesL className="text-4xl text-[#7DD3E1] mb-4" />
-                          <p className="text-[13px] text-gray-600 leading-relaxed mb-6 font-sans">
-                            "{getTranslatedClientFeedback(feedback, "text")}"
-                          </p>
-                          <div className="flex items-center gap-3">
-                            <div className="w-10 h-10 rounded-full bg-gray-100 flex items-center justify-center font-bold text-gray-500 text-sm shrink-0">
-                              {getTranslatedClientFeedback(feedback, "name").charAt(0)}
-                            </div>
-                            <div>
-                              <h5 className="font-bold text-sm text-gray-900">{getTranslatedClientFeedback(feedback, "name")}</h5>
-                              <p className="text-[11px] text-gray-500">{getTranslatedClientFeedback(feedback, "role")}</p>
-                            </div>
-                          </div>
-                        </div>
-                      );
-                    })}
-                  </div>
-
-                  {/* Column 3 */}
-                  <div className="flex flex-col gap-6">
-                    {[2, 5].map(idx => {
-                      const feedback = displayClientFeedbacks[idx];
-                      if (!feedback) return null;
-                      return (
-                        <div key={idx} className="p-6 md:p-8 rounded-2xl bg-white shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-gray-100 hover:shadow-[0_8px_30px_rgb(0,0,0,0.08)] transition-all">
-                          <RiDoubleQuotesL className="text-4xl text-[#7DD3E1] mb-4" />
-                          <p className="text-[13px] text-gray-600 leading-relaxed mb-6 font-sans">
-                            "{getTranslatedClientFeedback(feedback, "text")}"
-                          </p>
-                          <div className="flex items-center gap-3">
-                            <div className="w-10 h-10 rounded-full bg-gray-100 flex items-center justify-center font-bold text-gray-500 text-sm shrink-0">
-                              {getTranslatedClientFeedback(feedback, "name").charAt(0)}
-                            </div>
-                            <div>
-                              <h5 className="font-bold text-sm text-gray-900">{getTranslatedClientFeedback(feedback, "name")}</h5>
-                              <p className="text-[11px] text-gray-500">{getTranslatedClientFeedback(feedback, "role")}</p>
-                            </div>
-                          </div>
-                        </div>
-                      );
-                    })}
-                  </div>
-
-                </div>
-              )}
+            <div className="max-w-6xl mx-auto">
+              <OrbitingTestimonials
+                testimonials={displayClientFeedbacks}
+                language={language}
+                getTranslatedFeedback={getTranslatedClientFeedback}
+              />
             </div>
           </div>
         </section>
 
-        {/* ── Student Feedbacks Carousel ──────────────────────────────────── */}
-        <section className="section section-surface-3">
-          <div className="section-inner">
-            <div className="space-y-6 max-w-4xl mx-auto">
-              <div className="flex items-center justify-between border-b border-border pb-3">
-                <div>
-                  <h3 className="font-heading text-lg font-bold text-heading">{t("home.successStories")}</h3>
-                </div>
-                <div className="flex gap-1.5">
-                  <button
-                    onClick={() => setStudentFeedbackIdx((prev) => (prev - 1 + displayStudentFeedbacks.length) % displayStudentFeedbacks.length)}
-                    className="p-1.5 rounded border border-border hover:bg-muted text-xs transition-all cursor-pointer"
-                  >
-                    <RiArrowLeftLine />
-                  </button>
-                  <button
-                    onClick={() => setStudentFeedbackIdx((prev) => (prev + 1) % displayStudentFeedbacks.length)}
-                    className="p-1.5 rounded border border-border hover:bg-muted text-xs transition-all cursor-pointer"
-                  >
-                    <RiArrowRightLine />
-                  </button>
-                </div>
-              </div>
+        {/* ── Student Reviews & Success Stories ─────────────────────────────── */}
+        <section className="section bg-[#EEF7F9] relative overflow-hidden py-16 sm:py-24 border-y border-[#CFE8EE]">
+          {/* Subtle Ambient Background Gradients */}
+          <div className="absolute top-0 -left-20 w-96 h-96 rounded-full bg-[#D8F0F4]/60 blur-3xl pointer-events-none" />
+          <div className="absolute top-1/2 -right-20 w-96 h-96 rounded-full bg-[#D4EDF2]/50 blur-3xl pointer-events-none" />
 
-              <div className="min-h-[160px] rounded-md border border-border bg-card p-6 relative flex flex-col justify-between blueprint-corners">
-                <div className="blueprint-corners-inner" />
-                <RiDoubleQuotesL className="text-3xl text-primary/20 absolute top-4 left-4" />
-                <p className="text-xs text-muted-foreground leading-relaxed italic pt-4 pl-4 relative z-10 font-sans">
-                  {getTranslatedStudentFeedback(displayStudentFeedbacks[studentFeedbackIdx], "text")}
-                </p>
-                <div className="flex items-center gap-3 border-t border-border/60 pt-4 mt-4">
-                  <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center font-bold text-primary text-xs">
-                    {getTranslatedStudentFeedback(displayStudentFeedbacks[studentFeedbackIdx], "name").charAt(0)}
-                  </div>
-                  <div>
-                    <h5 className="font-heading font-bold text-xs text-heading">{getTranslatedStudentFeedback(displayStudentFeedbacks[studentFeedbackIdx], "name")}</h5>
-                    <p className="text-[10px] text-muted-foreground font-mono">{getTranslatedStudentFeedback(displayStudentFeedbacks[studentFeedbackIdx], "role")}</p>
-                  </div>
-                </div>
+          <div className="section-inner relative z-10 max-w-6xl mx-auto space-y-12">
+            
+            {/* Header */}
+            <div className="text-center space-y-3.5 max-w-2xl mx-auto">
+              <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#E2F7F6] text-[#0089A7] text-[10px] font-heading font-bold uppercase tracking-widest">
+                <RiGraduationCapLine className="text-sm" />
+                <span>{language === "en" ? "STUDENT REVIEWS" : "শিক্ষার্থীদের রিভিউ"}</span>
+              </span>
+              <h2 className="text-3xl sm:text-4xl lg:text-5xl font-heading font-extrabold text-[#0F293E] tracking-tight">
+                {language === "en" ? (
+                  <>What Our <span className="text-[#0089A7]">Students</span> Say</>
+                ) : (
+                  <>আমাদের শিক্ষার্থীরা <span className="text-[#0089A7]">কী বলেন</span></>
+                )}
+              </h2>
+              <p className="text-sm sm:text-base text-[#5A6E82] font-sans">
+                {language === "en"
+                  ? "Real feedback from learners who are building their careers with VDCBD."
+                  : "VDCBD-এর সাথে নিজেদের ক্যারিয়ার গড়ে তুলছেন এমন শিক্ষার্থীদের বাস্তব প্রতিক্রিয়া।"}
+              </p>
+            </div>
+
+            {/* 3 Cards Slider Container with Navigation Buttons */}
+            <div className="relative px-2 sm:px-4">
+              
+              {/* Left Arrow Button */}
+              <button
+                onClick={() =>
+                  setStudentFeedbackIdx(
+                    (prev) => (prev - 1 + displayStudentFeedbacks.length) % displayStudentFeedbacks.length
+                  )
+                }
+                aria-label="Previous review"
+                className="absolute -left-2 sm:-left-6 top-1/2 -translate-y-1/2 z-20 w-11 h-11 rounded-full bg-white border border-slate-200/90 shadow-sm hover:shadow-md hover:bg-slate-50 flex items-center justify-center text-slate-700 transition-all cursor-pointer group"
+              >
+                <RiArrowLeftSLine className="text-2xl group-hover:-translate-x-0.5 transition-transform" />
+              </button>
+
+              {/* Right Arrow Button */}
+              <button
+                onClick={() =>
+                  setStudentFeedbackIdx(
+                    (prev) => (prev + 1) % displayStudentFeedbacks.length
+                  )
+                }
+                aria-label="Next review"
+                className="absolute -right-2 sm:-right-6 top-1/2 -translate-y-1/2 z-20 w-11 h-11 rounded-full bg-white border border-slate-200/90 shadow-sm hover:shadow-md hover:bg-slate-50 flex items-center justify-center text-slate-700 transition-all cursor-pointer group"
+              >
+                <RiArrowRightSLine className="text-2xl group-hover:translate-x-0.5 transition-transform" />
+              </button>
+
+              {/* 3 Review Cards Grid */}
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 items-stretch">
+                {[0, 1, 2].map((offset) => {
+                  const idx = (studentFeedbackIdx + offset) % displayStudentFeedbacks.length;
+                  const feedback = displayStudentFeedbacks[idx];
+                  if (!feedback) return null;
+
+                  return (
+                    <div
+                      key={idx}
+                      className="p-6 sm:p-7 rounded-3xl bg-white border border-slate-100 shadow-[0_8px_30px_rgba(0,0,0,0.04)] hover:shadow-[0_12px_36px_rgba(0,0,0,0.08)] hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between group"
+                    >
+                      <div>
+                        {/* Card Header: Avatar, Name, Role & 5 Stars */}
+                        <div className="flex items-center justify-between gap-3 mb-5">
+                          <div className="flex items-center gap-3.5 min-w-0">
+                            <img
+                              src={(feedback as any).avatar || studentFeedbacks[idx % studentFeedbacks.length]?.avatar}
+                              alt={getTranslatedStudentFeedback(feedback, "name")}
+                              className="w-12 h-12 rounded-full object-cover border-2 border-white shadow-xs shrink-0"
+                            />
+                            <div className="min-w-0">
+                              <h4 className="font-heading font-extrabold text-[15px] text-[#0F293E] leading-tight truncate">
+                                {getTranslatedStudentFeedback(feedback, "name")}
+                              </h4>
+                              <p className="text-xs text-[#64748B] font-medium leading-tight truncate mt-0.5">
+                                {getTranslatedStudentFeedback(feedback, "role")}
+                              </p>
+                            </div>
+                          </div>
+
+                          {/* 5 Stars */}
+                          <div className="flex items-center gap-0.5 text-amber-400 text-xs shrink-0">
+                            {[...Array(5)].map((_, sIdx) => (
+                              <RiStarFill key={sIdx} />
+                            ))}
+                          </div>
+                        </div>
+
+                        {/* Quote Icon & Feedback Text */}
+                        <RiDoubleQuotesL className="text-3xl text-[#7DD3E1]/70 mb-2" />
+                        <p className="text-[13px] text-[#475569] leading-relaxed font-sans font-normal mb-6 line-clamp-5">
+                          "{getTranslatedStudentFeedback(feedback, "text")}"
+                        </p>
+                      </div>
+
+                      {/* Course Tag */}
+                      <div className="pt-2">
+                        <span className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-[#E6F7FA] text-[#0089A7] text-[11px] font-semibold font-sans group-hover:bg-[#d6f2f7] transition-colors">
+                          <RiBookOpenLine className="text-sm" />
+                          <span>{getTranslatedStudentFeedback(feedback, "course")}</span>
+                        </span>
+                      </div>
+                    </div>
+                  );
+                })}
               </div>
             </div>
+
+            {/* Bottom Row: Social Proof + Pagination Dots + Handwritten Decorative Badge */}
+            <div className="flex flex-col sm:flex-row items-center justify-between gap-6 pt-6 mt-4">
+              
+              {/* Left: 3 Avatars + Copy */}
+              <div className="flex items-center gap-3">
+                <div className="flex -space-x-2 shrink-0">
+                  <img
+                    src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?q=80&w=120&auto=format&fit=crop"
+                    alt="Learner"
+                    className="w-8 h-8 rounded-full border-2 border-white object-cover shadow-xs"
+                  />
+                  <img
+                    src="https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?q=80&w=120&auto=format&fit=crop"
+                    alt="Learner"
+                    className="w-8 h-8 rounded-full border-2 border-white object-cover shadow-xs"
+                  />
+                  <img
+                    src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?q=80&w=120&auto=format&fit=crop"
+                    alt="Learner"
+                    className="w-8 h-8 rounded-full border-2 border-white object-cover shadow-xs"
+                  />
+                </div>
+                <span className="text-xs text-[#5A6E82] font-medium leading-tight">
+                  {language === "en"
+                    ? "Join 5,000+ learners building brighter futures with VDCBD"
+                    : "VDCBD-এর সাথে ৫,০০০+ শিক্ষার্থীর উজ্জ্বল ভবিষ্যৎ গড়ার যাত্রায় যুক্ত হোন"}
+                </span>
+              </div>
+
+              {/* Center: Pagination Dots */}
+              <div className="flex items-center gap-2">
+                {[0, 1, 2].map((dotIdx) => {
+                  const isActive = studentFeedbackIdx % 3 === dotIdx;
+                  return (
+                    <button
+                      key={dotIdx}
+                      onClick={() => setStudentFeedbackIdx(dotIdx)}
+                      aria-label={`Go to slide ${dotIdx + 1}`}
+                      className={`rounded-full transition-all cursor-pointer ${
+                        isActive
+                          ? "w-3 h-3 bg-[#0089A7]"
+                          : "w-2 h-2 bg-[#CBD5E1] hover:bg-[#94A3B8]"
+                      }`}
+                    />
+                  );
+                })}
+              </div>
+
+            </div>
+
           </div>
         </section>
 
