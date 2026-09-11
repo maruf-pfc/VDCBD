@@ -140,11 +140,11 @@ export default function DedicatedServicePage() {
               <div className="absolute bottom-0 left-0 right-0 p-6 sm:p-10 text-white space-y-3">
                 <div className="flex items-center gap-2 flex-wrap">
                   {service.category && (
-                    <span className="px-3 py-1 rounded-full text-[10px] font-bold tracking-widest uppercase bg-primary text-primary-foreground shadow-lg shadow-primary/25">
+                    <span className="px-3 py-1 rounded-full text-xs font-mono font-bold tracking-wider uppercase bg-primary text-primary-foreground shadow-lg shadow-primary/25">
                       {service.category}
                     </span>
                   )}
-                  <span className="px-3 py-1 rounded-full text-[10px] font-bold tracking-widest uppercase bg-white/10 text-white backdrop-blur-sm">
+                  <span className="px-3 py-1 rounded-full text-xs font-mono font-bold tracking-wider uppercase bg-white/10 text-white backdrop-blur-sm">
                     {service.subtitle}
                   </span>
                 </div>
@@ -160,11 +160,11 @@ export default function DedicatedServicePage() {
               <div className="lg:col-span-7 space-y-8">
                 {/* Overview */}
                 <div className="space-y-4">
-                  <h2 className="text-xs font-bold uppercase tracking-widest text-muted-foreground/80 flex items-center gap-2">
+                  <h2 className="text-xs font-mono font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-2">
                     <span className="w-1.5 h-1.5 rounded-full bg-primary" />
                     About this Service
                   </h2>
-                  <p className="text-sm sm:text-base text-foreground/90 leading-relaxed font-sans font-medium bg-muted/20 p-5 rounded-xl border border-border/40">
+                  <p className="text-base text-foreground leading-relaxed font-sans bg-muted/20 p-5 rounded-xl border border-border/40">
                     {service.description}
                   </p>
                 </div>
@@ -172,7 +172,7 @@ export default function DedicatedServicePage() {
                 {/* Features */}
                 {service.features && service.features.length > 0 && (
                   <div className="space-y-4">
-                    <h2 className="text-xs font-bold uppercase tracking-widest text-muted-foreground/80 flex items-center gap-2">
+                    <h2 className="text-xs font-mono font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-2">
                       <span className="w-1.5 h-1.5 rounded-full bg-primary" />
                       Scope of Work & Deliverables
                     </h2>
@@ -185,7 +185,7 @@ export default function DedicatedServicePage() {
                           <div className="w-7 h-7 rounded-full bg-primary/10 text-primary flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform">
                             <RiCheckboxCircleLine className="text-lg" />
                           </div>
-                          <span className="text-xs text-foreground font-semibold truncate">
+                          <span className="text-sm text-foreground font-medium truncate">
                             {feat}
                           </span>
                         </div>
@@ -199,7 +199,7 @@ export default function DedicatedServicePage() {
               <div className="lg:col-span-5 space-y-8">
                 {service.workflowSteps && service.workflowSteps.length > 0 && (
                   <div className="space-y-5">
-                    <h2 className="text-xs font-bold uppercase tracking-widest text-muted-foreground/80 flex items-center gap-2">
+                    <h2 className="text-xs font-mono font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-2">
                       <span className="w-1.5 h-1.5 rounded-full bg-primary" />
                       Execution Pipeline
                     </h2>
@@ -212,7 +212,7 @@ export default function DedicatedServicePage() {
                         >
                           {/* Stepper Dot */}
                           <div
-                            className={`absolute -left-9 sm:-left-11 w-8 h-8 rounded-full border-2 flex items-center justify-center font-bold text-xs transition-all duration-300 z-10 ${
+                            className={`absolute -left-9 sm:-left-11 w-8 h-8 rounded-full border-2 flex items-center justify-center font-mono font-bold text-xs transition-all duration-300 z-10 ${
                               i === 0
                                 ? "bg-primary border-primary text-primary-foreground scale-110 shadow-md shadow-primary/20"
                                 : "bg-background border-border text-muted-foreground group-hover:border-primary/40 group-hover:text-primary"
@@ -223,11 +223,11 @@ export default function DedicatedServicePage() {
                           
                           {/* Step Info */}
                           <div className="p-4 rounded-xl border border-border/60 bg-muted/10 hover:bg-background hover:shadow-md hover:border-primary/20 transition-all duration-300">
-                            <h4 className="font-heading font-bold text-xs uppercase tracking-wider text-heading group-hover:text-primary transition-colors">
+                            <h4 className="font-heading font-bold text-sm uppercase tracking-wide text-heading group-hover:text-primary transition-colors">
                               {step.split(":")[0]}
                             </h4>
                             {step.includes(":") && (
-                              <p className="text-xs text-muted-foreground mt-1 leading-relaxed">
+                              <p className="text-sm text-muted-foreground mt-1 leading-relaxed font-sans">
                                 {step.split(":").slice(1).join(":")}
                               </p>
                             )}
@@ -243,13 +243,13 @@ export default function DedicatedServicePage() {
             {/* Action Card footer */}
             <div className="bg-muted/30 border-t border-border p-6 sm:p-10 flex flex-col sm:flex-row items-center justify-between gap-6">
               <div className="space-y-1">
-                <h3 className="font-heading font-bold text-sm text-heading">Interested in this consultancy?</h3>
-                <p className="text-xs text-muted-foreground">Request a custom proposal compliant with BNBC/LOD engineering standards.</p>
+                <h3 className="font-heading font-extrabold text-base sm:text-lg text-heading">Interested in this consultancy?</h3>
+                <p className="text-sm text-muted-foreground font-sans">Request a custom proposal compliant with BNBC/LOD engineering standards.</p>
               </div>
               <div className="flex items-center gap-3 w-full sm:w-auto">
                 <Link
                   href={`/contact?serviceId=${service.id}&subject=Consultation:%20${encodeURIComponent(service.title)}`}
-                  className="flex-1 sm:flex-none px-6 py-2.5 rounded-xl bg-primary text-primary-foreground text-xs font-heading font-bold hover:bg-primary/95 text-center transition-all shadow-md shadow-primary/10"
+                  className="flex-1 sm:flex-none px-6 py-3 rounded-xl bg-primary text-primary-foreground text-sm font-heading font-bold hover:bg-primary/95 text-center transition-all shadow-md shadow-primary/10"
                 >
                   Request Free Quote
                 </Link>

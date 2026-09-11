@@ -1,16 +1,35 @@
 import type { Metadata } from "next";
-import { Inter, Space_Grotesk, Noto_Sans_Bengali } from "next/font/google";
+import { Inter, Plus_Jakarta_Sans, JetBrains_Mono, Noto_Sans_Bengali } from "next/font/google";
 import "./globals.css";
 import { Providers } from "@/components/providers";
 import { cn } from "@/lib/utils";
 import { AiChatbot } from "@/components/ai-chatbot";
 
-const fontSans = Inter({ subsets: ["latin"], variable: "--font-sans" });
-const fontHeading = Space_Grotesk({ subsets: ["latin"], variable: "--font-heading" });
+const fontSans = Inter({
+  subsets: ["latin"],
+  variable: "--font-sans",
+  display: "swap",
+});
+
+const fontHeading = Plus_Jakarta_Sans({
+  subsets: ["latin"],
+  variable: "--font-heading",
+  weight: ["500", "600", "700", "800"],
+  display: "swap",
+});
+
+const fontMono = JetBrains_Mono({
+  subsets: ["latin"],
+  variable: "--font-mono",
+  weight: ["400", "500", "600", "700"],
+  display: "swap",
+});
+
 const fontBangla = Noto_Sans_Bengali({ 
   subsets: ["bengali"], 
   variable: "--font-bangla",
   weight: ["400", "500", "600", "700"],
+  display: "swap",
 });
 
 export const metadata: Metadata = {
@@ -116,7 +135,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   };
 
   return (
-    <html lang="en" suppressHydrationWarning className={cn(fontSans.variable, fontHeading.variable, fontBangla.variable)}>
+    <html lang="en" suppressHydrationWarning className={cn(fontSans.variable, fontHeading.variable, fontMono.variable, fontBangla.variable)}>
       <head>
         <script
           type="application/ld+json"

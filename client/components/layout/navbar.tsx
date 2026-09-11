@@ -81,13 +81,13 @@ export function Navbar() {
           {/* Logo */}
           <Link href="/" className="flex items-center gap-2 group">
             <img src="/logo-transparent.png" alt="VDCBD Logo" className="w-9 h-9 rounded-lg object-contain transition-transform group-hover:scale-110" />
-            <span className="font-bold text-lg tracking-tight">
+            <span className="font-heading font-extrabold text-lg sm:text-xl tracking-tight">
               VDC<span className="text-primary">BD</span>
             </span>
           </Link>
 
           {/* Desktop Links */}
-          <div className="hidden lg:flex items-center gap-0.5 xl:gap-1.5">
+          <div className="hidden lg:flex items-center gap-1 xl:gap-2">
             {dynamicNavLinks.map((link) => {
               if (link.dropdownItems) {
                 const isActive = (link.href !== "#" && pathname.startsWith(link.href)) || 
@@ -97,7 +97,7 @@ export function Navbar() {
                     <Link
                       href={link.href}
                       className={cn(
-                        "px-2 xl:px-3 py-2 rounded-lg text-xs xl:text-sm font-semibold transition-all duration-200 flex items-center gap-1",
+                        "px-2.5 xl:px-3 py-2 rounded-lg text-sm font-semibold tracking-tight transition-all duration-200 flex items-center gap-1",
                         isActive
                           ? "text-primary bg-primary/10"
                           : "text-muted-foreground hover:text-foreground hover:bg-muted"
@@ -112,7 +112,7 @@ export function Navbar() {
                         <Link
                           key={item.href}
                           href={item.href}
-                          className="px-3 py-2 rounded-lg text-xs font-semibold text-muted-foreground hover:text-foreground hover:bg-muted transition-all"
+                          className="px-3 py-2 rounded-lg text-sm font-medium text-muted-foreground hover:text-foreground hover:bg-muted transition-all"
                         >
                           {item.label}
                         </Link>
@@ -126,7 +126,7 @@ export function Navbar() {
                   key={link.href}
                   href={link.href}
                   className={cn(
-                    "px-2 xl:px-3 py-2 rounded-lg text-xs xl:text-sm font-semibold transition-all duration-200",
+                    "px-2.5 xl:px-3 py-2 rounded-lg text-sm font-semibold tracking-tight transition-all duration-200",
                     pathname === link.href
                       ? "text-primary bg-primary/10"
                       : "text-muted-foreground hover:text-foreground hover:bg-muted"
@@ -276,7 +276,7 @@ export function Navbar() {
                 if (link.dropdownItems) {
                   return (
                     <div key={link.label} className="flex flex-col">
-                      <span className="block px-4 py-1.5 text-[10px] font-bold text-muted-foreground uppercase tracking-widest mt-2">
+                      <span className="block px-4 py-1.5 text-xs font-mono font-bold text-muted-foreground uppercase tracking-wider mt-2">
                         {link.label}
                       </span>
                       <div className="pl-3 border-l border-border ml-4 flex flex-col gap-1 my-1">
@@ -286,7 +286,7 @@ export function Navbar() {
                             href={item.href}
                             onClick={() => setMenuOpen(false)}
                             className={cn(
-                              "block px-4 py-2 rounded-md text-xs font-semibold transition-colors",
+                              "block px-4 py-2 rounded-md text-sm font-medium transition-colors",
                               pathname === item.href
                                 ? "text-primary bg-primary/10 font-bold"
                                 : "text-muted-foreground hover:text-foreground hover:bg-muted"
@@ -339,7 +339,7 @@ export function Navbar() {
                   )}
                   <div className="min-w-0">
                     <p className="text-xs font-bold text-heading truncate">{user?.fullName}</p>
-                    <p className="text-[10px] font-mono text-muted-foreground truncate">{user?.email}</p>
+                    <p className="text-xs font-mono text-muted-foreground truncate">{user?.email}</p>
                   </div>
                 </Link>
                 {user?.role === "Admin" ? (

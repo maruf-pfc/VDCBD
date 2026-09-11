@@ -29,13 +29,13 @@ export default function BlogsPage() {
         
         {/* Header */}
         <div className="text-center space-y-4 max-w-3xl mx-auto mb-16">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 border border-primary/20 text-xs font-mono font-bold text-primary uppercase">
+          <div className="section-label inline-flex items-center gap-2">
             <RiBookOpenLine /> VDCBD Publications
           </div>
-          <h1 className="text-4xl md:text-5xl font-heading font-extrabold tracking-tight text-heading">
+          <h1 className="section-heading">
             Victory Engineering & <span className="text-primary">Design Blog</span>
           </h1>
-          <p className="text-muted-foreground text-sm max-w-xl mx-auto">
+          <p className="section-subheading max-w-2xl mx-auto">
             Deep dives into construction technologies, BNBC building compliance, sustainable modern architecture, and luxury interior design in Bangladesh.
           </p>
         </div>
@@ -43,17 +43,17 @@ export default function BlogsPage() {
         {/* Filters & Search */}
         <div className="flex flex-col md:flex-row justify-between items-center gap-4 mb-12">
           <div className="relative w-full md:max-w-md">
-            <RiSearchLine className="absolute left-4 top-1/2 -translate-y-1/2 text-muted-foreground text-lg" />
+            <RiSearchLine className="absolute left-4 top-1/2 -translate-y-1/2 text-muted-foreground text-base" />
             <input
               type="text"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               placeholder="Search articles by title or keyword..."
-              className="w-full pl-11 pr-4 py-2.5 rounded-xl border border-border bg-card text-xs focus:outline-none focus:border-primary/50 transition-all font-sans"
+              className="w-full pl-11 pr-4 py-2.5 rounded-xl border border-border bg-card text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all font-sans"
             />
           </div>
-          <div className="text-xs font-mono text-muted-foreground self-end md:self-center">
-            Showing {filteredPosts.length} of {posts.length} posts
+          <div className="text-xs sm:text-sm font-mono text-muted-foreground self-end md:self-center">
+            Showing <span className="font-semibold text-foreground">{filteredPosts.length}</span> of {posts.length} posts
           </div>
         </div>
 
@@ -78,7 +78,7 @@ export default function BlogsPage() {
         ) : filteredPosts.length === 0 ? (
           <div className="text-center py-20 rounded-2xl border border-dashed border-border bg-card/50 blueprint-corners max-w-xl mx-auto p-8">
             <div className="blueprint-corners-inner" />
-            <p className="text-xs text-muted-foreground font-mono">
+            <p className="text-sm text-muted-foreground font-mono">
               No matching articles found. Try adjusting your search query.
             </p>
           </div>
@@ -111,8 +111,8 @@ export default function BlogsPage() {
                 <div className="p-6 flex flex-col flex-grow justify-between space-y-4">
                   <div className="space-y-2">
                     {/* Meta info */}
-                    <div className="flex items-center gap-4 text-[10px] font-mono text-muted-foreground">
-                      <span className="flex items-center gap-1">
+                    <div className="flex items-center gap-4 text-xs font-mono text-muted-foreground">
+                      <span className="flex items-center gap-1.5">
                         <RiCalendarLine className="text-xs text-primary/70" />
                         {new Date(post.createdAt).toLocaleDateString("en-US", {
                           year: "numeric",
@@ -120,19 +120,19 @@ export default function BlogsPage() {
                           day: "numeric",
                         })}
                       </span>
-                      <span className="flex items-center gap-1">
+                      <span className="flex items-center gap-1.5">
                         <RiUserLine className="text-xs text-primary/70" />
                         {post.authorName || "VDCBD Admin"}
                       </span>
                     </div>
 
                     {/* Title */}
-                    <h2 className="text-base font-heading font-extrabold leading-snug text-heading group-hover:text-primary transition-colors line-clamp-2">
+                    <h2 className="text-lg sm:text-xl font-heading font-extrabold leading-snug text-heading group-hover:text-primary transition-colors line-clamp-2">
                       {post.title}
                     </h2>
 
                     {/* Summary */}
-                    <p className="text-[11px] font-sans text-muted-foreground leading-relaxed line-clamp-3">
+                    <p className="text-sm font-sans text-muted-foreground leading-relaxed line-clamp-3">
                       {post.summary}
                     </p>
                   </div>
@@ -141,10 +141,10 @@ export default function BlogsPage() {
                   <div className="pt-4 border-t border-border/60">
                     <Link
                       href={`/blogs/${post.slug}`}
-                      className="inline-flex items-center gap-1 text-[10px] font-heading font-bold uppercase tracking-wider text-primary hover:text-primary/80 transition-colors"
+                      className="inline-flex items-center gap-1 text-xs font-heading font-bold uppercase tracking-wider text-primary hover:text-primary/80 transition-colors"
                     >
                       Read Full Article
-                      <RiArrowRightSLine className="text-xs transition-transform group-hover:translate-x-0.5" />
+                      <RiArrowRightSLine className="text-sm transition-transform group-hover:translate-x-0.5" />
                     </Link>
                   </div>
                 </div>

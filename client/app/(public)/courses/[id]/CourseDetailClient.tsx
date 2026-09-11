@@ -262,27 +262,27 @@ export default function CourseDetailClient({ id, initialCourse }: { id: string; 
           </Link>
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-10">
             <div className="lg:col-span-2 space-y-5">
-              <span className="px-3 py-1 rounded bg-primary/10 border border-primary/20 text-primary text-[10px] font-mono font-bold uppercase tracking-wider">
+              <span className="badge-engineering">
                 {language === "en" ? "VDCBD Professional Training" : "ভিডিসিবিডি প্রফেশনাল ট্রেনিং"}
               </span>
-              <h1 className="font-heading text-3xl sm:text-4xl font-bold leading-tight text-heading">
+              <h1 className="font-heading text-3xl sm:text-4xl lg:text-5xl font-extrabold leading-tight text-heading">
                 {course.title}
               </h1>
-              <p className="text-muted-foreground text-sm leading-relaxed font-sans">{course.description}</p>
-              <div className="flex flex-wrap gap-4 pt-2 text-xs text-muted-foreground font-mono">
-                <span className="flex items-center gap-1.5 font-bold">
+              <p className="text-muted-foreground text-base sm:text-lg leading-relaxed font-sans">{course.description}</p>
+              <div className="flex flex-wrap gap-4 pt-2 text-sm text-muted-foreground font-mono">
+                <span className="flex items-center gap-1.5 font-semibold">
                   <RiUserLine className="text-primary text-base" />
                   {course.instructorName ?? (language === "en" ? "Victory Design & Construction Team" : "ভিক্টরি ডিজাইন অ্যান্ড কনস্ট্রাকশন টিম")}
                 </span>
-                <span className="flex items-center gap-1.5 font-bold">
+                <span className="flex items-center gap-1.5 font-semibold">
                   <RiPlayCircleLine className="text-primary text-base" />
                   {language === "en" ? `${totalLessons} lessons` : `${totalLessons}টি লেসন`}
                 </span>
-                <span className="flex items-center gap-1.5 font-bold">
+                <span className="flex items-center gap-1.5 font-semibold">
                   <RiTimeLine className="text-primary text-base" />
                   {formatDurationText(totalDuration)}
                 </span>
-                <span className="flex items-center gap-1.5 font-bold">
+                <span className="flex items-center gap-1.5 font-semibold">
                   <RiCheckboxCircleLine className="text-primary text-base" />
                   {language === "en" ? "Certificate included" : "সার্টিফিকেট অন্তর্ভুক্ত"}
                 </span>
@@ -299,19 +299,19 @@ export default function CourseDetailClient({ id, initialCourse }: { id: string; 
                   />
                   <div className="absolute inset-0 bg-black/10" />
                 </div>
-                <div className="text-[10px] uppercase font-mono font-bold tracking-widest text-muted-foreground">
+                <div className="text-xs uppercase font-mono font-bold tracking-wider text-muted-foreground">
                   {language === "en" ? "Enrollment Fee" : "এনরোলমেন্ট ফি"}
                 </div>
-                <div className="text-3xl font-heading font-bold text-primary">
+                <div className="text-3xl font-heading font-extrabold text-primary">
                   {course.price === 0 ? (language === "en" ? "Free" : "ফ্রি") : formatPrice(course.price)}
                 </div>
                 <button
                   onClick={handleEnrollClick}
-                  className="w-full py-3 rounded bg-primary text-primary-foreground font-heading font-bold text-xs hover:opacity-90 transition-opacity cursor-pointer"
+                  className="w-full py-3.5 rounded-lg bg-primary text-primary-foreground font-heading font-bold text-sm hover:opacity-90 transition-opacity cursor-pointer shadow-md shadow-primary/15"
                 >
                   {language === "en" ? "Enroll Now" : "এনরোল করুন"}
                 </button>
-                <ul className="space-y-3 text-xs text-muted-foreground pt-2 font-sans">
+                <ul className="space-y-3 text-sm text-muted-foreground pt-2 font-sans">
                   {[
                     language === "en" ? `${totalLessons} video lessons` : `${totalLessons}টি ভিডিও লেসন`,
                     formatDurationText(totalDuration),

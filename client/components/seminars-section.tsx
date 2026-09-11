@@ -109,7 +109,7 @@ export function SeminarsSection() {
             </span>
           </div>
 
-          <h2 className="text-2xl sm:text-3xl font-heading font-extrabold text-heading tracking-tight leading-tight">
+          <h2 className="text-2xl sm:text-3xl lg:text-4xl font-heading font-extrabold text-heading tracking-tight leading-tight">
             {language === "en" ? (
               <>
                 Free/Paid Seminars <span className="text-primary relative inline-block">
@@ -126,7 +126,7 @@ export function SeminarsSection() {
               </>
             )}
           </h2>
-          <p className="text-xs sm:text-sm text-muted-foreground font-sans">
+          <p className="text-sm sm:text-base text-muted-foreground font-sans">
             {language === "en"
               ? "Join our expert-led online seminars to boost your engineering and design expertise."
               : "আমাদের বিশেষজ্ঞ-পরিচালিত অনলাইন সেমিনারে অংশ নিয়ে আপনার ইঞ্জিনিয়ারিং দক্ষতা বৃদ্ধি করুন।"}
@@ -167,20 +167,20 @@ export function SeminarsSection() {
                     </div>
 
                     <div className="space-y-1">
-                      <h3 className="font-heading font-bold text-sm sm:text-base text-heading group-hover:text-primary transition-colors leading-snug">
+                      <h3 className="font-heading font-bold text-base sm:text-lg text-heading group-hover:text-primary transition-colors leading-snug">
                         {titleStr}
                       </h3>
-                      <div className="flex flex-wrap items-center gap-3 text-xs text-muted-foreground font-sans">
+                      <div className="flex flex-wrap items-center gap-3 text-xs sm:text-sm text-muted-foreground font-sans">
                         <span className="flex items-center gap-1 font-semibold text-primary">
                           <RiMapPinLine className="text-xs" />
                           {locationStr}
                         </span>
                         {item.isFree ? (
-                          <span className="px-2.5 py-1 rounded-md bg-emerald-700 text-white dark:bg-emerald-900 dark:text-emerald-100 font-mono font-extrabold text-[10px] uppercase tracking-wider border border-emerald-800 dark:border-emerald-700 shadow-2xs">
+                          <span className="px-2.5 py-1 rounded-md bg-emerald-700 text-white dark:bg-emerald-900 dark:text-emerald-100 font-mono font-bold text-xs uppercase tracking-wider border border-emerald-800 dark:border-emerald-700 shadow-2xs">
                             {language === "bn" ? "ফ্রি সেমিনার" : "FREE SEMINAR"}
                           </span>
                         ) : (
-                          <span className="px-2.5 py-1 rounded-md bg-amber-700 text-white dark:bg-amber-900 dark:text-amber-100 font-mono font-extrabold text-[10px] uppercase tracking-wider border border-amber-800 dark:border-amber-700 shadow-2xs">
+                          <span className="px-2.5 py-1 rounded-md bg-amber-700 text-white dark:bg-amber-900 dark:text-amber-100 font-mono font-bold text-xs uppercase tracking-wider border border-amber-800 dark:border-amber-700 shadow-2xs">
                             {language === "bn" ? "পেইড সেমিনার" : "PAID SEMINAR"}
                           </span>
                         )}
@@ -193,10 +193,10 @@ export function SeminarsSection() {
                 <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 shrink-0 pt-2 md:pt-0 border-t md:border-t-0 border-border/60">
                   {/* Status / Countdown Box */}
                   <div className="bg-muted/50 border border-border/80 rounded-xl px-4 py-2.5 text-center flex flex-col items-center justify-center min-w-[180px]">
-                    <span className="text-[11px] font-medium text-muted-foreground">
+                    <span className="text-xs font-medium text-muted-foreground">
                       {language === "bn" ? "শুরু হতে বাকি" : "Starts in"}
                     </span>
-                    <span className="mt-1 px-3 py-1 rounded-full bg-heading text-background text-[11px] font-bold tracking-wide shadow-sm flex items-center gap-1.5">
+                    <span className="mt-1 px-3 py-1 rounded-full bg-heading text-background text-xs font-bold tracking-wide shadow-sm flex items-center gap-1.5">
                       <span>{statusStr}</span>
                     </span>
                   </div>
@@ -206,7 +206,7 @@ export function SeminarsSection() {
                     href={item.formUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground text-xs sm:text-sm font-heading font-extrabold shadow-md hover:shadow-lg transition-all hover:scale-102 active:scale-98 cursor-pointer shrink-0"
+                    className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground text-sm font-heading font-bold shadow-md hover:shadow-lg transition-all hover:scale-102 active:scale-98 cursor-pointer shrink-0"
                   >
                     <span>{language === "bn" ? "যোগ দিন" : "Join Now"}</span>
                     <RiArrowRightLine className="text-base" />

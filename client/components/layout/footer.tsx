@@ -78,11 +78,11 @@ export function Footer() {
                 alt="VDCBD Logo"
                 className="w-9 h-9 rounded-lg object-contain transition-transform group-hover:scale-110"
               />
-              <span className="font-heading font-bold text-sm sm:text-base tracking-tight text-heading uppercase">
+              <span className="font-heading font-extrabold text-base sm:text-lg tracking-tight text-heading">
                 VDC<span className="text-primary">BD</span>
               </span>
             </Link>
-            <p className="text-xs text-muted-foreground leading-relaxed font-sans font-medium max-w-xs">
+            <p className="text-sm text-muted-foreground leading-relaxed font-sans max-w-xs">
               {language === "en"
                 ? "Victory Design & Construction — Architectural Design, Structural Engineering, Construction Consultancy & Professional Mastercourses."
                 : "ভিক্টরি ডিজাইন অ্যান্ড কনস্ট্রাকশন — আর্কিটেকচারাল ডিজাইন, স্ট্রাকচারাল ইঞ্জিনিয়ারিং, কনস্ট্রাকশন কনসালটেন্সি ও পেশাদার প্রশিক্ষণ।"}
@@ -92,26 +92,26 @@ export function Footer() {
             <div className="space-y-2 pt-1">
               <a
                 href="mailto:victorydesign72@gmail.com"
-                className="flex items-start gap-2 text-xs text-muted-foreground hover:text-primary transition-colors font-sans font-medium"
+                className="flex items-start gap-2 text-sm text-muted-foreground hover:text-primary transition-colors font-sans"
               >
                 <span className="mt-0.5 text-primary/70">✉</span>
                 victorydesign72@gmail.com
               </a>
               <a
                 href="tel:+8801779481486"
-                className="flex items-start gap-2 text-xs text-muted-foreground hover:text-primary transition-colors font-sans font-medium"
+                className="flex items-start gap-2 text-sm text-muted-foreground hover:text-primary transition-colors font-sans"
               >
                 <span className="mt-0.5 text-primary/70">☏</span>
                 +88 01779481486
               </a>
               <a
                 href="tel:+8801868785980"
-                className="flex items-start gap-2 text-xs text-muted-foreground hover:text-primary transition-colors font-sans font-medium"
+                className="flex items-start gap-2 text-sm text-muted-foreground hover:text-primary transition-colors font-sans"
               >
                 <span className="mt-0.5 text-primary/70">☏</span>
                 +88 01868785980
               </a>
-              <p className="flex items-start gap-2 text-xs text-muted-foreground font-sans font-medium">
+              <p className="flex items-start gap-2 text-sm text-muted-foreground font-sans">
                 <span className="mt-0.5 text-primary/70 flex-shrink-0">⌖</span>
                 {language === "en"
                   ? "Dhaka, Bangladesh"
@@ -143,13 +143,13 @@ export function Footer() {
           {/* Link columns */}
           {Object.entries(footerLinks).map(([category, links]) => (
             <div key={category} className="space-y-3">
-              <h4 className="font-heading font-bold text-xs uppercase tracking-wider text-heading">{category}</h4>
+              <h4 className="font-heading font-bold text-sm uppercase tracking-wider text-heading">{category}</h4>
               <ul className="space-y-2">
                 {links.map((link) => (
                   <li key={link.label}>
                     <Link
                       href={link.href}
-                      className="text-xs text-muted-foreground hover:text-foreground transition-colors font-sans font-medium"
+                      className="text-sm text-muted-foreground hover:text-foreground transition-colors font-sans"
                     >
                       {link.label}
                     </Link>
@@ -160,7 +160,7 @@ export function Footer() {
           ))}
         </div>
 
-        <div className="mt-10 pt-6 border-t border-border/60 flex flex-col sm:flex-row items-center justify-between gap-3 text-[10px] text-muted-foreground font-mono uppercase tracking-wider">
+        <div className="mt-10 pt-6 border-t border-border/60 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-muted-foreground font-mono uppercase tracking-wider">
           <span className="normal-case">
             {language === "en" ? "Design and Developed by " : "ডিজাইন এবং ডেভেলপ করেছেন "}
             <a

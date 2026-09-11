@@ -718,15 +718,15 @@ export default function HomePage() {
 
                   <div className="hero-content relative z-10 h-full flex items-center px-6 sm:px-16">
                     <div className="max-w-2xl text-white space-y-3 sm:space-y-5">
-                      <span className="inline-flex px-3 py-1 sm:px-4 sm:py-1.5 rounded-full bg-white/10 backdrop-blur-md border border-white/20 text-[10px] sm:text-xs font-semibold hero-text-anim">
+                      <span className="inline-flex px-3.5 py-1.5 rounded-full bg-white/15 backdrop-blur-md border border-white/25 text-xs font-mono font-semibold uppercase tracking-wider hero-text-anim">
                         {language === "en" ? "VDCBD Consultancy & Academy" : "ভিডিসিবিডি কনসালটেন্সি ও একাডেমি"}
                       </span>
 
-                      <h1 className="text-xl xs:text-2xl sm:text-4xl lg:text-5xl font-extrabold leading-tight hero-text-anim text-white">
+                      <h1 className="text-2xl xs:text-3xl sm:text-4xl lg:text-5xl font-heading font-extrabold leading-tight tracking-tight hero-text-anim text-white">
                         {getBannerTitle(banner.title, index)}
                       </h1>
 
-                      <div className="text-xs xs:text-sm sm:text-base text-white/80 leading-relaxed max-w-xl hero-text-anim">
+                      <div className="text-sm sm:text-base lg:text-lg text-white/90 leading-relaxed max-w-xl hero-text-anim font-sans">
                         {index === 1 ? (
                           <CmsContent
                             identifier="home-hero-subtitle"
@@ -741,15 +741,15 @@ export default function HomePage() {
                       <div className="flex gap-2 sm:gap-3 pt-1 sm:pt-2 hero-text-anim">
                         <Link
                           href="/courses"
-                          className="inline-flex items-center gap-1.5 sm:gap-2 px-5 py-2.5 rounded bg-primary text-primary-foreground text-xs sm:text-sm font-heading font-bold transition-all hover:opacity-90 active:scale-98 shadow-sm"
+                          className="inline-flex items-center gap-1.5 sm:gap-2 px-6 py-3 rounded-lg bg-primary text-primary-foreground text-xs sm:text-sm font-heading font-bold transition-all hover:opacity-95 active:scale-98 shadow-md"
                         >
                           {language === "en" ? "Explore Curriculum" : "কারিকুলাম এক্সপ্লোর করুন"}
-                          <RiArrowRightLine className="text-xs sm:text-sm" />
+                          <RiArrowRightLine className="text-sm" />
                         </Link>
 
                         <Link
                           href="/contact"
-                          className="inline-flex items-center gap-1.5 sm:gap-2 px-5 py-2.5 rounded border border-white/20 bg-white/10 backdrop-blur-md text-white text-xs sm:text-sm font-heading font-bold transition-all hover:bg-white/20 active:scale-98"
+                          className="inline-flex items-center gap-1.5 sm:gap-2 px-6 py-3 rounded-lg border border-white/25 bg-white/10 backdrop-blur-md text-white text-xs sm:text-sm font-heading font-bold transition-all hover:bg-white/20 active:scale-98"
                         >
                           {language === "en" ? "Contact Us" : "যোগাযোগ করুন"}
                         </Link>
@@ -808,15 +808,15 @@ export default function HomePage() {
               {stats.map(({ label, value, icon: Icon }) => (
                 <div
                   key={label}
-                  className="technical-card stat-card stat-card-anim flex flex-col items-center text-center p-5 rounded-md"
+                  className="technical-card stat-card stat-card-anim flex flex-col items-center text-center p-6 rounded-xl"
                 >
-                  <div className="w-10 h-10 rounded-md bg-primary/10 flex items-center justify-center mb-3">
-                    <Icon className="text-primary text-xl" />
+                  <div className="w-11 h-11 rounded-lg bg-primary/10 flex items-center justify-center mb-3">
+                    <Icon className="text-primary text-2xl" />
                   </div>
-                  <div className="text-2xl font-heading font-bold text-heading">
+                  <div className="text-2xl sm:text-3xl font-heading font-extrabold text-heading">
                     <AnimatedCounter value={value} />
                   </div>
-                  <div className="text-[11px] font-sans font-semibold text-muted-foreground mt-0.5">{getTranslatedStatLabel(label)}</div>
+                  <div className="text-xs sm:text-sm font-sans font-medium text-muted-foreground mt-1">{getTranslatedStatLabel(label)}</div>
                 </div>
               ))}
             </div>
@@ -830,9 +830,9 @@ export default function HomePage() {
         <section className="section section-surface-0 capability-trigger">
           <div className="section-inner">
             <div className="text-center max-w-2xl mx-auto mb-12">
-              <p className="text-primary text-xs font-semibold uppercase tracking-wider mb-2">{t("home.capabilities")}</p>
-              <h2 className="text-3xl font-heading font-bold text-heading">{t("home.servicesTitle")}</h2>
-              <p className="text-sm text-muted-foreground mt-2 font-sans">
+              <p className="section-label mb-2">{t("home.capabilities")}</p>
+              <h2 className="section-heading">{t("home.servicesTitle")}</h2>
+              <p className="section-subheading">
                 {language === "en"
                   ? "From detailed structural planning to bespoke interior design solutions, we deliver precision-guided engineering designs."
                   : "বিস্তারিত স্ট্রাকচারাল প্ল্যানিং থেকে শুরু করে কাস্টম ইন্টেরিয়র ডিজাইন সমাধান পর্যন্ত, আমরা নিখুঁত ইঞ্জিনিয়ারিং ডিজাইন প্রদান করি।"}
@@ -850,38 +850,38 @@ export default function HomePage() {
                       {/* Header info (Icon, Title, Category) */}
                       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                         <div className="flex items-center gap-3">
-                          <div className="w-10 h-10 rounded-xl bg-primary/10 border border-primary/20 text-primary flex items-center justify-center shrink-0 shadow-sm">
+                          <div className="w-11 h-11 rounded-xl bg-primary/10 border border-primary/20 text-primary flex items-center justify-center shrink-0 shadow-sm">
                             {getServiceIcon(service.iconName)}
                           </div>
                           <div>
-                            <h3 className="font-heading font-extrabold text-lg tracking-tight text-heading group-hover:text-primary transition-colors">
+                            <h3 className="font-heading font-bold text-lg sm:text-xl tracking-tight text-heading group-hover:text-primary transition-colors">
                               {getTranslatedService(service, "title")}
                             </h3>
                           </div>
                         </div>
                         {service.category && (
                           <div className="self-start sm:self-auto">
-                            <span className="text-[9px] font-mono font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-primary/10 text-primary border border-primary/20 shadow-sm">
+                            <span className="badge-engineering">
                               {service.category}
                             </span>
                           </div>
                         )}
                       </div>
-                      <p className="text-xs text-primary font-bold">
+                      <p className="text-sm font-heading font-semibold text-primary">
                         {service.subtitle || (language === "en" ? "Intelligent Design Solutions" : "ইন্টেলিজেন্ট ডিজাইন সলিউশন")}
                       </p>
 
-                      <p className="text-xs text-muted-foreground leading-relaxed font-sans">
+                      <p className="text-sm text-muted-foreground leading-relaxed font-sans">
                         {getTranslatedService(service, "description")}
                       </p>
 
                       {/* Features */}
                       {service.features && service.features.length > 0 && (
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-2 pt-4 border-t border-border/60">
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-2.5 pt-4 border-t border-border/60">
                           {service.features.map((feat: string, fIdx: number) => (
-                            <div key={fIdx} className="flex items-center gap-2 text-foreground/80">
-                              <RiCheckboxCircleLine className="text-primary text-sm shrink-0" />
-                              <span className="text-xs font-semibold truncate">{feat}</span>
+                            <div key={fIdx} className="flex items-center gap-2 text-foreground/90">
+                              <RiCheckboxCircleLine className="text-primary text-base shrink-0" />
+                              <span className="text-xs sm:text-sm font-medium truncate">{feat}</span>
                             </div>
                           ))}
                         </div>
@@ -890,16 +890,16 @@ export default function HomePage() {
                       {/* Workflow */}
                       {service.workflowSteps && service.workflowSteps.length > 0 && (
                         <div className="mt-4 space-y-2">
-                          <span className="text-[9px] font-bold text-muted-foreground/60 uppercase tracking-widest block">
+                          <span className="text-xs font-mono font-bold text-muted-foreground/70 uppercase tracking-wider block">
                             Workflow
                           </span>
                           <div className="flex flex-wrap gap-1.5">
                             {service.workflowSteps.map((step: string, sIdx: number) => (
                               <div
                                 key={sIdx}
-                                className={`px-3 py-1.5 rounded-lg text-[10px] font-bold border transition-colors ${
+                                className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors ${
                                   sIdx === 0
-                                    ? "bg-primary text-primary-foreground border-primary font-extrabold shadow-sm shadow-primary/20"
+                                    ? "bg-primary text-primary-foreground border-primary font-bold shadow-sm shadow-primary/20"
                                     : "bg-muted/60 text-muted-foreground border-border"
                                 }`}
                               >
@@ -917,7 +917,7 @@ export default function HomePage() {
                     <Link
                       href={`/services/${service.id || idx}`}
                       id={`home-service-learn-${service.id || idx}`}
-                      className="inline-flex items-center gap-1.5 text-xs font-bold text-primary hover:text-primary/80 hover:underline cursor-pointer"
+                      className="inline-flex items-center gap-1.5 text-sm font-heading font-bold text-primary hover:text-primary/80 hover:underline cursor-pointer"
                     >
                       {language === "en" ? "Learn More" : "বিস্তারিত জানুন"} <RiArrowRightLine />
                     </Link>
@@ -933,12 +933,12 @@ export default function HomePage() {
           <div className="section-inner">
             <div className="flex items-end justify-between mb-12">
               <div>
-                <p className="text-primary text-xs font-semibold uppercase tracking-wider mb-2">{t("home.learnSkills")}</p>
-                <h2 className="text-3xl font-bold text-heading">{t("home.featuredCourses")}</h2>
+                <p className="section-label mb-2">{t("home.learnSkills")}</p>
+                <h2 className="section-heading !mb-0">{t("home.featuredCourses")}</h2>
               </div>
               <Link
                 href="/courses"
-                className="inline-flex items-center gap-1 text-xs font-bold text-primary hover:underline"
+                className="inline-flex items-center gap-1 text-sm font-heading font-bold text-primary hover:underline"
               >
                 {t("home.viewAllCourses")} <RiArrowRightLine />
               </Link>
@@ -947,7 +947,7 @@ export default function HomePage() {
             {courses.length === 0 ? (
               <div className="rounded-2xl border border-dashed border-border p-12 text-center bg-card max-w-lg mx-auto">
                 <RiGraduationCapLine className="text-4xl text-muted-foreground/30 mx-auto mb-3" />
-                <p className="text-xs text-muted-foreground font-semibold">
+                <p className="text-sm text-muted-foreground font-medium">
                   {language === "en" ? "No active training courses found. Please check back later." : "কোনো সক্রিয় কোর্স খুঁজে পাওয়া যায়নি। অনুগ্রহ করে পরবর্তীতে আবার দেখুন।"}
                 </p>
               </div>
@@ -957,7 +957,7 @@ export default function HomePage() {
                 <Link
                   key={course.id}
                   href={`/courses/${course.id}`}
-                  className="technical-card group overflow-hidden flex flex-col rounded-md blueprint-corners"
+                  className="technical-card group overflow-hidden flex flex-col rounded-xl blueprint-corners"
                 >
                   <div className="blueprint-corners-inner" />
                   {/* Thumbnail */}
@@ -969,22 +969,22 @@ export default function HomePage() {
                     />
                     <div className="absolute inset-0 bg-black/10 group-hover:bg-black/20 transition-colors duration-200" />
                     <div className="absolute top-3 right-3 z-10">
-                      <span className="px-2.5 py-1 rounded bg-primary/95 text-primary-foreground text-[10px] font-mono font-bold shadow-sm">
+                      <span className="px-3 py-1 rounded-full bg-primary/95 text-primary-foreground text-xs font-mono font-bold shadow-sm">
                         {formatPrice(course.price)}
                       </span>
                     </div>
                   </div>
                   <div className="p-5 flex-1 flex flex-col justify-between space-y-4">
                     <div className="space-y-2">
-                      <span className="text-[10px] text-muted-foreground font-mono font-bold uppercase">{course.instructorName || (language === "en" ? "Victory Design & Construction Team" : "ভিক্টরি ডিজাইন অ্যান্ড কনস্ট্রাকশন টিম")}</span>
-                      <h3 className="font-heading font-bold text-sm text-heading leading-snug group-hover:text-primary transition-colors line-clamp-2">
+                      <span className="text-xs text-muted-foreground font-mono font-semibold uppercase">{course.instructorName || (language === "en" ? "Victory Design & Construction Team" : "ভিক্টরি ডিজাইন অ্যান্ড কনস্ট্রাকশন টিম")}</span>
+                      <h3 className="font-heading font-bold text-base sm:text-lg text-heading leading-snug group-hover:text-primary transition-colors line-clamp-2">
                         {course.title}
                       </h3>
-                      <p className="text-xs text-muted-foreground leading-relaxed line-clamp-2 font-sans">{course.description}</p>
+                      <p className="text-sm text-muted-foreground leading-relaxed line-clamp-2 font-sans">{course.description}</p>
                     </div>
                     <div className="flex items-center justify-between border-t border-border/60 pt-3">
-                      <span className="font-mono font-bold text-xs text-heading">{formatPrice(course.price)}</span>
-                      <span className="inline-flex items-center gap-1 text-[10px] text-primary font-heading font-bold uppercase tracking-wider">
+                      <span className="font-mono font-bold text-sm text-heading">{formatPrice(course.price)}</span>
+                      <span className="inline-flex items-center gap-1 text-xs text-primary font-heading font-bold uppercase tracking-wider">
                         {language === "en" ? "Get Enrolled" : "এনরোল করুন"} <RiArrowRightLine />
                       </span>
                     </div>
@@ -1000,13 +1000,13 @@ export default function HomePage() {
         <section className="section section-surface-1">
           <div className="section-inner">
             <div className="text-center max-w-2xl mx-auto mb-12">
-              <p className="text-primary text-xs font-semibold uppercase tracking-wider mb-2">
+              <p className="section-label mb-2">
                 {language === "en" ? "Corporate Alliances" : "আমাদের ক্লায়েন্ট ও অংশীদারগণ"}
               </p>
-              <h2 className="text-3xl font-heading font-bold text-heading">
+              <h2 className="section-heading">
                 {language === "en" ? "Supported & Trusted By" : "সমর্থিত ও বিশ্বস্ত সংস্থা সমূহ"}
               </h2>
-              <p className="text-sm text-muted-foreground mt-2 font-sans">
+              <p className="section-subheading">
                 {language === "en"
                   ? "Proudly collaborating with leading government authorities, real estate developers, and construction enterprises across Bangladesh."
                   : "বাংলাদেশের শীর্ষস্থানীয় সরকারি কর্তৃপক্ষ, রিয়েল এস্টেট ডেভেলপার এবং নির্মাণ প্রতিষ্ঠানের সাথে যৌথভাবে কাজ করতে আমরা গর্বিত।"}
@@ -1035,10 +1035,10 @@ export default function HomePage() {
                       </div>
 
                       <div className="space-y-0.5 text-left">
-                        <h4 className="font-heading font-extrabold text-xs sm:text-sm text-heading group-hover:text-primary transition-colors">
+                        <h4 className="font-heading font-bold text-sm sm:text-base text-heading group-hover:text-primary transition-colors">
                           {partnerName}
                         </h4>
-                        <span className="inline-block text-[9px] font-mono font-bold uppercase tracking-wider text-muted-foreground group-hover:text-muted-foreground/80">
+                        <span className="inline-block text-xs font-mono font-semibold uppercase tracking-wider text-muted-foreground group-hover:text-muted-foreground/80">
                           {sectorName}
                         </span>
                       </div>
@@ -1079,7 +1079,7 @@ export default function HomePage() {
             
             {/* Header */}
             <div className="text-center space-y-3.5 max-w-2xl mx-auto">
-              <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#E2F7F6] text-[#0089A7] text-[10px] font-heading font-bold uppercase tracking-widest">
+              <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#E2F7F6] text-[#0089A7] text-xs font-mono font-bold uppercase tracking-wider">
                 <RiGraduationCapLine className="text-sm" />
                 <span>{language === "en" ? "STUDENT REVIEWS" : "শিক্ষার্থীদের রিভিউ"}</span>
               </span>
@@ -1090,7 +1090,7 @@ export default function HomePage() {
                   <>আমাদের শিক্ষার্থীরা <span className="text-[#0089A7]">কী বলেন</span></>
                 )}
               </h2>
-              <p className="text-sm sm:text-base text-[#5A6E82] font-sans">
+              <p className="text-base sm:text-lg text-[#5A6E82] font-sans">
                 {language === "en"
                   ? "Real feedback from learners who are building their careers with VDCBD."
                   : "VDCBD-এর সাথে নিজেদের ক্যারিয়ার গড়ে তুলছেন এমন শিক্ষার্থীদের বাস্তব প্রতিক্রিয়া।"}
@@ -1148,10 +1148,10 @@ export default function HomePage() {
                               className="w-12 h-12 rounded-full object-cover border-2 border-white shadow-xs shrink-0"
                             />
                             <div className="min-w-0">
-                              <h4 className="font-heading font-extrabold text-[15px] text-[#0F293E] leading-tight truncate">
+                              <h4 className="font-heading font-bold text-base sm:text-lg text-[#0F293E] leading-tight truncate">
                                 {getTranslatedStudentFeedback(feedback, "name")}
                               </h4>
-                              <p className="text-xs text-[#64748B] font-medium leading-tight truncate mt-0.5">
+                              <p className="text-xs sm:text-sm text-[#64748B] font-medium leading-tight truncate mt-0.5">
                                 {getTranslatedStudentFeedback(feedback, "role")}
                               </p>
                             </div>
@@ -1167,14 +1167,14 @@ export default function HomePage() {
 
                         {/* Quote Icon & Feedback Text */}
                         <RiDoubleQuotesL className="text-3xl text-[#7DD3E1]/70 mb-2" />
-                        <p className="text-[13px] text-[#475569] leading-relaxed font-sans font-normal mb-6 line-clamp-5">
+                        <p className="text-sm text-[#475569] leading-relaxed font-sans font-normal mb-6 line-clamp-5">
                           "{getTranslatedStudentFeedback(feedback, "text")}"
                         </p>
                       </div>
 
                       {/* Course Tag */}
                       <div className="pt-2">
-                        <span className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-[#E6F7FA] text-[#0089A7] text-[11px] font-semibold font-sans group-hover:bg-[#d6f2f7] transition-colors">
+                        <span className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-[#E6F7FA] text-[#0089A7] text-xs font-semibold font-mono group-hover:bg-[#d6f2f7] transition-colors">
                           <RiBookOpenLine className="text-sm" />
                           <span>{getTranslatedStudentFeedback(feedback, "course")}</span>
                         </span>
@@ -1207,7 +1207,7 @@ export default function HomePage() {
                     className="w-8 h-8 rounded-full border-2 border-white object-cover shadow-xs"
                   />
                 </div>
-                <span className="text-xs text-[#5A6E82] font-medium leading-tight">
+                <span className="text-xs sm:text-sm text-[#5A6E82] font-medium leading-tight">
                   {language === "en"
                     ? "Join 5,000+ learners building brighter futures with VDCBD"
                     : "VDCBD-এর সাথে ৫,০০০+ শিক্ষার্থীর উজ্জ্বল ভবিষ্যৎ গড়ার যাত্রায় যুক্ত হোন"}
@@ -1242,13 +1242,13 @@ export default function HomePage() {
         <section id="faqs" className="section section-surface-3">
           <div className="section-inner text-center space-y-12">
             <div className="space-y-4 max-w-xl mx-auto">
-              <span className="inline-block px-3 py-1 rounded-full bg-primary/10 border border-primary/20 text-primary text-[10px] font-heading font-bold uppercase tracking-wider">
+              <p className="section-label mb-2">
                 {language === "en" ? "Common Questions" : "সাধারণ প্রশ্নসমূহ"}
-              </span>
-              <h2 className="text-2xl sm:text-3xl font-heading font-extrabold tracking-tight text-heading">
+              </p>
+              <h2 className="section-heading">
                 {language === "en" ? "Frequently Asked Questions" : "সচরাচর জিজ্ঞাস্য প্রশ্নাবলী"}
               </h2>
-              <p className="text-xs text-muted-foreground leading-relaxed font-sans">
+              <p className="section-subheading">
                 {language === "en"
                   ? "Find answers to commonly asked questions about our architectural designs, structural certifications, and consultancy services."
                   : "আমাদের আর্কিটেকচারাল ডিজাইন, স্ট্রাকচারাল ডিজাইন এবং কনসালটেন্সি সার্ভিস সম্পর্কিত সাধারণ প্রশ্নের উত্তর এখানে জানুন।"}
@@ -1270,11 +1270,11 @@ export default function HomePage() {
             <div className="absolute right-8 top-1/2 -translate-y-1/2 w-[100px] h-[100px] rounded-full bg-white/[0.18] pointer-events-none" />
 
             <div className="relative z-10 max-w-2xl space-y-6 text-left">
-              <h2 className="text-3xl sm:text-4xl font-heading font-extrabold tracking-tight text-white leading-tight">
+              <h2 className="text-3xl sm:text-4xl lg:text-5xl font-heading font-extrabold tracking-tight text-white leading-tight">
                 {language === "en" ? "Let's Get In Touch." : "আসুন যোগাযোগ করি।"}
               </h2>
               
-              <p className="text-xs sm:text-sm text-white/85 leading-relaxed font-sans max-w-xl">
+              <p className="text-sm sm:text-base lg:text-lg text-white/90 leading-relaxed font-sans max-w-xl">
                 {language === "en"
                   ? "We are committed to delivering innovative design solutions, quality construction, and reliable engineering consultancy tailored to your needs."
                   : "আমরা আপনার প্রয়োজন অনুযায়ী উদ্ভাবনী ডিজাইন সলিউশন, মানসম্মত নির্মাণ এবং নির্ভরযোগ্য ইঞ্জিনিয়ারিং পরামর্শ প্রদানে প্রতিশ্রুতিবদ্ধ।"}
@@ -1283,7 +1283,7 @@ export default function HomePage() {
               <div className="flex flex-wrap gap-4 pt-2">
                 <a
                   href="tel:+8801779481486"
-                  className="inline-flex items-center justify-between gap-3 px-6 py-3 rounded-full bg-zinc-950 text-white hover:bg-zinc-900 transition-all hover:scale-105 duration-200 text-xs font-heading font-bold uppercase tracking-wider shadow-lg cursor-pointer"
+                  className="inline-flex items-center justify-between gap-3 px-6 py-3.5 rounded-full bg-zinc-950 text-white hover:bg-zinc-900 transition-all hover:scale-105 duration-200 text-xs sm:text-sm font-heading font-bold uppercase tracking-wider shadow-lg cursor-pointer"
                 >
                   <span>{language === "en" ? "Call Our Engineers Now" : "আমাদের ইঞ্জিনিয়ারদের কল করুন"}</span>
                   <span className="w-3.5 h-3.5 rounded-full bg-gradient-to-tr from-zinc-500 via-zinc-200 to-zinc-100 shadow-[inset_-1px_-1px_2px_rgba(0,0,0,0.6),0_1px_1px_rgba(255,255,255,0.4)]" />
@@ -1292,7 +1292,7 @@ export default function HomePage() {
                   href="https://calendly.com/mmsmaruf-official/new-meeting"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center justify-between gap-3 px-6 py-3 rounded-full bg-zinc-950 text-white hover:bg-zinc-900 transition-all hover:scale-105 duration-200 text-xs font-heading font-bold uppercase tracking-wider shadow-lg cursor-pointer"
+                  className="inline-flex items-center justify-between gap-3 px-6 py-3.5 rounded-full bg-zinc-950 text-white hover:bg-zinc-900 transition-all hover:scale-105 duration-200 text-xs sm:text-sm font-heading font-bold uppercase tracking-wider shadow-lg cursor-pointer"
                 >
                   <span>{language === "en" ? "Schedule a Meeting" : "মিটিং সিডিউল করুন"}</span>
                   <span className="w-3.5 h-3.5 rounded-full bg-gradient-to-tr from-zinc-500 via-zinc-200 to-zinc-100 shadow-[inset_-1px_-1px_2px_rgba(0,0,0,0.6),0_1px_1px_rgba(255,255,255,0.4)]" />
@@ -1308,35 +1308,35 @@ export default function HomePage() {
       {/* ── Details Modals for Services ────────────────────────────────────── */}
       {selectedService && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 overflow-y-auto">
-          <div className="rounded-lg border border-border bg-card p-6 md:p-8 space-y-4 shadow-xl w-full max-w-lg animate-in fade-in zoom-in-95 duration-150 relative text-foreground blueprint-corners">
+          <div className="rounded-2xl border border-border bg-card p-6 md:p-8 space-y-4 shadow-2xl w-full max-w-lg animate-in fade-in zoom-in-95 duration-150 relative text-foreground blueprint-corners">
             <div className="blueprint-corners-inner" />
             <button
               onClick={() => setSelectedService(null)}
-              className="absolute top-4 right-4 p-2 text-muted-foreground hover:text-foreground rounded hover:bg-muted transition-colors cursor-pointer"
+              className="absolute top-4 right-4 p-2 text-muted-foreground hover:text-foreground rounded-lg hover:bg-muted transition-colors cursor-pointer"
             >
               <RiCloseLine className="text-xl" />
             </button>
             
-            <div className="w-12 h-12 rounded bg-primary/10 text-primary flex items-center justify-center font-bold mb-4">
+            <div className="w-12 h-12 rounded-xl bg-primary/10 text-primary flex items-center justify-center font-bold mb-4">
               <RiServiceLine className="text-2xl" />
             </div>
 
-            <h3 className="font-heading font-bold text-base text-heading border-b border-border/85 pb-2">
+            <h3 className="font-heading font-bold text-lg sm:text-xl text-heading border-b border-border/85 pb-2">
               {getTranslatedService(selectedService, "title")}
             </h3>
             
-            <p className="text-xs text-muted-foreground font-sans leading-relaxed">
+            <p className="text-sm text-muted-foreground font-sans leading-relaxed">
               {getTranslatedService(selectedService, "description")}
             </p>
             
-            <div className="rounded bg-muted/40 p-4 border border-border/60 text-xs leading-relaxed text-muted-foreground font-sans">
+            <div className="rounded-xl bg-muted/50 p-4 border border-border/60 text-sm leading-relaxed text-muted-foreground font-sans">
               {getTranslatedService(selectedService, "details")}
             </div>
 
             <div className="flex justify-end pt-3">
               <button
                 onClick={() => setSelectedService(null)}
-                className="px-5 py-2.5 rounded bg-primary text-primary-foreground text-xs font-heading font-bold hover:opacity-90 transition-opacity cursor-pointer"
+                className="px-6 py-2.5 rounded-lg bg-primary text-primary-foreground text-sm font-heading font-bold hover:opacity-90 transition-opacity cursor-pointer"
               >
                 {language === "en" ? "Got It, Thanks" : "ঠিক আছে, ধন্যবাদ"}
               </button>

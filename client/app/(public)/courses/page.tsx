@@ -62,10 +62,10 @@ export default function CoursesPage() {
       {/* Header */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
         <div className="max-w-2xl">
-          <p className="text-primary text-xs font-semibold uppercase tracking-wider mb-2">
+          <p className="section-label mb-2">
             {language === "en" ? "All Academy Courses" : "সকল একাডেমি কোর্সসমূহ"}
           </p>
-          <h1 className="text-3xl sm:text-4xl font-bold mb-4 font-heading text-heading">
+          <h1 className="section-heading mb-4">
             {language === "en" ? "Build Skills That Matter" : "ভবিষ্যত গড়ার উপযোগী দক্ষতা অর্জন করুন"}
           </h1>
           <CmsContent
@@ -75,7 +75,7 @@ export default function CoursesPage() {
                 ? "Expert-crafted courses in construction, interior design, and structural engineering — learn at your own pace with certificate on completion."
                 : "কনস্ট্রাকশন, ইন্টেরিয়র ডিজাইন এবং স্ট্রাকচারাল ইঞ্জিনিয়ারিংয়ের ওপর বিশেষজ্ঞ-নেতৃত্বাধীন কোর্সসমূহ — সার্টিফিকেটসহ আপনার সুবিধাজনক সময়ে শিখুন।"
             }
-            className="text-muted-foreground text-sm sm:text-base leading-relaxed"
+            className="section-subheading"
             as="p"
           />
         </div>
@@ -115,14 +115,14 @@ export default function CoursesPage() {
         ) : filtered.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-24 text-center">
             <RiGraduationCapLine className="text-6xl text-muted-foreground/30 mb-4" />
-            <h3 className="text-base font-semibold mb-2 text-heading">{language === "en" ? "No courses found" : "কোনো কোর্স খুঁজে পাওয়া যায়নি"}</h3>
-            <p className="text-muted-foreground text-xs">
+            <h3 className="text-lg font-heading font-bold mb-2 text-heading">{language === "en" ? "No courses found" : "কোনো কোর্স খুঁজে পাওয়া যায়নি"}</h3>
+            <p className="text-muted-foreground text-sm">
               {language === "en" ? "Try adjusting your search query." : "অনুগ্রহ করে আপনার অনুসন্ধানের শব্দটি পরিবর্তন করে চেষ্টা করুন।"}
             </p>
           </div>
         ) : (
           <>
-            <p className="text-xs text-muted-foreground mb-6 font-mono">
+            <p className="text-xs sm:text-sm text-muted-foreground mb-6 font-mono">
               {language === "en" ? (
                 <>
                   Showing <span className="font-semibold text-foreground">{filtered.length}</span> course{filtered.length !== 1 ? "s" : ""}
@@ -150,7 +150,7 @@ export default function CoursesPage() {
                     />
                     <div className="absolute inset-0 bg-black/10 group-hover:bg-black/20 transition-colors duration-200" />
                     <div className="absolute top-3 right-3 z-10">
-                      <span className="px-2.5 py-1 rounded bg-primary/95 text-primary-foreground text-[10px] font-mono font-bold shadow-sm">
+                      <span className="px-2.5 py-1 rounded bg-primary/95 text-primary-foreground text-xs font-mono font-bold shadow-sm backdrop-blur-xs">
                         {formatPrice(course.price)}
                       </span>
                     </div>
@@ -159,25 +159,25 @@ export default function CoursesPage() {
                   {/* Content */}
                   <div className="p-5 flex flex-col flex-1 justify-between space-y-4">
                     <div className="space-y-2">
-                      <div className="flex items-center gap-1.5 text-[10px] text-muted-foreground font-mono font-bold uppercase">
-                        <RiUserLine />
+                      <div className="flex items-center gap-1.5 text-xs text-muted-foreground font-mono font-semibold uppercase">
+                        <RiUserLine className="text-primary" />
                         <span>{course.instructorName ?? (language === "en" ? "Victory Design & Construction Team" : "ভিক্টরি ডিজাইন অ্যান্ড কনস্ট্রাকশন টিম")}</span>
                       </div>
 
-                      <h3 className="font-heading font-bold text-sm text-heading leading-snug group-hover:text-primary transition-colors line-clamp-2">
+                      <h3 className="font-heading font-bold text-base sm:text-lg text-heading leading-snug group-hover:text-primary transition-colors line-clamp-2">
                         {course.title}
                       </h3>
 
-                      <p className="text-xs text-muted-foreground line-clamp-2 leading-relaxed font-sans">
+                      <p className="text-sm text-muted-foreground line-clamp-2 leading-relaxed font-sans">
                         {course.description}
                       </p>
                     </div>
 
                     <div className="flex items-center justify-between border-t border-border/60 pt-3">
-                      <span className="font-mono font-bold text-xs text-heading">
+                      <span className="font-mono font-bold text-sm text-heading">
                         {formatPrice(course.price)}
                       </span>
-                      <span className="inline-flex items-center gap-1 text-[10px] text-primary font-heading font-bold uppercase tracking-wider group-hover:translate-x-0.5 transition-transform">
+                      <span className="inline-flex items-center gap-1 text-xs text-primary font-heading font-bold uppercase tracking-wider group-hover:translate-x-0.5 transition-transform">
                         {language === "en" ? "View Course" : "কোর্সটি দেখুন"} <RiArrowRightLine />
                       </span>
                     </div>

@@ -155,8 +155,8 @@ function ContactContent() {
           {/* Info Side (2 cols) */}
           <div className="lg:col-span-2 space-y-8">
             <div className="space-y-3">
-              <h2 className="text-2xl font-bold text-heading">{language === "en" ? "Contact Information" : "যোগাযোগের তথ্য"}</h2>
-              <p className="text-sm text-muted-foreground leading-relaxed">
+              <h2 className="text-2xl sm:text-3xl font-heading font-extrabold text-heading">{language === "en" ? "Contact Information" : "যোগাযোগের তথ্য"}</h2>
+              <p className="text-sm sm:text-base text-muted-foreground leading-relaxed font-sans">
                 {language === "en"
                   ? "Connect with our head office in Dhaka or consult our regional engineers at our branch office."
                   : "ঢাকার প্রধান কার্যালয় অথবা আমাদের ব্র্যাঞ্চ অফিসের রিজিওনাল ইঞ্জিনিয়ারদের সাথে কথা বলুন।"}
@@ -170,7 +170,7 @@ function ContactContent() {
                   <RiMapPinLine className="text-xl" />
                 </div>
                 <div className="w-full">
-                  <h4 className="font-bold text-sm text-heading mb-1">{language === "en" ? "Office Locations" : "অফিস লোকেশন"}</h4>
+                  <h4 className="font-heading font-bold text-base text-heading mb-1">{language === "en" ? "Office Locations" : "অফিস লোকেশন"}</h4>
                   <CmsContent
                     identifier="contact-office-address"
                     fallback={
@@ -178,14 +178,14 @@ function ContactContent() {
                         ? `Main Branch: Eastern Kamalapur Complex, 2nd Floor, Office No 206, Kamalapur, Dhaka 1000.\nCumilla Branch: Madhya Bazar, Chandina, Cumilla.`
                         : `প্রধান শাখা: ইস্টার্ন কমলাপুর কমপ্লেক্স, ৩য় তলা (২য় ফ্লোর), অফিস নং ২০৬, কমলাপুর, ঢাকা ১০০০।\nকুমিল্লা শাখা: মধ্য বাজার, চান্দিনা, কুমিল্লা।`
                     }
-                    className="text-xs sm:text-sm text-muted-foreground leading-relaxed whitespace-pre-line"
+                    className="text-xs sm:text-sm text-muted-foreground leading-relaxed whitespace-pre-line font-sans"
                     as="div"
                   />
                   <div className="flex gap-2 mt-4">
                     <button
                       type="button"
                       onClick={() => setActiveBranch("dhaka")}
-                      className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all shadow-sm cursor-pointer ${
+                      className={`px-3 py-1.5 rounded-lg text-xs font-mono font-bold transition-all shadow-sm cursor-pointer ${
                         activeBranch === "dhaka"
                           ? "bg-primary text-primary-foreground scale-105"
                           : "bg-muted text-muted-foreground hover:text-foreground"
@@ -196,7 +196,7 @@ function ContactContent() {
                     <button
                       type="button"
                       onClick={() => setActiveBranch("cumilla")}
-                      className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all shadow-sm cursor-pointer ${
+                      className={`px-3 py-1.5 rounded-lg text-xs font-mono font-bold transition-all shadow-sm cursor-pointer ${
                         activeBranch === "cumilla"
                           ? "bg-secondary text-secondary-foreground scale-105"
                           : "bg-muted text-muted-foreground hover:text-foreground"
@@ -214,28 +214,25 @@ function ContactContent() {
                   <RiPhoneLine className="text-xl" />
                 </div>
                 <div>
-                  <h4 className="font-bold text-sm text-heading">{language === "en" ? "Call Support" : "ফোন সাপোর্ট"}</h4>
-                  <p className="text-xs sm:text-sm text-foreground font-semibold mt-1">
+                  <h4 className="font-heading font-bold text-base text-heading">{language === "en" ? "Call Support" : "ফোন সাপোর্ট"}</h4>
+                  <p className="text-xs sm:text-sm text-foreground font-mono font-bold mt-1">
                     +88 01779481486
                   </p>
-                  <p className="text-xs sm:text-sm text-foreground font-semibold">
+                  <p className="text-xs sm:text-sm text-foreground font-mono font-bold">
                     +88 01868785980
                   </p>
                 </div>
               </div>
 
-              {/* Email & Web */}
-              <div className="flex gap-4 items-start rounded-2xl border border-border p-5 bg-card shadow-sm hover:border-secondary/30 transition-all duration-300">
-                <div className="w-10 h-10 rounded-xl bg-secondary/10 text-secondary flex items-center justify-center shrink-0">
+              {/* Email Contacts */}
+              <div className="flex gap-4 items-start rounded-2xl border border-border p-5 bg-card shadow-sm hover:border-primary/30 transition-all duration-300">
+                <div className="w-10 h-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center shrink-0">
                   <RiMailLine className="text-xl" />
                 </div>
                 <div>
-                  <h4 className="font-bold text-sm text-heading">{language === "en" ? "Online Support" : "অনলাইন সাপোর্ট"}</h4>
-                  <p className="text-xs sm:text-sm text-muted-foreground mt-1">
-                    Email: <a href="mailto:victorydesign72@gmail.com" className="text-primary hover:underline font-medium">victorydesign72@gmail.com</a>
-                  </p>
-                  <p className="text-xs sm:text-sm text-muted-foreground">
-                    Web: <a href="http://www.victorydesign.com" target="_blank" rel="noreferrer" className="text-secondary hover:underline font-medium">www.victorydesign.com</a>
+                  <h4 className="font-heading font-bold text-base text-heading">{language === "en" ? "Email Us" : "ইমেইল করুন"}</h4>
+                  <p className="text-xs sm:text-sm text-foreground font-mono font-semibold mt-1">
+                    support@vdcbd.com
                   </p>
                 </div>
               </div>
@@ -254,8 +251,8 @@ function ContactContent() {
                   <div className="w-16 h-16 rounded-full bg-green-500/10 text-green-500 flex items-center justify-center mx-auto text-3xl">
                     <RiCheckDoubleLine />
                   </div>
-                  <h3 className="text-xl font-bold text-heading">{language === "en" ? "Message Sent!" : "বার্তা পাঠানো হয়েছে!"}</h3>
-                  <p className="text-sm text-muted-foreground max-w-sm mx-auto">
+                  <h3 className="text-2xl font-heading font-bold text-heading">{language === "en" ? "Message Sent!" : "বার্তা পাঠানো হয়েছে!"}</h3>
+                  <p className="text-sm sm:text-base text-muted-foreground max-w-sm mx-auto font-sans">
                     {language === "en"
                       ? "Your inquiry has been successfully transmitted. Our design consultants will review your estimation request and contact you."
                       : "আপনার অনুসন্ধানটি সফলভাবে পাঠানো হয়েছে। আমাদের ডিজাইন কনসালটেন্টরা আপনার রিকোয়েস্ট পর্যালোচনা করে যোগাযোগ করবেন।"}
@@ -270,8 +267,8 @@ function ContactContent() {
               ) : (
                 <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
                   <div>
-                    <h3 className="font-bold text-lg text-heading">{language === "en" ? "Send Us a Message" : "আমাদের বার্তা পাঠান"}</h3>
-                    <p className="text-xs text-muted-foreground mt-1">
+                    <h3 className="font-heading font-extrabold text-xl sm:text-2xl text-heading">{language === "en" ? "Send Us a Message" : "আমাদের বার্তা পাঠান"}</h3>
+                    <p className="text-sm text-muted-foreground mt-1 font-sans leading-relaxed">
                       {language === "en"
                         ? "Have a project in mind or need professional consultation? Fill out the form below and our team will get back to you as soon as possible."
                         : "মনে কোনো প্রজেক্ট আছে বা পেশাদার পরামর্শ প্রয়োজন? নিচের ফর্মটি পূরণ করুন এবং আমাদের টিম যত দ্রুত সম্ভব আপনার সাথে যোগাযোগ করবে।"}
@@ -281,7 +278,7 @@ function ContactContent() {
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     {/* Name */}
                     <div className="space-y-1.5">
-                      <label className="text-xs font-semibold text-muted-foreground">{language === "en" ? "Your Name" : "আপনার নাম"}</label>
+                      <label className="text-xs font-semibold text-foreground/80">{language === "en" ? "Your Name" : "আপনার নাম"}</label>
                       <input
                         type="text"
                         {...register("name")}
@@ -292,7 +289,7 @@ function ContactContent() {
 
                     {/* Email */}
                     <div className="space-y-1.5">
-                      <label className="text-xs font-semibold text-muted-foreground">{language === "en" ? "Your Email" : "আপনার ইমেইল"}</label>
+                      <label className="text-xs font-semibold text-foreground/80">{language === "en" ? "Your Email" : "আপনার ইমেইল"}</label>
                       <input
                         type="email"
                         {...register("email")}
@@ -304,7 +301,7 @@ function ContactContent() {
 
                   {/* Service Selector */}
                   <div className="space-y-1.5">
-                    <label className="text-xs font-semibold text-muted-foreground">
+                    <label className="text-xs font-semibold text-foreground/80">
                       {language === "en" ? "Interested Service" : "আগ্রহী সেবা"}
                     </label>
                     <select
@@ -323,7 +320,7 @@ function ContactContent() {
 
                   {/* Subject */}
                   <div className="space-y-1.5">
-                    <label className="text-xs font-semibold text-muted-foreground">{language === "en" ? "Subject" : "বিষয়"}</label>
+                    <label className="text-xs font-semibold text-foreground/80">{language === "en" ? "Subject" : "বিষয়"}</label>
                     <input
                       type="text"
                       {...register("subject")}
@@ -346,7 +343,7 @@ function ContactContent() {
                   <button
                     type="submit"
                     disabled={isSubmitting}
-                    className="w-full py-3 rounded-xl bg-primary text-primary-foreground font-bold text-sm hover:opacity-95 transition-all flex items-center justify-center gap-2 shadow-md shadow-primary/15 cursor-pointer"
+                    className="w-full py-3.5 rounded-xl bg-primary text-primary-foreground font-heading font-bold text-sm sm:text-base hover:opacity-95 transition-all flex items-center justify-center gap-2 shadow-md shadow-primary/15 cursor-pointer"
                   >
                     {isSubmitting ? (language === "en" ? "Sending..." : "পাঠানো হচ্ছে...") : (
                       <>

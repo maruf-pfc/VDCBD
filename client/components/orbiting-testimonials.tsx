@@ -196,19 +196,19 @@ export default function OrbitingTestimonials({
       {/* 3D Orbiting Stage Container with generous height for clear clearance */}
       <div className="relative w-full h-[620px] sm:h-[650px] lg:h-[680px] flex items-center justify-center">
         
-        {/* Stationary Center Header: Small, Minimal, Professional & Compact (Z-Index: 15) */}
-        <div className="absolute z-15 pointer-events-auto text-center space-y-2 max-w-sm mx-auto px-4">
-          <span className="inline-block px-3 py-1 rounded-full bg-[#E6F7F9] text-[#0089A7] text-[9px] font-heading font-bold uppercase tracking-widest border border-[#7DD3E1]/30 shadow-2xs">
+        {/* Stationary Center Header: Clean, Minimal, Professional & Clear (Z-Index: 15) */}
+        <div className="absolute z-15 pointer-events-auto text-center space-y-2.5 max-w-md mx-auto px-4">
+          <span className="inline-block px-3 py-1 rounded-full bg-[#E6F7F9] text-[#0089A7] text-xs font-mono font-bold uppercase tracking-wider border border-[#7DD3E1]/30 shadow-2xs">
             {language === "en" ? "Client Stories" : "ক্লায়েন্ট গল্প"}
           </span>
-          <h2 className="text-xl sm:text-2xl lg:text-[26px] font-heading font-extrabold text-heading tracking-tight leading-snug">
+          <h2 className="text-2xl sm:text-3xl font-heading font-extrabold text-heading tracking-tight leading-tight">
             {language === "en" ? (
               <>Why Clients Trust <span className="text-[#0089A7]">VDCBD</span></>
             ) : (
               <>কেন ক্লায়েন্টরা <span className="text-[#0089A7]">VDCBD</span> কে বিশ্বাস করেন</>
             )}
           </h2>
-          <p className="text-[11px] sm:text-xs text-muted-foreground font-sans max-w-[260px] sm:max-w-[280px] mx-auto leading-relaxed">
+          <p className="text-xs sm:text-sm text-muted-foreground font-sans max-w-[280px] sm:max-w-xs mx-auto leading-relaxed">
             {language === "en" 
               ? "Trusted by engineers & architects nationwide." 
               : "দেশব্যাপী প্রকৌশলী ও স্থপতিদের নির্ভরযোগ্য পছন্দ।"}
@@ -244,7 +244,7 @@ export default function OrbitingTestimonials({
               />
 
               {/* Feedback Body */}
-              <p className="text-[12px] text-gray-600 leading-relaxed mb-3.5 font-sans line-clamp-3">
+              <p className="text-xs sm:text-sm text-gray-700 leading-relaxed mb-3.5 font-sans line-clamp-3">
                 "{getTranslatedFeedback(feedback, "text")}"
               </p>
 
@@ -260,10 +260,10 @@ export default function OrbitingTestimonials({
                   {getTranslatedFeedback(feedback, "name").charAt(0)}
                 </div>
                 <div className="min-w-0">
-                  <h5 className="font-bold text-xs sm:text-[13px] text-gray-900 truncate group-hover:text-[#0089A7] transition-colors">
+                  <h5 className="font-heading font-bold text-sm text-gray-900 truncate group-hover:text-[#0089A7] transition-colors">
                     {getTranslatedFeedback(feedback, "name")}
                   </h5>
-                  <p className="text-[10px] text-gray-500 truncate max-w-[200px]">
+                  <p className="text-xs text-gray-500 truncate max-w-[200px]">
                     {getTranslatedFeedback(feedback, "role")}
                   </p>
                 </div>
