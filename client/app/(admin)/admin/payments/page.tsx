@@ -1,12 +1,11 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import {
   RiShieldCheckLine,
-  RiCheckboxCircleLine,
-  RiTimeLine,
+  RiCheckLine,
   RiUserLine,
   RiMailLine,
   RiPhoneLine,
@@ -19,11 +18,108 @@ import {
 import { paymentService } from "@/services/progress.service";
 import { useTranslation } from "@/hooks/useTranslation";
 
-type TabType = "pending" | "approved" | "refunded";
+type TabType = "all" | "pending" | "approved" | "refunded";
+
+const TABS: { key: TabType; labelEn: string; labelBn: string }[] = [
+  { key: "all", labelEn: "All Enrollments", labelBn: "সকল এনরোলমেন্ট" },
+  { key: "pending", labelEn: "Pending", labelBn: "যাচাইাধীন" },
+  { key: "approved", labelEn: "Approved", labelBn: "অনুমোদিত" },
+  { key: "refunded", labelEn: "Refunded", labelBn: "রিফান্ডেড" },
+];
+
+/**
+ * Deduplicate payments to ensure no duplicate info is shown:
+ * 1. Filter out exact duplicate payment IDs.
+ * 2. Deduplicate identical transaction IDs (preferring approved over pending/refunded).
+ * 3. Group by student + course: if a student has an approved enrollment for that course,
+ *    suppress redundant/duplicate pending retry submissions.
+ */
+function deduplicatePayments(rawPayments: any[]): any[] {
+  if (!rawPayments || rawPayments.length === 0) return [];
+
+  // Sort latest first
+  const sorted = [...rawPayments].sort(
+    (a, b) => new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime()
+  );
+
+  // 1. Deduplicate by unique payment ID
+  const uniqueByIdMap = new Map<string, any>();
+  for (const item of sorted) {
+    if (item.id && !uniqueByIdMap.has(item.id)) {
+      uniqueByIdMap.set(item.id, item);
+    }
+  }
+  const byIdList = Array.from(uniqueByIdMap.values());
+
+  // 2. Deduplicate identical transaction IDs (ignore placeholder "N/A" and "FREE_")
+  const uniqueByTxnMap = new Map<string, any>();
+  for (const item of byIdList) {
+    const txn = item.transactionId?.trim().toUpperCase();
+    if (txn && txn !== "N/A" && !txn.startsWith("FREE_")) {
+      if (!uniqueByTxnMap.has(txn)) {
+        uniqueByTxnMap.set(txn, item);
+      } else {
+        const existing = uniqueByTxnMap.get(txn);
+        const existingApproved =
+          existing.status?.toLowerCase() === "success" || existing.status?.toLowerCase() === "approved";
+        const itemApproved =
+          item.status?.toLowerCase() === "success" || item.status?.toLowerCase() === "approved";
+        if (itemApproved && !existingApproved) {
+          uniqueByTxnMap.set(txn, item);
+        }
+      }
+    } else {
+      uniqueByTxnMap.set(item.id, item);
+    }
+  }
+  const byTxnList = Array.from(uniqueByTxnMap.values());
+
+  // 3. Deduplicate by student + course enrollment
+  const courseGroupMap = new Map<string, any[]>();
+  for (const item of byTxnList) {
+    const studentKey = (item.userId || item.userEmail || "").trim().toLowerCase();
+    const courseKey = (item.courseId || item.courseTitle || "").trim().toLowerCase();
+    const groupKey = studentKey && courseKey ? `${studentKey}:::${courseKey}` : `item:::${item.id}`;
+
+    if (!courseGroupMap.has(groupKey)) {
+      courseGroupMap.set(groupKey, []);
+    }
+    courseGroupMap.get(groupKey)!.push(item);
+  }
+
+  const result: any[] = [];
+  for (const [, group] of courseGroupMap) {
+    if (group.length === 1) {
+      result.push(group[0]);
+      continue;
+    }
+
+    // Sort group: approved records take precedence; if neither or both approved, newest wins
+    group.sort((a, b) => {
+      const aIsApproved = a.status?.toLowerCase() === "success" || a.status?.toLowerCase() === "approved";
+      const bIsApproved = b.status?.toLowerCase() === "success" || b.status?.toLowerCase() === "approved";
+      if (aIsApproved && !bIsApproved) return -1;
+      if (!aIsApproved && bIsApproved) return 1;
+
+      const aIsRefunded = a.status?.toLowerCase() === "refunded";
+      const bIsRefunded = b.status?.toLowerCase() === "refunded";
+      if (aIsRefunded && !bIsRefunded) return -1;
+      if (!aIsRefunded && bIsRefunded) return 1;
+
+      return new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime();
+    });
+
+    result.push(group[0]);
+  }
+
+  return result.sort(
+    (a, b) => new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime()
+  );
+}
 
 export default function AdminPaymentsPage() {
   const queryClient = useQueryClient();
-  const [activeTab, setActiveTab] = useState<TabType>("pending");
+  const [activeTab, setActiveTab] = useState<TabType>("all");
   const { language } = useTranslation();
 
   // Fetch all payment records for verification
@@ -32,33 +128,63 @@ export default function AdminPaymentsPage() {
     queryFn: () => paymentService.getAllPayments(),
   });
 
-  const payments: any[] = data?.data ?? [];
+  const rawPayments: any[] = data?.data ?? [];
 
-  // Sort latest transactions at the top
-  const sortedPayments = [...payments].sort(
-    (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
-  );
+  // Deduplicate records to eliminate duplicate entries
+  const deduplicatedPayments = useMemo(() => deduplicatePayments(rawPayments), [rawPayments]);
 
-  // Mutation to approve enrollment payment
+  // Mutation to approve enrollment payment with optimistic update
   const approveMutation = useMutation({
     mutationFn: (id: string) => paymentService.approvePayment(id),
+    onMutate: async (id: string) => {
+      await queryClient.cancelQueries({ queryKey: ["admin-payments-history"] });
+      const previousData = queryClient.getQueryData<any>(["admin-payments-history"]);
+      if (previousData?.data) {
+        queryClient.setQueryData(["admin-payments-history"], {
+          ...previousData,
+          data: previousData.data.map((p: any) =>
+            p.id === id ? { ...p, status: "Success", updatedAt: new Date().toISOString() } : p
+          ),
+        });
+      }
+      return { previousData };
+    },
     onSuccess: (res) => {
-      toast.success(res.message || "Payment verified & Student enrolled successfully!");
+      toast.success(res.message || "Payment verified & student enrolled successfully!");
       queryClient.invalidateQueries({ queryKey: ["admin-payments-history"] });
     },
-    onError: (err: Error) => {
+    onError: (err: Error, _, context) => {
+      if (context?.previousData) {
+        queryClient.setQueryData(["admin-payments-history"], context.previousData);
+      }
       toast.error(err.message || "Failed to approve payment verification.");
     },
   });
 
-  // Mutation to refund payment
+  // Mutation to refund payment with optimistic update
   const refundMutation = useMutation({
     mutationFn: (id: string) => paymentService.refundPayment(id),
+    onMutate: async (id: string) => {
+      await queryClient.cancelQueries({ queryKey: ["admin-payments-history"] });
+      const previousData = queryClient.getQueryData<any>(["admin-payments-history"]);
+      if (previousData?.data) {
+        queryClient.setQueryData(["admin-payments-history"], {
+          ...previousData,
+          data: previousData.data.map((p: any) =>
+            p.id === id ? { ...p, status: "Refunded", updatedAt: new Date().toISOString() } : p
+          ),
+        });
+      }
+      return { previousData };
+    },
     onSuccess: (res) => {
-      toast.success(res.message || "Payment status marked as Refunded and enrollment removed.");
+      toast.success(res.message || "Payment marked as Refunded and enrollment removed.");
       queryClient.invalidateQueries({ queryKey: ["admin-payments-history"] });
     },
-    onError: (err: Error) => {
+    onError: (err: Error, _, context) => {
+      if (context?.previousData) {
+        queryClient.setQueryData(["admin-payments-history"], context.previousData);
+      }
       toast.error(err.message || "Failed to process refund.");
     },
   });
@@ -96,19 +222,53 @@ export default function AdminPaymentsPage() {
   };
 
   // Filter payments by Tab
-  const filteredPayments = sortedPayments.filter((p: any) => {
-    const status = p.status?.toLowerCase();
-    if (activeTab === "pending") {
-      return status === "pending";
+  const filteredPayments = useMemo(() => {
+    return deduplicatedPayments.filter((p: any) => {
+      const status = p.status?.toLowerCase();
+      if (activeTab === "all") {
+        return true;
+      }
+      if (activeTab === "pending") {
+        return status === "pending";
+      }
+      if (activeTab === "approved") {
+        return status === "success" || status === "approved";
+      }
+      if (activeTab === "refunded") {
+        return status === "refunded";
+      }
+      return false;
+    });
+  }, [deduplicatedPayments, activeTab]);
+
+  const getTabCount = (tab: TabType) => {
+    switch (tab) {
+      case "all":
+        return deduplicatedPayments.length;
+      case "pending":
+        return deduplicatedPayments.filter((p) => p.status?.toLowerCase() === "pending").length;
+      case "approved":
+        return deduplicatedPayments.filter(
+          (p) => p.status?.toLowerCase() === "success" || p.status?.toLowerCase() === "approved"
+        ).length;
+      case "refunded":
+        return deduplicatedPayments.filter((p) => p.status?.toLowerCase() === "refunded").length;
     }
-    if (activeTab === "approved") {
-      return status === "success" || status === "approved";
+  };
+
+  const getEmptyMessage = () => {
+    switch (activeTab) {
+      case "pending":
+        return language === "en" ? "No pending payments awaiting verification." : "কোনো পেন্ডিং পেমেন্ট অপেক্ষমান নেই।";
+      case "approved":
+        return language === "en" ? "No approved enrollments found." : "কোনো অনুমোদিত এনরোলমেন্ট পাওয়া যায়নি।";
+      case "refunded":
+        return language === "en" ? "No refunded transactions recorded." : "কোনো রিফান্ডেড ট্রানজেকশন নেই।";
+      case "all":
+      default:
+        return language === "en" ? "No enrollment records found." : "কোনো এনরোলমেন্ট তথ্য পাওয়া যায়নি।";
     }
-    if (activeTab === "refunded") {
-      return status === "refunded";
-    }
-    return false;
-  });
+  };
 
   return (
     <div className="px-5 py-6 lg:px-6 space-y-8 bg-background min-h-screen">
@@ -129,35 +289,28 @@ export default function AdminPaymentsPage() {
                 : "ম্যানুয়াল ট্রানজেকশন পর্যালোচনা, শিক্ষার্থীদের ফি যাচাইকরণ এবং রিফান্ড পরিচালনা করুন।"}
             </p>
           </div>
-          <div className="p-2.5 rounded-xl bg-card border border-border text-primary font-bold text-xs flex items-center gap-1.5 shadow-sm shrink-0">
+          <div className="p-2.5 rounded-xl bg-card border border-border text-primary font-bold text-xs flex items-center gap-1.5 shadow-xs shrink-0">
             <RiShieldCheckLine className="text-base animate-pulse" /> Secure CMS Admin Gate
           </div>
         </div>
       </div>
 
-      {/* Tabs Switcher */}
+      {/* Tabs Switcher: All Enrollments | Pending | Approved | Refunded */}
       <div className="flex gap-2 p-1 bg-muted/40 rounded-xl border border-border/80 w-fit max-w-full overflow-x-auto shrink-0">
-        {(["pending", "approved", "refunded"] as TabType[]).map((tab) => {
-          const count = sortedPayments.filter((p) => {
-            const status = p.status?.toLowerCase();
-            if (tab === "pending") return status === "pending";
-            if (tab === "approved") return status === "success" || status === "approved";
-            if (tab === "refunded") return status === "refunded";
-            return false;
-          }).length;
-
-          const isActive = activeTab === tab;
+        {TABS.map((tab) => {
+          const count = getTabCount(tab.key);
+          const isActive = activeTab === tab.key;
           return (
             <button
-              key={tab}
-              onClick={() => setActiveTab(tab)}
+              key={tab.key}
+              onClick={() => setActiveTab(tab.key)}
               className={`px-4 py-2 text-xs font-medium rounded-lg transition-all flex items-center gap-2 cursor-pointer shrink-0 active:scale-[0.98] ${
                 isActive
-                  ? "bg-card text-primary shadow-sm border border-border/50"
+                  ? "bg-card text-primary shadow-xs border border-border/50 font-semibold"
                   : "text-muted-foreground hover:text-foreground"
               }`}
             >
-              <span>{tab === "pending" ? (language === "en" ? "Pending approval" : "যাচাইাধীন") : tab}</span>
+              <span>{language === "en" ? tab.labelEn : tab.labelBn}</span>
               <span
                 className={`text-[10px] font-mono font-bold px-2 py-0.5 rounded-full tabular-nums ${
                   isActive
@@ -173,7 +326,7 @@ export default function AdminPaymentsPage() {
       </div>
 
       {/* Content list */}
-      <div className="rounded-2xl border border-border/80 bg-background shadow-sm overflow-hidden">
+      <div className="rounded-2xl border border-border/80 bg-background shadow-xs overflow-hidden">
         {isLoading ? (
           <div className="p-12 space-y-4">
             {[...Array(3)].map((_, i) => (
@@ -183,9 +336,11 @@ export default function AdminPaymentsPage() {
         ) : filteredPayments.length === 0 ? (
           <div className="p-16 flex flex-col items-center justify-center text-center max-w-md mx-auto space-y-3">
             <RiExchangeLine className="text-5xl text-muted-foreground/30" />
-            <h3 className="font-bold text-lg text-foreground">No transaction records</h3>
+            <h3 className="font-bold text-lg text-foreground">
+              {language === "en" ? "No transaction records" : "কোনো ট্রানজেকশন রেকর্ড নেই"}
+            </h3>
             <p className="text-xs text-muted-foreground">
-              No payments match this status filter at this time.
+              {getEmptyMessage()}
             </p>
           </div>
         ) : (
@@ -194,12 +349,14 @@ export default function AdminPaymentsPage() {
             <table className="w-full text-left border-collapse text-xs hidden md:table">
               <thead>
                 <tr className="border-b border-border bg-muted/20 text-muted-foreground font-semibold text-xs">
-                  <th className="p-4">Student details</th>
-                  <th className="p-4">Training target</th>
-                  <th className="p-4">Method & account</th>
-                  <th className="p-4">Transaction reference</th>
-                  <th className="p-4">Verification status</th>
-                  <th className="p-4 text-center">Action</th>
+                  <th className="p-4">{language === "en" ? "Student Details" : "শিক্ষার্থীর বিবরণ"}</th>
+                  <th className="p-4">{language === "en" ? "Training Target" : "কোর্স"}</th>
+                  <th className="p-4">{language === "en" ? "Method & Account" : "মেথড ও একাউন্ট"}</th>
+                  <th className="p-4">{language === "en" ? "Transaction Reference" : "ট্রানজেকশন আইডি"}</th>
+                  <th className="p-4">{language === "en" ? "Verification Status" : "স্ট্যাটাস"}</th>
+                  {activeTab === "pending" && (
+                    <th className="p-4 text-center">{language === "en" ? "Action" : "পদক্ষেপ"}</th>
+                  )}
                 </tr>
               </thead>
               <tbody className="divide-y divide-border/60">
@@ -211,13 +368,13 @@ export default function AdminPaymentsPage() {
                         <RiUserLine className="text-primary text-sm shrink-0" />
                         {payment.userFullName || "Student Partner"}
                       </div>
-                      <div className="flex items-center gap-1.5 text-[10px] text-muted-foreground">
+                      <div className="flex items-center gap-1.5 text-[10px] text-muted-foreground font-mono">
                         <RiMailLine className="text-muted-foreground shrink-0" />
                         {payment.userEmail || "N/A"}
                       </div>
                     </td>
 
-                    {/* Training TARGET */}
+                    {/* Training Target */}
                     <td className="p-4 space-y-1 font-semibold text-foreground">
                       <div className="line-clamp-1">{payment.courseTitle || "Professional Training"}</div>
                       <div className="flex items-center gap-1 text-[10px] text-primary font-bold">
@@ -231,7 +388,7 @@ export default function AdminPaymentsPage() {
                       <span className="px-2.5 py-0.5 rounded bg-primary/10 border border-primary/20 text-[10px] font-mono font-bold text-primary">
                         {payment.paymentMethod}
                       </span>
-                      <div className="flex items-center gap-1 text-[10px] text-muted-foreground mt-1">
+                      <div className="flex items-center gap-1 text-[10px] text-muted-foreground mt-1 font-mono">
                         <RiPhoneLine className="shrink-0" />
                         {payment.phoneNumber || "N/A"}
                       </div>
@@ -247,46 +404,46 @@ export default function AdminPaymentsPage() {
                       {getStatusBadge(payment.status)}
                     </td>
 
-                    {/* Action Buttons */}
-                    <td className="p-4 text-center">
-                      <div className="flex items-center justify-center gap-2">
-                        {payment.status?.toLowerCase() === "pending" && (
+                    {/* Action Column — shown in the pending list with icon-only buttons */}
+                    {activeTab === "pending" && (
+                      <td className="p-4 text-center">
+                        <div className="flex items-center justify-center gap-1.5">
+                          {/* Approve Action Icon */}
                           <button
-                            disabled={approveMutation.isPending}
+                            disabled={approveMutation.isPending || refundMutation.isPending}
                             onClick={() => approveMutation.mutate(payment.id)}
-                            className="px-4 py-2 rounded bg-primary text-primary-foreground font-heading font-bold text-xs hover:opacity-90 transition-opacity disabled:opacity-60 flex items-center gap-1 shadow-sm"
+                            title={language === "en" ? "Approve enrollment" : "অনুমোদন করুন"}
+                            aria-label="Approve"
+                            className="p-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white transition-all active:scale-[0.95] disabled:opacity-60 flex items-center justify-center shadow-xs cursor-pointer"
                           >
-                            {approveMutation.isPending && (
+                            {approveMutation.isPending && approveMutation.variables === payment.id ? (
                               <RiLoader2Line className="animate-spin text-sm" />
+                            ) : (
+                              <RiCheckLine className="text-sm" />
                             )}
-                            Approve
                           </button>
-                        )}
 
-                        {(payment.status?.toLowerCase() === "success" ||
-                          payment.status?.toLowerCase() === "approved") && (
+                          {/* Refund Action Icon */}
                           <button
-                            disabled={refundMutation.isPending}
+                            disabled={approveMutation.isPending || refundMutation.isPending}
                             onClick={() => {
-                              if (confirm("Are you sure you want to mark this transaction as refunded? This will revoke the student's course access.")) {
+                              if (confirm("Are you sure you want to mark this pending payment as refunded?")) {
                                 refundMutation.mutate(payment.id);
                               }
                             }}
-                            className="px-4 py-2 rounded-lg bg-rose-600 hover:bg-rose-500 text-white font-semibold text-xs transition-all active:scale-[0.98] disabled:opacity-60 flex items-center gap-1 shadow-sm"
+                            title={language === "en" ? "Refund payment" : "রিফান্ড করুন"}
+                            aria-label="Refund"
+                            className="p-2 rounded-lg bg-rose-600/10 hover:bg-rose-600/20 text-rose-600 dark:text-rose-400 border border-rose-600/30 transition-all active:scale-[0.95] disabled:opacity-60 flex items-center justify-center shadow-xs cursor-pointer"
                           >
-                            {refundMutation.isPending && (
+                            {refundMutation.isPending && refundMutation.variables === payment.id ? (
                               <RiLoader2Line className="animate-spin text-sm" />
+                            ) : (
+                              <RiArrowGoBackLine className="text-sm" />
                             )}
-                            <RiArrowGoBackLine className="text-sm" />
-                            Refund
                           </button>
-                        )}
-
-                        {payment.status?.toLowerCase() === "refunded" && (
-                          <span className="text-xs text-muted-foreground font-medium">Refunded</span>
-                        )}
-                      </div>
-                    </td>
+                        </div>
+                      </td>
+                    )}
                   </tr>
                 ))}
               </tbody>
@@ -309,63 +466,68 @@ export default function AdminPaymentsPage() {
                     </div>
                     {getStatusBadge(payment.status)}
                   </div>
-                  
+
                   <div className="border-t border-border/60 pt-2 space-y-2">
                     <div className="flex justify-between text-xs">
-                      <span className="text-muted-foreground">Course:</span>
-                      <span className="font-medium text-heading text-right">{payment.courseTitle || "Professional Training"}</span>
+                      <span className="text-muted-foreground">{language === "en" ? "Course:" : "কোর্স:"}</span>
+                      <span className="font-medium text-heading text-right">
+                        {payment.courseTitle || "Professional Training"}
+                      </span>
                     </div>
                     <div className="flex justify-between text-xs">
-                      <span className="text-muted-foreground">Method:</span>
-                      <span className="font-mono text-primary font-semibold">{payment.paymentMethod} ({payment.phoneNumber || "N/A"})</span>
+                      <span className="text-muted-foreground">{language === "en" ? "Method:" : "মেথড:"}</span>
+                      <span className="font-mono text-primary font-semibold">
+                        {payment.paymentMethod} ({payment.phoneNumber || "N/A"})
+                      </span>
                     </div>
                     <div className="flex justify-between text-xs">
-                      <span className="text-muted-foreground">Txn ID:</span>
+                      <span className="text-muted-foreground">{language === "en" ? "Txn ID:" : "ট্রানজেকশন ID:"}</span>
                       <span className="font-mono font-semibold text-heading">{payment.transactionId}</span>
                     </div>
                     <div className="flex justify-between text-xs items-center">
-                      <span className="text-muted-foreground">Amount:</span>
-                      <span className="font-mono font-bold text-heading tabular-nums">{formatPrice(payment.amount || 0)}</span>
+                      <span className="text-muted-foreground">{language === "en" ? "Amount:" : "টাকা:"}</span>
+                      <span className="font-mono font-bold text-heading tabular-nums">
+                        {formatPrice(payment.amount || 0)}
+                      </span>
                     </div>
                   </div>
 
-                  <div className="border-t border-border/60 pt-3 flex justify-end gap-2">
-                    {payment.status?.toLowerCase() === "pending" && (
+                  {/* Action row in mobile cards for pending list */}
+                  {activeTab === "pending" && (
+                    <div className="border-t border-border/60 pt-3 flex items-center justify-end gap-2">
                       <button
-                        disabled={approveMutation.isPending}
+                        disabled={approveMutation.isPending || refundMutation.isPending}
                         onClick={() => approveMutation.mutate(payment.id)}
-                        className="w-full px-4 py-2.5 rounded-lg bg-primary text-primary-foreground font-semibold text-xs hover:bg-primary/95 transition-all active:scale-[0.98] disabled:opacity-60 flex items-center justify-center gap-1 shadow-sm"
+                        title={language === "en" ? "Approve enrollment" : "অনুমোদন করুন"}
+                        aria-label="Approve"
+                        className="p-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white transition-all active:scale-[0.95] disabled:opacity-60 flex items-center justify-center shadow-xs cursor-pointer"
                       >
-                        {approveMutation.isPending && (
-                          <RiLoader2Line className="animate-spin text-sm" />
+                        {approveMutation.isPending && approveMutation.variables === payment.id ? (
+                          <RiLoader2Line className="animate-spin text-base" />
+                        ) : (
+                          <RiCheckLine className="text-base" />
                         )}
-                        Approve Payment
                       </button>
-                    )}
 
-                    {(payment.status?.toLowerCase() === "success" ||
-                      payment.status?.toLowerCase() === "approved") && (
                       <button
-                        disabled={refundMutation.isPending}
+                        disabled={approveMutation.isPending || refundMutation.isPending}
                         onClick={() => {
-                          if (confirm("Are you sure you want to mark this transaction as refunded? This will revoke the student's course access.")) {
+                          if (confirm("Are you sure you want to mark this pending payment as refunded?")) {
                             refundMutation.mutate(payment.id);
                           }
                         }}
-                        className="w-full px-4 py-2.5 rounded-lg bg-rose-600 hover:bg-rose-500 text-white font-semibold text-xs transition-all active:scale-[0.98] disabled:opacity-60 flex items-center justify-center gap-1 shadow-sm"
+                        title={language === "en" ? "Refund payment" : "রিফান্ড করুন"}
+                        aria-label="Refund"
+                        className="p-2.5 rounded-lg bg-rose-600/10 hover:bg-rose-600/20 text-rose-600 dark:text-rose-400 border border-rose-600/30 transition-all active:scale-[0.95] disabled:opacity-60 flex items-center justify-center shadow-xs cursor-pointer"
                       >
-                        {refundMutation.isPending && (
-                          <RiLoader2Line className="animate-spin text-sm" />
+                        {refundMutation.isPending && refundMutation.variables === payment.id ? (
+                          <RiLoader2Line className="animate-spin text-base" />
+                        ) : (
+                          <RiArrowGoBackLine className="text-base" />
                         )}
-                        <RiArrowGoBackLine className="text-sm" />
-                        Refund Transaction
                       </button>
-                    )}
-
-                    {payment.status?.toLowerCase() === "refunded" && (
-                      <span className="text-xs text-muted-foreground font-medium w-full text-center py-1">Refunded</span>
-                    )}
-                  </div>
+                    </div>
+                  )}
                 </div>
               ))}
             </div>

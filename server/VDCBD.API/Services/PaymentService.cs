@@ -152,15 +152,34 @@ namespace VDCBD.API.Services
             // 1. Update Payment Status
             payment.Status = "Success";
 
-            // 2. Create Enrollment
-            var enrollment = new Enrollment
+            // Cancel any sibling duplicate pending payment submissions for this user & course
+            var siblingPending = await _context.Payments
+                .Where(p => p.Id != paymentId && p.UserId == payment.UserId && p.CourseId == payment.CourseId && p.Status == "Pending")
+                .ToListAsync();
+            foreach (var sibling in siblingPending)
             {
-                UserId = payment.UserId,
-                CourseId = payment.CourseId,
-                EnrolledAt = DateTime.UtcNow,
-                IsActive = true
-            };
-            _context.Enrollments.Add(enrollment);
+                sibling.Status = "Cancelled";
+            }
+
+            // 2. Create or reactivate enrollment (prevent duplicates)
+            var enrollment = await _context.Enrollments
+                .FirstOrDefaultAsync(e => e.UserId == payment.UserId && e.CourseId == payment.CourseId);
+            if (enrollment == null)
+            {
+                enrollment = new Enrollment
+                {
+                    UserId = payment.UserId,
+                    CourseId = payment.CourseId,
+                    EnrolledAt = DateTime.UtcNow,
+                    IsActive = true
+                };
+                _context.Enrollments.Add(enrollment);
+            }
+            else
+            {
+                enrollment.IsActive = true;
+                enrollment.EnrolledAt = DateTime.UtcNow;
+            }
 
             // 3. Upgrade user role to Student if they are currently just a "User"
             var user = payment.User;
