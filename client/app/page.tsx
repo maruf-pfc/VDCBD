@@ -619,6 +619,21 @@ export default function HomePage() {
     return service[key] || "";
   };
 
+  const getTranslatedCategory = (category: string, lang: string) => {
+    if (lang !== "bn") return category;
+    const c = category.toLowerCase();
+    if (c.includes("web") || c.includes("software")) return "ওয়েব ও সফটওয়্যার";
+    if (c.includes("structur")) return "স্ট্রাকচারাল";
+    if (c.includes("design")) return "ডিজাইন";
+    if (c.includes("interior")) return "ইন্টেরিয়র";
+    if (c.includes("mep")) return "এমইপি";
+    if (c.includes("coordinat") || c.includes("bim")) return "বিআইএম";
+    if (c.includes("estimat")) return "এস্টিমেশন";
+    if (c.includes("supervis")) return "সুপারভিশন";
+    if (c.includes("detail")) return "ডিটেইলিং";
+    return category;
+  };
+
   const slides = [
     {
       badge: "VDCBD Consultancy & Academy",
@@ -722,8 +737,14 @@ export default function HomePage() {
       ? [...dbProjectFeedbacks, ...clientFeedbacks.slice(dbProjectFeedbacks.length)]
       : clientFeedbacks;
 
-  const displayServices = servicesData?.data && servicesData.data.length > 0
-    ? servicesData.data
+  const apiServices = servicesData?.data;
+  const displayServices = apiServices && apiServices.length > 0
+    ? [
+        ...apiServices,
+        ...services.filter(
+          (s) => !apiServices.some((dbS: any) => dbS.title?.toLowerCase() === s.title.toLowerCase())
+        ),
+      ]
     : services;
 
   const serviceCategories = [
@@ -990,14 +1011,14 @@ export default function HomePage() {
             </div>
 
             {/* Category Filter Tabs */}
-            <div className="flex flex-wrap items-center justify-center gap-2 mb-10">
+            <div className="flex items-center gap-2 overflow-x-auto pb-2 sm:pb-0 sm:flex-wrap sm:justify-center scrollbar-none max-w-full mb-10">
               {serviceCategories.map((cat) => {
                 const isActive = selectedServiceCategory === cat.id;
                 return (
                   <button
                     key={cat.id}
                     onClick={() => setSelectedServiceCategory(cat.id)}
-                    className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all cursor-pointer ${
+                    className={`px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all cursor-pointer whitespace-nowrap shrink-0 ${
                       isActive
                         ? "bg-primary text-primary-foreground shadow-sm shadow-primary/25 font-bold"
                         : "bg-card border border-border text-muted-foreground hover:text-foreground hover:border-primary/40"
@@ -1019,21 +1040,21 @@ export default function HomePage() {
                     {/* Content Panel */}
                     <div className="p-6 lg:p-8 space-y-4">
                       {/* Header info (Icon, Title, Category) */}
-                      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                        <div className="flex items-center gap-3">
+                      <div className="flex items-start sm:items-center justify-between gap-3 min-w-0">
+                        <div className="flex items-center gap-3 min-w-0 flex-1">
                           <div className="w-11 h-11 rounded-xl bg-primary/10 border border-primary/20 text-primary flex items-center justify-center shrink-0 shadow-sm">
                             {getServiceIcon(service.iconName)}
                           </div>
-                          <div>
-                            <h3 className="font-heading font-bold text-lg sm:text-xl tracking-tight text-heading group-hover:text-primary transition-colors">
+                          <div className="min-w-0 flex-1">
+                            <h3 className="font-heading font-bold text-base sm:text-lg md:text-xl tracking-tight text-heading group-hover:text-primary transition-colors line-clamp-2">
                               {getTranslatedService(service, "title")}
                             </h3>
                           </div>
                         </div>
                         {service.category && (
-                          <div className="self-start sm:self-auto">
-                            <span className="badge-engineering">
-                              {service.category}
+                          <div className="shrink-0 self-start sm:self-center">
+                            <span className="badge-engineering whitespace-nowrap text-xs font-mono font-bold">
+                              {getTranslatedCategory(service.category, language)}
                             </span>
                           </div>
                         )}

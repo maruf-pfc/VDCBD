@@ -43,12 +43,16 @@ const ICON_OPTIONS = [
   { value: "architecture", label: "Architecture" },
   { value: "interior",     label: "Interior Design" },
   { value: "construction", label: "Construction" },
+  { value: "code",         label: "Code (Web Development / Full-Stack)" },
+  { value: "cms",          label: "CMS (WordPress / Webflow)" },
+  { value: "automation",   label: "Automation (n8n / AI Webhooks)" },
 ];
 
 export default function AdminServicesPage() {
   const queryClient = useQueryClient();
   const [showForm, setShowForm] = useState(false);
   const [editing, setEditing] = useState<ServiceResponseDto | null>(null);
+  const [selectedCategory, setSelectedCategory] = useState<string>("all");
 
   const {
     register,
@@ -76,6 +80,8 @@ export default function AdminServicesPage() {
   const { data, isLoading } = useQuery({
     queryKey: ["admin-services"],
     queryFn: () => serviceService.getAll(false),
+    staleTime: 0,
+    refetchOnMount: true,
   });
 
   const services: ServiceResponseDto[] = data?.data ?? [];
@@ -381,6 +387,31 @@ export default function AdminServicesPage() {
         </div>
       )}
 
+      {/* Category Filter Pills */}
+      {!isLoading && services.length > 0 && (
+        <div className="flex items-center gap-2 overflow-x-auto pb-2 scrollbar-none">
+          {["all", "Web & Software", "Design", "Structural", "MEP", "Coordination", "Interior", "Estimation", "Supervision", "Detailing"].map((cat) => {
+            const count = cat === "all" ? services.length : services.filter(s => (s.category || "").toLowerCase().includes(cat.toLowerCase())).length;
+            if (cat !== "all" && count === 0) return null;
+            const isActive = selectedCategory === cat;
+            return (
+              <button
+                key={cat}
+                type="button"
+                onClick={() => setSelectedCategory(cat)}
+                className={`px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap shrink-0 transition-all cursor-pointer ${
+                  isActive
+                    ? "bg-primary text-primary-foreground shadow-xs"
+                    : "bg-muted text-muted-foreground hover:text-foreground border border-border"
+                }`}
+              >
+                {cat === "all" ? "All Services" : cat} ({count})
+              </button>
+            );
+          })}
+        </div>
+      )}
+
       {/* List */}
       {isLoading ? (
         <div className="space-y-4">
@@ -405,6 +436,10 @@ export default function AdminServicesPage() {
       ) : (
         <div className="space-y-3">
           {services
+            .filter(svc => {
+              if (selectedCategory === "all") return true;
+              return (svc.category || "").toLowerCase().includes(selectedCategory.toLowerCase());
+            })
             .sort((a, b) => a.displayOrder - b.displayOrder)
             .map((svc) => (
               <div
@@ -429,7 +464,7 @@ export default function AdminServicesPage() {
                     <div className="flex items-center gap-2 flex-wrap">
                       <h3 className="font-bold text-sm text-foreground truncate">{svc.title}</h3>
                       {svc.category && (
-                        <span className="inline-block px-2 py-0.5 rounded text-[10px] font-bold border bg-primary/5 border-primary/20 text-primary shrink-0">
+                        <span className="inline-block px-2 py-0.5 rounded text-[10px] font-bold border bg-primary/5 border-primary/20 text-primary shrink-0 whitespace-nowrap">
                           {svc.category}
                         </span>
                       )}
