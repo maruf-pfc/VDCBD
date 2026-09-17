@@ -1105,72 +1105,81 @@ export default function HomePage() {
               {filteredServices.map((service: ServiceType, idx: number) => (
                 <div
                   key={service.id || idx}
-                  className="capability-card-anim rounded-3xl border border-border bg-card p-6 sm:p-8 flex flex-col justify-between text-foreground hover:border-primary/40 hover:shadow-xl hover:shadow-primary/5 transition-all duration-300 relative group overflow-hidden"
+                  className="capability-card-anim rounded-[28px] border border-[#D6EEF5] dark:border-border bg-white dark:bg-card p-7 sm:p-8 flex flex-col justify-between text-foreground shadow-[0_20px_50px_rgba(14,116,144,0.08)] hover:border-[#0891B2]/50 hover:shadow-[0_24px_60px_rgba(14,116,144,0.14)] transition-all duration-300 relative group overflow-hidden"
                 >
-                  {/* Soft decorative radial gradient glow at top-right */}
-                  <div className="absolute top-0 right-0 w-72 h-72 bg-primary/5 rounded-full blur-3xl -mr-20 -mt-20 pointer-events-none" />
+                  {/* Subtle Blueprint Grid Pattern in Top-Right Corner */}
+                  <div className="absolute top-0 right-0 w-44 h-44 bg-[radial-gradient(#0891b2_1.2px,transparent_1.2px)] [background-size:14px_14px] opacity-[0.08] pointer-events-none rounded-tr-[28px]" />
+
+                  {/* Soft Cyan Gradient Blob Behind Metric Badge */}
+                  <div className="absolute -top-10 -right-10 w-52 h-52 bg-[#F0FBFF] dark:bg-primary/10 rounded-full blur-3xl pointer-events-none" />
+
+                  {/* Architectural Corner Accents */}
+                  <div className="absolute top-3.5 left-3.5 w-2 h-2 border-t border-l border-[#0891B2]/30 pointer-events-none" />
+                  <div className="absolute bottom-3.5 right-3.5 w-2 h-2 border-b border-r border-[#0891B2]/30 pointer-events-none" />
 
                   <div className="relative z-10 space-y-5">
-                    {/* Top Row: Left Icon + Middle Info + Top-Right Number Badge */}
-                    <div className="flex items-start justify-between gap-3 sm:gap-4">
-                      <div className="flex items-start gap-3 sm:gap-4 flex-1 min-w-0">
-                        {/* Large Square Icon */}
-                        <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-primary/10 border border-primary/20 text-primary flex items-center justify-center shrink-0 shadow-xs">
-                          {getServiceIcon(service.iconName, "text-2xl sm:text-3xl")}
+                    {/* Top Header: Left Icon & Headings + Right Floating Metric Badge */}
+                    <div className="flex items-start justify-between gap-4">
+                      <div className="flex items-start gap-4 sm:gap-5 flex-1 min-w-0">
+                        {/* 72x72 Service Icon Container */}
+                        <div className="w-[68px] h-[68px] sm:w-[72px] sm:h-[72px] rounded-[20px] bg-gradient-to-br from-[#F0FBFF] to-[#E0F7FA] dark:from-primary/20 dark:to-primary/5 border border-[#BCE3ED] dark:border-primary/30 text-[#0891B2] dark:text-primary flex items-center justify-center shrink-0 shadow-inner group-hover:scale-105 transition-transform duration-300">
+                          {getServiceIcon(service.iconName, "text-3xl")}
                         </div>
 
                         {/* Title & Subtitle Stack */}
                         <div className="flex-1 min-w-0">
-                          {/* Category line: — WEB DEVELOPMENT */}
+                          {/* Category Label: WEB & SOFTWARE */}
                           {service.category && (
-                            <div className="flex items-center gap-1.5 text-[11px] font-mono font-bold tracking-wider text-muted-foreground uppercase mb-1">
-                              <span className="text-primary/70 font-sans">—</span>
-                              <span>{getTranslatedCategory(service.category, language)}</span>
+                            <div className="text-xs font-mono font-bold tracking-wider text-[#64748B] dark:text-muted-foreground uppercase mb-1">
+                              {getTranslatedCategory(service.category, language)}
                             </div>
                           )}
 
-                          {/* Main Title */}
-                          <h3 className="font-heading font-bold text-xl sm:text-2xl tracking-tight text-heading group-hover:text-primary transition-colors leading-tight line-clamp-2">
+                          {/* Large Bold Heading */}
+                          <h3 className="font-heading font-bold text-xl sm:text-2xl lg:text-[26px] tracking-tight text-[#0F172A] dark:text-heading group-hover:text-[#0891B2] transition-colors leading-[1.2] line-clamp-2">
                             {getTranslatedService(service, "title")}
                           </h3>
 
-                          {/* Subtitle in Cyan */}
-                          <p className="text-sm font-heading font-semibold text-primary mt-1.5 line-clamp-1">
+                          {/* Accent Subtitle in Teal */}
+                          <p className="text-sm sm:text-base font-semibold text-[#0891B2] dark:text-primary mt-1.5 line-clamp-1">
                             {service.subtitle || (language === "en" ? "Intelligent Design Solutions" : "ইন্টেলিজেন্ট ডিজাইন সলিউশন")}
                           </p>
                         </div>
                       </div>
 
-                      {/* Top-Right Badge: Stack Icon + Count */}
+                      {/* Floating Metric Badge in Top-Right */}
                       <div className="shrink-0">
                         <div
                           title={language === "bn" ? "সম্পন্ন প্রজেক্ট সংখ্যা" : "Completed Projects"}
-                          className="px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-2xl border border-primary/20 bg-primary/5 dark:bg-primary/10 flex items-center gap-2 shadow-2xs"
+                          className="w-[82px] h-[86px] sm:w-[90px] sm:h-[92px] rounded-[20px] bg-[#F0FBFF] dark:bg-primary/10 border border-[#BCE3ED] dark:border-primary/30 flex flex-col items-center justify-center p-2 shadow-sm shadow-[#0E7490]/5"
                         >
-                          <RiStackLine className="text-primary text-base sm:text-lg shrink-0" />
-                          <span className="text-base sm:text-lg font-mono font-bold text-primary tabular-nums">
+                          <RiStackLine className="text-[#0891B2] dark:text-primary text-xl" />
+                          <span className="text-2xl sm:text-[30px] font-bold font-mono text-[#0E7490] dark:text-primary leading-none tabular-nums my-1">
                             {language === "bn"
                               ? toBengaliNumerals(getServiceCompletedCount(service))
                               : getServiceCompletedCount(service).replace("+", "")}
+                          </span>
+                          <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-[#64748B] dark:text-muted-foreground leading-none">
+                            {language === "bn" ? "প্রজেক্ট" : "Projects"}
                           </span>
                         </div>
                       </div>
                     </div>
 
                     {/* Description */}
-                    <p className="text-sm text-muted-foreground leading-relaxed font-sans">
+                    <p className="text-[15px] sm:text-base text-[#475569] dark:text-muted-foreground leading-[1.65] font-sans line-clamp-3 my-4">
                       {getTranslatedService(service, "description")}
                     </p>
 
-                    {/* Features (2-column grid with circular icon backgrounds) */}
+                    {/* 2-Column Feature List */}
                     {service.features && service.features.length > 0 && (
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-3.5 pt-2">
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-3.5 my-5">
                         {service.features.map((feat: string, fIdx: number) => (
                           <div key={fIdx} className="flex items-center gap-3 min-w-0">
-                            <div className="w-9 h-9 rounded-full bg-primary/10 text-primary flex items-center justify-center shrink-0">
+                            <div className="w-8 h-8 rounded-full bg-[#F0FBFF] dark:bg-primary/10 border border-[#D6EEF5] dark:border-primary/20 text-[#0891B2] dark:text-primary flex items-center justify-center shrink-0">
                               {getFeatureIcon(feat, fIdx)}
                             </div>
-                            <span className="text-sm font-medium text-foreground/90 truncate font-sans">
+                            <span className="text-sm font-medium text-[#0F172A] dark:text-foreground/90 leading-snug">
                               {feat}
                             </span>
                           </div>
@@ -1178,90 +1187,75 @@ export default function HomePage() {
                       </div>
                     )}
 
-                    {/* Workflow Stepper */}
+                    {/* Workflow Section (Horizontal Progress Timeline) */}
                     {service.workflowSteps && service.workflowSteps.length > 0 && (
-                      <div className="space-y-3 pt-2">
-                        <div className="text-[11px] font-mono font-bold tracking-widest text-muted-foreground/70 uppercase">
-                          {language === "bn" ? "ওয়ার্কফ্লো" : "WORKFLOW"}
+                      <div className="pt-2">
+                        <div className="text-xs font-mono font-bold tracking-widest text-[#64748B] dark:text-muted-foreground/80 uppercase mb-3">
+                          {language === "bn" ? "ওয়ার্কফ্লো" : "Workflow"}
                         </div>
 
-                        {/* Horizontal Pipeline */}
-                        <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none max-w-full">
-                          {service.workflowSteps.map((step: string, sIdx: number) => {
-                            const isFirst = sIdx === 0;
-                            return (
-                              <div key={sIdx} className="flex items-center gap-2 shrink-0">
-                                {/* Step Capsule */}
-                                <div
-                                  className={`flex items-center gap-2.5 px-3 py-2 rounded-2xl border transition-all ${
-                                    isFirst
-                                      ? "bg-primary/10 border-primary/30 text-primary shadow-2xs"
-                                      : "bg-muted/30 border-border/70 text-muted-foreground"
-                                  }`}
-                                >
-                                  {/* Step Number Circle */}
+                        {/* 4 Connected Circular Steps with Connecting Line */}
+                        <div className="relative pt-1 pb-1">
+                          {/* Horizontal connecting line positioned at the center of the 32px circles (16px from top) */}
+                          <div className="absolute top-[17px] left-8 right-8 h-[2px] bg-[#D6EEF5] dark:bg-border pointer-events-none" />
+
+                          <div className="grid grid-cols-4 gap-2 relative z-10">
+                            {service.workflowSteps.slice(0, 4).map((step: string, sIdx: number) => {
+                              const isFirst = sIdx === 0;
+                              return (
+                                <div key={sIdx} className="flex flex-col items-center text-center group/step">
+                                  {/* Step Circle */}
                                   <div
-                                    className={`w-6 h-6 rounded-full font-mono font-bold text-xs flex items-center justify-center shrink-0 ${
+                                    className={`w-8 h-8 rounded-full flex items-center justify-center font-mono font-bold text-xs transition-all ${
                                       isFirst
-                                        ? "bg-primary text-primary-foreground shadow-xs"
-                                        : "bg-muted border border-border text-muted-foreground"
+                                        ? "bg-[#0891B2] text-white border-2 border-[#0891B2] ring-4 ring-[#F0FBFF] dark:ring-primary/20 shadow-sm shadow-[#0891B2]/30"
+                                        : "bg-white dark:bg-card border-2 border-[#D6EEF5] dark:border-border text-[#64748B] dark:text-muted-foreground group-hover/step:border-[#0891B2] group-hover/step:text-[#0891B2]"
                                     }`}
                                   >
                                     {language === "bn" ? toBengaliNumerals(sIdx + 1) : sIdx + 1}
                                   </div>
 
-                                  {/* Step Label */}
+                                  {/* Step Label Underneath */}
                                   <span
-                                    className={`text-xs leading-tight whitespace-nowrap ${
-                                      isFirst ? "text-primary font-bold" : "text-foreground/80 font-medium"
+                                    className={`text-[11px] sm:text-xs leading-tight mt-2.5 line-clamp-2 px-1 ${
+                                      isFirst
+                                        ? "font-bold text-[#0891B2] dark:text-primary"
+                                        : "font-semibold text-[#334155] dark:text-foreground/80"
                                     }`}
                                   >
                                     {step.split(":")[0]}
                                   </span>
                                 </div>
-
-                                {/* Connecting line between steps */}
-                                {sIdx < service.workflowSteps.length - 1 && (
-                                  <div className="h-[1.5px] w-4 sm:w-5 bg-border shrink-0" />
-                                )}
-                              </div>
-                            );
-                          })}
+                              );
+                            })}
+                          </div>
                         </div>
                       </div>
                     )}
                   </div>
 
-                  {/* Card Footer / Action Bar */}
-                  <div className="border-t border-border/70 pt-5 mt-6 flex items-center justify-between relative z-10">
-                    {/* Left: Learn More Link */}
+                  {/* Bottom CTA Area */}
+                  <div className="border-t border-[#D6EEF5] dark:border-border pt-5 mt-6 flex items-center justify-between relative z-10">
+                    {/* Left: Large Text Link with Animated Arrow */}
                     <Link
                       href={`/services/${service.id || idx}`}
                       id={`home-service-learn-${service.id || idx}`}
-                      className="inline-flex items-center gap-2 text-sm font-heading font-bold text-primary hover:gap-3 transition-all cursor-pointer group/link"
+                      className="inline-flex items-center gap-2 text-base font-heading font-bold text-[#0891B2] dark:text-primary hover:gap-3 transition-all cursor-pointer group/link"
                     >
                       <span>{language === "en" ? "Learn More" : "বিস্তারিত জানুন"}</span>
-                      <RiArrowRightLine className="text-base transition-transform group-hover/link:translate-x-0.5" />
+                      <RiArrowRightLine className="text-lg transition-transform group-hover/link:translate-x-1" />
                     </Link>
 
-                    {/* Right: Circle Action Button + Vertical Divider + Tagline */}
+                    {/* Right: Small Vertical Divider + Tagline */}
                     <div className="flex items-center">
-                      <Link
-                        href={`/services/${service.id || idx}`}
-                        aria-label="View Service Details"
-                        className="w-10 h-10 rounded-full bg-primary/10 text-primary hover:bg-primary hover:text-primary-foreground flex items-center justify-center transition-all shadow-2xs"
-                      >
-                        <RiArrowRightUpLine className="text-lg" />
-                      </Link>
+                      <div className="h-8 w-px bg-[#D6EEF5] dark:border-border mx-4 hidden sm:block" />
 
-                      <div className="h-6 w-px bg-border mx-3 hidden sm:block" />
-
-                      <div className="text-left hidden sm:block">
-                        <div className="text-[9px] font-mono tracking-widest text-muted-foreground uppercase leading-tight">
-                          IDEAS INTO
+                      <div className="text-right hidden sm:block">
+                        <div className="text-[10px] font-mono font-bold tracking-widest text-[#0E7490] dark:text-primary uppercase leading-tight">
+                          ENGINEERED FOR SCALE
                         </div>
-                        <div className="text-[9px] font-mono font-bold tracking-widest text-muted-foreground/90 uppercase leading-tight">
-                          REAL SOLUTIONS
+                        <div className="text-[11px] font-sans font-medium text-[#64748B] dark:text-muted-foreground leading-tight mt-0.5">
+                          Modern Architecture • Production Ready
                         </div>
                       </div>
                     </div>
