@@ -26,6 +26,7 @@ import {
   RiPencilRulerLine,
   RiHammerLine,
   RiCheckboxCircleLine,
+  RiCheckDoubleLine,
   RiStarFill,
   RiBookOpenLine,
   RiArrowLeftSLine,
@@ -191,6 +192,7 @@ const services = [
     features: ["Space planning", "2D floor plans", "3D exterior rendering", "BNBC zoning guidelines"],
     workflowSteps: ["Client Brief", "Concept Design", "3D Visualization", "Zoning Approval"],
     category: "Design",
+    completedProjects: "45+",
   },
   {
     title: "Structural Engineering & Analysis",
@@ -200,6 +202,7 @@ const services = [
     features: ["Seismic resistance", "ETABS analysis", "Soil analysis matching", "Cost-optimized steel"],
     workflowSteps: ["Soil Report Review", "Load Calculation", "ETABS Modeling", "Reinforcement Drafting"],
     category: "Structural",
+    completedProjects: "38+",
   },
   {
     title: "MEP Coordination & Routing",
@@ -209,6 +212,7 @@ const services = [
     features: ["Mechanical duct routing", "Electrical conduit modeling", "Plumbing layouts", "Navisworks clash detection"],
     workflowSteps: ["Routing & System Planning", "Individual System Layouts", "Inter-disciplinary Coordination", "Clash Resolution & Delivery"],
     category: "MEP",
+    completedProjects: "28+",
   },
   {
     title: "BIM Management & Coordination",
@@ -218,6 +222,7 @@ const services = [
     features: ["BIM Execution Plan (BEP)", "Common Data Environment setup", "Clash management & reviews", "ISO 19650 compliance"],
     workflowSteps: ["BEP Setup & Alignment", "CDE & Worksharing Init", "Regular Coordination Meetings", "As-Built Delivery"],
     category: "Coordination",
+    completedProjects: "22+",
   },
   {
     title: "Interior Design & Space Planning",
@@ -227,6 +232,7 @@ const services = [
     features: ["Bespoke furniture", "Lighting plans", "Acoustic panels", "Modern styling"],
     workflowSteps: ["Site Measurement", "Moodboards", "3D Mockups", "Material Selection"],
     category: "Interior",
+    completedProjects: "35+",
   },
   {
     title: "Quantity Takeoff & Cost Estimation",
@@ -236,6 +242,7 @@ const services = [
     features: ["3D model-based takeoffs", "Detailed material breakdown", "Cost estimations & budget plans", "BOQ preparation"],
     workflowSteps: ["Drawing & Model Review", "Quantity Takeoff Extraction", "Rate Analysis & Estimating", "BOQ Generation & Reporting"],
     category: "Estimation",
+    completedProjects: "40+",
   },
   {
     title: "Site Supervision & Quality Control",
@@ -245,6 +252,7 @@ const services = [
     features: ["Routine checks", "Design compliance check", "Contractor work audit", "Checklist approvals"],
     workflowSteps: ["Site Visit Scheduling", "Checklist Inspection", "Correction Orders", "Final Sign-off"],
     category: "Supervision",
+    completedProjects: "30+",
   },
   {
     title: "Structural Steel & Rebar Detailing",
@@ -254,6 +262,7 @@ const services = [
     features: ["Rebar bending schedules", "Steel connection details", "Pre-fabrication shop drawings", "Material lists"],
     workflowSteps: ["Detailed Specifications Review", "3D Detailing Model Creation", "Shop Drawing Generation", "Fabricator Sign-off & Quality Audit"],
     category: "Detailing",
+    completedProjects: "25+",
   },
   {
     title: "Custom Web & Full-Stack Development",
@@ -274,6 +283,7 @@ const services = [
       "Testing & Deployment",
     ],
     category: "Web & Software",
+    completedProjects: "18+",
   },
   {
     title: "CMS Website Design & Development",
@@ -294,6 +304,7 @@ const services = [
       "SEO & Launch",
     ],
     category: "Web & Software",
+    completedProjects: "24+",
   },
   {
     title: "Workflow Automation & Systems Integration",
@@ -314,6 +325,7 @@ const services = [
       "Monitoring & Automation Rollout",
     ],
     category: "Web & Software",
+    completedProjects: "15+",
   },
 ];
 
@@ -547,6 +559,34 @@ export default function HomePage() {
       }
     }
     return subtitle;
+  };
+
+  const toBengaliNumerals = (str: string | number) =>
+    String(str).replace(/[0-9]/g, (d) => "০১২৩৪৫৬৭৮৯"[parseInt(d, 10)]);
+
+  const getServiceCompletedCount = (service: ServiceType) => {
+    if (service.completedProjects) {
+      return String(service.completedProjects).replace(/[^0-9+]/g, "") || "20+";
+    }
+    const match = services.find(
+      (s) => s.title?.toLowerCase() === service.title?.toLowerCase()
+    );
+    if (match?.completedProjects) {
+      return String(match.completedProjects).replace(/[^0-9+]/g, "") || "20+";
+    }
+    const title = (service.title || "").toLowerCase();
+    if (title.includes("architectural") || title.includes("revit")) return "45+";
+    if (title.includes("structural") && title.includes("engineering")) return "38+";
+    if (title.includes("mep")) return "28+";
+    if (title.includes("bim")) return "22+";
+    if (title.includes("interior")) return "35+";
+    if (title.includes("quantity") || title.includes("takeoff") || title.includes("estimation")) return "40+";
+    if (title.includes("supervision")) return "30+";
+    if (title.includes("steel") || title.includes("rebar") || title.includes("detailing")) return "25+";
+    if (title.includes("full-stack") || title.includes("custom web")) return "18+";
+    if (title.includes("cms") || title.includes("wordpress") || title.includes("webflow")) return "24+";
+    if (title.includes("automation") || title.includes("n8n")) return "15+";
+    return "20+";
   };
 
   const getTranslatedStatLabel = (label: string) => {
@@ -1039,7 +1079,7 @@ export default function HomePage() {
                   <div>
                     {/* Content Panel */}
                     <div className="p-6 lg:p-8 space-y-4">
-                      {/* Header info (Icon, Title, Category) */}
+                      {/* Header info (Icon, Title, Completed Projects Pill) */}
                       <div className="flex items-start sm:items-center justify-between gap-3 min-w-0">
                         <div className="flex items-center gap-3 min-w-0 flex-1">
                           <div className="w-11 h-11 rounded-xl bg-primary/10 border border-primary/20 text-primary flex items-center justify-center shrink-0 shadow-sm">
@@ -1051,13 +1091,25 @@ export default function HomePage() {
                             </h3>
                           </div>
                         </div>
-                        {service.category && (
-                          <div className="shrink-0 self-start sm:self-center">
-                            <span className="badge-engineering whitespace-nowrap text-xs font-mono font-bold">
-                              {getTranslatedCategory(service.category, language)}
+                        <div className="shrink-0 self-start sm:self-center">
+                          <span
+                            title={language === "bn" ? "সম্পন্ন প্রজেক্ট সংখ্যা" : "Completed Projects Count"}
+                            className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1 rounded-full text-xs font-mono font-bold bg-primary/10 border border-primary/20 text-primary shrink-0 whitespace-nowrap shadow-2xs"
+                          >
+                            <RiCheckDoubleLine className="text-sm text-primary shrink-0" />
+                            <span>
+                              {language === "bn" ? (
+                                <>
+                                  {toBengaliNumerals(getServiceCompletedCount(service))} <span className="hidden sm:inline">টি </span>সম্পন্ন প্রজেক্ট
+                                </>
+                              ) : (
+                                <>
+                                  {getServiceCompletedCount(service)} <span className="hidden sm:inline">Completed </span>Projects
+                                </>
+                              )}
                             </span>
-                          </div>
-                        )}
+                          </span>
+                        </div>
                       </div>
                       <p className="text-sm font-heading font-semibold text-primary">
                         {service.subtitle || (language === "en" ? "Intelligent Design Solutions" : "ইন্টেলিজেন্ট ডিজাইন সলিউশন")}
