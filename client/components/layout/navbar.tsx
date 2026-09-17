@@ -291,24 +291,30 @@ export function Navbar() {
         />
         
         {/* Drawer container */}
-        <div
+        <aside
+          data-lenis-prevent
           className={cn(
-            "absolute top-0 right-0 bottom-0 w-72 bg-card border-l border-border p-6 flex flex-col justify-between shadow-xl transition-transform duration-300 ease-out",
+            "absolute top-0 right-0 bottom-0 w-80 max-w-[85vw] bg-card border-l border-border flex flex-col shadow-2xl transition-transform duration-300 ease-out z-10",
             menuOpen ? "translate-x-0" : "translate-x-full"
           )}
         >
-          <div className="space-y-6">
-            <div className="flex justify-between items-center pb-4 border-b border-border/80">
-              <span className="font-heading font-bold text-base text-heading">NAVIGATION</span>
-              <button
-                className="p-1.5 rounded-md hover:bg-muted text-foreground transition-colors"
-                onClick={() => setMenuOpen(false)}
-                aria-label="Close navigation menu"
-              >
-                <RiCloseLine className="text-lg" />
-              </button>
-            </div>
-            
+          {/* Pinned Drawer Header */}
+          <div className="flex justify-between items-center px-6 py-4 border-b border-border/80 shrink-0 bg-card z-10">
+            <span className="font-heading font-bold text-base text-heading tracking-tight">NAVIGATION</span>
+            <button
+              className="p-1.5 rounded-lg hover:bg-muted text-foreground transition-colors cursor-pointer active:scale-95"
+              onClick={() => setMenuOpen(false)}
+              aria-label="Close navigation menu"
+            >
+              <RiCloseLine className="text-xl" />
+            </button>
+          </div>
+
+          {/* Scrollable Nav Content & Actions */}
+          <div
+            data-lenis-prevent
+            className="flex-1 overflow-y-auto overscroll-contain px-6 py-4 flex flex-col justify-between space-y-6 touch-pan-y"
+          >
             <nav className="flex flex-col gap-1">
               {dynamicNavLinks.map((link) => {
                 if (link.dropdownItems) {
@@ -324,7 +330,7 @@ export function Navbar() {
                             href={item.href}
                             onClick={() => setMenuOpen(false)}
                             className={cn(
-                              "block px-4 py-2 rounded-md text-sm font-medium transition-colors",
+                              "block px-4 py-2 rounded-md text-sm font-medium transition-colors active:scale-[0.98]",
                               pathname === item.href
                                 ? "text-primary bg-primary/10 font-bold"
                                 : "text-muted-foreground hover:text-foreground hover:bg-muted"
@@ -343,7 +349,7 @@ export function Navbar() {
                     href={link.href}
                     onClick={() => setMenuOpen(false)}
                     className={cn(
-                      "block px-4 py-2.5 rounded-md text-sm font-medium transition-colors",
+                      "block px-4 py-2.5 rounded-md text-sm font-medium transition-colors active:scale-[0.98]",
                       pathname === link.href
                         ? "text-primary bg-primary/10 font-bold"
                         : "text-muted-foreground hover:text-foreground hover:bg-muted"
@@ -354,63 +360,63 @@ export function Navbar() {
                 );
               })}
             </nav>
-          </div>
 
-          <div className="pt-6 border-t border-border/80 flex flex-col gap-3">
-            {isAuthenticated ? (
-              <>
-                <Link
-                  href={user?.role === "Admin" ? "/admin" : "/dashboard/profile"}
-                  onClick={() => setMenuOpen(false)}
-                  className="flex items-center gap-3 px-4 py-2 rounded-lg bg-muted/40 hover:bg-muted transition-colors group"
-                >
-                  <img
-                    src={user?.profilePictureUrl || "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=120&h=120&q=80"}
-                    alt={user?.fullName || "User profile"}
-                    className="w-8 h-8 rounded-full object-cover border border-primary/40 shrink-0"
-                  />
-                  <div className="min-w-0">
-                    <p className="text-xs font-bold text-heading truncate">{user?.fullName}</p>
-                    <p className="text-xs font-mono text-muted-foreground truncate">{user?.email}</p>
-                  </div>
-                </Link>
-                <Link
-                  href={user?.role === "Admin" ? "/admin" : "/dashboard"}
-                  onClick={() => setMenuOpen(false)}
-                  className="block w-full py-2.5 rounded-xl bg-primary text-primary-foreground text-xs font-bold text-center hover:opacity-90 transition-opacity active:scale-[0.98]"
-                >
-                  {language === "en" ? "Dashboard" : "ড্যাশবোর্ড"}
-                </Link>
-                <button
-                  onClick={() => { logout(); setMenuOpen(false); }}
-                  className="w-full py-2.5 rounded-xl border border-border/80 text-xs font-semibold flex items-center justify-center gap-2 hover:bg-rose-500/10 hover:border-rose-500/30 hover:text-rose-600 dark:hover:text-rose-400 text-muted-foreground transition-colors active:scale-[0.98]"
-                  title={language === "en" ? "Logout" : "লগআউট"}
-                  aria-label="Logout"
-                >
-                  <RiLogoutBoxLine className="text-base" />
-                  <span>{language === "en" ? "Logout" : "লগআউট"}</span>
-                </button>
-              </>
-            ) : (
-              <>
-                <Link
-                  href="/auth/login"
-                  onClick={() => setMenuOpen(false)}
-                  className="block w-full py-2.5 rounded-md border border-border text-xs font-bold text-center hover:bg-muted transition-colors"
-                >
-                  Login
-                </Link>
-                <Link
-                  href="/auth/register"
-                  onClick={() => setMenuOpen(false)}
-                  className="block w-full py-2.5 rounded-md bg-primary text-primary-foreground text-xs font-bold text-center hover:opacity-90 transition-opacity"
-                >
-                  Get Started
-                </Link>
-              </>
-            )}
+            <div className="pt-6 border-t border-border/80 flex flex-col gap-3 shrink-0 mt-auto pb-6">
+              {isAuthenticated ? (
+                <>
+                  <Link
+                    href={user?.role === "Admin" ? "/admin" : "/dashboard/profile"}
+                    onClick={() => setMenuOpen(false)}
+                    className="flex items-center gap-3 px-4 py-2 rounded-lg bg-muted/40 hover:bg-muted transition-colors group active:scale-[0.98]"
+                  >
+                    <img
+                      src={user?.profilePictureUrl || "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=120&h=120&q=80"}
+                      alt={user?.fullName || "User profile"}
+                      className="w-8 h-8 rounded-full object-cover border border-primary/40 shrink-0"
+                    />
+                    <div className="min-w-0">
+                      <p className="text-xs font-bold text-heading truncate">{user?.fullName}</p>
+                      <p className="text-xs font-mono text-muted-foreground truncate">{user?.email}</p>
+                    </div>
+                  </Link>
+                  <Link
+                    href={user?.role === "Admin" ? "/admin" : "/dashboard"}
+                    onClick={() => setMenuOpen(false)}
+                    className="block w-full py-2.5 rounded-xl bg-primary text-primary-foreground text-xs font-bold text-center hover:opacity-90 transition-opacity active:scale-[0.98]"
+                  >
+                    {language === "en" ? "Dashboard" : "ড্যাশবোর্ড"}
+                  </Link>
+                  <button
+                    onClick={() => { logout(); setMenuOpen(false); }}
+                    className="w-full py-2.5 rounded-xl border border-border/80 text-xs font-semibold flex items-center justify-center gap-2 hover:bg-rose-500/10 hover:border-rose-500/30 hover:text-rose-600 dark:hover:text-rose-400 text-muted-foreground transition-colors active:scale-[0.98]"
+                    title={language === "en" ? "Logout" : "লগআউট"}
+                    aria-label="Logout"
+                  >
+                    <RiLogoutBoxLine className="text-base" />
+                    <span>{language === "en" ? "Logout" : "লগআউট"}</span>
+                  </button>
+                </>
+              ) : (
+                <>
+                  <Link
+                    href="/auth/login"
+                    onClick={() => setMenuOpen(false)}
+                    className="block w-full py-2.5 rounded-md border border-border text-xs font-bold text-center hover:bg-muted transition-colors active:scale-[0.98]"
+                  >
+                    Login
+                  </Link>
+                  <Link
+                    href="/auth/register"
+                    onClick={() => setMenuOpen(false)}
+                    className="block w-full py-2.5 rounded-md bg-primary text-primary-foreground text-xs font-bold text-center hover:opacity-90 transition-opacity active:scale-[0.98]"
+                  >
+                    Get Started
+                  </Link>
+                </>
+              )}
+            </div>
           </div>
-        </div>
+        </aside>
       </div>
     </>
   );

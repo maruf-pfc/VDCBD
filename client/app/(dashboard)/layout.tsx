@@ -202,7 +202,10 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
         </Link>
 
         {/* Navigation */}
-        <nav className="flex-1 px-4 py-4 space-y-1 overflow-y-auto relative z-10">
+        <nav
+          data-lenis-prevent
+          className="flex-1 px-4 py-4 space-y-1 overflow-y-auto overscroll-contain touch-pan-y relative z-10"
+        >
           {navItems.map(({ label, href, icon: Icon }) => (
             <Link
               key={href}

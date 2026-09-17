@@ -226,7 +226,10 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
           </Link>
 
           {/* Drawer Nav */}
-          <nav className="flex-1 px-4 py-4 space-y-1 overflow-y-auto">
+          <nav
+            data-lenis-prevent
+            className="flex-1 px-4 py-4 space-y-1 overflow-y-auto overscroll-contain touch-pan-y"
+          >
             {adminNavItems.map(({ label, href, icon: Icon }) => (
               <Link
                 key={href}
