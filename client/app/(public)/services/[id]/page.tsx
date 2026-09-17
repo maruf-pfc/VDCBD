@@ -15,6 +15,9 @@ import {
   RiBuildingLine,
   RiPencilRulerLine,
   RiHammerLine,
+  RiCodeSSlashLine,
+  RiLayoutMasonryLine,
+  RiRobotLine,
 } from "react-icons/ri";
 
 // ── Icon resolver ─────────────────────────────────────────────────────────────
@@ -27,6 +30,9 @@ function ServiceIcon({ name, className }: { name?: string; className?: string })
     case "architecture": return <RiBuildingLine className={cls} />;
     case "interior":     return <RiPencilRulerLine className={cls} />;
     case "construction": return <RiHammerLine className={cls} />;
+    case "code":         return <RiCodeSSlashLine className={cls} />;
+    case "cms":          return <RiLayoutMasonryLine className={cls} />;
+    case "automation":   return <RiRobotLine className={cls} />;
     default:             return <RiBox3Line className={cls} />;
   }
 }
@@ -38,6 +44,15 @@ function getServiceBannerImage(service: { imageUrl?: string; title?: string }): 
   
   const title = (service.title || "").toLowerCase();
   
+  if (title.includes("web") || title.includes("mern") || title.includes("dotnet") || title.includes("full-stack") || title.includes("software") || title.includes("code")) {
+    return "https://images.unsplash.com/photo-1555066931-4365d14bab8c?w=1200&auto=format&fit=crop&q=80";
+  }
+  if (title.includes("cms") || title.includes("wordpress") || title.includes("webflow")) {
+    return "https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=1200&auto=format&fit=crop&q=80";
+  }
+  if (title.includes("automation") || title.includes("n8n") || title.includes("pipeline") || title.includes("workflow")) {
+    return "https://images.unsplash.com/photo-1518770660439-4636190af475?w=1200&auto=format&fit=crop&q=80";
+  }
   if (title.includes("revit") || title.includes("model") || title.includes("architect")) {
     return "https://images.unsplash.com/photo-1512917774080-9991f1c4c750?w=1200&auto=format&fit=crop&q=80";
   }

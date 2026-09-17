@@ -24,6 +24,9 @@ import {
   RiPencilRulerLine,
   RiHammerLine,
   RiBox3Line,
+  RiCodeSSlashLine,
+  RiLayoutMasonryLine,
+  RiRobotLine,
 } from "react-icons/ri";
 
 function getServiceIcon(name?: string) {
@@ -35,6 +38,9 @@ function getServiceIcon(name?: string) {
     case "architecture": return <RiBuildingLine className={cls} />;
     case "interior":     return <RiPencilRulerLine className={cls} />;
     case "construction": return <RiHammerLine className={cls} />;
+    case "code":         return <RiCodeSSlashLine className={cls} />;
+    case "cms":          return <RiLayoutMasonryLine className={cls} />;
+    case "automation":   return <RiRobotLine className={cls} />;
     default:             return <RiBox3Line className={cls} />;
   }
 }
@@ -58,8 +64,8 @@ const getValues = (language: string) => [
     icon: RiGroupLine,
     title: language === "en" ? "Client-Centered Management" : "ক্লায়েন্ট-কেন্দ্রিক ব্যবস্থাপনা",
     desc: language === "en"
-      ? "Your goals drive our engineering. We align every layout dynamically with your vision."
-      : "আপনার লক্ষ্যই আমাদের প্রকৌশলের মূল চালিকাশক্তি। আমরা প্রতিটি নকশা আপনার চাহিদামতো তৈরি করি।"
+      ? "Transparent communications, milestone reporting, and dedicated client-relationship leads."
+      : "স্বচ্ছ যোগাযোগ, নিয়মিত কাজের অগ্রগতি রিপোর্ট এবং নিবেদিত রিলেশনশিপ লিড।"
   },
   {
     icon: RiUserStarLine,
@@ -79,7 +85,10 @@ const getServices = (language: string) =>
     "Engineering Consultancy",
     "Project Supervision",
     "Estimation & Costing",
-    "Renovation & Space Planning"
+    "Renovation & Space Planning",
+    "Custom Web & Full-Stack Development (MERN, ASP.NET)",
+    "CMS Website Design & Development (WordPress, Webflow)",
+    "Workflow Automation & Systems Integration (n8n)"
   ] : [
     "আর্কিটেকচারাল ডিজাইন",
     "স্ট্রাকচারাল ডিজাইন",
@@ -88,7 +97,10 @@ const getServices = (language: string) =>
     "ইঞ্জিনিয়ারিং কনসালটেন্সি",
     "প্রজেক্ট সুপারভিশন",
     "এস্টিমেশন ও কস্টিং",
-    "রেনোভেশন ও স্পেস প্ল্যানিং"
+    "রেনোভেশন ও স্পেস প্ল্যানিং",
+    "কাস্টম ওয়েব ও ফুল-স্ট্যাক ডেভেলপমেন্ট (মার্ন, এএসপি ডটনেট)",
+    "সিএমএস ওয়েবসাইট ডিজাইন (ওয়ার্ডপ্রেস, ওয়েবফ্লো)",
+    "ওয়ার্কফ্লো অটোমেশন ও এপিআই ইন্টিগ্রেশন (n8n)"
   ];
 
 const getTeam = (language: string) => [
