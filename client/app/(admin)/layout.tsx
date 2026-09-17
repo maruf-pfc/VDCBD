@@ -113,9 +113,9 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
               key={href}
               href={href}
               className={cn(
-                "flex items-center gap-3 px-3 py-2.5 rounded text-xs font-heading font-bold uppercase tracking-wider transition-all",
+                "flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-heading font-semibold transition-all duration-200 active:scale-[0.98]",
                 pathname === href
-                  ? "bg-secondary/20 text-white border-l-2 border-secondary font-extrabold"
+                  ? "bg-secondary/20 text-white font-bold shadow-xs"
                   : "text-sidebar-foreground/70 hover:text-sidebar-foreground hover:bg-sidebar-accent/50"
               )}
             >
@@ -129,13 +129,13 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         <div className="px-3 pb-4 space-y-1 border-t border-sidebar-border pt-3">
           <Link
             href="/"
-            className="flex items-center gap-3 px-3 py-2 rounded text-xs font-heading font-bold uppercase tracking-wider text-sidebar-foreground/70 hover:text-sidebar-foreground hover:bg-sidebar-accent/50 transition-all"
+            className="flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-heading font-semibold text-sidebar-foreground/70 hover:text-sidebar-foreground hover:bg-sidebar-accent/50 transition-all active:scale-[0.98]"
           >
             <RiHomeLine className="text-base" /> {language === "en" ? "Back to Site" : "মূল সাইটে যান"}
           </Link>
           <button
             onClick={() => { logout(); router.push("/"); toast.success(language === "en" ? "Logged out." : "লগআউট হয়েছে।"); }}
-            className="w-full flex items-center gap-3 px-3 py-2 rounded text-xs font-heading font-bold uppercase tracking-wider text-sidebar-foreground/70 hover:text-destructive hover:bg-destructive/10 transition-all text-left cursor-pointer"
+            className="w-full flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-heading font-semibold text-sidebar-foreground/70 hover:text-destructive hover:bg-destructive/10 transition-all text-left cursor-pointer active:scale-[0.98]"
           >
             <RiLogoutBoxLine className="text-base" /> {language === "en" ? "Logout" : "লগআউট"}
           </button>
@@ -233,9 +233,9 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                 href={href}
                 onClick={() => setMobileMenuOpen(false)}
                 className={cn(
-                  "flex items-center gap-3 px-3 py-3 rounded text-xs font-heading font-bold uppercase tracking-wider transition-all",
+                  "flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-heading font-semibold transition-all duration-200 active:scale-[0.98]",
                   pathname === href
-                    ? "bg-secondary/20 text-white border-l-2 border-secondary font-extrabold"
+                    ? "bg-secondary/20 text-white font-bold"
                     : "text-sidebar-foreground/70 hover:text-sidebar-foreground hover:bg-sidebar-accent/50"
                 )}
               >
@@ -250,13 +250,13 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
             <Link
               href="/"
               onClick={() => setMobileMenuOpen(false)}
-              className="flex items-center gap-3 px-3 py-2.5 rounded text-xs font-heading font-bold uppercase tracking-wider text-sidebar-foreground/70 hover:text-sidebar-foreground hover:bg-sidebar-accent/50 transition-all"
+              className="flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-heading font-semibold text-sidebar-foreground/70 hover:text-sidebar-foreground hover:bg-sidebar-accent/50 transition-all active:scale-[0.98]"
             >
               <RiHomeLine className="text-base" /> {language === "en" ? "Back to Site" : "মূল সাইটে যান"}
             </Link>
             <button
               onClick={() => { setMobileMenuOpen(false); logout(); router.push("/"); }}
-              className="w-full flex items-center gap-3 px-3 py-2.5 rounded text-xs font-heading font-bold uppercase tracking-wider text-sidebar-foreground/70 hover:text-destructive hover:bg-destructive/10 transition-all text-left cursor-pointer"
+              className="w-full flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-heading font-semibold text-sidebar-foreground/70 hover:text-destructive hover:bg-destructive/10 transition-all text-left cursor-pointer active:scale-[0.98]"
             >
               <RiLogoutBoxLine className="text-base" /> {language === "en" ? "Logout" : "লগআউট"}
             </button>

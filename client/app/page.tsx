@@ -722,11 +722,11 @@ export default function HomePage() {
                         {language === "en" ? "VDCBD Consultancy & Academy" : "ভিডিসিবিডি কনসালটেন্সি ও একাডেমি"}
                       </span>
 
-                      <h1 className="text-2xl xs:text-3xl sm:text-4xl lg:text-5xl font-heading font-extrabold leading-tight tracking-tight hero-text-anim text-white">
+                      <h1 className="text-2xl xs:text-3xl sm:text-4xl lg:text-5xl font-heading font-bold leading-tight tracking-tight hero-text-anim text-white text-balance">
                         {getBannerTitle(banner.title, index)}
                       </h1>
 
-                      <div className="text-sm sm:text-base lg:text-lg text-white/90 leading-relaxed max-w-xl hero-text-anim font-sans">
+                      <div className="text-sm sm:text-base lg:text-lg text-white/90 leading-relaxed max-w-xl hero-text-anim font-sans text-pretty">
                         {index === 1 ? (
                           <CmsContent
                             identifier="home-hero-subtitle"
@@ -741,7 +741,7 @@ export default function HomePage() {
                       <div className="flex gap-2 sm:gap-3 pt-1 sm:pt-2 hero-text-anim">
                         <Link
                           href="/courses"
-                          className="inline-flex items-center gap-1.5 sm:gap-2 px-6 py-3 rounded-lg bg-primary text-primary-foreground text-xs sm:text-sm font-heading font-bold transition-all hover:opacity-95 active:scale-98 shadow-md"
+                          className="inline-flex items-center gap-1.5 sm:gap-2 px-5 py-2.5 rounded-full bg-primary text-primary-foreground text-xs sm:text-sm font-heading font-semibold transition-all hover:opacity-95 active:scale-[0.98] shadow-md"
                         >
                           {language === "en" ? "Explore Curriculum" : "কারিকুলাম এক্সপ্লোর করুন"}
                           <RiArrowRightLine className="text-sm" />
@@ -749,7 +749,7 @@ export default function HomePage() {
 
                         <Link
                           href="/contact"
-                          className="inline-flex items-center gap-1.5 sm:gap-2 px-6 py-3 rounded-lg border border-white/25 bg-white/10 backdrop-blur-md text-white text-xs sm:text-sm font-heading font-bold transition-all hover:bg-white/20 active:scale-98"
+                          className="inline-flex items-center gap-1.5 sm:gap-2 px-5 py-2.5 rounded-full border border-white/25 bg-white/10 backdrop-blur-md text-white text-xs sm:text-sm font-heading font-semibold transition-all hover:bg-white/20 active:scale-[0.98]"
                         >
                           {language === "en" ? "Contact Us" : "যোগাযোগ করুন"}
                         </Link>
@@ -813,7 +813,7 @@ export default function HomePage() {
                   <div className="w-11 h-11 rounded-lg bg-primary/10 flex items-center justify-center mb-3">
                     <Icon className="text-primary text-2xl" />
                   </div>
-                  <div className="text-2xl sm:text-3xl font-heading font-extrabold text-heading">
+                  <div className="text-2xl sm:text-3xl font-heading font-bold text-heading tabular-nums">
                     <AnimatedCounter value={value} />
                   </div>
                   <div className="text-xs sm:text-sm font-sans font-medium text-muted-foreground mt-1">{getTranslatedStatLabel(label)}</div>
@@ -1083,7 +1083,7 @@ export default function HomePage() {
                 <RiGraduationCapLine className="text-sm" />
                 <span>{language === "en" ? "STUDENT REVIEWS" : "শিক্ষার্থীদের রিভিউ"}</span>
               </span>
-              <h2 className="text-3xl sm:text-4xl lg:text-5xl font-heading font-extrabold text-[#0F293E] tracking-tight">
+              <h2 className="text-3xl sm:text-4xl lg:text-5xl font-heading font-bold text-[#0F293E] tracking-tight text-balance">
                 {language === "en" ? (
                   <>What Our <span className="text-[#0089A7]">Students</span> Say</>
                 ) : (
@@ -1270,11 +1270,11 @@ export default function HomePage() {
             <div className="absolute right-8 top-1/2 -translate-y-1/2 w-[100px] h-[100px] rounded-full bg-white/[0.18] pointer-events-none" />
 
             <div className="relative z-10 max-w-2xl space-y-6 text-left">
-              <h2 className="text-3xl sm:text-4xl lg:text-5xl font-heading font-extrabold tracking-tight text-white leading-tight">
+              <h2 className="text-3xl sm:text-4xl lg:text-5xl font-heading font-bold tracking-tight text-white leading-tight text-balance">
                 {language === "en" ? "Let's Get In Touch." : "আসুন যোগাযোগ করি।"}
               </h2>
               
-              <p className="text-sm sm:text-base lg:text-lg text-white/90 leading-relaxed font-sans max-w-xl">
+              <p className="text-sm sm:text-base lg:text-lg text-white/90 leading-relaxed font-sans max-w-xl text-pretty">
                 {language === "en"
                   ? "We are committed to delivering innovative design solutions, quality construction, and reliable engineering consultancy tailored to your needs."
                   : "আমরা আপনার প্রয়োজন অনুযায়ী উদ্ভাবনী ডিজাইন সলিউশন, মানসম্মত নির্মাণ এবং নির্ভরযোগ্য ইঞ্জিনিয়ারিং পরামর্শ প্রদানে প্রতিশ্রুতিবদ্ধ।"}
@@ -1283,18 +1283,18 @@ export default function HomePage() {
               <div className="flex flex-wrap gap-4 pt-2">
                 <a
                   href="tel:+8801779481486"
-                  className="inline-flex items-center justify-between gap-3 px-6 py-3.5 rounded-full bg-zinc-950 text-white hover:bg-zinc-900 transition-all hover:scale-105 duration-200 text-xs sm:text-sm font-heading font-bold uppercase tracking-wider shadow-lg cursor-pointer"
+                  className="inline-flex items-center justify-between gap-3 px-6 py-3.5 rounded-full bg-zinc-950 text-white hover:bg-zinc-900 transition-all active:scale-[0.98] text-xs sm:text-sm font-medium shadow-lg cursor-pointer"
                 >
-                  <span>{language === "en" ? "Call Our Engineers Now" : "আমাদের ইঞ্জিনিয়ারদের কল করুন"}</span>
+                  <span>{language === "en" ? "Call our engineers now" : "আমাদের ইঞ্জিনিয়ারদের কল করুন"}</span>
                   <span className="w-3.5 h-3.5 rounded-full bg-gradient-to-tr from-zinc-500 via-zinc-200 to-zinc-100 shadow-[inset_-1px_-1px_2px_rgba(0,0,0,0.6),0_1px_1px_rgba(255,255,255,0.4)]" />
                 </a>
                 <a
                   href="https://calendly.com/mmsmaruf-official/new-meeting"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center justify-between gap-3 px-6 py-3.5 rounded-full bg-zinc-950 text-white hover:bg-zinc-900 transition-all hover:scale-105 duration-200 text-xs sm:text-sm font-heading font-bold uppercase tracking-wider shadow-lg cursor-pointer"
+                  className="inline-flex items-center justify-between gap-3 px-6 py-3.5 rounded-full bg-zinc-950 text-white hover:bg-zinc-900 transition-all active:scale-[0.98] text-xs sm:text-sm font-medium shadow-lg cursor-pointer"
                 >
-                  <span>{language === "en" ? "Schedule a Meeting" : "মিটিং সিডিউল করুন"}</span>
+                  <span>{language === "en" ? "Schedule a meeting" : "মিটিং সিডিউল করুন"}</span>
                   <span className="w-3.5 h-3.5 rounded-full bg-gradient-to-tr from-zinc-500 via-zinc-200 to-zinc-100 shadow-[inset_-1px_-1px_2px_rgba(0,0,0,0.6),0_1px_1px_rgba(255,255,255,0.4)]" />
                 </a>
               </div>

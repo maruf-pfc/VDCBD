@@ -123,14 +123,14 @@ export default function AdminCoursesPage() {
   return (
     <div className="px-5 py-6 lg:px-6 space-y-8 bg-background min-h-screen">
       {/* Title Header welcome banner */}
-      <div className="relative rounded-2xl overflow-hidden border border-primary/25 bg-gradient-to-br from-primary/5 via-secondary/5 to-transparent p-4 sm:p-6 blueprint-corners">
+      <div className="relative rounded-2xl overflow-hidden border border-border bg-card p-4 sm:p-6 blueprint-corners shadow-xs">
         <div className="blueprint-corners-inner" />
         <div className="relative z-10 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
           <div className="space-y-1">
-            <span className="inline-flex px-2 py-0.5 rounded bg-primary/10 border border-primary/20 text-primary text-[10px] font-mono font-bold uppercase tracking-wider">
+            <span className="inline-flex px-2 py-0.5 rounded-full bg-primary/10 border border-primary/20 text-primary text-xs font-mono font-semibold uppercase tracking-wider">
               {language === "en" ? "Course Manager" : "কোর্স ম্যানেজার"}
             </span>
-            <h1 className="font-heading text-xl sm:text-2xl font-extrabold text-heading">
+            <h1 className="font-heading text-xl sm:text-2xl font-bold text-heading">
               {language === "en" ? "Manage Courses" : "কোর্সসমূহ নিয়ন্ত্রণ"}
             </h1>
             <p className="text-muted-foreground text-xs font-sans mt-0.5">

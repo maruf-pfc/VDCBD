@@ -295,7 +295,7 @@ export default function ProfilePage() {
                   />
                 ) : (
                   <div className="w-full h-full flex flex-col items-center justify-center bg-primary/10 text-primary">
-                    <span className="text-3xl font-heading font-extrabold uppercase">
+                    <span className="text-3xl font-heading font-bold uppercase">
                       {user?.fullName?.charAt(0) || "U"}
                     </span>
                   </div>
@@ -903,7 +903,7 @@ export default function ProfilePage() {
                     />
                   ) : (
                     <div className="w-full h-full flex flex-col items-center justify-center bg-primary/10 text-primary">
-                      <span className="text-3xl font-heading font-extrabold uppercase">
+                      <span className="text-3xl font-heading font-bold uppercase">
                         {user?.fullName?.charAt(0) || "U"}
                       </span>
                     </div>

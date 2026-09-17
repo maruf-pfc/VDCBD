@@ -72,17 +72,17 @@ export function Footer() {
 
           {/* Brand + Contact + Social — spans 2 cols on large screens */}
           <div className="space-y-4 lg:col-span-2">
-            <Link href="/" className="flex items-center gap-2 group">
+            <Link href="/" className="flex items-center gap-2 group active:scale-95 transition-transform duration-200">
               <img
                 src="/logo-transparent.png"
                 alt="VDCBD Logo"
-                className="w-9 h-9 rounded-lg object-contain transition-transform group-hover:scale-110"
+                className="w-8 h-8 rounded-lg object-contain transition-transform group-hover:scale-105"
               />
-              <span className="font-heading font-extrabold text-base sm:text-lg tracking-tight text-heading">
+              <span className="font-heading font-bold text-base sm:text-lg tracking-tight text-heading">
                 VDC<span className="text-primary">BD</span>
               </span>
             </Link>
-            <p className="text-sm text-muted-foreground leading-relaxed font-sans max-w-xs">
+            <p className="text-sm text-muted-foreground leading-relaxed font-sans max-w-xs text-pretty">
               {language === "en"
                 ? "Victory Design & Construction — Architectural Design, Structural Engineering, Construction Consultancy & Professional Mastercourses."
                 : "ভিক্টরি ডিজাইন অ্যান্ড কনস্ট্রাকশন — আর্কিটেকচারাল ডিজাইন, স্ট্রাকচারাল ইঞ্জিনিয়ারিং, কনস্ট্রাকশন কনসালটেন্সি ও পেশাদার প্রশিক্ষণ।"}
@@ -132,7 +132,7 @@ export function Footer() {
                   href={href}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="w-8 h-8 rounded border border-border flex items-center justify-center text-muted-foreground hover:text-foreground hover:border-primary/45 transition-colors cursor-pointer bg-background"
+                  className="w-8 h-8 rounded-full border border-border/80 flex items-center justify-center text-muted-foreground hover:text-foreground hover:border-primary/45 transition-all duration-200 cursor-pointer bg-background active:scale-95"
                 >
                   <Icon className="text-sm" />
                 </a>
@@ -143,7 +143,7 @@ export function Footer() {
           {/* Link columns */}
           {Object.entries(footerLinks).map(([category, links]) => (
             <div key={category} className="space-y-3">
-              <h4 className="font-heading font-bold text-sm uppercase tracking-wider text-heading">{category}</h4>
+              <h4 className="font-heading font-semibold text-sm tracking-tight text-heading">{category}</h4>
               <ul className="space-y-2">
                 {links.map((link) => (
                   <li key={link.label}>

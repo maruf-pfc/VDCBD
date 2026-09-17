@@ -171,13 +171,14 @@ export default function AdminSeminarsPage() {
   return (
     <div className="px-5 py-6 lg:px-6 space-y-6 bg-background min-h-screen">
       {/* Header Banner */}
-      <div className="relative rounded-2xl overflow-hidden border border-primary/25 bg-gradient-to-br from-primary/5 via-secondary/5 to-transparent p-4 sm:p-6 shadow-sm">
+      <div className="relative rounded-2xl overflow-hidden border border-border bg-card p-4 sm:p-6 blueprint-corners shadow-xs">
+        <div className="blueprint-corners-inner" />
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
           <div className="space-y-1">
-            <span className="inline-flex px-2 py-0.5 rounded bg-primary/10 border border-primary/20 text-primary text-[10px] font-mono font-bold uppercase tracking-wider">
+            <span className="inline-flex px-2 py-0.5 rounded-full bg-primary/10 border border-primary/20 text-primary text-xs font-mono font-semibold uppercase tracking-wider">
               Seminar Manager
             </span>
-            <h1 className="font-heading text-xl sm:text-2xl font-extrabold text-heading">
+            <h1 className="font-heading text-xl sm:text-2xl font-bold text-heading">
               Manage Free & Paid Sessions (Seminars)
             </h1>
             <p className="text-muted-foreground text-xs mt-0.5">

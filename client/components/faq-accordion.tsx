@@ -74,14 +74,14 @@ export function FaqAccordion() {
             {/* Header / Trigger */}
             <button
               onClick={() => toggle(idx)}
-              className="w-full flex items-center justify-between p-5 text-left font-heading font-bold text-xs uppercase tracking-wider text-heading hover:text-primary transition-colors cursor-pointer select-none"
+              className="w-full flex items-center justify-between p-5 text-left font-heading font-semibold text-sm sm:text-base text-heading hover:text-primary transition-colors cursor-pointer select-none active:scale-[0.99]"
             >
               <div className="flex items-center gap-3 pr-4">
                 <RiQuestionLine className="text-lg text-primary shrink-0" />
                 <span>{faq.question}</span>
               </div>
               <RiArrowDownSLine
-                className={`text-lg text-muted-foreground shrink-0 transition-transform duration-300 ${
+                className={`text-lg text-muted-foreground shrink-0 transition-transform duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] ${
                   isOpen ? "rotate-180 text-primary" : ""
                 }`}
               />
@@ -89,11 +89,11 @@ export function FaqAccordion() {
 
             {/* Answer Content */}
             <div
-              className={`transition-all duration-300 ease-in-out overflow-hidden ${
-                isOpen ? "max-h-[500px] border-t border-border/60" : "max-h-0"
+              className={`transition-all duration-400 ease-[cubic-bezier(0.32,0.72,0,1)] overflow-hidden ${
+                isOpen ? "max-h-[500px] border-t border-border/60 opacity-100" : "max-h-0 opacity-0"
               }`}
             >
-              <div className="p-5 text-xs text-muted-foreground leading-relaxed font-sans bg-muted/10">
+              <div className="p-5 text-sm text-muted-foreground leading-relaxed font-sans bg-muted/10">
                 {faq.answer}
               </div>
             </div>

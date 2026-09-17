@@ -127,12 +127,12 @@ export default function BlogsPage() {
                     </div>
 
                     {/* Title */}
-                    <h2 className="text-lg sm:text-xl font-heading font-extrabold leading-snug text-heading group-hover:text-primary transition-colors line-clamp-2">
+                    <h2 className="text-lg sm:text-xl font-heading font-bold leading-snug text-heading group-hover:text-primary transition-colors line-clamp-2">
                       {post.title}
                     </h2>
 
                     {/* Summary */}
-                    <p className="text-sm font-sans text-muted-foreground leading-relaxed line-clamp-3">
+                    <p className="text-sm font-sans text-muted-foreground leading-relaxed line-clamp-3 text-pretty">
                       {post.summary}
                     </p>
                   </div>
@@ -141,7 +141,7 @@ export default function BlogsPage() {
                   <div className="pt-4 border-t border-border/60">
                     <Link
                       href={`/blogs/${post.slug}`}
-                      className="inline-flex items-center gap-1 text-xs font-heading font-bold uppercase tracking-wider text-primary hover:text-primary/80 transition-colors"
+                      className="inline-flex items-center gap-1 text-xs font-semibold text-primary hover:underline transition-colors"
                     >
                       Read Full Article
                       <RiArrowRightSLine className="text-sm transition-transform group-hover:translate-x-0.5" />

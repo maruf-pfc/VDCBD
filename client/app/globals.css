@@ -175,23 +175,23 @@
 }
 
 .dark {
-    --background: oklch(0.12 0.01 240);
-    --foreground: oklch(0.98 0.005 240);
-    --card: oklch(0.16 0.01 240);
-    --card-foreground: oklch(0.98 0.005 240);
-    --popover: oklch(0.16 0.01 240);
-    --popover-foreground: oklch(0.98 0.005 240);
-    --heading: oklch(0.98 0.005 240);
-    --muted: oklch(0.2 0.01 240);
-    --muted-foreground: oklch(0.68 0.01 240);
-    --accent: oklch(0.22 0.02 220);
-    --accent-foreground: oklch(0.95 0.005 240);
-    --border: oklch(0.24 0.01 240);
-    --input: oklch(0.24 0.01 240);
-    --section-bg-0: oklch(0.12 0.01 240);
-    --section-bg-1: oklch(0.15 0.01 240);
-    --section-bg-2: oklch(0.14 0.008 230);
-    --section-bg-3: oklch(0.16 0.012 225);
+    --background: #121212;
+    --foreground: #F5F5F5;
+    --card: #181818;
+    --card-foreground: #F5F5F5;
+    --popover: #1F1F1F;
+    --popover-foreground: #F5F5F5;
+    --heading: #FFFFFF;
+    --muted: #272727;
+    --muted-foreground: #9B9B9B;
+    --accent: #272727;
+    --accent-foreground: #FFFFFF;
+    --border: #272727;
+    --input: #272727;
+    --section-bg-0: #121212;
+    --section-bg-1: #181818;
+    --section-bg-2: #1F1F1F;
+    --section-bg-3: #272727;
 }
 
 @layer base {
@@ -222,12 +222,12 @@
     text-wrap: balance;
   }
   h1 {
-    font-weight: 800;
+    font-weight: 700;
     letter-spacing: -0.035em;
     line-height: 1.12;
   }
   h2 {
-    font-weight: 800;
+    font-weight: 700;
     letter-spacing: -0.03em;
     line-height: 1.18;
   }
@@ -429,42 +429,44 @@
   background-position: center center;
 }
 
-/* Structural Card - Solid, clean, technical borders instead of neon glow */
+/* Structural Card - Solid, clean, technical surfaces and crisp borders */
 .technical-card {
   background: var(--card);
   border: 1px solid var(--border);
   border-radius: var(--radius);
-  transition: border-color 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+  transition: border-color 0.25s cubic-bezier(0.32, 0.72, 0, 1), box-shadow 0.25s cubic-bezier(0.32, 0.72, 0, 1), transform 0.25s cubic-bezier(0.32, 0.72, 0, 1);
 }
 
 .technical-card:hover {
   border-color: var(--primary);
-  box-shadow: 0 4px 12px rgba(19, 92, 124, 0.08);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
 }
 
-/* Interactive elements transition rules */
+/* Interactive elements transition rules with custom cubic-bezier easing */
 .interactive-action {
-  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  transition: all 0.25s cubic-bezier(0.32, 0.72, 0, 1);
 }
 
 .interactive-action:hover {
-  opacity: 0.92;
+  opacity: 0.94;
 }
 
-.interactive-action:active {
-  transform: scale(0.98);
+.interactive-action:active,
+button:active:not(:disabled),
+a.btn-technical:active {
+  transform: scale(0.98) translateY(1px);
 }
 
 /* Unified component utilities to ensure spacing/radius consistency */
 .btn-technical {
   font-family: var(--font-heading);
-  font-weight: 700;
+  font-weight: 600;
   font-size: var(--text-xs);
   text-transform: uppercase;
-  letter-spacing: 0.05em;
-  padding: 0.625rem 1.25rem;
+  letter-spacing: 0.06em;
+  padding: 0.5rem 0.75rem; /* 8px vertical, 12px horizontal per redesign design values */
   border-radius: var(--radius);
-  transition: all 0.15s ease-in-out;
+  transition: all 0.25s cubic-bezier(0.32, 0.72, 0, 1);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -611,9 +613,9 @@
   cursor: crosshair;
 }
 
-/* Premium gradient overlays for cards */
+/* Clean surfaces for technical cards */
 .technical-gradient {
-  background: linear-gradient(135deg, var(--card) 0%, oklch(0.985 0.003 220) 100%);
+  background: var(--card);
 }
 
 /* High-contrast architectural display typography utilities */
@@ -626,9 +628,17 @@
   letter-spacing: -0.01em;
 }
 
-/* Premium gradient highlight for titles */
+/* Approved hero heading gradient: dark #FFFFFF -> #9B9B9B; light #000000 -> #666666, left-to-right text only */
+.hero-heading-gradient,
 .title-highlight {
-  background: linear-gradient(135deg, var(--heading) 30%, var(--primary) 100%);
+  background: linear-gradient(to right, #000000 0%, #666666 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.dark .hero-heading-gradient,
+.dark .title-highlight {
+  background: linear-gradient(to right, #FFFFFF 0%, #9B9B9B 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
 }

@@ -39,11 +39,13 @@ export default function InteriorDetailPage() {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen pt-24 flex flex-col items-center justify-center bg-background">
-        <div className="w-10 h-10 rounded-full border-2 border-primary border-t-transparent animate-spin mb-4" />
-        <p className="text-muted-foreground text-xs font-mono font-bold uppercase tracking-wider">
-          {language === "en" ? "Loading interior details..." : "ইন্টেরিয়র প্রজেক্ট লোড হচ্ছে..."}
-        </p>
+      <div className="min-h-screen pt-28 pb-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8 animate-pulse">
+        <div className="h-6 w-48 bg-muted/40 rounded-lg" />
+        <div className="h-96 w-full bg-muted/30 rounded-3xl border border-border/50" />
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+          <div className="lg:col-span-2 h-48 bg-muted/20 rounded-2xl" />
+          <div className="h-48 bg-muted/20 rounded-2xl" />
+        </div>
       </div>
     );
   }
@@ -211,7 +213,7 @@ export default function InteriorDetailPage() {
                 </span>
               </div>
 
-              <h1 className="text-2xl sm:text-3xl font-extrabold text-heading tracking-tight font-heading leading-tight truncate">
+              <h1 className="text-2xl sm:text-3xl font-bold text-heading tracking-tight font-heading leading-tight truncate">
                 {project.title}
               </h1>
             </div>

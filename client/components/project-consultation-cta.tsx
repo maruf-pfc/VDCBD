@@ -44,7 +44,7 @@ export default function ProjectConsultationCta({
             </div>
 
             {/* Main Headline */}
-            <h2 className="text-3xl sm:text-4xl lg:text-[44px] font-extrabold font-heading text-[#0F293E] tracking-tight leading-[1.15]">
+            <h2 className="text-3xl sm:text-4xl lg:text-[44px] font-bold font-heading text-[#0F293E] tracking-tight leading-[1.15] text-balance">
               {isEn ? (
                 <>
                   Turn Your Vision Into <br />
@@ -224,7 +224,7 @@ export default function ProjectConsultationCta({
                 <RiBuilding4Line className="text-xl" />
               </div>
               <div>
-                <h5 className="font-extrabold text-lg sm:text-xl text-[#0F293E] leading-none mb-1">500+</h5>
+                <h5 className="font-bold font-mono tabular-nums text-lg sm:text-xl text-[#0F293E] leading-none mb-1">500+</h5>
                 <p className="text-[10px] sm:text-[11px] font-semibold text-[#5A6E82] leading-tight">
                   {isEn ? (
                     <>Projects Completed<br />Across Bangladesh</>
