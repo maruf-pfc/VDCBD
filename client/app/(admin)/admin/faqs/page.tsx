@@ -118,17 +118,17 @@ export default function AdminFaqsPage() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 pb-6 border-b border-border">
         <div>
-          <h1 className="text-xl font-heading font-extrabold tracking-tight text-heading">
+          <h1 className="text-xl font-heading font-bold tracking-tight text-heading">
             FAQ Management
           </h1>
-          <p className="text-xs text-muted-foreground mt-1">
-            Create, edit, and publish Frequently Asked Questions for the main site.
+          <p className="text-xs text-muted-foreground mt-1 text-pretty">
+            Create, edit, and publish frequently asked questions for the main site.
           </p>
         </div>
         {!showForm && !editing && (
           <button
             onClick={() => setShowForm(true)}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-primary text-primary-foreground text-xs font-heading font-bold uppercase tracking-wider hover:bg-primary/95 transition-all shadow-md shadow-primary/10 cursor-pointer"
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-primary text-primary-foreground text-xs font-semibold hover:bg-primary/95 transition-all shadow-sm active:scale-[0.98] cursor-pointer"
           >
             <RiAddLine className="text-base" />
             Add FAQ
@@ -141,8 +141,8 @@ export default function AdminFaqsPage() {
         <div className="rounded-2xl border border-border bg-card p-6 shadow-sm relative blueprint-corners max-w-3xl">
           <div className="blueprint-corners-inner" />
           <div className="flex justify-between items-center mb-6">
-            <h2 className="text-sm font-heading font-extrabold uppercase tracking-wider text-heading">
-              {editing ? "Edit FAQ" : "Create New FAQ"}
+            <h2 className="text-sm font-heading font-bold text-heading">
+              {editing ? "Edit FAQ" : "Create new FAQ"}
             </h2>
             <button
               onClick={closeForm}
@@ -155,7 +155,7 @@ export default function AdminFaqsPage() {
           <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
             {/* Question */}
             <div className="space-y-1.5">
-              <label className="text-xs font-heading font-bold uppercase tracking-wider text-heading">
+              <label className="text-xs font-medium text-heading">
                 Question
               </label>
               <input
@@ -173,7 +173,7 @@ export default function AdminFaqsPage() {
 
             {/* Answer */}
             <div className="space-y-1.5">
-              <label className="text-xs font-heading font-bold uppercase tracking-wider text-heading">
+              <label className="text-xs font-medium text-heading">
                 Answer
               </label>
               <textarea
@@ -192,13 +192,13 @@ export default function AdminFaqsPage() {
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
               {/* Display Order */}
               <div className="space-y-1.5">
-                <label className="text-xs font-heading font-bold uppercase tracking-wider text-heading">
-                  Display Order
+                <label className="text-xs font-medium text-heading">
+                  Display order
                 </label>
                 <input
                   type="number"
                   {...register("displayOrder")}
-                  className="w-full px-4 py-2.5 rounded-xl border border-border bg-background text-xs focus:outline-none focus:border-primary/50 transition-all font-sans"
+                  className="w-full px-4 py-2.5 rounded-xl border border-border bg-background text-xs focus:outline-none focus:border-primary/50 transition-all font-mono tabular-nums"
                 />
               </div>
 
@@ -212,7 +212,7 @@ export default function AdminFaqsPage() {
                 />
                 <label
                   htmlFor="isPublished"
-                  className="text-xs font-heading font-bold uppercase tracking-wider text-heading cursor-pointer"
+                  className="text-xs font-medium text-heading cursor-pointer"
                 >
                   Published / Active
                 </label>
@@ -224,14 +224,14 @@ export default function AdminFaqsPage() {
               <button
                 type="submit"
                 disabled={createMutation.isPending || updateMutation.isPending}
-                className="px-6 py-2.5 rounded-xl bg-primary text-primary-foreground text-xs font-heading font-bold uppercase tracking-wider hover:bg-primary/95 transition-all shadow-md shadow-primary/10 cursor-pointer"
+                className="px-6 py-2.5 rounded-xl bg-primary text-primary-foreground text-xs font-semibold hover:bg-primary/95 transition-all shadow-sm active:scale-[0.98] cursor-pointer"
               >
-                {editing ? "Save Changes" : "Create FAQ"}
+                {editing ? "Save changes" : "Create FAQ"}
               </button>
               <button
                 type="button"
                 onClick={closeForm}
-                className="px-5 py-2.5 rounded-xl border border-border bg-card text-foreground text-xs font-heading font-bold uppercase tracking-wider hover:bg-muted transition-all cursor-pointer"
+                className="px-5 py-2.5 rounded-xl border border-border bg-card text-foreground text-xs font-medium hover:bg-muted transition-all active:scale-[0.98] cursor-pointer"
               >
                 Cancel
               </button>
@@ -246,8 +246,10 @@ export default function AdminFaqsPage() {
           <div className="blueprint-corners-inner" />
           
           {isLoading ? (
-            <div className="p-12 text-center text-xs text-muted-foreground">
-              Loading FAQs...
+            <div className="p-6 space-y-4">
+              <div className="h-10 bg-muted/20 animate-pulse rounded-lg" />
+              <div className="h-14 bg-muted/20 animate-pulse rounded-lg" />
+              <div className="h-14 bg-muted/20 animate-pulse rounded-lg" />
             </div>
           ) : faqs.length === 0 ? (
             <div className="p-12 text-center text-xs text-muted-foreground flex flex-col items-center gap-2">
@@ -258,17 +260,17 @@ export default function AdminFaqsPage() {
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse">
                 <thead>
-                  <tr className="border-b border-border bg-muted/20">
-                    <th className="p-4 text-xs font-heading font-bold uppercase tracking-wider text-heading w-16">
+                  <tr className="border-b border-border bg-muted/20 text-muted-foreground text-xs font-semibold">
+                    <th className="p-4 w-16">
                       Order
                     </th>
-                    <th className="p-4 text-xs font-heading font-bold uppercase tracking-wider text-heading">
-                      Question & Answer
+                    <th className="p-4">
+                      Question & answer
                     </th>
-                    <th className="p-4 text-xs font-heading font-bold uppercase tracking-wider text-heading w-24">
+                    <th className="p-4 w-24">
                       Status
                     </th>
-                    <th className="p-4 text-xs font-heading font-bold uppercase tracking-wider text-heading w-32">
+                    <th className="p-4 w-32">
                       Actions
                     </th>
                   </tr>
@@ -276,24 +278,24 @@ export default function AdminFaqsPage() {
                 <tbody className="divide-y divide-border/60">
                   {faqs.map((faq) => (
                     <tr key={faq.id} className="hover:bg-muted/10 transition-colors">
-                      <td className="p-4 text-xs font-mono font-bold text-heading">
+                      <td className="p-4 text-xs font-mono font-bold text-heading tabular-nums">
                         {faq.displayOrder}
                       </td>
                       <td className="p-4 space-y-1">
-                        <div className="text-xs font-heading font-bold text-heading">
+                        <div className="text-xs font-heading font-bold text-heading text-balance">
                           {faq.question}
                         </div>
-                        <div className="text-[11px] text-muted-foreground font-sans line-clamp-2 max-w-xl">
+                        <div className="text-[11px] text-muted-foreground font-sans line-clamp-2 max-w-xl text-pretty">
                           {faq.answer}
                         </div>
                       </td>
                       <td className="p-4">
                         {faq.isPublished ? (
-                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-[10px] font-mono font-bold text-emerald-600 uppercase">
+                          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-[10px] font-mono font-semibold text-emerald-600 dark:text-emerald-400">
                             <RiCheckDoubleLine /> Published
                           </span>
                         ) : (
-                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-yellow-500/10 border border-yellow-500/20 text-[10px] font-mono font-bold text-yellow-600 uppercase">
+                          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-amber-500/10 border border-amber-500/20 text-[10px] font-mono font-semibold text-amber-600 dark:text-amber-400">
                             <RiErrorWarningLine /> Draft
                           </span>
                         )}
@@ -302,7 +304,7 @@ export default function AdminFaqsPage() {
                         <div className="flex items-center gap-2">
                           <button
                             onClick={() => openEdit(faq)}
-                            className="p-1.5 rounded border border-border hover:bg-muted text-muted-foreground hover:text-foreground transition-all cursor-pointer"
+                            className="p-1.5 rounded-lg border border-border hover:bg-muted text-muted-foreground hover:text-foreground transition-all active:scale-[0.98] cursor-pointer"
                             title="Edit FAQ"
                           >
                             <RiEditLine className="text-base" />
@@ -313,7 +315,7 @@ export default function AdminFaqsPage() {
                                 deleteMutation.mutate(faq.id);
                               }
                             }}
-                            className="p-1.5 rounded border border-border hover:bg-red-500/10 text-muted-foreground hover:text-red-500 hover:border-red-500/30 transition-all cursor-pointer"
+                            className="p-1.5 rounded-lg border border-border hover:bg-rose-500/10 text-muted-foreground hover:text-rose-600 dark:hover:text-rose-400 hover:border-rose-500/30 transition-all active:scale-[0.98] cursor-pointer"
                             title="Delete FAQ"
                           >
                             <RiDeleteBinLine className="text-base" />

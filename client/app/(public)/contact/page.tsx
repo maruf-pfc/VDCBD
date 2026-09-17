@@ -25,9 +25,9 @@ import { FaqAccordion } from "@/components/faq-accordion";
 const ContactMap = dynamic(() => import("@/components/contact-map"), {
   ssr: false,
   loading: () => (
-    <div className="w-full h-full bg-zinc-500/5 flex flex-col items-center justify-center text-sm text-muted-foreground gap-3 animate-pulse">
-      <div className="w-8 h-8 rounded-full border-2 border-primary border-t-transparent animate-spin"></div>
-      Loading Interactive Map...
+    <div className="w-full h-full min-h-[360px] bg-muted/20 rounded-3xl flex flex-col items-center justify-center text-xs font-mono text-muted-foreground gap-3 animate-pulse border border-border/50">
+      <div className="w-10 h-1 rounded-full bg-primary/30" />
+      <span>Loading interactive map...</span>
     </div>
   ),
 });
@@ -155,8 +155,8 @@ function ContactContent() {
           {/* Info Side (2 cols) */}
           <div className="lg:col-span-2 space-y-8">
             <div className="space-y-3">
-              <h2 className="text-2xl sm:text-3xl font-heading font-extrabold text-heading">{language === "en" ? "Contact Information" : "যোগাযোগের তথ্য"}</h2>
-              <p className="text-sm sm:text-base text-muted-foreground leading-relaxed font-sans">
+              <h2 className="text-2xl sm:text-3xl font-heading font-bold text-heading text-balance">{language === "en" ? "Contact Information" : "যোগাযোগের তথ্য"}</h2>
+              <p className="text-sm sm:text-base text-muted-foreground leading-relaxed font-sans text-pretty">
                 {language === "en"
                   ? "Connect with our head office in Dhaka or consult our regional engineers at our branch office."
                   : "ঢাকার প্রধান কার্যালয় অথবা আমাদের ব্র্যাঞ্চ অফিসের রিজিওনাল ইঞ্জিনিয়ারদের সাথে কথা বলুন।"}
@@ -267,8 +267,8 @@ function ContactContent() {
               ) : (
                 <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
                   <div>
-                    <h3 className="font-heading font-extrabold text-xl sm:text-2xl text-heading">{language === "en" ? "Send Us a Message" : "আমাদের বার্তা পাঠান"}</h3>
-                    <p className="text-sm text-muted-foreground mt-1 font-sans leading-relaxed">
+                    <h3 className="font-heading font-bold text-xl sm:text-2xl text-heading text-balance">{language === "en" ? "Send Us a Message" : "আমাদের বার্তা পাঠান"}</h3>
+                    <p className="text-sm text-muted-foreground mt-1 font-sans leading-relaxed text-pretty">
                       {language === "en"
                         ? "Have a project in mind or need professional consultation? Fill out the form below and our team will get back to you as soon as possible."
                         : "মনে কোনো প্রজেক্ট আছে বা পেশাদার পরামর্শ প্রয়োজন? নিচের ফর্মটি পূরণ করুন এবং আমাদের টিম যত দ্রুত সম্ভব আপনার সাথে যোগাযোগ করবে।"}
@@ -343,7 +343,7 @@ function ContactContent() {
                   <button
                     type="submit"
                     disabled={isSubmitting}
-                    className="w-full py-3.5 rounded-xl bg-primary text-primary-foreground font-heading font-bold text-sm sm:text-base hover:opacity-95 transition-all flex items-center justify-center gap-2 shadow-md shadow-primary/15 cursor-pointer"
+                    className="w-full py-3.5 rounded-xl bg-primary text-primary-foreground font-heading font-semibold text-sm sm:text-base hover:opacity-95 transition-all flex items-center justify-center gap-2 shadow-sm active:scale-[0.98] cursor-pointer"
                   >
                     {isSubmitting ? (language === "en" ? "Sending..." : "পাঠানো হচ্ছে...") : (
                       <>
@@ -374,10 +374,10 @@ function ContactContent() {
           <span className="inline-block px-3 py-1 rounded-full bg-primary/10 border border-primary/20 text-primary text-[10px] font-heading font-bold uppercase tracking-wider">
             {language === "en" ? "Common Questions" : "সাধারণ প্রশ্নসমূহ"}
           </span>
-          <h2 className="text-2xl sm:text-3xl font-heading font-extrabold tracking-tight text-heading">
+          <h2 className="text-2xl sm:text-3xl font-heading font-bold tracking-tight text-heading text-balance">
             {language === "en" ? "Frequently Asked Questions" : "সচরাচর জিজ্ঞাস্য প্রশ্নাবলী"}
           </h2>
-          <p className="text-xs text-muted-foreground leading-relaxed font-sans">
+          <p className="text-xs text-muted-foreground leading-relaxed font-sans text-pretty">
             {language === "en"
               ? "Have questions before getting started? Browse our common answers or submit your inquiry below."
               : "শুরু করার আগে কোনো প্রশ্ন আছে? আমাদের সাধারণ প্রশ্নোত্তরের তালিকা দেখুন অথবা নিচে আপনার জিজ্ঞাসাটি সাবমিট করুন।"}
@@ -399,11 +399,11 @@ function ContactContent() {
           <div className="absolute right-8 top-1/2 -translate-y-1/2 w-[100px] h-[100px] rounded-full bg-white/[0.18] pointer-events-none" />
 
           <div className="relative z-10 max-w-2xl space-y-6 text-left">
-            <h2 className="text-3xl sm:text-4xl font-heading font-extrabold tracking-tight text-white leading-tight">
+            <h2 className="text-3xl sm:text-4xl font-heading font-bold tracking-tight text-white leading-tight text-balance">
               {language === "en" ? "Let's Get In Touch." : "আসুন যোগাযোগ করি।"}
             </h2>
             
-            <p className="text-xs sm:text-sm text-white/85 leading-relaxed font-sans max-w-xl">
+            <p className="text-xs sm:text-sm text-white/85 leading-relaxed font-sans max-w-xl text-pretty">
               {language === "en"
                 ? "We are committed to delivering innovative design solutions, quality construction, and reliable engineering consultancy tailored to your needs."
                 : "আমরা আপনার প্রয়োজন অনুযায়ী উদ্ভাবনী ডিজাইন সলিউশন, মানসম্মত নির্মাণ এবং নির্ভরযোগ্য ইঞ্জিনিয়ারিং পরামর্শ প্রদানে প্রতিশ্রুতিবদ্ধ।"}
@@ -412,16 +412,16 @@ function ContactContent() {
             <div className="flex flex-wrap gap-4 pt-2">
               <a
                 href="tel:+8801779481486"
-                className="inline-flex items-center justify-between gap-3 px-6 py-3 rounded-full bg-zinc-950 text-white hover:bg-zinc-900 transition-all hover:scale-105 duration-200 text-xs font-heading font-bold uppercase tracking-wider shadow-lg cursor-pointer"
+                className="inline-flex items-center justify-between gap-3 px-6 py-3.5 rounded-full bg-zinc-950 text-white hover:bg-zinc-900 transition-all active:scale-[0.98] text-xs font-medium shadow-lg cursor-pointer"
               >
-                <span>{language === "en" ? "Call Our Engineers Now" : "আমাদের ইঞ্জিনিয়ারদের কল করুন"}</span>
+                <span>{language === "en" ? "Call our engineers now" : "আমাদের ইঞ্জিনিয়ারদের কল করুন"}</span>
                 <span className="w-3.5 h-3.5 rounded-full bg-gradient-to-tr from-zinc-500 via-zinc-200 to-zinc-100 shadow-[inset_-1px_-1px_2px_rgba(0,0,0,0.6),0_1px_1px_rgba(255,255,255,0.4)]" />
               </a>
               <a
                 href="https://calendly.com/mmsmaruf-official/new-meeting"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center justify-between gap-3 px-6 py-3 rounded-full bg-zinc-950 text-white hover:bg-zinc-900 transition-all hover:scale-105 duration-200 text-xs font-heading font-bold uppercase tracking-wider shadow-lg cursor-pointer"
+                className="inline-flex items-center justify-between gap-3 px-6 py-3.5 rounded-full bg-zinc-950 text-white hover:bg-zinc-900 transition-all active:scale-[0.98] text-xs font-medium shadow-lg cursor-pointer"
               >
                 <span>{language === "en" ? "Schedule a Meeting" : "মিটিং সিডিউল করুন"}</span>
                 <span className="w-3.5 h-3.5 rounded-full bg-gradient-to-tr from-zinc-500 via-zinc-200 to-zinc-100 shadow-[inset_-1px_-1px_2px_rgba(0,0,0,0.6),0_1px_1px_rgba(255,255,255,0.4)]" />
@@ -438,10 +438,11 @@ function ContactContent() {
 export default function ContactPage() {
   return (
     <Suspense fallback={
-      <div className="min-h-screen flex items-center justify-center bg-background">
-        <div className="flex flex-col items-center gap-3 text-muted-foreground text-sm font-medium">
-          <div className="w-8 h-8 rounded-full border-2 border-primary border-t-transparent animate-spin" />
-          Loading Contact Form...
+      <div className="min-h-screen pt-28 pb-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8 animate-pulse">
+        <div className="h-8 w-60 bg-muted/40 rounded-xl" />
+        <div className="grid grid-cols-1 lg:grid-cols-5 gap-12">
+          <div className="lg:col-span-2 h-96 bg-muted/20 rounded-2xl" />
+          <div className="lg:col-span-3 h-96 bg-muted/20 rounded-2xl" />
         </div>
       </div>
     }>

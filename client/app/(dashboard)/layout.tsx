@@ -54,7 +54,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
             <div className="w-8 h-8 rounded bg-primary flex items-center justify-center">
               <RiGraduationCapLine className="text-primary-foreground text-base" />
             </div>
-            <span className="font-heading font-bold text-[11px] uppercase tracking-wider text-heading leading-tight">
+            <span className="font-heading font-bold text-xs text-heading leading-tight">
               {language === "en" ? "Victory Design & Construction" : "ভিক্টরি ডিজাইন অ্যান্ড কনস্ট্রাকশন"}
             </span>
           </Link>
@@ -130,13 +130,13 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
           >
             <RiGraduationCapLine className="text-lg text-primary" />
           </button>
-          <span className="font-heading font-bold text-xs uppercase tracking-wider text-heading">
+          <span className="font-heading font-bold text-xs text-heading">
             {language === "en" ? "Dashboard" : "ড্যাশবোর্ড"}
           </span>
         </div>
         <button
           onClick={() => { logout(); router.push("/"); }}
-          className="text-[10px] font-mono font-bold uppercase text-muted-foreground hover:text-foreground transition-colors px-2.5 py-1 rounded border border-border cursor-pointer bg-background"
+          className="text-xs font-medium text-muted-foreground hover:text-foreground transition-all px-3 py-1.5 rounded-lg border border-border cursor-pointer bg-card active:scale-[0.98]"
         >
           {language === "en" ? "Logout" : "লগআউট"}
         </button>
@@ -164,7 +164,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
             <div className="w-8 h-8 rounded bg-primary flex items-center justify-center">
               <RiGraduationCapLine className="text-primary-foreground text-base" />
             </div>
-            <span className="font-heading font-bold text-[10px] uppercase tracking-wider text-heading leading-tight">
+            <span className="font-heading font-bold text-xs text-heading leading-tight">
               {language === "en" ? "Victory Design & Construction" : "ভিক্টরি ডিজাইন অ্যান্ড কনস্ট্রাকশন"}
             </span>
           </Link>

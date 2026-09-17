@@ -225,8 +225,15 @@ export default function CourseDetailClient({ id, initialCourse }: { id: string; 
 
   if (isLoading && !course) {
     return (
-      <div className="min-h-screen pt-24 flex items-center justify-center bg-background">
-        <div className="w-10 h-10 rounded-full border-2 border-primary border-t-transparent animate-spin" />
+      <div className="min-h-screen pt-28 pb-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8 animate-pulse">
+        <div className="h-6 w-48 bg-muted/40 rounded-lg" />
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-10">
+          <div className="lg:col-span-2 space-y-4">
+            <div className="h-12 w-3/4 bg-muted/30 rounded-xl" />
+            <div className="h-20 w-full bg-muted/20 rounded-xl" />
+          </div>
+          <div className="h-80 bg-muted/20 rounded-2xl" />
+        </div>
       </div>
     );
   }
@@ -265,11 +272,11 @@ export default function CourseDetailClient({ id, initialCourse }: { id: string; 
               <span className="badge-engineering">
                 {language === "en" ? "VDCBD Professional Training" : "ভিডিসিবিডি প্রফেশনাল ট্রেনিং"}
               </span>
-              <h1 className="font-heading text-3xl sm:text-4xl lg:text-5xl font-extrabold leading-tight text-heading">
+              <h1 className="font-heading text-3xl sm:text-4xl lg:text-5xl font-bold leading-tight text-heading text-balance">
                 {course.title}
               </h1>
-              <p className="text-muted-foreground text-base sm:text-lg leading-relaxed font-sans">{course.description}</p>
-              <div className="flex flex-wrap gap-4 pt-2 text-sm text-muted-foreground font-mono">
+              <p className="text-muted-foreground text-base sm:text-lg leading-relaxed font-sans text-pretty">{course.description}</p>
+              <div className="flex flex-wrap gap-4 pt-2 text-sm text-muted-foreground font-mono tabular-nums">
                 <span className="flex items-center gap-1.5 font-semibold">
                   <RiUserLine className="text-primary text-base" />
                   {course.instructorName ?? (language === "en" ? "Victory Design & Construction Team" : "ভিক্টরি ডিজাইন অ্যান্ড কনস্ট্রাকশন টিম")}
@@ -289,7 +296,7 @@ export default function CourseDetailClient({ id, initialCourse }: { id: string; 
               </div>
             </div>
             <div>
-              <div className="technical-card rounded-md bg-card p-6 space-y-4 sticky top-24 overflow-hidden blueprint-corners">
+              <div className="technical-card rounded-xl bg-card p-6 space-y-4 sticky top-24 overflow-hidden blueprint-corners">
                 <div className="blueprint-corners-inner" />
                 <div className="h-40 -mx-6 -mt-6 relative overflow-hidden bg-muted">
                   <img
@@ -299,15 +306,15 @@ export default function CourseDetailClient({ id, initialCourse }: { id: string; 
                   />
                   <div className="absolute inset-0 bg-black/10" />
                 </div>
-                <div className="text-xs uppercase font-mono font-bold tracking-wider text-muted-foreground">
-                  {language === "en" ? "Enrollment Fee" : "এনরোলমেন্ট ফি"}
+                <div className="text-xs font-medium text-muted-foreground">
+                  {language === "en" ? "Enrollment fee" : "এনরোলমেন্ট ফি"}
                 </div>
-                <div className="text-3xl font-heading font-extrabold text-primary">
+                <div className="text-3xl font-heading font-bold text-primary font-mono tabular-nums">
                   {course.price === 0 ? (language === "en" ? "Free" : "ফ্রি") : formatPrice(course.price)}
                 </div>
                 <button
                   onClick={handleEnrollClick}
-                  className="w-full py-3.5 rounded-lg bg-primary text-primary-foreground font-heading font-bold text-sm hover:opacity-90 transition-opacity cursor-pointer shadow-md shadow-primary/15"
+                  className="w-full py-3.5 rounded-xl bg-primary text-primary-foreground font-semibold text-sm hover:bg-primary/95 transition-all active:scale-[0.98] cursor-pointer shadow-sm"
                 >
                   {language === "en" ? "Enroll Now" : "এনরোল করুন"}
                 </button>
@@ -475,7 +482,7 @@ export default function CourseDetailClient({ id, initialCourse }: { id: string; 
                       ))}
                     </div>
                   </div>
-                  <p className="text-xs text-muted-foreground leading-relaxed italic font-sans">
+                  <p className="text-xs text-muted-foreground leading-relaxed font-sans text-pretty">
                     &quot;{f.comment}&quot;
                   </p>
                 </div>

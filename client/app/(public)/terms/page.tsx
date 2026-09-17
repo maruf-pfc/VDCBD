@@ -11,7 +11,7 @@ export default function TermsPage() {
         <div className="w-12 h-12 rounded-2xl bg-primary/10 text-primary flex items-center justify-center mx-auto mb-2 text-2xl">
           <RiFileTextLine />
         </div>
-        <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight">Terms of Service</h1>
+        <h1 className="text-3xl sm:text-4xl font-heading font-bold tracking-tight text-heading">Terms of Service</h1>
         <p className="text-xs text-muted-foreground">Last updated: May 19, 2026</p>
         <p className="text-sm text-muted-foreground max-w-lg mx-auto">
           Please review the following academic and technical regulations before enrolling in any of Victory Design & Construction&apos;s blueprints.

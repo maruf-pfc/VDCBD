@@ -146,17 +146,17 @@ export default function AdminBlogsPage() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 pb-6 border-b border-border">
         <div>
-          <h1 className="text-xl font-heading font-extrabold tracking-tight text-heading">
+          <h1 className="text-xl font-heading font-bold tracking-tight text-heading">
             Blog Publications Management
           </h1>
-          <p className="text-xs text-muted-foreground mt-1">
+          <p className="text-xs text-muted-foreground mt-1 text-pretty">
             Create, edit, publish, and preview articles for Victory Design & Construction Blog.
           </p>
         </div>
         {!showForm && !editing && (
           <button
             onClick={() => setShowForm(true)}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-primary text-primary-foreground text-xs font-heading font-bold uppercase tracking-wider hover:bg-primary/95 transition-all shadow-md shadow-primary/10 cursor-pointer"
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-primary text-primary-foreground text-xs font-semibold hover:bg-primary/95 transition-all shadow-sm active:scale-[0.98] cursor-pointer"
           >
             <RiAddLine className="text-base" />
             Write Article
@@ -170,8 +170,8 @@ export default function AdminBlogsPage() {
           <div className="blueprint-corners-inner" />
           
           <div className="flex justify-between items-center mb-6">
-            <h2 className="text-sm font-heading font-extrabold uppercase tracking-wider text-heading">
-              {editing ? `Edit Article: ${editing.title}` : "Write New Article"}
+            <h2 className="text-sm font-heading font-bold text-heading">
+              {editing ? `Edit article: ${editing.title}` : "Write new article"}
             </h2>
             <button
               onClick={closeForm}
@@ -312,7 +312,7 @@ export default function AdminBlogsPage() {
                       {watchContent ? (
                         <ReactMarkdown
                           components={{
-                            h1: ({ node, ...props }) => <h1 className="text-lg font-heading font-extrabold text-heading mt-4 mb-2 pb-1 border-b border-border/60" {...props} />,
+                            h1: ({ node, ...props }) => <h1 className="text-lg font-heading font-bold text-heading mt-4 mb-2 pb-1 border-b border-border/60" {...props} />,
                             h2: ({ node, ...props }) => <h2 className="text-base font-heading font-bold text-heading mt-3 mb-2" {...props} />,
                             p: ({ node, ...props }) => <p className="text-xs font-sans text-muted-foreground leading-relaxed mb-3" {...props} />,
                             ul: ({ node, ...props }) => <ul className="list-disc pl-5 mb-3 text-muted-foreground space-y-1" {...props} />,
@@ -325,7 +325,7 @@ export default function AdminBlogsPage() {
                           {watchContent}
                         </ReactMarkdown>
                       ) : (
-                        <span className="text-xs text-muted-foreground italic">Nothing to preview yet.</span>
+                        <span className="text-xs text-muted-foreground">Nothing to preview yet.</span>
                       )}
                     </div>
                   )}
@@ -344,14 +344,14 @@ export default function AdminBlogsPage() {
               <button
                 type="submit"
                 disabled={createMutation.isPending || updateMutation.isPending}
-                className="px-6 py-2.5 rounded-xl bg-primary text-primary-foreground text-xs font-heading font-bold uppercase tracking-wider hover:bg-primary/95 transition-all shadow-md shadow-primary/10 cursor-pointer"
+                className="px-6 py-2.5 rounded-xl bg-primary text-primary-foreground text-xs font-semibold hover:bg-primary/95 transition-all shadow-sm active:scale-[0.98] cursor-pointer"
               >
-                {editing ? "Save Changes" : "Publish Article"}
+                {editing ? "Save changes" : "Publish article"}
               </button>
               <button
                 type="button"
                 onClick={closeForm}
-                className="px-5 py-2.5 rounded-xl border border-border bg-card text-foreground text-xs font-heading font-bold uppercase tracking-wider hover:bg-muted transition-all cursor-pointer"
+                className="px-5 py-2.5 rounded-xl border border-border bg-card text-foreground text-xs font-medium hover:bg-muted transition-all active:scale-[0.98] cursor-pointer"
               >
                 Cancel
               </button>
@@ -366,8 +366,10 @@ export default function AdminBlogsPage() {
           <div className="blueprint-corners-inner" />
 
           {isLoading ? (
-            <div className="p-12 text-center text-xs text-muted-foreground">
-              Loading articles...
+            <div className="p-6 space-y-4">
+              <div className="h-10 bg-muted/20 animate-pulse rounded-lg" />
+              <div className="h-14 bg-muted/20 animate-pulse rounded-lg" />
+              <div className="h-14 bg-muted/20 animate-pulse rounded-lg" />
             </div>
           ) : posts.length === 0 ? (
             <div className="p-12 text-center text-xs text-muted-foreground flex flex-col items-center gap-2">
@@ -378,17 +380,17 @@ export default function AdminBlogsPage() {
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse">
                 <thead>
-                  <tr className="border-b border-border bg-muted/20">
-                    <th className="p-4 text-xs font-heading font-bold uppercase tracking-wider text-heading">
-                      Article Title & Summary
+                  <tr className="border-b border-border bg-muted/20 text-muted-foreground text-xs font-semibold">
+                    <th className="p-4">
+                      Article title & summary
                     </th>
-                    <th className="p-4 text-xs font-heading font-bold uppercase tracking-wider text-heading w-32">
+                    <th className="p-4 w-32">
                       Author
                     </th>
-                    <th className="p-4 text-xs font-heading font-bold uppercase tracking-wider text-heading w-24">
+                    <th className="p-4 w-24">
                       Status
                     </th>
-                    <th className="p-4 text-xs font-heading font-bold uppercase tracking-wider text-heading w-32">
+                    <th className="p-4 w-32">
                       Actions
                     </th>
                   </tr>
@@ -401,9 +403,9 @@ export default function AdminBlogsPage() {
                           {post.title}
                         </div>
                         <div className="text-[10px] text-muted-foreground font-mono">
-                          Slug: /{post.slug}
+                          /{post.slug}
                         </div>
-                        <div className="text-[11px] text-muted-foreground font-sans line-clamp-2 max-w-xl">
+                        <div className="text-[11px] text-muted-foreground font-sans line-clamp-2 max-w-xl text-pretty">
                           {post.summary}
                         </div>
                       </td>
@@ -412,11 +414,11 @@ export default function AdminBlogsPage() {
                       </td>
                       <td className="p-4">
                         {post.isPublished ? (
-                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-[10px] font-mono font-bold text-emerald-600 uppercase">
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-[10px] font-mono font-semibold text-emerald-600 dark:text-emerald-400">
                             <RiCheckDoubleLine /> Published
                           </span>
                         ) : (
-                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-yellow-500/10 border border-yellow-500/20 text-[10px] font-mono font-bold text-yellow-600 uppercase">
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-500/10 border border-amber-500/20 text-[10px] font-mono font-semibold text-amber-600 dark:text-amber-400">
                             <RiErrorWarningLine /> Draft
                           </span>
                         )}
@@ -426,14 +428,14 @@ export default function AdminBlogsPage() {
                           <Link
                             href={`/blogs/${post.slug}`}
                             target="_blank"
-                            className="p-1.5 rounded border border-border hover:bg-muted text-muted-foreground hover:text-foreground transition-all cursor-pointer"
+                            className="p-1.5 rounded-lg border border-border hover:bg-muted text-muted-foreground hover:text-foreground transition-all active:scale-[0.98] cursor-pointer"
                             title="Preview Article"
                           >
                             <RiEyeLine className="text-base" />
                           </Link>
                           <button
                             onClick={() => openEdit(post)}
-                            className="p-1.5 rounded border border-border hover:bg-muted text-muted-foreground hover:text-foreground transition-all cursor-pointer"
+                            className="p-1.5 rounded-lg border border-border hover:bg-muted text-muted-foreground hover:text-foreground transition-all active:scale-[0.98] cursor-pointer"
                             title="Edit Article"
                           >
                             <RiEditLine className="text-base" />
@@ -444,7 +446,7 @@ export default function AdminBlogsPage() {
                                 deleteMutation.mutate(post.id);
                               }
                             }}
-                            className="p-1.5 rounded border border-border hover:bg-red-500/10 text-muted-foreground hover:text-red-500 hover:border-red-500/30 transition-all cursor-pointer"
+                            className="p-1.5 rounded-lg border border-border hover:bg-rose-500/10 text-muted-foreground hover:text-rose-600 dark:hover:text-rose-400 hover:border-rose-500/30 transition-all active:scale-[0.98] cursor-pointer"
                             title="Delete Article"
                           >
                             <RiDeleteBinLine className="text-base" />

@@ -109,7 +109,7 @@ export function SeminarsSection() {
             </span>
           </div>
 
-          <h2 className="text-2xl sm:text-3xl lg:text-4xl font-heading font-extrabold text-heading tracking-tight leading-tight">
+          <h2 className="text-2xl sm:text-3xl lg:text-4xl font-heading font-bold text-heading tracking-tight leading-tight text-balance">
             {language === "en" ? (
               <>
                 Free/Paid Seminars <span className="text-primary relative inline-block">
@@ -126,7 +126,7 @@ export function SeminarsSection() {
               </>
             )}
           </h2>
-          <p className="text-sm sm:text-base text-muted-foreground font-sans">
+          <p className="text-sm sm:text-base text-muted-foreground font-sans text-pretty">
             {language === "en"
               ? "Join our expert-led online seminars to boost your engineering and design expertise."
               : "আমাদের বিশেষজ্ঞ-পরিচালিত অনলাইন সেমিনারে অংশ নিয়ে আপনার ইঞ্জিনিয়ারিং দক্ষতা বৃদ্ধি করুন।"}
@@ -151,10 +151,10 @@ export function SeminarsSection() {
                 <div className="flex flex-col sm:flex-row sm:items-center gap-4 flex-1">
                   {/* Brand Primary Date Box */}
                   <div className="bg-primary/10 border border-primary/20 rounded-xl px-4 py-3 text-center shrink-0 min-w-[135px]">
-                    <p className="font-heading font-extrabold text-sm sm:text-base text-primary">
+                    <p className="font-heading font-bold text-sm sm:text-base text-primary font-mono tabular-nums">
                       {dateStr}
                     </p>
-                    <div className="flex items-center justify-center gap-1 text-xs font-medium text-primary/90 mt-1">
+                    <div className="flex items-center justify-center gap-1 text-xs font-medium text-primary/90 mt-1 font-mono tabular-nums">
                       <RiTimeLine className="text-xs" />
                       <span>{timeStr}</span>
                     </div>

@@ -201,7 +201,7 @@ export default function OrbitingTestimonials({
           <span className="inline-block px-3 py-1 rounded-full bg-[#E6F7F9] text-[#0089A7] text-xs font-mono font-bold uppercase tracking-wider border border-[#7DD3E1]/30 shadow-2xs">
             {language === "en" ? "Client Stories" : "ক্লায়েন্ট গল্প"}
           </span>
-          <h2 className="text-2xl sm:text-3xl font-heading font-extrabold text-heading tracking-tight leading-tight">
+          <h2 className="text-2xl sm:text-3xl font-heading font-bold text-heading tracking-tight leading-tight text-balance">
             {language === "en" ? (
               <>Why Clients Trust <span className="text-[#0089A7]">VDCBD</span></>
             ) : (

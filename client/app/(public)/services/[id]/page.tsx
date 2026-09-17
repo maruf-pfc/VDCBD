@@ -83,9 +83,12 @@ export default function DedicatedServicePage() {
       </div>
 
       {isLoading && (
-        <div className="flex flex-col items-center justify-center py-32 text-muted-foreground gap-3">
-          <RiLoader4Line className="animate-spin text-3xl text-primary" />
-          <span className="text-sm font-medium">Loading service details…</span>
+        <div className="space-y-8 animate-pulse">
+          <div className="h-80 w-full bg-muted/30 rounded-3xl border border-border/50" />
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+            <div className="lg:col-span-7 h-60 bg-muted/20 rounded-2xl" />
+            <div className="lg:col-span-5 h-60 bg-muted/20 rounded-2xl" />
+          </div>
         </div>
       )}
 
@@ -148,7 +151,7 @@ export default function DedicatedServicePage() {
                     {service.subtitle}
                   </span>
                 </div>
-                <h1 className="font-heading font-extrabold text-3xl sm:text-4xl lg:text-5xl tracking-tight drop-shadow-md text-white">
+                <h1 className="font-heading font-bold text-3xl sm:text-4xl lg:text-5xl tracking-tight drop-shadow-md text-white text-balance">
                   {service.title}
                 </h1>
               </div>
@@ -243,13 +246,13 @@ export default function DedicatedServicePage() {
             {/* Action Card footer */}
             <div className="bg-muted/30 border-t border-border p-6 sm:p-10 flex flex-col sm:flex-row items-center justify-between gap-6">
               <div className="space-y-1">
-                <h3 className="font-heading font-extrabold text-base sm:text-lg text-heading">Interested in this consultancy?</h3>
+                <h3 className="font-heading font-bold text-base sm:text-lg text-heading">Interested in this consultancy?</h3>
                 <p className="text-sm text-muted-foreground font-sans">Request a custom proposal compliant with BNBC/LOD engineering standards.</p>
               </div>
               <div className="flex items-center gap-3 w-full sm:w-auto">
                 <Link
                   href={`/contact?serviceId=${service.id}&subject=Consultation:%20${encodeURIComponent(service.title)}`}
-                  className="flex-1 sm:flex-none px-6 py-3 rounded-xl bg-primary text-primary-foreground text-sm font-heading font-bold hover:bg-primary/95 text-center transition-all shadow-md shadow-primary/10"
+                  className="flex-1 sm:flex-none px-6 py-3 rounded-xl bg-primary text-primary-foreground text-sm font-heading font-bold hover:bg-primary/95 text-center transition-all shadow-md shadow-primary/10 active:scale-[0.98]"
                 >
                   Request Free Quote
                 </Link>

@@ -254,11 +254,11 @@ export default function BlogDetailsPage() {
             </span>
           </div>
           
-          <h1 className="text-3xl md:text-4xl font-heading font-extrabold leading-tight text-heading">
+          <h1 className="text-3xl md:text-4xl font-heading font-bold leading-tight text-heading text-balance">
             {post.title}
           </h1>
           
-          <p className="text-sm text-muted-foreground leading-relaxed border-l-2 border-primary pl-4 font-sans italic">
+          <p className="text-sm text-muted-foreground leading-relaxed border-l-2 border-primary pl-4 font-sans text-pretty">
             {post.summary}
           </p>
         </div>
@@ -275,7 +275,7 @@ export default function BlogDetailsPage() {
           <ReactMarkdown
             components={{
               h1: ({ node, ...props }) => (
-                <h1 className="text-2xl font-heading font-extrabold text-heading mt-8 mb-4 border-b border-border/50 pb-2" {...props} />
+                <h1 className="text-2xl font-heading font-bold text-heading mt-8 mb-4 border-b border-border/50 pb-2" {...props} />
               ),
               h2: ({ node, ...props }) => (
                 <h2 className="text-xl font-heading font-bold text-heading mt-6 mb-3" {...props} />
@@ -311,7 +311,7 @@ export default function BlogDetailsPage() {
                 <td className="p-3 border-b border-border/60 text-muted-foreground font-sans" {...props} />
               ),
               blockquote: ({ node, ...props }) => (
-                <blockquote className="border-l-4 border-primary pl-4 italic my-5 text-muted-foreground font-sans bg-primary/5 py-2.5 rounded-r-lg" {...props} />
+                <blockquote className="border-l-4 border-primary pl-4 my-5 text-muted-foreground font-sans bg-primary/5 py-2.5 rounded-r-lg" {...props} />
               ),
               strong: ({ node, ...props }) => <strong className="font-bold text-heading" {...props} />,
             }}
@@ -324,8 +324,8 @@ export default function BlogDetailsPage() {
         <div className="pt-12 space-y-8">
           <div className="flex items-center gap-2 border-b border-border pb-4">
             <RiDiscussLine className="text-xl text-primary" />
-            <h2 className="text-lg font-heading font-extrabold uppercase tracking-wider text-heading">
-              Discussion ({post.comments?.length ?? 0})
+            <h2 className="text-base font-heading font-bold text-heading">
+              Discussion (<span className="font-mono tabular-nums">{post.comments?.length ?? 0}</span>)
             </h2>
           </div>
 

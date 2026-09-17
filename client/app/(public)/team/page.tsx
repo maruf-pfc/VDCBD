@@ -186,7 +186,7 @@ export default function TeamPage() {
             <span>{language === "en" ? "Civil Engineering & Architecture Partners" : "সিভিল ইঞ্জিনিয়ারিং ও আর্কিটেকচার পার্টনারগণ"}</span>
           </div>
 
-          <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-heading font-heading leading-tight">
+          <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-heading font-heading leading-tight text-balance">
             {language === "en" ? (
               <>
                 Our <span className="text-primary">Partners</span>
@@ -358,7 +358,7 @@ export default function TeamPage() {
                   {/* Software & AI Unit */}
                   <div className="space-y-4">
                     <div className="text-center">
-                      <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-emerald-800 text-white dark:bg-emerald-950 dark:text-emerald-100 border border-emerald-900 dark:border-emerald-700 text-xs font-heading font-extrabold shadow-sm">
+                      <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-emerald-800 text-white dark:bg-emerald-950 dark:text-emerald-100 border border-emerald-900 dark:border-emerald-700 text-xs font-heading font-bold shadow-sm">
                         <RiCodeSSlashLine className="text-sm text-emerald-200" />
                         <span>{language === "en" ? "Software Engineering & AI Unit" : "সফটওয়্যার ইঞ্জিনিয়ারিং ও এআই ইউনিট"}</span>
                       </span>
@@ -376,7 +376,7 @@ export default function TeamPage() {
                   {/* Surveying & Estimation Unit */}
                   <div className="space-y-4">
                     <div className="text-center">
-                      <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-amber-800 text-white dark:bg-amber-950 dark:text-amber-100 border border-amber-900 dark:border-amber-700 text-xs font-heading font-extrabold shadow-sm">
+                      <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-amber-800 text-white dark:bg-amber-950 dark:text-amber-100 border border-amber-900 dark:border-amber-700 text-xs font-heading font-bold shadow-sm">
                         <RiCalculatorLine className="text-sm text-amber-200" />
                         <span>{language === "en" ? "Quantity Surveying & Estimation Unit" : "কোয়ান্টিটি সার্ভেয়ার ও এস্টিমেশন ইউনিট"}</span>
                       </span>
@@ -488,7 +488,7 @@ function TeamNodeCard({
 
       {/* Details */}
       <div className="space-y-1 w-full flex-1 flex flex-col justify-center">
-        <h3 className="font-heading font-extrabold text-sm sm:text-base text-heading group-hover:text-primary transition-colors truncate">
+        <h3 className="font-heading font-bold text-sm sm:text-base text-heading group-hover:text-primary transition-colors truncate">
           {nameStr}
         </h3>
         <p className="text-[11px] font-mono font-bold text-primary uppercase tracking-wide">
@@ -506,7 +506,7 @@ function TeamNodeCard({
             href={member.linkedin}
             target="_blank"
             rel="noopener noreferrer"
-            className="w-7 h-7 rounded-lg bg-primary/10 text-primary hover:bg-primary hover:text-primary-foreground flex items-center justify-center transition-all text-sm"
+            className="w-7 h-7 rounded-lg bg-primary/10 text-primary hover:bg-primary hover:text-primary-foreground flex items-center justify-center transition-all text-sm active:scale-[0.98]"
             title="LinkedIn Profile"
           >
             <RiLinkedinBoxFill />
@@ -515,7 +515,7 @@ function TeamNodeCard({
         {member.email && (
           <a
             href={`mailto:${member.email}`}
-            className="w-7 h-7 rounded-lg bg-primary/10 text-primary hover:bg-primary hover:text-primary-foreground flex items-center justify-center transition-all text-sm"
+            className="w-7 h-7 rounded-lg bg-primary/10 text-primary hover:bg-primary hover:text-primary-foreground flex items-center justify-center transition-all text-sm active:scale-[0.98]"
             title="Send Email"
           >
             <RiMailLine />
@@ -558,7 +558,7 @@ function TeamGridCard({
               href={member.linkedin}
               target="_blank"
               rel="noopener noreferrer"
-              className="w-9 h-9 rounded-xl bg-white text-primary flex items-center justify-center transition-all hover:scale-110 shadow-md text-lg"
+              className="w-9 h-9 rounded-xl bg-white text-primary flex items-center justify-center transition-all hover:scale-110 shadow-md text-lg active:scale-[0.98]"
               title="LinkedIn"
             >
               <RiLinkedinBoxFill />
@@ -567,7 +567,7 @@ function TeamGridCard({
           {member.email && (
             <a
               href={`mailto:${member.email}`}
-              className="w-9 h-9 rounded-xl bg-white text-primary flex items-center justify-center transition-all hover:scale-110 shadow-md text-lg"
+              className="w-9 h-9 rounded-xl bg-white text-primary flex items-center justify-center transition-all hover:scale-110 shadow-md text-lg active:scale-[0.98]"
               title="Email"
             >
               <RiMailLine />
@@ -579,7 +579,7 @@ function TeamGridCard({
       {/* Info Body */}
       <div className="p-4 sm:p-5 space-y-2 text-center flex-1 flex flex-col justify-between">
         <div className="space-y-1">
-          <h3 className="font-heading font-extrabold text-sm sm:text-base text-heading group-hover:text-primary transition-colors line-clamp-1">
+          <h3 className="font-heading font-bold text-sm sm:text-base text-heading group-hover:text-primary transition-colors line-clamp-1">
             {nameStr}
           </h3>
           <p className="text-[11px] sm:text-xs font-mono font-bold text-primary uppercase tracking-wide">

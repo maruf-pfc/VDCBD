@@ -113,12 +113,11 @@ export default function LearnPage() {
 
   if (courseLoading || modulesLoading || progressLoading || enrolledLoading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-background">
-        <div className="flex flex-col items-center gap-3">
-          <div className="w-10 h-10 rounded-full border-2 border-primary border-t-transparent animate-spin" />
-          <p className="text-xs font-mono font-bold uppercase tracking-wider text-muted-foreground">
-            {language === "en" ? "Loading classrooms..." : "ক্লাসরুম লোড হচ্ছে..."}
-          </p>
+      <div className="min-h-screen bg-background p-6 space-y-6 animate-pulse">
+        <div className="h-10 bg-muted/30 rounded-xl max-w-sm" />
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div className="lg:col-span-8 aspect-video bg-muted/20 rounded-2xl border border-border/50" />
+          <div className="lg:col-span-4 h-[450px] bg-muted/20 rounded-2xl border border-border/50" />
         </div>
       </div>
     );

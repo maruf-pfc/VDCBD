@@ -14,9 +14,9 @@ import dynamic from "next/dynamic";
 const CompletedWorksMap = dynamic(() => import("@/components/completed-works-map"), {
   ssr: false,
   loading: () => (
-    <div className="w-full h-full bg-zinc-500/5 flex flex-col items-center justify-center text-sm text-muted-foreground gap-3 animate-pulse">
-      <div className="w-8 h-8 rounded-full border-2 border-primary border-t-transparent animate-spin"></div>
-      Loading Map...
+    <div className="w-full h-full min-h-[360px] bg-muted/20 rounded-2xl flex flex-col items-center justify-center text-xs font-mono text-muted-foreground gap-3 animate-pulse border border-border/50">
+      <div className="w-10 h-1 rounded-full bg-primary/30" />
+      <span>Loading structural map...</span>
     </div>
   ),
 });

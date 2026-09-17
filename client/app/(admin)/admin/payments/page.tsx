@@ -151,15 +151,15 @@ export default function AdminPaymentsPage() {
             <button
               key={tab}
               onClick={() => setActiveTab(tab)}
-              className={`px-4 py-2 text-xs font-heading font-extrabold uppercase tracking-wider rounded-lg transition-all flex items-center gap-2 cursor-pointer shrink-0 ${
+              className={`px-4 py-2 text-xs font-medium rounded-lg transition-all flex items-center gap-2 cursor-pointer shrink-0 active:scale-[0.98] ${
                 isActive
                   ? "bg-card text-primary shadow-sm border border-border/50"
                   : "text-muted-foreground hover:text-foreground"
               }`}
             >
-              <span>{tab === "pending" ? (language === "en" ? "Pending Approval" : "যাচাইাধীন") : tab}</span>
+              <span>{tab === "pending" ? (language === "en" ? "Pending approval" : "যাচাইাধীন") : tab}</span>
               <span
-                className={`text-[10px] font-mono font-bold px-2 py-0.5 rounded-full ${
+                className={`text-[10px] font-mono font-bold px-2 py-0.5 rounded-full tabular-nums ${
                   isActive
                     ? "bg-primary/10 text-primary"
                     : "bg-muted text-muted-foreground"
@@ -193,12 +193,12 @@ export default function AdminPaymentsPage() {
             {/* Desktop Table View */}
             <table className="w-full text-left border-collapse text-xs hidden md:table">
               <thead>
-                <tr className="border-b border-border bg-muted/30 text-muted-foreground uppercase font-bold tracking-wider">
-                  <th className="p-4">Student Details</th>
-                  <th className="p-4">Training Target</th>
-                  <th className="p-4">Method & Account</th>
-                  <th className="p-4">Transaction Reference</th>
-                  <th className="p-4">Verification Status</th>
+                <tr className="border-b border-border bg-muted/20 text-muted-foreground font-semibold text-xs">
+                  <th className="p-4">Student details</th>
+                  <th className="p-4">Training target</th>
+                  <th className="p-4">Method & account</th>
+                  <th className="p-4">Transaction reference</th>
+                  <th className="p-4">Verification status</th>
                   <th className="p-4 text-center">Action</th>
                 </tr>
               </thead>
@@ -272,7 +272,7 @@ export default function AdminPaymentsPage() {
                                 refundMutation.mutate(payment.id);
                               }
                             }}
-                            className="px-4 py-2 rounded bg-red-500 hover:opacity-90 text-white font-heading font-bold text-xs transition-opacity disabled:opacity-60 flex items-center gap-1 shadow-sm"
+                            className="px-4 py-2 rounded-lg bg-rose-600 hover:bg-rose-500 text-white font-semibold text-xs transition-all active:scale-[0.98] disabled:opacity-60 flex items-center gap-1 shadow-sm"
                           >
                             {refundMutation.isPending && (
                               <RiLoader2Line className="animate-spin text-sm" />
@@ -283,7 +283,7 @@ export default function AdminPaymentsPage() {
                         )}
 
                         {payment.status?.toLowerCase() === "refunded" && (
-                          <span className="text-xs text-muted-foreground font-medium italic">Refunded</span>
+                          <span className="text-xs text-muted-foreground font-medium">Refunded</span>
                         )}
                       </div>
                     </td>
@@ -295,7 +295,7 @@ export default function AdminPaymentsPage() {
             {/* Mobile Cards View */}
             <div className="grid grid-cols-1 gap-4 p-4 md:hidden">
               {filteredPayments.map((payment: any) => (
-                <div key={payment.id} className="technical-card p-4 rounded-md space-y-3 flex flex-col justify-between">
+                <div key={payment.id} className="technical-card p-4 rounded-xl space-y-3 flex flex-col justify-between">
                   <div className="flex justify-between items-start">
                     <div className="space-y-1">
                       <div className="flex items-center gap-1.5 font-bold text-foreground">
@@ -317,15 +317,15 @@ export default function AdminPaymentsPage() {
                     </div>
                     <div className="flex justify-between text-xs">
                       <span className="text-muted-foreground">Method:</span>
-                      <span className="font-mono text-primary font-bold">{payment.paymentMethod} ({payment.phoneNumber || "N/A"})</span>
+                      <span className="font-mono text-primary font-semibold">{payment.paymentMethod} ({payment.phoneNumber || "N/A"})</span>
                     </div>
                     <div className="flex justify-between text-xs">
                       <span className="text-muted-foreground">Txn ID:</span>
-                      <span className="font-mono font-bold text-heading uppercase">{payment.transactionId}</span>
+                      <span className="font-mono font-semibold text-heading">{payment.transactionId}</span>
                     </div>
                     <div className="flex justify-between text-xs items-center">
                       <span className="text-muted-foreground">Amount:</span>
-                      <span className="font-mono font-bold text-heading">{formatPrice(payment.amount || 0)}</span>
+                      <span className="font-mono font-bold text-heading tabular-nums">{formatPrice(payment.amount || 0)}</span>
                     </div>
                   </div>
 
@@ -334,7 +334,7 @@ export default function AdminPaymentsPage() {
                       <button
                         disabled={approveMutation.isPending}
                         onClick={() => approveMutation.mutate(payment.id)}
-                        className="w-full px-4 py-2.5 rounded bg-primary text-primary-foreground font-heading font-bold text-xs hover:opacity-90 transition-opacity disabled:opacity-60 flex items-center justify-center gap-1"
+                        className="w-full px-4 py-2.5 rounded-lg bg-primary text-primary-foreground font-semibold text-xs hover:bg-primary/95 transition-all active:scale-[0.98] disabled:opacity-60 flex items-center justify-center gap-1 shadow-sm"
                       >
                         {approveMutation.isPending && (
                           <RiLoader2Line className="animate-spin text-sm" />
@@ -352,7 +352,7 @@ export default function AdminPaymentsPage() {
                             refundMutation.mutate(payment.id);
                           }
                         }}
-                        className="w-full px-4 py-2.5 rounded bg-red-500 hover:opacity-90 text-white font-heading font-bold text-xs transition-opacity disabled:opacity-60 flex items-center justify-center gap-1"
+                        className="w-full px-4 py-2.5 rounded-lg bg-rose-600 hover:bg-rose-500 text-white font-semibold text-xs transition-all active:scale-[0.98] disabled:opacity-60 flex items-center justify-center gap-1 shadow-sm"
                       >
                         {refundMutation.isPending && (
                           <RiLoader2Line className="animate-spin text-sm" />
@@ -363,7 +363,7 @@ export default function AdminPaymentsPage() {
                     )}
 
                     {payment.status?.toLowerCase() === "refunded" && (
-                      <span className="text-xs text-muted-foreground font-medium italic w-full text-center py-1">Refunded</span>
+                      <span className="text-xs text-muted-foreground font-medium w-full text-center py-1">Refunded</span>
                     )}
                   </div>
                 </div>

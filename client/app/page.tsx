@@ -1083,7 +1083,7 @@ export default function HomePage() {
                 <RiGraduationCapLine className="text-sm" />
                 <span>{language === "en" ? "STUDENT REVIEWS" : "শিক্ষার্থীদের রিভিউ"}</span>
               </span>
-              <h2 className="text-3xl sm:text-4xl lg:text-5xl font-heading font-extrabold text-[#0F293E] tracking-tight">
+              <h2 className="text-3xl sm:text-4xl lg:text-5xl font-heading font-bold text-[#0F293E] tracking-tight text-balance">
                 {language === "en" ? (
                   <>What Our <span className="text-[#0089A7]">Students</span> Say</>
                 ) : (
@@ -1270,11 +1270,11 @@ export default function HomePage() {
             <div className="absolute right-8 top-1/2 -translate-y-1/2 w-[100px] h-[100px] rounded-full bg-white/[0.18] pointer-events-none" />
 
             <div className="relative z-10 max-w-2xl space-y-6 text-left">
-              <h2 className="text-3xl sm:text-4xl lg:text-5xl font-heading font-extrabold tracking-tight text-white leading-tight">
+              <h2 className="text-3xl sm:text-4xl lg:text-5xl font-heading font-bold tracking-tight text-white leading-tight text-balance">
                 {language === "en" ? "Let's Get In Touch." : "আসুন যোগাযোগ করি।"}
               </h2>
               
-              <p className="text-sm sm:text-base lg:text-lg text-white/90 leading-relaxed font-sans max-w-xl">
+              <p className="text-sm sm:text-base lg:text-lg text-white/90 leading-relaxed font-sans max-w-xl text-pretty">
                 {language === "en"
                   ? "We are committed to delivering innovative design solutions, quality construction, and reliable engineering consultancy tailored to your needs."
                   : "আমরা আপনার প্রয়োজন অনুযায়ী উদ্ভাবনী ডিজাইন সলিউশন, মানসম্মত নির্মাণ এবং নির্ভরযোগ্য ইঞ্জিনিয়ারিং পরামর্শ প্রদানে প্রতিশ্রুতিবদ্ধ।"}
@@ -1283,18 +1283,18 @@ export default function HomePage() {
               <div className="flex flex-wrap gap-4 pt-2">
                 <a
                   href="tel:+8801779481486"
-                  className="inline-flex items-center justify-between gap-3 px-6 py-3.5 rounded-full bg-zinc-950 text-white hover:bg-zinc-900 transition-all hover:scale-105 duration-200 text-xs sm:text-sm font-heading font-bold uppercase tracking-wider shadow-lg cursor-pointer"
+                  className="inline-flex items-center justify-between gap-3 px-6 py-3.5 rounded-full bg-zinc-950 text-white hover:bg-zinc-900 transition-all active:scale-[0.98] text-xs sm:text-sm font-medium shadow-lg cursor-pointer"
                 >
-                  <span>{language === "en" ? "Call Our Engineers Now" : "আমাদের ইঞ্জিনিয়ারদের কল করুন"}</span>
+                  <span>{language === "en" ? "Call our engineers now" : "আমাদের ইঞ্জিনিয়ারদের কল করুন"}</span>
                   <span className="w-3.5 h-3.5 rounded-full bg-gradient-to-tr from-zinc-500 via-zinc-200 to-zinc-100 shadow-[inset_-1px_-1px_2px_rgba(0,0,0,0.6),0_1px_1px_rgba(255,255,255,0.4)]" />
                 </a>
                 <a
                   href="https://calendly.com/mmsmaruf-official/new-meeting"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center justify-between gap-3 px-6 py-3.5 rounded-full bg-zinc-950 text-white hover:bg-zinc-900 transition-all hover:scale-105 duration-200 text-xs sm:text-sm font-heading font-bold uppercase tracking-wider shadow-lg cursor-pointer"
+                  className="inline-flex items-center justify-between gap-3 px-6 py-3.5 rounded-full bg-zinc-950 text-white hover:bg-zinc-900 transition-all active:scale-[0.98] text-xs sm:text-sm font-medium shadow-lg cursor-pointer"
                 >
-                  <span>{language === "en" ? "Schedule a Meeting" : "মিটিং সিডিউল করুন"}</span>
+                  <span>{language === "en" ? "Schedule a meeting" : "মিটিং সিডিউল করুন"}</span>
                   <span className="w-3.5 h-3.5 rounded-full bg-gradient-to-tr from-zinc-500 via-zinc-200 to-zinc-100 shadow-[inset_-1px_-1px_2px_rgba(0,0,0,0.6),0_1px_1px_rgba(255,255,255,0.4)]" />
                 </a>
               </div>
