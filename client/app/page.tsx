@@ -34,7 +34,6 @@ import {
   RiCodeSSlashLine,
   RiLayoutMasonryLine,
   RiRobotLine,
-  RiStackLine,
   RiArrowRightUpLine,
   RiComputerLine,
   RiCloudLine,
@@ -1144,10 +1143,9 @@ export default function HomePage() {
                       <div className="shrink-0">
                         <div
                           title={language === "bn" ? "সম্পন্ন প্রজেক্ট সংখ্যা" : "Completed Projects"}
-                          className="w-[86px] h-[86px] sm:w-[94px] sm:h-[90px] rounded-[18px] bg-[#F0FBFF] dark:bg-primary/10 border border-[#BCE3ED] dark:border-primary/30 flex flex-col items-center justify-center p-2 shadow-sm shadow-[#0E7490]/5"
+                          className="w-[84px] h-[78px] sm:w-[90px] sm:h-[82px] rounded-[18px] bg-[#F0FBFF] dark:bg-primary/10 border border-[#BCE3ED] dark:border-primary/30 flex flex-col items-center justify-center p-2 shadow-sm shadow-[#0E7490]/5"
                         >
-                          <RiStackLine className="text-[#0891B2] dark:text-primary text-lg sm:text-xl" />
-                          <span className="text-2xl sm:text-[28px] font-bold font-mono text-[#0E7490] dark:text-primary leading-none tabular-nums my-1">
+                          <span className="text-2xl sm:text-[28px] font-bold font-mono text-[#0E7490] dark:text-primary leading-none tabular-nums mb-1">
                             {language === "bn"
                               ? toBengaliNumerals(getServiceCompletedCount(service))
                               : getServiceCompletedCount(service).replace("+", "")}
