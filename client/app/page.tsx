@@ -1119,42 +1119,42 @@ export default function HomePage() {
 
                   <div className="relative z-10 space-y-5">
                     {/* Top Header: Left Icon & Headings + Right Floating Metric Badge */}
-                    <div className="flex items-start justify-between gap-4">
-                      <div className="flex items-start gap-4 sm:gap-5 flex-1 min-w-0">
-                        {/* 72x72 Service Icon Container */}
-                        <div className="w-[68px] h-[68px] sm:w-[72px] sm:h-[72px] rounded-[20px] bg-gradient-to-br from-[#F0FBFF] to-[#E0F7FA] dark:from-primary/20 dark:to-primary/5 border border-[#BCE3ED] dark:border-primary/30 text-[#0891B2] dark:text-primary flex items-center justify-center shrink-0 shadow-inner group-hover:scale-105 transition-transform duration-300">
-                          {getServiceIcon(service.iconName, "text-3xl")}
+                    <div className="flex items-start justify-between gap-3 sm:gap-4">
+                      <div className="flex items-start gap-3.5 sm:gap-4 flex-1 min-w-0">
+                        {/* 64-72px Service Icon Container */}
+                        <div className="w-16 h-16 sm:w-[68px] sm:h-[68px] rounded-[18px] bg-gradient-to-br from-[#F0FBFF] to-[#E0F7FA] dark:from-primary/20 dark:to-primary/5 border border-[#BCE3ED] dark:border-primary/30 text-[#0891B2] dark:text-primary flex items-center justify-center shrink-0 shadow-inner group-hover:scale-105 transition-transform duration-300">
+                          {getServiceIcon(service.iconName, "text-2xl sm:text-[28px]")}
                         </div>
 
-                        {/* Title & Subtitle Stack */}
+                        {/* Title & Subtitle Stack with Tight Vertical Gaps */}
                         <div className="flex-1 min-w-0">
-                          {/* Category Label: WEB & SOFTWARE */}
+                          {/* Category Label: 11-12px uppercase */}
                           {service.category && (
-                            <div className="text-xs font-mono font-bold tracking-wider text-[#64748B] dark:text-muted-foreground uppercase mb-1">
+                            <div className="text-[11px] sm:text-xs font-mono font-bold tracking-wider text-[#64748B] dark:text-muted-foreground uppercase mb-1 leading-none">
                               {getTranslatedCategory(service.category, language)}
                             </div>
                           )}
 
-                          {/* Large Bold Heading */}
-                          <h3 className="font-heading font-bold text-xl sm:text-2xl lg:text-[26px] tracking-tight text-[#0F172A] dark:text-heading group-hover:text-[#0891B2] transition-colors leading-[1.2] line-clamp-2">
+                          {/* Main Service Title: 24-28px, 700 weight, 1.18 line-height, max 2 lines */}
+                          <h3 className="font-heading font-bold text-[22px] sm:text-[24px] lg:text-[26px] tracking-tight text-[#0F172A] dark:text-heading group-hover:text-[#0891B2] transition-colors leading-[1.18] line-clamp-2">
                             {getTranslatedService(service, "title")}
                           </h3>
 
-                          {/* Accent Subtitle in Teal */}
-                          <p className="text-sm sm:text-base font-semibold text-[#0891B2] dark:text-primary mt-1.5 line-clamp-1">
+                          {/* Accent Subtitle in Teal: 15-17px with reduced gap */}
+                          <p className="text-[15px] sm:text-base font-semibold text-[#0891B2] dark:text-primary mt-1 line-clamp-1 leading-snug">
                             {service.subtitle || (language === "en" ? "Intelligent Design Solutions" : "ইন্টেলিজেন্ট ডিজাইন সলিউশন")}
                           </p>
                         </div>
                       </div>
 
-                      {/* Floating Metric Badge in Top-Right */}
+                      {/* Floating Metric Badge in Top-Right: ~90-100px */}
                       <div className="shrink-0">
                         <div
                           title={language === "bn" ? "সম্পন্ন প্রজেক্ট সংখ্যা" : "Completed Projects"}
-                          className="w-[82px] h-[86px] sm:w-[90px] sm:h-[92px] rounded-[20px] bg-[#F0FBFF] dark:bg-primary/10 border border-[#BCE3ED] dark:border-primary/30 flex flex-col items-center justify-center p-2 shadow-sm shadow-[#0E7490]/5"
+                          className="w-[86px] h-[86px] sm:w-[94px] sm:h-[90px] rounded-[18px] bg-[#F0FBFF] dark:bg-primary/10 border border-[#BCE3ED] dark:border-primary/30 flex flex-col items-center justify-center p-2 shadow-sm shadow-[#0E7490]/5"
                         >
-                          <RiStackLine className="text-[#0891B2] dark:text-primary text-xl" />
-                          <span className="text-2xl sm:text-[30px] font-bold font-mono text-[#0E7490] dark:text-primary leading-none tabular-nums my-1">
+                          <RiStackLine className="text-[#0891B2] dark:text-primary text-lg sm:text-xl" />
+                          <span className="text-2xl sm:text-[28px] font-bold font-mono text-[#0E7490] dark:text-primary leading-none tabular-nums my-1">
                             {language === "bn"
                               ? toBengaliNumerals(getServiceCompletedCount(service))
                               : getServiceCompletedCount(service).replace("+", "")}
