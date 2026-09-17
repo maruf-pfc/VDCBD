@@ -3,7 +3,16 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { RiMenuLine, RiCloseLine, RiGlobalLine, RiArrowDownSLine, RiLogoutBoxLine } from "react-icons/ri";
+import {
+  RiMenuLine,
+  RiCloseLine,
+  RiGlobalLine,
+  RiArrowDownSLine,
+  RiLogoutBoxLine,
+  RiSunLine,
+  RiMoonLine,
+} from "react-icons/ri";
+import { useTheme } from "next-themes";
 import { useAuth } from "@/hooks/use-auth";
 import { useLanguageStore } from "@/stores/language.store";
 import { cn } from "@/lib/utils";
@@ -12,9 +21,19 @@ export function Navbar() {
   const pathname = usePathname();
   const { isAuthenticated, user, logout } = useAuth();
   const { language, setLanguage } = useLanguageStore();
+  const { theme, setTheme, resolvedTheme } = useTheme();
+  const [mounted, setMounted] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const navRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  const toggleTheme = () => {
+    setTheme(resolvedTheme === "dark" ? "light" : "dark");
+  };
 
   const dynamicNavLinks = [
     { label: "Home", href: "/" },
@@ -155,6 +174,20 @@ export function Navbar() {
             <RiGlobalLine className="text-primary text-base" />
           </button>
 
+          {/* Theme Toggle Button */}
+          <button
+            onClick={toggleTheme}
+            className="w-9 h-9 rounded-full border border-border/80 bg-card/80 hover:bg-muted text-foreground flex items-center justify-center transition-all duration-200 shadow-xs cursor-pointer active:scale-95 shrink-0"
+            title={mounted && resolvedTheme === "dark" ? (language === "en" ? "Switch to light mode" : "লাইট মোড চালু করুন") : (language === "en" ? "Switch to dark mode" : "ডার্ক মোড চালু করুন")}
+            aria-label="Toggle theme"
+          >
+            {mounted && resolvedTheme === "dark" ? (
+              <RiSunLine className="text-amber-400 text-base" />
+            ) : (
+              <RiMoonLine className="text-foreground text-base" />
+            )}
+          </button>
+
           {isAuthenticated ? (
             <>
               <Link
@@ -162,36 +195,22 @@ export function Navbar() {
                 className="flex items-center gap-2 px-2.5 py-1 rounded-full hover:bg-muted/70 transition-colors group active:scale-[0.98]"
                 title={language === "en" ? "My Profile" : "আমার প্রোফাইল"}
               >
-                {user?.profilePictureUrl ? (
-                  <img
-                    src={user.profilePictureUrl}
-                    alt={user.fullName}
-                    className="w-7 h-7 rounded-full object-cover border border-primary/40 group-hover:border-primary shrink-0"
-                  />
-                ) : (
-                  <div className="w-7 h-7 rounded-full bg-primary/10 flex items-center justify-center text-primary font-bold text-xs border border-primary/30 group-hover:border-primary shrink-0">
-                    {user?.fullName?.charAt(0).toUpperCase()}
-                  </div>
-                )}
+                <img
+                  src={user?.profilePictureUrl || "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=120&h=120&q=80"}
+                  alt={user?.fullName || "User profile"}
+                  className="w-7 h-7 rounded-full object-cover border border-primary/40 group-hover:border-primary shrink-0"
+                />
                 <span className="hidden xl:inline text-xs xl:text-sm font-semibold text-muted-foreground group-hover:text-foreground transition-colors">
                   {user?.fullName?.split(" ")[0]}
                 </span>
               </Link>
-              {user?.role === "Admin" ? (
-                <Link
-                  href="/admin"
-                  className="px-3 xl:px-4 py-1.5 rounded-full bg-primary text-primary-foreground text-xs xl:text-sm font-semibold hover:bg-primary/90 transition-all duration-200 shadow-xs active:scale-[0.98]"
-                >
-                  Admin Panel
-                </Link>
-              ) : (
-                <Link
-                  href="/dashboard"
-                  className="px-3 xl:px-4 py-1.5 rounded-full bg-primary text-primary-foreground text-xs xl:text-sm font-semibold hover:bg-primary/90 transition-all duration-200 shadow-xs active:scale-[0.98]"
-                >
-                  Dashboard
-                </Link>
-              )}
+              {/* Universal Dashboard Button (Admin & Student) */}
+              <Link
+                href={user?.role === "Admin" ? "/admin" : "/dashboard"}
+                className="px-3 xl:px-4 py-1.5 rounded-full bg-primary text-primary-foreground text-xs xl:text-sm font-semibold hover:bg-primary/90 transition-all duration-200 shadow-xs active:scale-[0.98]"
+              >
+                {language === "en" ? "Dashboard" : "ড্যাশবোর্ড"}
+              </Link>
               {/* Logout Icon Button (Replaces text) */}
               <button
                 onClick={logout}
@@ -220,7 +239,7 @@ export function Navbar() {
           )}
         </div>
 
-        {/* Mobile Actions (Language Switcher + Menu Toggle) */}
+        {/* Mobile Actions (Language Switcher + Theme Toggle + Menu Toggle) */}
         <div className="flex lg:hidden items-center gap-2">
           {/* Language Switcher Button (Globe Icon Only) */}
           <button
@@ -230,6 +249,20 @@ export function Navbar() {
             aria-label="Toggle language"
           >
             <RiGlobalLine className="text-primary text-base" />
+          </button>
+
+          {/* Theme Toggle Button */}
+          <button
+            onClick={toggleTheme}
+            className="w-9 h-9 rounded-full border border-border/80 bg-card hover:bg-muted flex items-center justify-center text-foreground active:scale-95 transition-all shadow-xs cursor-pointer"
+            title={mounted && resolvedTheme === "dark" ? (language === "en" ? "Switch to light mode" : "লাইট মোড চালু করুন") : (language === "en" ? "Switch to dark mode" : "ডার্ক মোড চালু করুন")}
+            aria-label="Toggle theme"
+          >
+            {mounted && resolvedTheme === "dark" ? (
+              <RiSunLine className="text-amber-400 text-base" />
+            ) : (
+              <RiMoonLine className="text-foreground text-base" />
+            )}
           </button>
 
           <button
@@ -331,39 +364,23 @@ export function Navbar() {
                   onClick={() => setMenuOpen(false)}
                   className="flex items-center gap-3 px-4 py-2 rounded-lg bg-muted/40 hover:bg-muted transition-colors group"
                 >
-                  {user?.profilePictureUrl ? (
-                    <img
-                      src={user.profilePictureUrl}
-                      alt={user.fullName}
-                      className="w-8 h-8 rounded-full object-cover border border-primary/40 shrink-0"
-                    />
-                  ) : (
-                    <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center text-primary font-bold text-xs border border-primary/30 shrink-0">
-                      {user?.fullName?.charAt(0).toUpperCase()}
-                    </div>
-                  )}
+                  <img
+                    src={user?.profilePictureUrl || "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=120&h=120&q=80"}
+                    alt={user?.fullName || "User profile"}
+                    className="w-8 h-8 rounded-full object-cover border border-primary/40 shrink-0"
+                  />
                   <div className="min-w-0">
                     <p className="text-xs font-bold text-heading truncate">{user?.fullName}</p>
                     <p className="text-xs font-mono text-muted-foreground truncate">{user?.email}</p>
                   </div>
                 </Link>
-                {user?.role === "Admin" ? (
-                  <Link
-                    href="/admin"
-                    onClick={() => setMenuOpen(false)}
-                    className="block w-full py-2.5 rounded-md bg-primary text-primary-foreground text-xs font-bold text-center hover:opacity-90 transition-opacity"
-                  >
-                    Admin Panel
-                  </Link>
-                ) : (
-                  <Link
-                    href="/dashboard"
-                    onClick={() => setMenuOpen(false)}
-                    className="block w-full py-2.5 rounded-md bg-primary text-primary-foreground text-xs font-bold text-center hover:opacity-90 transition-opacity"
-                  >
-                    Student Dashboard
-                  </Link>
-                )}
+                <Link
+                  href={user?.role === "Admin" ? "/admin" : "/dashboard"}
+                  onClick={() => setMenuOpen(false)}
+                  className="block w-full py-2.5 rounded-xl bg-primary text-primary-foreground text-xs font-bold text-center hover:opacity-90 transition-opacity active:scale-[0.98]"
+                >
+                  {language === "en" ? "Dashboard" : "ড্যাশবোর্ড"}
+                </Link>
                 <button
                   onClick={() => { logout(); setMenuOpen(false); }}
                   className="w-full py-2.5 rounded-xl border border-border/80 text-xs font-semibold flex items-center justify-center gap-2 hover:bg-rose-500/10 hover:border-rose-500/30 hover:text-rose-600 dark:hover:text-rose-400 text-muted-foreground transition-colors active:scale-[0.98]"
