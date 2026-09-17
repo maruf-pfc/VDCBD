@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { RiMenuLine, RiCloseLine, RiGlobalLine, RiArrowDownSLine } from "react-icons/ri";
+import { RiMenuLine, RiCloseLine, RiGlobalLine, RiArrowDownSLine, RiLogoutBoxLine } from "react-icons/ri";
 import { useAuth } from "@/hooks/use-auth";
 import { useLanguageStore } from "@/stores/language.store";
 import { cn } from "@/lib/utils";
@@ -145,17 +145,14 @@ export function Navbar() {
 
         {/* Auth & Language Buttons */}
         <div className="hidden lg:flex items-center gap-2 xl:gap-3">
-          {/* Language Switcher Button */}
+          {/* Language Switcher Button (Globe Icon Only) */}
           <button
             onClick={() => setLanguage(language === "en" ? "bn" : "en")}
-            className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-full border border-border/80 bg-card/80 hover:bg-muted text-xs font-mono font-bold transition-all duration-200 shadow-xs cursor-pointer text-foreground mr-1 active:scale-95"
-            title={language === "en" ? "Switch to Bangla (বাংলা)" : "Switch to English"}
+            className="w-9 h-9 rounded-full border border-border/80 bg-card/80 hover:bg-muted text-foreground flex items-center justify-center transition-all duration-200 shadow-xs cursor-pointer active:scale-95 shrink-0"
+            title={language === "en" ? "Switch to বাংলা" : "Switch to English"}
             aria-label="Toggle language"
           >
-            <RiGlobalLine className="text-primary text-sm shrink-0" />
-            <span className={cn(language === "en" ? "text-primary font-bold" : "text-muted-foreground")}>EN</span>
-            <span className="text-muted-foreground/30">/</span>
-            <span className={cn(language === "bn" ? "text-primary font-bold" : "text-muted-foreground")}>BN</span>
+            <RiGlobalLine className="text-primary text-base" />
           </button>
 
           {isAuthenticated ? (
@@ -177,7 +174,7 @@ export function Navbar() {
                   </div>
                 )}
                 <span className="hidden xl:inline text-xs xl:text-sm font-semibold text-muted-foreground group-hover:text-foreground transition-colors">
-                  Hi, {user?.fullName?.split(" ")[0]}
+                  {user?.fullName?.split(" ")[0]}
                 </span>
               </Link>
               {user?.role === "Admin" ? (
@@ -195,11 +192,14 @@ export function Navbar() {
                   Dashboard
                 </Link>
               )}
+              {/* Logout Icon Button (Replaces text) */}
               <button
                 onClick={logout}
-                className="px-3 xl:px-4 py-1.5 rounded-full border border-border/80 text-xs xl:text-sm font-semibold hover:bg-muted transition-all duration-200 active:scale-[0.98]"
+                className="w-9 h-9 rounded-full border border-border/80 bg-card/80 hover:bg-rose-500/10 hover:border-rose-500/30 hover:text-rose-600 dark:hover:text-rose-400 text-muted-foreground flex items-center justify-center transition-all duration-200 shadow-xs cursor-pointer active:scale-95 shrink-0"
+                title={language === "en" ? "Logout" : "লগআউট"}
+                aria-label="Logout"
               >
-                Logout
+                <RiLogoutBoxLine className="text-base" />
               </button>
             </>
           ) : (
@@ -222,15 +222,14 @@ export function Navbar() {
 
         {/* Mobile Actions (Language Switcher + Menu Toggle) */}
         <div className="flex lg:hidden items-center gap-2">
+          {/* Language Switcher Button (Globe Icon Only) */}
           <button
             onClick={() => setLanguage(language === "en" ? "bn" : "en")}
-            className="flex items-center gap-1 px-2.5 py-1 rounded-full border border-border/80 bg-card text-xs font-mono font-bold text-foreground active:scale-95 transition-transform"
+            className="w-9 h-9 rounded-full border border-border/80 bg-card hover:bg-muted flex items-center justify-center text-foreground active:scale-95 transition-all shadow-xs cursor-pointer"
+            title={language === "en" ? "Switch to বাংলা" : "Switch to English"}
             aria-label="Toggle language"
           >
-            <RiGlobalLine className="text-primary text-xs" />
-            <span className={language === "en" ? "text-primary" : "text-muted-foreground"}>EN</span>
-            <span className="text-muted-foreground/30">/</span>
-            <span className={language === "bn" ? "text-primary" : "text-muted-foreground"}>BN</span>
+            <RiGlobalLine className="text-primary text-base" />
           </button>
 
           <button
@@ -367,9 +366,12 @@ export function Navbar() {
                 )}
                 <button
                   onClick={() => { logout(); setMenuOpen(false); }}
-                  className="w-full py-2.5 rounded-md border border-border text-xs font-bold text-center hover:bg-muted transition-colors"
+                  className="w-full py-2.5 rounded-xl border border-border/80 text-xs font-semibold flex items-center justify-center gap-2 hover:bg-rose-500/10 hover:border-rose-500/30 hover:text-rose-600 dark:hover:text-rose-400 text-muted-foreground transition-colors active:scale-[0.98]"
+                  title={language === "en" ? "Logout" : "লগআউট"}
+                  aria-label="Logout"
                 >
-                  Logout
+                  <RiLogoutBoxLine className="text-base" />
+                  <span>{language === "en" ? "Logout" : "লগআউট"}</span>
                 </button>
               </>
             ) : (
