@@ -722,11 +722,11 @@ export default function HomePage() {
                         {language === "en" ? "VDCBD Consultancy & Academy" : "ভিডিসিবিডি কনসালটেন্সি ও একাডেমি"}
                       </span>
 
-                      <h1 className="text-2xl xs:text-3xl sm:text-4xl lg:text-5xl font-heading font-extrabold leading-tight tracking-tight hero-text-anim text-white">
+                      <h1 className="text-2xl xs:text-3xl sm:text-4xl lg:text-5xl font-heading font-bold leading-tight tracking-tight hero-text-anim text-white text-balance">
                         {getBannerTitle(banner.title, index)}
                       </h1>
 
-                      <div className="text-sm sm:text-base lg:text-lg text-white/90 leading-relaxed max-w-xl hero-text-anim font-sans">
+                      <div className="text-sm sm:text-base lg:text-lg text-white/90 leading-relaxed max-w-xl hero-text-anim font-sans text-pretty">
                         {index === 1 ? (
                           <CmsContent
                             identifier="home-hero-subtitle"
@@ -741,7 +741,7 @@ export default function HomePage() {
                       <div className="flex gap-2 sm:gap-3 pt-1 sm:pt-2 hero-text-anim">
                         <Link
                           href="/courses"
-                          className="inline-flex items-center gap-1.5 sm:gap-2 px-6 py-3 rounded-lg bg-primary text-primary-foreground text-xs sm:text-sm font-heading font-bold transition-all hover:opacity-95 active:scale-98 shadow-md"
+                          className="inline-flex items-center gap-1.5 sm:gap-2 px-5 py-2.5 rounded-full bg-primary text-primary-foreground text-xs sm:text-sm font-heading font-semibold transition-all hover:opacity-95 active:scale-[0.98] shadow-md"
                         >
                           {language === "en" ? "Explore Curriculum" : "কারিকুলাম এক্সপ্লোর করুন"}
                           <RiArrowRightLine className="text-sm" />
@@ -749,7 +749,7 @@ export default function HomePage() {
 
                         <Link
                           href="/contact"
-                          className="inline-flex items-center gap-1.5 sm:gap-2 px-6 py-3 rounded-lg border border-white/25 bg-white/10 backdrop-blur-md text-white text-xs sm:text-sm font-heading font-bold transition-all hover:bg-white/20 active:scale-98"
+                          className="inline-flex items-center gap-1.5 sm:gap-2 px-5 py-2.5 rounded-full border border-white/25 bg-white/10 backdrop-blur-md text-white text-xs sm:text-sm font-heading font-semibold transition-all hover:bg-white/20 active:scale-[0.98]"
                         >
                           {language === "en" ? "Contact Us" : "যোগাযোগ করুন"}
                         </Link>
@@ -813,7 +813,7 @@ export default function HomePage() {
                   <div className="w-11 h-11 rounded-lg bg-primary/10 flex items-center justify-center mb-3">
                     <Icon className="text-primary text-2xl" />
                   </div>
-                  <div className="text-2xl sm:text-3xl font-heading font-extrabold text-heading">
+                  <div className="text-2xl sm:text-3xl font-heading font-bold text-heading tabular-nums">
                     <AnimatedCounter value={value} />
                   </div>
                   <div className="text-xs sm:text-sm font-sans font-medium text-muted-foreground mt-1">{getTranslatedStatLabel(label)}</div>

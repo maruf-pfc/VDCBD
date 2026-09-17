@@ -67,177 +67,183 @@ export function Navbar() {
   }, [menuOpen]);
 
   return (
-    <nav
-      ref={navRef}
-      className={cn(
-        "fixed top-0 left-0 right-0 z-[1000] transition-all duration-300",
-        scrolled
-          ? "bg-background/90 backdrop-blur-md border-b border-border shadow-sm"
-          : "bg-transparent"
-      )}
-    >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-16">
-          {/* Logo */}
-          <Link href="/" className="flex items-center gap-2 group">
-            <img src="/logo-transparent.png" alt="VDCBD Logo" className="w-9 h-9 rounded-lg object-contain transition-transform group-hover:scale-110" />
-            <span className="font-heading font-extrabold text-lg sm:text-xl tracking-tight">
-              VDC<span className="text-primary">BD</span>
-            </span>
-          </Link>
+    <>
+      <header className="fixed top-0 left-0 right-0 z-[1000] pointer-events-none transition-all duration-700 ease-[cubic-bezier(0.32,0.72,0,1)]">
+      <nav
+        ref={navRef}
+        className={cn(
+          "pointer-events-auto transition-all duration-700 ease-[cubic-bezier(0.32,0.72,0,1)] flex items-center justify-between",
+          scrolled
+            ? "mt-3 sm:mt-4 mx-auto w-[94%] max-w-6xl rounded-full bg-background/85 backdrop-blur-xl border border-border/80 shadow-[0_8px_30px_rgb(0,0,0,0.06)] px-4 sm:px-6 h-14"
+            : "mt-0 sm:mt-2 mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8 bg-transparent border-b border-transparent h-16"
+        )}
+      >
+        {/* Logo */}
+        <Link href="/" className="flex items-center gap-2 group active:scale-95 transition-transform duration-200">
+          <img src="/logo-transparent.png" alt="VDCBD Logo" className="w-8 h-8 sm:w-9 sm:h-9 rounded-lg object-contain transition-transform duration-300 group-hover:scale-105" />
+          <span className="font-heading font-bold text-base sm:text-lg tracking-tight">
+            VDC<span className="text-primary">BD</span>
+          </span>
+        </Link>
 
-          {/* Desktop Links */}
-          <div className="hidden lg:flex items-center gap-1 xl:gap-2">
-            {dynamicNavLinks.map((link) => {
-              if (link.dropdownItems) {
-                const isActive = (link.href !== "#" && pathname.startsWith(link.href)) || 
-                                 link.dropdownItems.some(item => pathname === item.href);
-                return (
-                  <div key={link.label} className="relative group py-2">
-                    <Link
-                      href={link.href}
-                      className={cn(
-                        "px-2.5 xl:px-3 py-2 rounded-lg text-sm font-semibold tracking-tight transition-all duration-200 flex items-center gap-1",
-                        isActive
-                          ? "text-primary bg-primary/10"
-                          : "text-muted-foreground hover:text-foreground hover:bg-muted"
-                      )}
-                    >
-                      {link.label}
-                      <RiArrowDownSLine className="w-3.5 h-3.5 opacity-60 transition-transform duration-200 group-hover:rotate-180" />
-                    </Link>
-                    {/* Dropdown Menu */}
-                    <div className="absolute left-0 mt-1.5 w-48 rounded-xl border border-border bg-card shadow-lg opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto transition-all duration-200 flex flex-col p-1.5 z-50">
-                      {link.dropdownItems.map((item) => (
-                        <Link
-                          key={item.href}
-                          href={item.href}
-                          className="px-3 py-2 rounded-lg text-sm font-medium text-muted-foreground hover:text-foreground hover:bg-muted transition-all"
-                        >
-                          {item.label}
-                        </Link>
-                      ))}
-                    </div>
-                  </div>
-                );
-              }
+        {/* Desktop Links */}
+        <div className="hidden lg:flex items-center gap-1 xl:gap-2">
+          {dynamicNavLinks.map((link) => {
+            if (link.dropdownItems) {
+              const isActive = (link.href !== "#" && pathname.startsWith(link.href)) || 
+                               link.dropdownItems.some(item => pathname === item.href);
               return (
-                <Link
-                  key={link.href}
-                  href={link.href}
-                  className={cn(
-                    "px-2.5 xl:px-3 py-2 rounded-lg text-sm font-semibold tracking-tight transition-all duration-200",
-                    pathname === link.href
-                      ? "text-primary bg-primary/10"
-                      : "text-muted-foreground hover:text-foreground hover:bg-muted"
-                  )}
-                >
-                  {link.label}
-                </Link>
+                <div key={link.label} className="relative group py-2">
+                  <Link
+                    href={link.href}
+                    className={cn(
+                      "px-2.5 xl:px-3 py-1.5 rounded-full text-sm font-semibold tracking-tight transition-all duration-250 ease-[cubic-bezier(0.32,0.72,0,1)] flex items-center gap-1 active:scale-[0.98]",
+                      isActive
+                        ? "text-primary bg-primary/10"
+                        : "text-muted-foreground hover:text-foreground hover:bg-muted/70"
+                    )}
+                  >
+                    {link.label}
+                    <RiArrowDownSLine className="w-3.5 h-3.5 opacity-60 transition-transform duration-300 group-hover:rotate-180" />
+                  </Link>
+                  {/* Dropdown Menu */}
+                  <div className="absolute left-0 mt-2 w-52 rounded-2xl border border-border/80 bg-card/95 backdrop-blur-xl shadow-xl opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto transition-all duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] flex flex-col p-1.5 z-50">
+                    {link.dropdownItems.map((item) => (
+                      <Link
+                        key={item.href}
+                        href={item.href}
+                        className={cn(
+                          "px-3 py-2 rounded-xl text-sm font-medium transition-all duration-200 active:scale-[0.98]",
+                          pathname === item.href
+                            ? "text-primary bg-primary/10 font-semibold"
+                            : "text-muted-foreground hover:text-foreground hover:bg-muted/70"
+                        )}
+                      >
+                        {item.label}
+                      </Link>
+                    ))}
+                  </div>
+                </div>
               );
-            })}
-          </div>
-
-          {/* Auth & Language Buttons */}
-          <div className="hidden lg:flex items-center gap-2 xl:gap-3">
-            {/* Language Switcher Button */}
-            <button
-              onClick={() => setLanguage(language === "en" ? "bn" : "en")}
-              className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-border bg-card hover:bg-muted text-xs font-mono font-bold transition-all shadow-sm cursor-pointer text-foreground mr-1"
-              title={language === "en" ? "Switch to Bangla (বাংলা)" : "Switch to English"}
-              aria-label="Toggle language"
-            >
-              <RiGlobalLine className="text-primary text-sm shrink-0" />
-              <span className={cn(language === "en" ? "text-primary font-extrabold" : "text-muted-foreground")}>EN</span>
-              <span className="text-muted-foreground/30">/</span>
-              <span className={cn(language === "bn" ? "text-primary font-extrabold" : "text-muted-foreground")}>BN</span>
-            </button>
-
-            {isAuthenticated ? (
-              <>
-                <Link
-                  href={user?.role === "Admin" ? "/admin" : "/dashboard/profile"}
-                  className="flex items-center gap-2 px-2 py-1 rounded-lg hover:bg-muted transition-colors group"
-                  title={language === "en" ? "My Profile" : "আমার প্রোফাইল"}
-                >
-                  {user?.profilePictureUrl ? (
-                    <img
-                      src={user.profilePictureUrl}
-                      alt={user.fullName}
-                      className="w-7 h-7 rounded-full object-cover border border-primary/40 group-hover:border-primary shrink-0"
-                    />
-                  ) : (
-                    <div className="w-7 h-7 rounded-full bg-primary/10 flex items-center justify-center text-primary font-bold text-xs border border-primary/30 group-hover:border-primary shrink-0">
-                      {user?.fullName?.charAt(0).toUpperCase()}
-                    </div>
-                  )}
-                  <span className="hidden xl:inline text-xs xl:text-sm font-semibold text-muted-foreground group-hover:text-foreground transition-colors">
-                    Hi, {user?.fullName?.split(" ")[0]}
-                  </span>
-                </Link>
-                {user?.role === "Admin" ? (
-                  <Link
-                    href="/admin"
-                    className="px-3 xl:px-4 py-2 rounded-lg bg-primary text-primary-foreground text-xs xl:text-sm font-bold hover:bg-primary/90 transition-all shadow-sm"
-                  >
-                    Admin Panel
-                  </Link>
-                ) : (
-                  <Link
-                    href="/dashboard"
-                    className="px-3 xl:px-4 py-2 rounded-lg bg-primary text-primary-foreground text-xs xl:text-sm font-bold hover:bg-primary/90 transition-all shadow-sm"
-                  >
-                    Dashboard
-                  </Link>
+            }
+            return (
+              <Link
+                key={link.href}
+                href={link.href}
+                className={cn(
+                  "px-2.5 xl:px-3 py-1.5 rounded-full text-sm font-semibold tracking-tight transition-all duration-250 ease-[cubic-bezier(0.32,0.72,0,1)] active:scale-[0.98]",
+                  pathname === link.href
+                    ? "text-primary bg-primary/10"
+                    : "text-muted-foreground hover:text-foreground hover:bg-muted/70"
                 )}
-                <button
-                  onClick={logout}
-                  className="px-3 xl:px-4 py-2 rounded-lg border border-border text-xs xl:text-sm font-semibold hover:bg-muted transition-all"
-                >
-                  Logout
-                </button>
-              </>
-            ) : (
-              <>
-                <Link
-                  href="/auth/login"
-                  className="px-3 py-2 rounded-lg text-xs xl:text-sm font-semibold text-muted-foreground hover:text-foreground transition-colors"
-                >
-                  Login
-                </Link>
-                <Link
-                  href="/auth/register"
-                  className="px-3 xl:px-4 py-2 rounded-lg bg-primary text-primary-foreground text-xs xl:text-sm font-bold hover:bg-primary/90 transition-all shadow-sm"
-                >
-                  Get Started
-                </Link>
-              </>
-            )}
-          </div>
-
-          {/* Mobile Actions (Language Switcher + Menu Toggle) */}
-          <div className="flex lg:hidden items-center gap-2">
-            <button
-              onClick={() => setLanguage(language === "en" ? "bn" : "en")}
-              className="flex items-center gap-1 px-2 py-1 rounded-md border border-border bg-card text-xs font-mono font-bold text-foreground"
-              aria-label="Toggle language"
-            >
-              <RiGlobalLine className="text-primary text-xs" />
-              <span className={language === "en" ? "text-primary" : "text-muted-foreground"}>EN</span>
-              <span className="text-muted-foreground/30">/</span>
-              <span className={language === "bn" ? "text-primary" : "text-muted-foreground"}>BN</span>
-            </button>
-
-            <button
-              className="p-2 rounded-md hover:bg-muted text-foreground transition-colors"
-              onClick={() => setMenuOpen(true)}
-              aria-label="Open navigation menu"
-            >
-              <RiMenuLine className="text-xl" />
-            </button>
-          </div>
+              >
+                {link.label}
+              </Link>
+            );
+          })}
         </div>
-      </div>
+
+        {/* Auth & Language Buttons */}
+        <div className="hidden lg:flex items-center gap-2 xl:gap-3">
+          {/* Language Switcher Button */}
+          <button
+            onClick={() => setLanguage(language === "en" ? "bn" : "en")}
+            className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-full border border-border/80 bg-card/80 hover:bg-muted text-xs font-mono font-bold transition-all duration-200 shadow-xs cursor-pointer text-foreground mr-1 active:scale-95"
+            title={language === "en" ? "Switch to Bangla (বাংলা)" : "Switch to English"}
+            aria-label="Toggle language"
+          >
+            <RiGlobalLine className="text-primary text-sm shrink-0" />
+            <span className={cn(language === "en" ? "text-primary font-bold" : "text-muted-foreground")}>EN</span>
+            <span className="text-muted-foreground/30">/</span>
+            <span className={cn(language === "bn" ? "text-primary font-bold" : "text-muted-foreground")}>BN</span>
+          </button>
+
+          {isAuthenticated ? (
+            <>
+              <Link
+                href={user?.role === "Admin" ? "/admin" : "/dashboard/profile"}
+                className="flex items-center gap-2 px-2.5 py-1 rounded-full hover:bg-muted/70 transition-colors group active:scale-[0.98]"
+                title={language === "en" ? "My Profile" : "আমার প্রোফাইল"}
+              >
+                {user?.profilePictureUrl ? (
+                  <img
+                    src={user.profilePictureUrl}
+                    alt={user.fullName}
+                    className="w-7 h-7 rounded-full object-cover border border-primary/40 group-hover:border-primary shrink-0"
+                  />
+                ) : (
+                  <div className="w-7 h-7 rounded-full bg-primary/10 flex items-center justify-center text-primary font-bold text-xs border border-primary/30 group-hover:border-primary shrink-0">
+                    {user?.fullName?.charAt(0).toUpperCase()}
+                  </div>
+                )}
+                <span className="hidden xl:inline text-xs xl:text-sm font-semibold text-muted-foreground group-hover:text-foreground transition-colors">
+                  Hi, {user?.fullName?.split(" ")[0]}
+                </span>
+              </Link>
+              {user?.role === "Admin" ? (
+                <Link
+                  href="/admin"
+                  className="px-3 xl:px-4 py-1.5 rounded-full bg-primary text-primary-foreground text-xs xl:text-sm font-semibold hover:bg-primary/90 transition-all duration-200 shadow-xs active:scale-[0.98]"
+                >
+                  Admin Panel
+                </Link>
+              ) : (
+                <Link
+                  href="/dashboard"
+                  className="px-3 xl:px-4 py-1.5 rounded-full bg-primary text-primary-foreground text-xs xl:text-sm font-semibold hover:bg-primary/90 transition-all duration-200 shadow-xs active:scale-[0.98]"
+                >
+                  Dashboard
+                </Link>
+              )}
+              <button
+                onClick={logout}
+                className="px-3 xl:px-4 py-1.5 rounded-full border border-border/80 text-xs xl:text-sm font-semibold hover:bg-muted transition-all duration-200 active:scale-[0.98]"
+              >
+                Logout
+              </button>
+            </>
+          ) : (
+            <>
+              <Link
+                href="/auth/login"
+                className="px-3 py-1.5 rounded-full text-xs xl:text-sm font-semibold text-muted-foreground hover:text-foreground transition-colors active:scale-[0.98]"
+              >
+                Login
+              </Link>
+              <Link
+                href="/auth/register"
+                className="px-3 xl:px-4 py-1.5 rounded-full bg-primary text-primary-foreground text-xs xl:text-sm font-semibold hover:bg-primary/90 transition-all duration-200 shadow-xs active:scale-[0.98]"
+              >
+                Get Started
+              </Link>
+            </>
+          )}
+        </div>
+
+        {/* Mobile Actions (Language Switcher + Menu Toggle) */}
+        <div className="flex lg:hidden items-center gap-2">
+          <button
+            onClick={() => setLanguage(language === "en" ? "bn" : "en")}
+            className="flex items-center gap-1 px-2.5 py-1 rounded-full border border-border/80 bg-card text-xs font-mono font-bold text-foreground active:scale-95 transition-transform"
+            aria-label="Toggle language"
+          >
+            <RiGlobalLine className="text-primary text-xs" />
+            <span className={language === "en" ? "text-primary" : "text-muted-foreground"}>EN</span>
+            <span className="text-muted-foreground/30">/</span>
+            <span className={language === "bn" ? "text-primary" : "text-muted-foreground"}>BN</span>
+          </button>
+
+          <button
+            className="w-9 h-9 flex flex-col justify-center items-center rounded-full hover:bg-muted text-foreground transition-colors active:scale-95"
+            onClick={() => setMenuOpen(!menuOpen)}
+            aria-label="Toggle navigation menu"
+          >
+            <span className={cn("w-4 h-0.5 bg-foreground rounded-full transition-all duration-300", menuOpen ? "rotate-45 translate-y-[2px]" : "-translate-y-1")} />
+            <span className={cn("w-4 h-0.5 bg-foreground rounded-full transition-all duration-300", menuOpen ? "-rotate-45 -translate-y-[2px]" : "translate-y-1")} />
+          </button>
+        </div>
+      </nav>
+    </header>
 
       {/* High-Fidelity Mobile Side Drawer */}
       <div
@@ -387,6 +393,6 @@ export function Navbar() {
           </div>
         </div>
       </div>
-    </nav>
+    </>
   );
 }
