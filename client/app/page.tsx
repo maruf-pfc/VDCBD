@@ -1118,33 +1118,26 @@ export default function HomePage() {
                   <div className="absolute bottom-3.5 right-3.5 w-2 h-2 border-b border-r border-[#0891B2]/30 pointer-events-none" />
 
                   <div className="relative z-10 space-y-5">
-                    {/* Top Header: Left Icon & Headings + Right Floating Metric Badge */}
-                    <div className="flex items-start justify-between gap-3 sm:gap-4">
-                      <div className="flex items-start gap-3.5 sm:gap-4 flex-1 min-w-0">
-                        {/* 64-72px Service Icon Container */}
-                        <div className="w-16 h-16 sm:w-[68px] sm:h-[68px] rounded-[18px] bg-gradient-to-br from-[#F0FBFF] to-[#E0F7FA] dark:from-primary/20 dark:to-primary/5 border border-[#BCE3ED] dark:border-primary/30 text-[#0891B2] dark:text-primary flex items-center justify-center shrink-0 shadow-inner group-hover:scale-105 transition-transform duration-300">
-                          {getServiceIcon(service.iconName, "text-2xl sm:text-[28px]")}
-                        </div>
+                    {/* Top Header: Headings + Right Floating Metric Badge */}
+                    <div className="flex items-start justify-between gap-4">
+                      {/* Title & Subtitle Stack */}
+                      <div className="flex-1 min-w-0">
+                        {/* Category Label: 11-12px uppercase */}
+                        {service.category && (
+                          <div className="text-[11px] sm:text-xs font-mono font-bold tracking-wider text-[#64748B] dark:text-muted-foreground uppercase mb-1.5 leading-none">
+                            {getTranslatedCategory(service.category, language)}
+                          </div>
+                        )}
 
-                        {/* Title & Subtitle Stack with Tight Vertical Gaps */}
-                        <div className="flex-1 min-w-0">
-                          {/* Category Label: 11-12px uppercase */}
-                          {service.category && (
-                            <div className="text-[11px] sm:text-xs font-mono font-bold tracking-wider text-[#64748B] dark:text-muted-foreground uppercase mb-1 leading-none">
-                              {getTranslatedCategory(service.category, language)}
-                            </div>
-                          )}
+                        {/* Main Service Title: 24-28px, 700 weight, 1.18 line-height, max 2 lines */}
+                        <h3 className="font-heading font-bold text-[22px] sm:text-[24px] lg:text-[26px] tracking-tight text-[#0F172A] dark:text-heading group-hover:text-[#0891B2] transition-colors leading-[1.18] line-clamp-2">
+                          {getTranslatedService(service, "title")}
+                        </h3>
 
-                          {/* Main Service Title: 24-28px, 700 weight, 1.18 line-height, max 2 lines */}
-                          <h3 className="font-heading font-bold text-[22px] sm:text-[24px] lg:text-[26px] tracking-tight text-[#0F172A] dark:text-heading group-hover:text-[#0891B2] transition-colors leading-[1.18] line-clamp-2">
-                            {getTranslatedService(service, "title")}
-                          </h3>
-
-                          {/* Accent Subtitle in Teal: 15-17px with reduced gap */}
-                          <p className="text-[15px] sm:text-base font-semibold text-[#0891B2] dark:text-primary mt-1 line-clamp-1 leading-snug">
-                            {service.subtitle || (language === "en" ? "Intelligent Design Solutions" : "ইন্টেলিজেন্ট ডিজাইন সলিউশন")}
-                          </p>
-                        </div>
+                        {/* Accent Subtitle in Teal: 15-17px with reduced gap */}
+                        <p className="text-[15px] sm:text-base font-semibold text-[#0891B2] dark:text-primary mt-1 line-clamp-1 leading-snug">
+                          {service.subtitle || (language === "en" ? "Intelligent Design Solutions" : "ইন্টেলিজেন্ট ডিজাইন সলিউশন")}
+                        </p>
                       </div>
 
                       {/* Floating Metric Badge in Top-Right: ~90-100px */}
