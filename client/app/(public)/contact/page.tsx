@@ -123,18 +123,18 @@ function ContactContent() {
           <span className="inline-block px-4 py-1.5 rounded-full border border-primary/20 bg-primary/5 text-primary text-xs font-bold uppercase tracking-wider">
             {language === "en" ? "Victory Design & Construction" : "ভিক্টরি ডিজাইন অ্যান্ড কনস্ট্রাকশন"}
           </span>
-          <h1 className="text-4xl sm:text-5xl font-extrabold tracking-tight text-heading">
+          <h1 className="text-4xl sm:text-5xl font-bold tracking-tight text-heading text-balance">
             {language === "en" ? (
               <>
                 Let’s Build Something{" "}
-                <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary to-secondary">
+                <span className="hero-heading-gradient">
                   Exceptional Together
                 </span>
               </>
             ) : (
               <>
                 আসুন একসাথে{" "}
-                <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary to-secondary">
+                <span className="hero-heading-gradient">
                   অসাধারণ কিছু গড়ি
                 </span>
               </>

@@ -52,13 +52,13 @@ export default function AdminFeedbacksPage() {
   return (
     <div className="px-5 py-6 lg:px-6 space-y-8 bg-background min-h-screen text-foreground">
       {/* Page Header */}
-      <div className="relative rounded-2xl overflow-hidden border border-primary/25 bg-gradient-to-br from-primary/5 via-secondary/5 to-transparent p-4 sm:p-6 blueprint-corners">
+      <div className="relative rounded-2xl overflow-hidden border border-border bg-card p-4 sm:p-6 blueprint-corners shadow-xs">
         <div className="blueprint-corners-inner" />
         <div className="relative z-10">
-          <span className="inline-flex px-2 py-0.5 rounded bg-primary/10 border border-primary/20 text-primary text-[10px] font-mono font-bold uppercase tracking-wider">
+          <span className="inline-flex px-2 py-0.5 rounded-full bg-primary/10 border border-primary/20 text-primary text-xs font-mono font-semibold uppercase tracking-wider">
             Feedback Analytics
           </span>
-          <h1 className="font-heading text-xl sm:text-2xl font-extrabold text-heading mt-1">Course Feedbacks & Sentiment Analytics</h1>
+          <h1 className="font-heading text-xl sm:text-2xl font-bold text-heading mt-1">Course Feedbacks & Sentiment Analytics</h1>
           <p className="text-xs text-muted-foreground mt-0.5 font-sans">
             Moderate student course feedbacks. Positive reviews are shown publicly, negative reviews are collected for internal analytics.
           </p>

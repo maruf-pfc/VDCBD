@@ -91,9 +91,9 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
               key={href}
               href={href}
               className={cn(
-                "flex items-center gap-3 px-3 py-2 rounded text-xs font-heading font-bold uppercase tracking-wider transition-all",
+                "flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-heading font-semibold transition-all duration-200 active:scale-[0.98]",
                 pathname === href
-                  ? "bg-primary/10 text-primary border-l-2 border-primary"
+                  ? "bg-primary/10 text-primary font-bold shadow-xs"
                   : "text-muted-foreground hover:text-foreground hover:bg-muted"
               )}
             >
@@ -107,13 +107,13 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
         <div className="px-3 pb-4 space-y-1 border-t border-border/60 pt-3 relative z-10">
           <Link
             href="/"
-            className="flex items-center gap-3 px-3 py-2 rounded text-xs font-heading font-bold uppercase tracking-wider text-muted-foreground hover:text-foreground hover:bg-muted transition-all"
+            className="flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-heading font-semibold text-muted-foreground hover:text-foreground hover:bg-muted transition-all active:scale-[0.98]"
           >
             <RiHomeLine className="text-base" /> {language === "en" ? "Back to Site" : "মূল সাইটে যান"}
           </Link>
           <button
             onClick={() => { logout(); router.push("/"); toast.success(language === "en" ? "Logged out successfully." : "সফলভাবে লগআউট করা হয়েছে।"); }}
-            className="w-full flex items-center gap-3 px-3 py-2 rounded text-xs font-heading font-bold uppercase tracking-wider text-muted-foreground hover:text-destructive hover:bg-destructive/5 transition-all text-left cursor-pointer"
+            className="w-full flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-heading font-semibold text-muted-foreground hover:text-destructive hover:bg-destructive/5 transition-all text-left cursor-pointer active:scale-[0.98]"
           >
             <RiLogoutBoxLine className="text-base" /> {language === "en" ? "Logout" : "লগআউট"}
           </button>
@@ -209,9 +209,9 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
               href={href}
               onClick={() => setMobileMenuOpen(false)}
               className={cn(
-                "flex items-center gap-3 px-3 py-2 rounded text-xs font-heading font-bold uppercase tracking-wider transition-all",
+                "flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-heading font-semibold transition-all duration-200 active:scale-[0.98]",
                 pathname === href
-                  ? "bg-primary/10 text-primary border-l-2 border-primary"
+                  ? "bg-primary/10 text-primary font-bold shadow-xs"
                   : "text-muted-foreground hover:text-foreground hover:bg-muted"
               )}
             >
@@ -226,7 +226,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
           <Link
             href="/"
             onClick={() => setMobileMenuOpen(false)}
-            className="flex items-center gap-3 px-3 py-2 rounded text-xs font-heading font-bold uppercase tracking-wider text-muted-foreground hover:text-foreground hover:bg-muted transition-all"
+            className="flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-heading font-semibold text-muted-foreground hover:text-foreground hover:bg-muted transition-all active:scale-[0.98]"
           >
             <RiHomeLine className="text-base" /> {language === "en" ? "Back to Site" : "মূল সাইটে যান"}
           </Link>
@@ -237,7 +237,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
               router.push("/");
               toast.success(language === "en" ? "Logged out successfully." : "সফলভাবে লগআউট করা হয়েছে।");
             }}
-            className="w-full flex items-center gap-3 px-3 py-2 rounded text-xs font-heading font-bold uppercase tracking-wider text-muted-foreground hover:text-destructive hover:bg-destructive/5 transition-all text-left cursor-pointer"
+            className="w-full flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-heading font-semibold text-muted-foreground hover:text-destructive hover:bg-destructive/5 transition-all text-left cursor-pointer active:scale-[0.98]"
           >
             <RiLogoutBoxLine className="text-base" /> {language === "en" ? "Logout" : "লগআউট"}
           </button>

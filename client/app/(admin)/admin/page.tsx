@@ -72,16 +72,17 @@ function ChartCard({
   emptyMsg?: string;
 }) {
   return (
-    <div className="rounded-2xl border border-border bg-card p-5 relative blueprint-corners shadow-sm">
+    <div className="rounded-2xl border border-border bg-card p-5 relative blueprint-corners shadow-xs">
       <div className="blueprint-corners-inner" />
-      <h3 className="font-heading font-bold text-[11px] text-heading border-b border-border/60 pb-3 flex items-center gap-2 relative z-10 uppercase tracking-wider mb-4">
+      <h3 className="font-heading font-semibold text-xs text-heading border-b border-border/60 pb-3 flex items-center gap-2 relative z-10 mb-4">
         <Icon className="text-primary text-base" />
         <span>{title}</span>
       </h3>
       <div className="relative z-10">
         {loading ? (
-          <div className="h-48 flex items-center justify-center">
-            <div className="w-10 h-10 rounded-full border-2 border-primary/30 border-t-primary animate-spin" />
+          <div className="h-48 rounded-xl bg-muted/40 animate-pulse flex flex-col justify-end p-4 gap-2">
+            <div className="h-3 w-1/3 bg-muted rounded" />
+            <div className="h-2 w-1/2 bg-muted/80 rounded" />
           </div>
         ) : empty ? (
           <div className="h-48 flex items-center justify-center text-xs text-muted-foreground font-mono">
@@ -272,10 +273,10 @@ export default function AdminDashboardPage() {
           >
             <div className="blueprint-corners-inner" />
             <div className="flex items-center justify-between relative z-10">
-              <span className="text-[10px] font-heading font-extrabold uppercase tracking-wider text-muted-foreground group-hover:text-primary transition-colors">
+              <span className="text-xs font-heading font-medium text-muted-foreground group-hover:text-primary transition-colors">
                 {label}
               </span>
-              <div className={`w-9 h-9 rounded-lg flex items-center justify-center shrink-0 border ${color} transition-all duration-300 group-hover:scale-110`}>
+              <div className={`w-9 h-9 rounded-lg flex items-center justify-center shrink-0 border ${color} transition-all duration-300 group-hover:scale-105`}>
                 <Icon className="text-lg" />
               </div>
             </div>
@@ -283,7 +284,7 @@ export default function AdminDashboardPage() {
               {loading ? (
                 <div className="h-6 w-20 bg-muted rounded animate-pulse" />
               ) : (
-                <span className="text-xl font-mono font-bold tracking-tight text-heading">{value}</span>
+                <span className="text-xl font-mono font-bold tracking-tight text-heading tabular-nums">{value}</span>
               )}
             </div>
           </div>

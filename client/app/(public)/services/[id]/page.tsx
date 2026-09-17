@@ -129,7 +129,7 @@ export default function DedicatedServicePage() {
                     <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/40 to-transparent" />
                   </>
                 ) : (
-                  <div className="absolute inset-0 bg-gradient-to-br from-primary/10 via-primary/5 to-transparent flex items-center justify-center">
+                  <div className="absolute inset-0 bg-card/80 flex items-center justify-center">
                     <div className="blueprint-grid absolute inset-0 opacity-20" />
                     <ServiceIcon name={service.iconName} className="text-9xl text-primary/10 animate-pulse" />
                   </div>
