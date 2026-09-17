@@ -98,7 +98,7 @@ export function SeminarsSection() {
   ];
 
   return (
-    <section className="section section-surface-1 py-16 border-b border-border relative overflow-hidden">
+    <section className="section section-surface-2 py-16 border-b border-border relative overflow-hidden">
       <div className="section-inner space-y-10">
         {/* Section Header */}
         <div className="text-center space-y-3 max-w-xl mx-auto">

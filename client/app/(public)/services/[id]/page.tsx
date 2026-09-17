@@ -15,6 +15,9 @@ import {
   RiBuildingLine,
   RiPencilRulerLine,
   RiHammerLine,
+  RiCodeSSlashLine,
+  RiLayoutMasonryLine,
+  RiRobotLine,
 } from "react-icons/ri";
 
 // ── Icon resolver ─────────────────────────────────────────────────────────────
@@ -27,6 +30,9 @@ function ServiceIcon({ name, className }: { name?: string; className?: string })
     case "architecture": return <RiBuildingLine className={cls} />;
     case "interior":     return <RiPencilRulerLine className={cls} />;
     case "construction": return <RiHammerLine className={cls} />;
+    case "code":         return <RiCodeSSlashLine className={cls} />;
+    case "cms":          return <RiLayoutMasonryLine className={cls} />;
+    case "automation":   return <RiRobotLine className={cls} />;
     default:             return <RiBox3Line className={cls} />;
   }
 }
@@ -38,6 +44,15 @@ function getServiceBannerImage(service: { imageUrl?: string; title?: string }): 
   
   const title = (service.title || "").toLowerCase();
   
+  if (title.includes("web") || title.includes("mern") || title.includes("dotnet") || title.includes("full-stack") || title.includes("software") || title.includes("code")) {
+    return "https://images.unsplash.com/photo-1555066931-4365d14bab8c?w=1200&auto=format&fit=crop&q=80";
+  }
+  if (title.includes("cms") || title.includes("wordpress") || title.includes("webflow")) {
+    return "https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=1200&auto=format&fit=crop&q=80";
+  }
+  if (title.includes("automation") || title.includes("n8n") || title.includes("pipeline") || title.includes("workflow")) {
+    return "https://images.unsplash.com/photo-1518770660439-4636190af475?w=1200&auto=format&fit=crop&q=80";
+  }
   if (title.includes("revit") || title.includes("model") || title.includes("architect")) {
     return "https://images.unsplash.com/photo-1512917774080-9991f1c4c750?w=1200&auto=format&fit=crop&q=80";
   }
@@ -206,16 +221,21 @@ export default function DedicatedServicePage() {
                       <span className="w-1.5 h-1.5 rounded-full bg-primary" />
                       Execution Pipeline
                     </h2>
-                    <div className="relative pl-6 sm:pl-8 space-y-6 before:absolute before:left-3 before:top-2 before:bottom-2 before:w-[2px] before:bg-border">
+                    <div className="relative space-y-6">
                       {service.workflowSteps.map((step, i) => (
                         <div
                           key={i}
-                          className="relative group animate-in fade-in slide-in-from-left-4 duration-300"
+                          className="relative flex items-start gap-4 group animate-in fade-in slide-in-from-left-4 duration-300"
                           style={{ animationDelay: `${i * 100}ms` }}
                         >
+                          {/* Connecting Line to next step */}
+                          {i < service.workflowSteps.length - 1 && (
+                            <div className="absolute left-4 top-8 -bottom-6 w-[2px] -translate-x-1/2 bg-border pointer-events-none" />
+                          )}
+
                           {/* Stepper Dot */}
                           <div
-                            className={`absolute -left-9 sm:-left-11 w-8 h-8 rounded-full border-2 flex items-center justify-center font-mono font-bold text-xs transition-all duration-300 z-10 ${
+                            className={`w-8 h-8 rounded-full border-2 flex items-center justify-center font-mono font-bold text-xs shrink-0 transition-all duration-300 z-10 ${
                               i === 0
                                 ? "bg-primary border-primary text-primary-foreground scale-110 shadow-md shadow-primary/20"
                                 : "bg-background border-border text-muted-foreground group-hover:border-primary/40 group-hover:text-primary"
@@ -225,7 +245,7 @@ export default function DedicatedServicePage() {
                           </div>
                           
                           {/* Step Info */}
-                          <div className="p-4 rounded-xl border border-border/60 bg-muted/10 hover:bg-background hover:shadow-md hover:border-primary/20 transition-all duration-300">
+                          <div className="flex-1 p-4 rounded-xl border border-border/60 bg-muted/10 hover:bg-background hover:shadow-md hover:border-primary/20 transition-all duration-300 min-w-0">
                             <h4 className="font-heading font-bold text-sm uppercase tracking-wide text-heading group-hover:text-primary transition-colors">
                               {step.split(":")[0]}
                             </h4>

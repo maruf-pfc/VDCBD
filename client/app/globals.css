@@ -655,6 +655,8 @@ a.btn-technical:active {
   letter-spacing: 0.08em;
   padding: 0.25rem 0.625rem;
   border-radius: 9999px;
+  white-space: nowrap;
+  flex-shrink: 0;
   background-color: color-mix(in oklch, var(--primary) 10%, transparent);
   color: var(--primary);
   border: 1px solid color-mix(in oklch, var(--primary) 20%, transparent);

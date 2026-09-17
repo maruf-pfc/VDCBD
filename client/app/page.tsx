@@ -26,10 +26,18 @@ import {
   RiPencilRulerLine,
   RiHammerLine,
   RiCheckboxCircleLine,
+  RiCheckDoubleLine,
   RiStarFill,
   RiBookOpenLine,
   RiArrowLeftSLine,
   RiArrowRightSLine,
+  RiCodeSSlashLine,
+  RiLayoutMasonryLine,
+  RiRobotLine,
+  RiArrowRightUpLine,
+  RiComputerLine,
+  RiCloudLine,
+  RiSparklingLine,
 } from "react-icons/ri";
 import { courseService } from "@/services/course.service";
 import { projectService } from "@/services/project.service";
@@ -143,6 +151,15 @@ function getServiceBannerImage(service: ServiceType): string {
   
   const title = (service.title || "").toLowerCase();
   
+  if (title.includes("web") || title.includes("mern") || title.includes("dotnet") || title.includes("full-stack") || title.includes("software") || title.includes("code")) {
+    return "https://images.unsplash.com/photo-1555066931-4365d14bab8c?w=1200&auto=format&fit=crop&q=80";
+  }
+  if (title.includes("cms") || title.includes("wordpress") || title.includes("webflow")) {
+    return "https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=1200&auto=format&fit=crop&q=80";
+  }
+  if (title.includes("automation") || title.includes("n8n") || title.includes("pipeline") || title.includes("workflow")) {
+    return "https://images.unsplash.com/photo-1518770660439-4636190af475?w=1200&auto=format&fit=crop&q=80";
+  }
   if (title.includes("revit") || title.includes("model") || title.includes("architect")) {
     return "https://images.unsplash.com/photo-1512917774080-9991f1c4c750?w=800&auto=format&fit=crop&q=80";
   }
@@ -179,6 +196,7 @@ const services = [
     features: ["Space planning", "2D floor plans", "3D exterior rendering", "BNBC zoning guidelines"],
     workflowSteps: ["Client Brief", "Concept Design", "3D Visualization", "Zoning Approval"],
     category: "Design",
+    completedProjects: "45+",
   },
   {
     title: "Structural Engineering & Analysis",
@@ -188,6 +206,7 @@ const services = [
     features: ["Seismic resistance", "ETABS analysis", "Soil analysis matching", "Cost-optimized steel"],
     workflowSteps: ["Soil Report Review", "Load Calculation", "ETABS Modeling", "Reinforcement Drafting"],
     category: "Structural",
+    completedProjects: "38+",
   },
   {
     title: "MEP Coordination & Routing",
@@ -197,6 +216,7 @@ const services = [
     features: ["Mechanical duct routing", "Electrical conduit modeling", "Plumbing layouts", "Navisworks clash detection"],
     workflowSteps: ["Routing & System Planning", "Individual System Layouts", "Inter-disciplinary Coordination", "Clash Resolution & Delivery"],
     category: "MEP",
+    completedProjects: "28+",
   },
   {
     title: "BIM Management & Coordination",
@@ -206,6 +226,7 @@ const services = [
     features: ["BIM Execution Plan (BEP)", "Common Data Environment setup", "Clash management & reviews", "ISO 19650 compliance"],
     workflowSteps: ["BEP Setup & Alignment", "CDE & Worksharing Init", "Regular Coordination Meetings", "As-Built Delivery"],
     category: "Coordination",
+    completedProjects: "22+",
   },
   {
     title: "Interior Design & Space Planning",
@@ -215,6 +236,7 @@ const services = [
     features: ["Bespoke furniture", "Lighting plans", "Acoustic panels", "Modern styling"],
     workflowSteps: ["Site Measurement", "Moodboards", "3D Mockups", "Material Selection"],
     category: "Interior",
+    completedProjects: "35+",
   },
   {
     title: "Quantity Takeoff & Cost Estimation",
@@ -224,6 +246,7 @@ const services = [
     features: ["3D model-based takeoffs", "Detailed material breakdown", "Cost estimations & budget plans", "BOQ preparation"],
     workflowSteps: ["Drawing & Model Review", "Quantity Takeoff Extraction", "Rate Analysis & Estimating", "BOQ Generation & Reporting"],
     category: "Estimation",
+    completedProjects: "40+",
   },
   {
     title: "Site Supervision & Quality Control",
@@ -233,6 +256,7 @@ const services = [
     features: ["Routine checks", "Design compliance check", "Contractor work audit", "Checklist approvals"],
     workflowSteps: ["Site Visit Scheduling", "Checklist Inspection", "Correction Orders", "Final Sign-off"],
     category: "Supervision",
+    completedProjects: "30+",
   },
   {
     title: "Structural Steel & Rebar Detailing",
@@ -242,7 +266,71 @@ const services = [
     features: ["Rebar bending schedules", "Steel connection details", "Pre-fabrication shop drawings", "Material lists"],
     workflowSteps: ["Detailed Specifications Review", "3D Detailing Model Creation", "Shop Drawing Generation", "Fabricator Sign-off & Quality Audit"],
     category: "Detailing",
-  }
+    completedProjects: "25+",
+  },
+  {
+    title: "Custom Web & Full-Stack Development",
+    subtitle: "MERN Stack & ASP.NET Enterprise Systems",
+    description: "High-performance custom web applications built with modern architectures: Next.js/React, Node.js, Express, MongoDB (MERN) and enterprise backends with ASP.NET Core & C#.",
+    details: "From client portals, SaaS dashboards, and eCommerce platforms to real-time collaboration tools. We deliver secure, scalable web solutions with REST/GraphQL APIs, clean architecture, and cloud deployment on Azure, AWS, or Docker.",
+    iconName: "code",
+    features: [
+      "MERN Stack (React, Node, Express, Mongo)",
+      "ASP.NET Core & C# Enterprise APIs",
+      "Responsive Next.js & Tailwind/CSS",
+      "Cloud Deployment & Docker CI/CD",
+    ],
+    workflowSteps: [
+      "Requirement & Wireframing",
+      "Architecture & DB Design",
+      "Full-Stack Development",
+      "Testing & Deployment",
+    ],
+    category: "Web & Software",
+    completedProjects: "18+",
+  },
+  {
+    title: "CMS Website Design & Development",
+    subtitle: "WordPress & Webflow Digital Experiences",
+    description: "Bespoke visual experiences built on WordPress and Webflow, engineered for lightning speed, SEO dominance, dynamic content management, and effortless client editing.",
+    details: "We craft pixel-perfect corporate sites, portfolios, blogs, and conversion-optimized landing pages. Includes custom ACF/Elementor development for WordPress, responsive Webflow interactions, and technical on-page SEO.",
+    iconName: "cms",
+    features: [
+      "Custom WordPress Themes & ACF",
+      "Interactive Webflow CMS Websites",
+      "Technical SEO & Speed Optimization",
+      "Client-Friendly Visual Editor",
+    ],
+    workflowSteps: [
+      "Figma UI/UX Mockup",
+      "CMS Setup & Modeling",
+      "Interactive Build",
+      "SEO & Launch",
+    ],
+    category: "Web & Software",
+    completedProjects: "24+",
+  },
+  {
+    title: "Workflow Automation & Systems Integration",
+    subtitle: "n8n Automation & API Integration",
+    description: "End-to-end business workflow automation using n8n, connecting CRMs, databases, email services, webhooks, and AI models to eliminate repetitive tasks and streamline operations.",
+    details: "We design self-hosted or cloud-based n8n automation pipelines, multi-step API integrations, customer notification bots (Telegram/WhatsApp/Slack), automated invoice processing, and AI webhook workflows.",
+    iconName: "automation",
+    features: [
+      "Custom n8n Pipeline Workflows",
+      "Multi-Service REST API Webhooks",
+      "CRM & Payment Gateway Sync",
+      "AI Agent & Chatbot Integrations",
+    ],
+    workflowSteps: [
+      "Process Audit & Mapping",
+      "n8n Workflow Engineering",
+      "API & Webhook Testing",
+      "Monitoring & Automation Rollout",
+    ],
+    category: "Web & Software",
+    completedProjects: "15+",
+  },
 ];
 
 const partners = [
@@ -360,15 +448,44 @@ const studentFeedbacks = [
   },
 ];
 
-function getServiceIcon(name?: string) {
+function getServiceIcon(name?: string, className = "text-2xl") {
   switch (name) {
-    case "beam":         return <RiBuilding2Line className="text-lg" />;
-    case "settings":     return <RiSettings4Line className="text-lg" />;
-    case "network":      return <RiShareLine className="text-lg" />;
-    case "architecture": return <RiBuildingLine className="text-lg" />;
-    case "interior":     return <RiPencilRulerLine className="text-lg" />;
-    case "construction": return <RiHammerLine className="text-lg" />;
-    default:             return <RiServiceLine className="text-lg" />;
+    case "beam":         return <RiBuilding2Line className={className} />;
+    case "settings":     return <RiSettings4Line className={className} />;
+    case "network":      return <RiShareLine className={className} />;
+    case "architecture": return <RiBuildingLine className={className} />;
+    case "interior":     return <RiPencilRulerLine className={className} />;
+    case "construction": return <RiHammerLine className={className} />;
+    case "code":         return <RiCodeSSlashLine className={className} />;
+    case "cms":          return <RiLayoutMasonryLine className={className} />;
+    case "automation":   return <RiRobotLine className={className} />;
+    default:             return <RiCodeSSlashLine className={className} />;
+  }
+}
+
+function getFeatureIcon(featureText: string, index: number) {
+  const t = featureText.toLowerCase();
+  if (t.includes("mern") || t.includes("react") || t.includes("frontend") || t.includes("next") || t.includes("2d") || t.includes("floor") || t.includes("ui") || t.includes("screen") || t.includes("space planning")) {
+    return <RiComputerLine className="text-base text-primary" />;
+  }
+  if (t.includes("cloud") || t.includes("docker") || t.includes("deploy") || t.includes("azure") || t.includes("aws") || t.includes("hosting") || t.includes("cde") || t.includes("common data")) {
+    return <RiCloudLine className="text-base text-primary" />;
+  }
+  if (t.includes("api") || t.includes("asp.net") || t.includes("c#") || t.includes("backend") || t.includes("database") || t.includes("etabs") || t.includes("analysis") || t.includes("setting") || t.includes("routing") || t.includes("plumbing") || t.includes("boq") || t.includes("rate analysis")) {
+    return <RiSettings4Line className="text-base text-primary" />;
+  }
+  if (t.includes("spark") || t.includes("seo") || t.includes("interactive") || t.includes("3d") || t.includes("render") || t.includes("modern") || t.includes("bespoke") || t.includes("lighting") || t.includes("styling") || t.includes("visual")) {
+    return <RiSparklingLine className="text-base text-primary" />;
+  }
+  if (t.includes("code") || t.includes("custom") || t.includes("workflow") || t.includes("pipeline") || t.includes("webhook") || t.includes("n8n")) {
+    return <RiCodeSSlashLine className="text-base text-primary" />;
+  }
+  switch (index % 4) {
+    case 0: return <RiComputerLine className="text-base text-primary" />;
+    case 1: return <RiSettings4Line className="text-base text-primary" />;
+    case 2: return <RiSparklingLine className="text-base text-primary" />;
+    case 3: return <RiCloudLine className="text-base text-primary" />;
+    default: return <RiCheckboxCircleLine className="text-base text-primary" />;
   }
 }
 
@@ -377,6 +494,7 @@ export default function HomePage() {
   const statsRef = useRef<HTMLDivElement>(null);
   const [currentBanner, setCurrentBanner] = useState(0);
   const [selectedService, setSelectedService] = useState<ServiceType | null>(null);
+  const [selectedServiceCategory, setSelectedServiceCategory] = useState<string>("all");
   const [clientFeedbackIdx, setClientFeedbackIdx] = useState(0);
   const [studentFeedbackIdx, setStudentFeedbackIdx] = useState(0);
   const { t, language } = useTranslation();
@@ -473,6 +591,34 @@ export default function HomePage() {
     return subtitle;
   };
 
+  const toBengaliNumerals = (str: string | number) =>
+    String(str).replace(/[0-9]/g, (d) => "০১২৩৪৫৬৭৮৯"[parseInt(d, 10)]);
+
+  const getServiceCompletedCount = (service: ServiceType) => {
+    if (service.completedProjects) {
+      return String(service.completedProjects).replace(/[^0-9+]/g, "") || "20+";
+    }
+    const match = services.find(
+      (s) => s.title?.toLowerCase() === service.title?.toLowerCase()
+    );
+    if (match?.completedProjects) {
+      return String(match.completedProjects).replace(/[^0-9+]/g, "") || "20+";
+    }
+    const title = (service.title || "").toLowerCase();
+    if (title.includes("architectural") || title.includes("revit")) return "45+";
+    if (title.includes("structural") && title.includes("engineering")) return "38+";
+    if (title.includes("mep")) return "28+";
+    if (title.includes("bim")) return "22+";
+    if (title.includes("interior")) return "35+";
+    if (title.includes("quantity") || title.includes("takeoff") || title.includes("estimation")) return "40+";
+    if (title.includes("supervision")) return "30+";
+    if (title.includes("steel") || title.includes("rebar") || title.includes("detailing")) return "25+";
+    if (title.includes("full-stack") || title.includes("custom web")) return "18+";
+    if (title.includes("cms") || title.includes("wordpress") || title.includes("webflow")) return "24+";
+    if (title.includes("automation") || title.includes("n8n")) return "15+";
+    return "20+";
+  };
+
   const getTranslatedStatLabel = (label: string) => {
     if (language === "bn") {
       switch (label) {
@@ -523,12 +669,39 @@ export default function HomePage() {
           if (key === "title") return "স্টিল স্ট্রাকচার ও রিশেপ রিবার ডিটেইলিং";
           if (key === "description") return "নির্ভুল রেইনফোর্সমেন্ট ও স্টিল কানেকশন মডেলিং এবং রেডি-টু-ফ্যাব্রিকেট শপ ড্রয়িং ডেলিভারি।";
           return "আমরা সঠিক রিবের বেন্ডিং শিডিউল (BBS), স্টিল জয়েন্ট কানেকশন ডিজাইন এবং মালামাল ফ্যাব্রিকেশনের জন্য নিখুঁত ওয়ার্কিং ড্রয়িং তৈরি করে থাকি।";
+        case 8:
+          if (key === "title") return "কাস্টম ওয়েব ডিজাইন ও ফুল-স্ট্যাক ডেভেলপমেন্ট";
+          if (key === "description") return "মার্ন স্ট্যাক (MERN) এবং এএসপি ডটনেট কোর (ASP.NET Core) ব্যবহার করে হাই-পারফরম্যান্স কাস্টম ওয়েব অ্যাপ্লিকেশন ও এন্টারপ্রাইজ ব্যাকএন্ড সলিউশন।";
+          return "কাস্টমার পোর্টাল, SaaS ড্যাশবোর্ড এবং ই-কমার্স প্ল্যাটফর্ম থেকে রিয়েল-টাইম টুলস। আমরা REST API, ক্লিন আর্কিটেকচার এবং ক্লাউড ডিপ্লয়মেন্টের মাধ্যমে সুরক্ষিত ও স্কেলযোগ্য ওয়েব সমাধান প্রদান করি।";
+        case 9:
+          if (key === "title") return "সিএমএস ওয়েবসাইট ডিজাইন ও ডেভেলপমেন্ট";
+          if (key === "description") return "ওয়ার্ডপ্রেস (WordPress) এবং ওয়েবফ্লো (Webflow) দিয়ে আধুনিক, দ্রুতগতির, এসইও-বান্ধব এবং সহজে ম্যানেজযোগ্য ডায়নামিক ওয়েবসাইট নির্মাণ।";
+          return "কর্পোরেট সাইট, পোর্টফোলিও এবং কনভার্সন-বান্ধব ল্যান্ডিং পেজ। কাস্টম ওয়ার্ডপ্রেস থিম, ওয়েবফ্লো ইন্টারঅ্যাকশন এবং টেকনিক্যাল অন-পেজ এসইও সহ ক্লায়েন্ট-বান্ধব ম্যানেজমেন্ট সুবিধা।";
+        case 10:
+          if (key === "title") return "ওয়ার্কফ্লো অটোমেশন ও সিস্টেমস ইন্টিগ্রেশন";
+          if (key === "description") return "n8n এবং এআই ওয়েবহুক ব্যবহার করে সম্পূর্ণ বিজনেস প্রসেস অটোমেশন, সিআরএম, ডাটাবেস ও এপিআই পাইপলাইন কানেক্টিভিটি।";
+          return "আমরা সেলফ-হোস্টেড ও ক্লাউড n8n অটোমেশন পাইপলাইন, মাল্টি-স্টেপ এপিআই ইন্টিগ্রেশন, কাস্টমার নোটিফিকেশন বট এবং অটোমেটেড ডাটা প্রসেসিং সলিউশন প্রদান করি।";
       }
     }
     if (key === "details") {
       return service.details || (service.features ? service.features.join(" · ") : "");
     }
     return service[key] || "";
+  };
+
+  const getTranslatedCategory = (category: string, lang: string) => {
+    if (lang !== "bn") return category;
+    const c = category.toLowerCase();
+    if (c.includes("web") || c.includes("software")) return "ওয়েব ও সফটওয়্যার";
+    if (c.includes("structur")) return "স্ট্রাকচারাল";
+    if (c.includes("design")) return "ডিজাইন";
+    if (c.includes("interior")) return "ইন্টেরিয়র";
+    if (c.includes("mep")) return "এমইপি";
+    if (c.includes("coordinat") || c.includes("bim")) return "বিআইএম";
+    if (c.includes("estimat")) return "এস্টিমেশন";
+    if (c.includes("supervis")) return "সুপারভিশন";
+    if (c.includes("detail")) return "ডিটেইলিং";
+    return category;
   };
 
   const slides = [
@@ -634,9 +807,77 @@ export default function HomePage() {
       ? [...dbProjectFeedbacks, ...clientFeedbacks.slice(dbProjectFeedbacks.length)]
       : clientFeedbacks;
 
-  const displayServices = servicesData?.data && servicesData.data.length > 0
-    ? servicesData.data
+  const apiServices = servicesData?.data;
+  const displayServices = apiServices && apiServices.length > 0
+    ? [
+        ...apiServices,
+        ...services.filter(
+          (s) => !apiServices.some((dbS: any) => dbS.title?.toLowerCase() === s.title.toLowerCase())
+        ),
+      ]
     : services;
+
+  const serviceCategories = [
+    { id: "all", labelEn: "All Capabilities", labelBn: "সব সেবা" },
+    { id: "web", labelEn: "Web Design & Development", labelBn: "ওয়েব ডিজাইন ও ডেভেলপমেন্ট" },
+    { id: "structural", labelEn: "Civil & Structural", labelBn: "সিভিল ও স্ট্রাকচারাল" },
+    { id: "interior", labelEn: "Interior Architecture", labelBn: "ইন্টেরিয়র আর্কিটেকচার" },
+    { id: "management", labelEn: "BIM & Project Management", labelBn: "বিআইএম ও প্রজেক্ট ম্যানেজমেন্ট" },
+  ];
+
+  const filteredServices = displayServices.filter((service: ServiceType) => {
+    if (selectedServiceCategory === "all") return true;
+    const cat = (service.category || "").toLowerCase();
+    const title = (service.title || "").toLowerCase();
+    if (selectedServiceCategory === "web") {
+      return (
+        cat.includes("web") ||
+        cat.includes("software") ||
+        service.iconName === "code" ||
+        service.iconName === "cms" ||
+        service.iconName === "automation" ||
+        title.includes("web") ||
+        title.includes("cms") ||
+        title.includes("automation") ||
+        title.includes("mern") ||
+        title.includes("dotnet") ||
+        title.includes("wordpress") ||
+        title.includes("webflow") ||
+        title.includes("n8n")
+      );
+    }
+    if (selectedServiceCategory === "structural") {
+      return (
+        cat.includes("structur") ||
+        cat.includes("detail") ||
+        cat.includes("supervis") ||
+        cat.includes("estimat") ||
+        title.includes("structural") ||
+        title.includes("steel") ||
+        title.includes("rebar") ||
+        title.includes("supervision") ||
+        title.includes("takeoff")
+      );
+    }
+    if (selectedServiceCategory === "interior") {
+      return (
+        cat.includes("interior") ||
+        cat.includes("design") ||
+        title.includes("interior") ||
+        title.includes("architectural")
+      );
+    }
+    if (selectedServiceCategory === "management") {
+      return (
+        cat.includes("coordinat") ||
+        cat.includes("mep") ||
+        cat.includes("bim") ||
+        title.includes("bim") ||
+        title.includes("mep")
+      );
+    }
+    return true;
+  });
 
   const displayStudentFeedbacks = dbFeedbacks.length > 0
     ? dbFeedbacks.map((f, idx) => ({
@@ -834,93 +1075,181 @@ export default function HomePage() {
               <h2 className="section-heading">{t("home.servicesTitle")}</h2>
               <p className="section-subheading">
                 {language === "en"
-                  ? "From detailed structural planning to bespoke interior design solutions, we deliver precision-guided engineering designs."
-                  : "বিস্তারিত স্ট্রাকচারাল প্ল্যানিং থেকে শুরু করে কাস্টম ইন্টেরিয়র ডিজাইন সমাধান পর্যন্ত, আমরা নিখুঁত ইঞ্জিনিয়ারিং ডিজাইন প্রদান করি।"}
+                  ? "From comprehensive web applications and workflow automation to civil engineering and interior architecture, we deliver precision-guided solutions."
+                  : "ওয়েব ডেভেলপমেন্ট ও ওয়ার্কফ্লো অটোমেশন থেকে শুরু করে সিভিল ইঞ্জিনিয়ারিং ও ইন্টেরিয়র আর্কিটেকচার পর্যন্ত, আমরা বিশ্বমানের নিখুঁত সমাধান প্রদান করি।"}
               </p>
             </div>
+
+            {/* Category Filter Tabs */}
+            <div className="flex items-center gap-2 overflow-x-auto pb-2 sm:pb-0 sm:flex-wrap sm:justify-center scrollbar-none max-w-full mb-10">
+              {serviceCategories.map((cat) => {
+                const isActive = selectedServiceCategory === cat.id;
+                return (
+                  <button
+                    key={cat.id}
+                    onClick={() => setSelectedServiceCategory(cat.id)}
+                    className={`px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all cursor-pointer whitespace-nowrap shrink-0 ${
+                      isActive
+                        ? "bg-primary text-primary-foreground shadow-sm shadow-primary/25 font-bold"
+                        : "bg-card border border-border text-muted-foreground hover:text-foreground hover:border-primary/40"
+                    }`}
+                  >
+                    {language === "bn" ? cat.labelBn : cat.labelEn}
+                  </button>
+                );
+              })}
+            </div>
+
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-8">
-              {displayServices.map((service: ServiceType, idx: number) => (
+              {filteredServices.map((service: ServiceType, idx: number) => (
                 <div
                   key={service.id || idx}
-                  className="capability-card-anim rounded-2xl border border-border bg-card overflow-hidden flex flex-col justify-between text-foreground hover:border-primary/40 hover:shadow-xl hover:shadow-primary/5 transition-all duration-300 relative group"
+                  className="capability-card-anim rounded-[28px] border border-[#D6EEF5] dark:border-border bg-white dark:bg-card p-7 sm:p-8 flex flex-col justify-between text-foreground shadow-[0_20px_50px_rgba(14,116,144,0.08)] hover:border-[#0891B2]/50 hover:shadow-[0_24px_60px_rgba(14,116,144,0.14)] transition-all duration-300 relative group overflow-hidden"
                 >
-                  <div>
-                    {/* Content Panel */}
-                    <div className="p-6 lg:p-8 space-y-4">
-                      {/* Header info (Icon, Title, Category) */}
-                      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                        <div className="flex items-center gap-3">
-                          <div className="w-11 h-11 rounded-xl bg-primary/10 border border-primary/20 text-primary flex items-center justify-center shrink-0 shadow-sm">
-                            {getServiceIcon(service.iconName)}
-                          </div>
-                          <div>
-                            <h3 className="font-heading font-bold text-lg sm:text-xl tracking-tight text-heading group-hover:text-primary transition-colors">
-                              {getTranslatedService(service, "title")}
-                            </h3>
-                          </div>
-                        </div>
+                  {/* Subtle Blueprint Grid Pattern in Top-Right Corner */}
+                  <div className="absolute top-0 right-0 w-44 h-44 bg-[radial-gradient(#0891b2_1.2px,transparent_1.2px)] [background-size:14px_14px] opacity-[0.08] pointer-events-none rounded-tr-[28px]" />
+
+                  {/* Soft Cyan Gradient Blob Behind Metric Badge */}
+                  <div className="absolute -top-10 -right-10 w-52 h-52 bg-[#F0FBFF] dark:bg-primary/10 rounded-full blur-3xl pointer-events-none" />
+
+                  {/* Architectural Corner Accents */}
+                  <div className="absolute top-3.5 left-3.5 w-2 h-2 border-t border-l border-[#0891B2]/30 pointer-events-none" />
+                  <div className="absolute bottom-3.5 right-3.5 w-2 h-2 border-b border-r border-[#0891B2]/30 pointer-events-none" />
+
+                  <div className="relative z-10 space-y-5">
+                    {/* Top Header: Headings + Right Floating Metric Badge */}
+                    <div className="flex items-start justify-between gap-4">
+                      {/* Title & Subtitle Stack */}
+                      <div className="flex-1 min-w-0">
+                        {/* Category Label: 11-12px uppercase */}
                         {service.category && (
-                          <div className="self-start sm:self-auto">
-                            <span className="badge-engineering">
-                              {service.category}
-                            </span>
+                          <div className="text-[11px] sm:text-xs font-mono font-bold tracking-wider text-[#64748B] dark:text-muted-foreground uppercase mb-1.5 leading-none">
+                            {getTranslatedCategory(service.category, language)}
                           </div>
                         )}
+
+                        {/* Main Service Title: 24-28px, 700 weight, 1.18 line-height, max 2 lines */}
+                        <h3 className="font-heading font-bold text-[22px] sm:text-[24px] lg:text-[26px] tracking-tight text-[#0F172A] dark:text-heading group-hover:text-[#0891B2] transition-colors leading-[1.18] line-clamp-2">
+                          {getTranslatedService(service, "title")}
+                        </h3>
+
+                        {/* Accent Subtitle in Teal: 15-17px with reduced gap */}
+                        <p className="text-[15px] sm:text-base font-semibold text-[#0891B2] dark:text-primary mt-1 line-clamp-1 leading-snug">
+                          {service.subtitle || (language === "en" ? "Intelligent Design Solutions" : "ইন্টেলিজেন্ট ডিজাইন সলিউশন")}
+                        </p>
                       </div>
-                      <p className="text-sm font-heading font-semibold text-primary">
-                        {service.subtitle || (language === "en" ? "Intelligent Design Solutions" : "ইন্টেলিজেন্ট ডিজাইন সলিউশন")}
-                      </p>
 
-                      <p className="text-sm text-muted-foreground leading-relaxed font-sans">
-                        {getTranslatedService(service, "description")}
-                      </p>
-
-                      {/* Features */}
-                      {service.features && service.features.length > 0 && (
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-2.5 pt-4 border-t border-border/60">
-                          {service.features.map((feat: string, fIdx: number) => (
-                            <div key={fIdx} className="flex items-center gap-2 text-foreground/90">
-                              <RiCheckboxCircleLine className="text-primary text-base shrink-0" />
-                              <span className="text-xs sm:text-sm font-medium truncate">{feat}</span>
-                            </div>
-                          ))}
-                        </div>
-                      )}
-
-                      {/* Workflow */}
-                      {service.workflowSteps && service.workflowSteps.length > 0 && (
-                        <div className="mt-4 space-y-2">
-                          <span className="text-xs font-mono font-bold text-muted-foreground/70 uppercase tracking-wider block">
-                            Workflow
+                      {/* Floating Metric Badge in Top-Right: ~90-100px */}
+                      <div className="shrink-0">
+                        <div
+                          title={language === "bn" ? "সম্পন্ন প্রজেক্ট সংখ্যা" : "Completed Projects"}
+                          className="w-[84px] h-[78px] sm:w-[90px] sm:h-[82px] rounded-[18px] bg-[#F0FBFF] dark:bg-primary/10 border border-[#BCE3ED] dark:border-primary/30 flex flex-col items-center justify-center p-2 shadow-sm shadow-[#0E7490]/5"
+                        >
+                          <span className="text-2xl sm:text-[28px] font-bold font-mono text-[#0E7490] dark:text-primary leading-none tabular-nums mb-1">
+                            {language === "bn"
+                              ? toBengaliNumerals(getServiceCompletedCount(service))
+                              : getServiceCompletedCount(service).replace("+", "")}
                           </span>
-                          <div className="flex flex-wrap gap-1.5">
-                            {service.workflowSteps.map((step: string, sIdx: number) => (
-                              <div
-                                key={sIdx}
-                                className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors ${
-                                  sIdx === 0
-                                    ? "bg-primary text-primary-foreground border-primary font-bold shadow-sm shadow-primary/20"
-                                    : "bg-muted/60 text-muted-foreground border-border"
-                                }`}
-                              >
-                                {sIdx + 1}. {step}
-                              </div>
-                            ))}
+                          <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-[#64748B] dark:text-muted-foreground leading-none">
+                            {language === "bn" ? "প্রজেক্ট" : "Projects"}
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Description */}
+                    <p className="text-[15px] sm:text-base text-[#475569] dark:text-muted-foreground leading-[1.65] font-sans line-clamp-3 my-4">
+                      {getTranslatedService(service, "description")}
+                    </p>
+
+                    {/* 2-Column Feature List */}
+                    {service.features && service.features.length > 0 && (
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-3.5 my-5">
+                        {service.features.map((feat: string, fIdx: number) => (
+                          <div key={fIdx} className="flex items-center gap-3 min-w-0">
+                            <div className="w-8 h-8 rounded-full bg-[#F0FBFF] dark:bg-primary/10 border border-[#D6EEF5] dark:border-primary/20 text-[#0891B2] dark:text-primary flex items-center justify-center shrink-0">
+                              {getFeatureIcon(feat, fIdx)}
+                            </div>
+                            <span className="text-sm font-medium text-[#0F172A] dark:text-foreground/90 leading-snug">
+                              {feat}
+                            </span>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+
+                    {/* Workflow Section (Horizontal Progress Timeline) */}
+                    {service.workflowSteps && service.workflowSteps.length > 0 && (
+                      <div className="pt-2">
+                        <div className="text-xs font-mono font-bold tracking-widest text-[#64748B] dark:text-muted-foreground/80 uppercase mb-3">
+                          {language === "bn" ? "ওয়ার্কফ্লো" : "Workflow"}
+                        </div>
+
+                        {/* 4 Connected Circular Steps with Connecting Line */}
+                        <div className="relative pt-1 pb-1">
+                          {/* Horizontal connecting line positioned at the center of the 32px circles (16px from top) */}
+                          <div className="absolute top-[17px] left-8 right-8 h-[2px] bg-[#D6EEF5] dark:bg-border pointer-events-none" />
+
+                          <div className="grid grid-cols-4 gap-2 relative z-10">
+                            {service.workflowSteps.slice(0, 4).map((step: string, sIdx: number) => {
+                              const isFirst = sIdx === 0;
+                              return (
+                                <div key={sIdx} className="flex flex-col items-center text-center group/step">
+                                  {/* Step Circle */}
+                                  <div
+                                    className={`w-8 h-8 rounded-full flex items-center justify-center font-mono font-bold text-xs transition-all ${
+                                      isFirst
+                                        ? "bg-[#0891B2] text-white border-2 border-[#0891B2] ring-4 ring-[#F0FBFF] dark:ring-primary/20 shadow-sm shadow-[#0891B2]/30"
+                                        : "bg-white dark:bg-card border-2 border-[#D6EEF5] dark:border-border text-[#64748B] dark:text-muted-foreground group-hover/step:border-[#0891B2] group-hover/step:text-[#0891B2]"
+                                    }`}
+                                  >
+                                    {language === "bn" ? toBengaliNumerals(sIdx + 1) : sIdx + 1}
+                                  </div>
+
+                                  {/* Step Label Underneath */}
+                                  <span
+                                    className={`text-[11px] sm:text-xs leading-tight mt-2.5 line-clamp-2 px-1 ${
+                                      isFirst
+                                        ? "font-bold text-[#0891B2] dark:text-primary"
+                                        : "font-semibold text-[#334155] dark:text-foreground/80"
+                                    }`}
+                                  >
+                                    {step.split(":")[0]}
+                                  </span>
+                                </div>
+                              );
+                            })}
                           </div>
                         </div>
-                      )}
-                    </div>
+                      </div>
+                    )}
                   </div>
 
-                  {/* Footer Link */}
-                  <div className="px-6 lg:px-8 pb-6 lg:pb-8 pt-4 border-t border-border/60 flex items-center justify-between">
+                  {/* Bottom CTA Area */}
+                  <div className="border-t border-[#D6EEF5] dark:border-border pt-5 mt-6 flex items-center justify-between relative z-10">
+                    {/* Left: Large Text Link with Animated Arrow */}
                     <Link
                       href={`/services/${service.id || idx}`}
                       id={`home-service-learn-${service.id || idx}`}
-                      className="inline-flex items-center gap-1.5 text-sm font-heading font-bold text-primary hover:text-primary/80 hover:underline cursor-pointer"
+                      className="inline-flex items-center gap-2 text-base font-heading font-bold text-[#0891B2] dark:text-primary hover:gap-3 transition-all cursor-pointer group/link"
                     >
-                      {language === "en" ? "Learn More" : "বিস্তারিত জানুন"} <RiArrowRightLine />
+                      <span>{language === "en" ? "Learn More" : "বিস্তারিত জানুন"}</span>
+                      <RiArrowRightLine className="text-lg transition-transform group-hover/link:translate-x-1" />
                     </Link>
+
+                    {/* Right: Small Vertical Divider + Tagline */}
+                    <div className="flex items-center">
+                      <div className="h-8 w-px bg-[#D6EEF5] dark:border-border mx-4 hidden sm:block" />
+
+                      <div className="text-right hidden sm:block">
+                        <div className="text-[10px] font-mono font-bold tracking-widest text-[#0E7490] dark:text-primary uppercase leading-tight">
+                          ENGINEERED FOR SCALE
+                        </div>
+                        <div className="text-[11px] font-sans font-medium text-[#64748B] dark:text-muted-foreground leading-tight mt-0.5">
+                          Modern Architecture • Production Ready
+                        </div>
+                      </div>
+                    </div>
                   </div>
                 </div>
               ))}
@@ -1070,27 +1399,27 @@ export default function HomePage() {
         </section>
 
         {/* ── Student Reviews & Success Stories ─────────────────────────────── */}
-        <section className="section bg-[#EEF7F9] relative overflow-hidden py-16 sm:py-24 border-y border-[#CFE8EE]">
+        <section className="section section-surface-1 relative overflow-hidden py-16 sm:py-24">
           {/* Subtle Ambient Background Gradients */}
-          <div className="absolute top-0 -left-20 w-96 h-96 rounded-full bg-[#D8F0F4]/60 blur-3xl pointer-events-none" />
-          <div className="absolute top-1/2 -right-20 w-96 h-96 rounded-full bg-[#D4EDF2]/50 blur-3xl pointer-events-none" />
+          <div className="absolute top-0 -left-20 w-96 h-96 rounded-full bg-primary/10 blur-3xl pointer-events-none" />
+          <div className="absolute top-1/2 -right-20 w-96 h-96 rounded-full bg-primary/5 blur-3xl pointer-events-none" />
 
           <div className="section-inner relative z-10 max-w-6xl mx-auto space-y-12">
             
             {/* Header */}
             <div className="text-center space-y-3.5 max-w-2xl mx-auto">
-              <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#E2F7F6] text-[#0089A7] text-xs font-mono font-bold uppercase tracking-wider">
+              <span className="badge-engineering">
                 <RiGraduationCapLine className="text-sm" />
                 <span>{language === "en" ? "STUDENT REVIEWS" : "শিক্ষার্থীদের রিভিউ"}</span>
               </span>
-              <h2 className="text-3xl sm:text-4xl lg:text-5xl font-heading font-bold text-[#0F293E] tracking-tight text-balance">
+              <h2 className="text-3xl sm:text-4xl lg:text-5xl font-heading font-bold text-heading tracking-tight text-balance">
                 {language === "en" ? (
-                  <>What Our <span className="text-[#0089A7]">Students</span> Say</>
+                  <>What Our <span className="text-primary">Students</span> Say</>
                 ) : (
-                  <>আমাদের শিক্ষার্থীরা <span className="text-[#0089A7]">কী বলেন</span></>
+                  <>আমাদের শিক্ষার্থীরা <span className="text-primary">কী বলেন</span></>
                 )}
               </h2>
-              <p className="text-base sm:text-lg text-[#5A6E82] font-sans">
+              <p className="text-base sm:text-lg text-muted-foreground font-sans">
                 {language === "en"
                   ? "Real feedback from learners who are building their careers with VDCBD."
                   : "VDCBD-এর সাথে নিজেদের ক্যারিয়ার গড়ে তুলছেন এমন শিক্ষার্থীদের বাস্তব প্রতিক্রিয়া।"}
@@ -1108,7 +1437,7 @@ export default function HomePage() {
                   )
                 }
                 aria-label="Previous review"
-                className="absolute -left-2 sm:-left-6 top-1/2 -translate-y-1/2 z-20 w-11 h-11 rounded-full bg-white border border-slate-200/90 shadow-sm hover:shadow-md hover:bg-slate-50 flex items-center justify-center text-slate-700 transition-all cursor-pointer group"
+                className="absolute -left-2 sm:-left-6 top-1/2 -translate-y-1/2 z-20 w-11 h-11 rounded-full bg-card border border-border shadow-sm hover:shadow-md hover:bg-muted/80 flex items-center justify-center text-foreground transition-all cursor-pointer group"
               >
                 <RiArrowLeftSLine className="text-2xl group-hover:-translate-x-0.5 transition-transform" />
               </button>
@@ -1121,7 +1450,7 @@ export default function HomePage() {
                   )
                 }
                 aria-label="Next review"
-                className="absolute -right-2 sm:-right-6 top-1/2 -translate-y-1/2 z-20 w-11 h-11 rounded-full bg-white border border-slate-200/90 shadow-sm hover:shadow-md hover:bg-slate-50 flex items-center justify-center text-slate-700 transition-all cursor-pointer group"
+                className="absolute -right-2 sm:-right-6 top-1/2 -translate-y-1/2 z-20 w-11 h-11 rounded-full bg-card border border-border shadow-sm hover:shadow-md hover:bg-muted/80 flex items-center justify-center text-foreground transition-all cursor-pointer group"
               >
                 <RiArrowRightSLine className="text-2xl group-hover:translate-x-0.5 transition-transform" />
               </button>
@@ -1136,7 +1465,7 @@ export default function HomePage() {
                   return (
                     <div
                       key={idx}
-                      className="p-6 sm:p-7 rounded-3xl bg-white border border-slate-100 shadow-[0_8px_30px_rgba(0,0,0,0.04)] hover:shadow-[0_12px_36px_rgba(0,0,0,0.08)] hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between group"
+                      className="p-6 sm:p-7 rounded-3xl bg-card border border-border shadow-sm hover:shadow-md hover:border-primary/40 hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between group"
                     >
                       <div>
                         {/* Card Header: Avatar, Name, Role & 5 Stars */}
@@ -1145,13 +1474,13 @@ export default function HomePage() {
                             <img
                               src={(feedback as any).avatar || studentFeedbacks[idx % studentFeedbacks.length]?.avatar}
                               alt={getTranslatedStudentFeedback(feedback, "name")}
-                              className="w-12 h-12 rounded-full object-cover border-2 border-white shadow-xs shrink-0"
+                              className="w-12 h-12 rounded-full object-cover border-2 border-border shadow-xs shrink-0"
                             />
                             <div className="min-w-0">
-                              <h4 className="font-heading font-bold text-base sm:text-lg text-[#0F293E] leading-tight truncate">
+                              <h4 className="font-heading font-bold text-base sm:text-lg text-heading leading-tight truncate">
                                 {getTranslatedStudentFeedback(feedback, "name")}
                               </h4>
-                              <p className="text-xs sm:text-sm text-[#64748B] font-medium leading-tight truncate mt-0.5">
+                              <p className="text-xs sm:text-sm text-muted-foreground font-medium leading-tight truncate mt-0.5">
                                 {getTranslatedStudentFeedback(feedback, "role")}
                               </p>
                             </div>
@@ -1166,15 +1495,15 @@ export default function HomePage() {
                         </div>
 
                         {/* Quote Icon & Feedback Text */}
-                        <RiDoubleQuotesL className="text-3xl text-[#7DD3E1]/70 mb-2" />
-                        <p className="text-sm text-[#475569] leading-relaxed font-sans font-normal mb-6 line-clamp-5">
+                        <RiDoubleQuotesL className="text-3xl text-primary/40 mb-2" />
+                        <p className="text-sm text-muted-foreground leading-relaxed font-sans font-normal mb-6 line-clamp-5">
                           "{getTranslatedStudentFeedback(feedback, "text")}"
                         </p>
                       </div>
 
                       {/* Course Tag */}
                       <div className="pt-2">
-                        <span className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-[#E6F7FA] text-[#0089A7] text-xs font-semibold font-mono group-hover:bg-[#d6f2f7] transition-colors">
+                        <span className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-primary/10 text-primary border border-primary/20 text-xs font-semibold font-mono group-hover:bg-primary/15 transition-colors">
                           <RiBookOpenLine className="text-sm" />
                           <span>{getTranslatedStudentFeedback(feedback, "course")}</span>
                         </span>
@@ -1185,7 +1514,7 @@ export default function HomePage() {
               </div>
             </div>
 
-            {/* Bottom Row: Social Proof + Pagination Dots + Handwritten Decorative Badge */}
+            {/* Bottom Row: Social Proof + Pagination Dots */}
             <div className="flex flex-col sm:flex-row items-center justify-between gap-6 pt-6 mt-4">
               
               {/* Left: 3 Avatars + Copy */}
@@ -1194,20 +1523,20 @@ export default function HomePage() {
                   <img
                     src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?q=80&w=120&auto=format&fit=crop"
                     alt="Learner"
-                    className="w-8 h-8 rounded-full border-2 border-white object-cover shadow-xs"
+                    className="w-8 h-8 rounded-full border-2 border-border object-cover shadow-xs"
                   />
                   <img
                     src="https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?q=80&w=120&auto=format&fit=crop"
                     alt="Learner"
-                    className="w-8 h-8 rounded-full border-2 border-white object-cover shadow-xs"
+                    className="w-8 h-8 rounded-full border-2 border-border object-cover shadow-xs"
                   />
                   <img
                     src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?q=80&w=120&auto=format&fit=crop"
                     alt="Learner"
-                    className="w-8 h-8 rounded-full border-2 border-white object-cover shadow-xs"
+                    className="w-8 h-8 rounded-full border-2 border-border object-cover shadow-xs"
                   />
                 </div>
-                <span className="text-xs sm:text-sm text-[#5A6E82] font-medium leading-tight">
+                <span className="text-xs sm:text-sm text-muted-foreground font-medium leading-tight">
                   {language === "en"
                     ? "Join 5,000+ learners building brighter futures with VDCBD"
                     : "VDCBD-এর সাথে ৫,০০০+ শিক্ষার্থীর উজ্জ্বল ভবিষ্যৎ গড়ার যাত্রায় যুক্ত হোন"}
@@ -1225,8 +1554,8 @@ export default function HomePage() {
                       aria-label={`Go to slide ${dotIdx + 1}`}
                       className={`rounded-full transition-all cursor-pointer ${
                         isActive
-                          ? "w-3 h-3 bg-[#0089A7]"
-                          : "w-2 h-2 bg-[#CBD5E1] hover:bg-[#94A3B8]"
+                          ? "w-3 h-3 bg-primary shadow-xs"
+                          : "w-2 h-2 bg-muted-foreground/30 hover:bg-muted-foreground/60"
                       }`}
                     />
                   );
@@ -1317,8 +1646,8 @@ export default function HomePage() {
               <RiCloseLine className="text-xl" />
             </button>
             
-            <div className="w-12 h-12 rounded-xl bg-primary/10 text-primary flex items-center justify-center font-bold mb-4">
-              <RiServiceLine className="text-2xl" />
+            <div className="w-12 h-12 rounded-xl bg-primary/10 border border-primary/20 text-primary flex items-center justify-center font-bold mb-4 shadow-xs text-2xl">
+              {getServiceIcon(selectedService.iconName)}
             </div>
 
             <h3 className="font-heading font-bold text-lg sm:text-xl text-heading border-b border-border/85 pb-2">

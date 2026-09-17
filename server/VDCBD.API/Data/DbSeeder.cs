@@ -350,9 +350,126 @@ namespace VDCBD.API.Data
                         IsPublished  = true,
                         DisplayOrder = 8,
                         CreatedAt    = DateTime.UtcNow
+                    },
+                    new()
+                    {
+                        Id           = Guid.NewGuid(),
+                        Title        = "Custom Web & Full-Stack Development",
+                        Subtitle     = "MERN Stack & ASP.NET Enterprise Systems",
+                        Description  = "High-performance custom web applications built with modern architectures: Next.js/React, Node.js, Express, MongoDB (MERN) and enterprise backends with ASP.NET Core & C#.",
+                        Features     = "MERN Stack (React, Node, Express, Mongo)|ASP.NET Core & C# Enterprise APIs|Responsive Next.js & Tailwind/CSS|Cloud Deployment & Docker CI/CD",
+                        WorkflowSteps = "Requirement & Wireframing|Architecture & DB Design|Full-Stack Development|Testing & Deployment",
+                        IconName     = "code",
+                        Category     = "Web & Software",
+                        LearnMoreUrl = "/services/custom-web-development",
+                        ImageUrl     = "https://images.unsplash.com/photo-1555066931-4365d14bab8c?w=1200&auto=format&fit=crop&q=80",
+                        IsPublished  = true,
+                        DisplayOrder = 9,
+                        CreatedAt    = DateTime.UtcNow
+                    },
+                    new()
+                    {
+                        Id           = Guid.NewGuid(),
+                        Title        = "CMS Website Design & Development",
+                        Subtitle     = "WordPress & Webflow Digital Experiences",
+                        Description  = "Bespoke visual experiences built on WordPress and Webflow, engineered for lightning speed, SEO dominance, dynamic content management, and effortless client editing.",
+                        Features     = "Custom WordPress Themes & ACF|Interactive Webflow CMS Websites|Technical SEO & Speed Optimization|Client-Friendly Visual Editor",
+                        WorkflowSteps = "Figma UI/UX Mockup|CMS Setup & Modeling|Interactive Build|SEO & Launch",
+                        IconName     = "cms",
+                        Category     = "Web & Software",
+                        LearnMoreUrl = "/services/cms-website-design",
+                        ImageUrl     = "https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=1200&auto=format&fit=crop&q=80",
+                        IsPublished  = true,
+                        DisplayOrder = 10,
+                        CreatedAt    = DateTime.UtcNow
+                    },
+                    new()
+                    {
+                        Id           = Guid.NewGuid(),
+                        Title        = "Workflow Automation & Systems Integration",
+                        Subtitle     = "n8n Automation & API Integration",
+                        Description  = "End-to-end business workflow automation using n8n, connecting CRMs, databases, email services, webhooks, and AI models to eliminate repetitive tasks and streamline operations.",
+                        Features     = "Custom n8n Pipeline Workflows|Multi-Service REST API Webhooks|CRM & Payment Gateway Sync|AI Agent & Chatbot Integrations",
+                        WorkflowSteps = "Process Audit & Mapping|n8n Workflow Engineering|API & Webhook Testing|Monitoring & Automation Rollout",
+                        IconName     = "automation",
+                        Category     = "Web & Software",
+                        LearnMoreUrl = "/services/workflow-automation",
+                        ImageUrl     = "https://images.unsplash.com/photo-1518770660439-4636190af475?w=1200&auto=format&fit=crop&q=80",
+                        IsPublished  = true,
+                        DisplayOrder = 11,
+                        CreatedAt    = DateTime.UtcNow
                     }
                 });
                 await context.SaveChangesAsync();
+            }
+            else
+            {
+                // Ensure Web & Software services exist even if services were previously seeded
+                var webServices = new List<Service>
+                {
+                    new()
+                    {
+                        Id           = Guid.NewGuid(),
+                        Title        = "Custom Web & Full-Stack Development",
+                        Subtitle     = "MERN Stack & ASP.NET Enterprise Systems",
+                        Description  = "High-performance custom web applications built with modern architectures: Next.js/React, Node.js, Express, MongoDB (MERN) and enterprise backends with ASP.NET Core & C#.",
+                        Features     = "MERN Stack (React, Node, Express, Mongo)|ASP.NET Core & C# Enterprise APIs|Responsive Next.js & Tailwind/CSS|Cloud Deployment & Docker CI/CD",
+                        WorkflowSteps = "Requirement & Wireframing|Architecture & DB Design|Full-Stack Development|Testing & Deployment",
+                        IconName     = "code",
+                        Category     = "Web & Software",
+                        LearnMoreUrl = "/services/custom-web-development",
+                        ImageUrl     = "https://images.unsplash.com/photo-1555066931-4365d14bab8c?w=1200&auto=format&fit=crop&q=80",
+                        IsPublished  = true,
+                        DisplayOrder = 9,
+                        CreatedAt    = DateTime.UtcNow
+                    },
+                    new()
+                    {
+                        Id           = Guid.NewGuid(),
+                        Title        = "CMS Website Design & Development",
+                        Subtitle     = "WordPress & Webflow Digital Experiences",
+                        Description  = "Bespoke visual experiences built on WordPress and Webflow, engineered for lightning speed, SEO dominance, dynamic content management, and effortless client editing.",
+                        Features     = "Custom WordPress Themes & ACF|Interactive Webflow CMS Websites|Technical SEO & Speed Optimization|Client-Friendly Visual Editor",
+                        WorkflowSteps = "Figma UI/UX Mockup|CMS Setup & Modeling|Interactive Build|SEO & Launch",
+                        IconName     = "cms",
+                        Category     = "Web & Software",
+                        LearnMoreUrl = "/services/cms-website-design",
+                        ImageUrl     = "https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=1200&auto=format&fit=crop&q=80",
+                        IsPublished  = true,
+                        DisplayOrder = 10,
+                        CreatedAt    = DateTime.UtcNow
+                    },
+                    new()
+                    {
+                        Id           = Guid.NewGuid(),
+                        Title        = "Workflow Automation & Systems Integration",
+                        Subtitle     = "n8n Automation & API Integration",
+                        Description  = "End-to-end business workflow automation using n8n, connecting CRMs, databases, email services, webhooks, and AI models to eliminate repetitive tasks and streamline operations.",
+                        Features     = "Custom n8n Pipeline Workflows|Multi-Service REST API Webhooks|CRM & Payment Gateway Sync|AI Agent & Chatbot Integrations",
+                        WorkflowSteps = "Process Audit & Mapping|n8n Workflow Engineering|API & Webhook Testing|Monitoring & Automation Rollout",
+                        IconName     = "automation",
+                        Category     = "Web & Software",
+                        LearnMoreUrl = "/services/workflow-automation",
+                        ImageUrl     = "https://images.unsplash.com/photo-1518770660439-4636190af475?w=1200&auto=format&fit=crop&q=80",
+                        IsPublished  = true,
+                        DisplayOrder = 11,
+                        CreatedAt    = DateTime.UtcNow
+                    }
+                };
+
+                bool anyAdded = false;
+                foreach (var ws in webServices)
+                {
+                    if (!await context.Services.AnyAsync(s => s.Title == ws.Title))
+                    {
+                        context.Services.Add(ws);
+                        anyAdded = true;
+                    }
+                }
+                if (anyAdded)
+                {
+                    await context.SaveChangesAsync();
+                }
             }
 
             // ── Clean up/delete Modern Interior Design Mastery if exists ──────────
