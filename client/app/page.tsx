@@ -935,7 +935,7 @@ export default function HomePage() {
       <Navbar />
       <main className="flex-1 pt-16">
         {/* HERO — surface-0: pure page bg, full bleed */}
-        <section className="section section-surface-0 !pt-8 lg:!pt-14 !pb-0">
+        <section className="section section-surface-0 !pt-8 lg:!pt-14 !pb-8 sm:!pb-12 lg:!pb-16">
           <div className="section-inner">
 
             <div className="relative overflow-hidden rounded-[32px] border border-border shadow-xl bg-card h-[340px] xs:h-[350px] sm:h-[420px] lg:h-[560px]">

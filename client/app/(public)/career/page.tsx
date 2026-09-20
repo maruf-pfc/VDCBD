@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
 import { jobService } from "@/services/job.service";
 import type { JobResponseDto } from "@/types";
@@ -8,15 +8,11 @@ import {
   RiBriefcaseLine,
   RiMapPin2Line,
   RiCoinsLine,
-  RiCloseLine,
   RiArrowRightUpLine,
-  RiCheckDoubleLine,
-  RiShieldUserLine,
 } from "react-icons/ri";
 import { useTranslation } from "@/hooks/useTranslation";
 
 export default function CareerPage() {
-  const [activeJob, setActiveJob] = useState<JobResponseDto | null>(null);
   const { language } = useTranslation();
 
   const { data: apiResponse, isLoading, error } = useQuery({
@@ -113,7 +109,9 @@ export default function CareerPage() {
                   
                   <div>
                     <h3 className="font-heading font-bold text-sm text-heading group-hover:text-primary transition-colors duration-200 line-clamp-1">
-                      {job.title}
+                      <Link href={`/career/${job.id}`}>
+                        {job.title}
+                      </Link>
                     </h3>
                     <div className="flex items-center gap-1 text-[10px] font-mono text-muted-foreground mt-1">
                       <RiMapPin2Line /> <span>{job.location}</span>
@@ -131,118 +129,19 @@ export default function CareerPage() {
                     <span>{job.salaryRange}</span>
                   </div>
 
-                  <button
-                    onClick={() => setActiveJob(job)}
+                  <Link
+                    href={`/career/${job.id}`}
                     className="inline-flex items-center gap-0.5 text-xs font-heading font-bold text-primary hover:text-secondary transition-colors cursor-pointer"
                   >
                     <span>{language === "en" ? "View Details" : "বিস্তারিত দেখুন"}</span>
                     <RiArrowRightUpLine className="text-base" />
-                  </button>
+                  </Link>
                 </div>
               </div>
             ))}
           </div>
         )}
       </section>
-
-      {/* Details modal dialog */}
-      {activeJob && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 md:p-10">
-          {/* Backdrop */}
-          <div
-            onClick={() => setActiveJob(null)}
-            className="absolute inset-0 bg-black/50 backdrop-blur-sm"
-          />
-
-          {/* Dialog Card */}
-          <div className="relative bg-card rounded border border-border w-full max-w-2xl overflow-hidden shadow-xl flex flex-col max-h-[85vh] z-10 blueprint-corners">
-            <div className="blueprint-corners-inner" />
-            
-            {/* Header */}
-            <div className="p-6 border-b border-border/60 bg-card relative">
-              <button
-                onClick={() => setActiveJob(null)}
-                className="absolute top-4 right-4 p-1.5 rounded border border-border hover:border-primary/20 text-muted-foreground hover:text-primary transition-all shadow-sm cursor-pointer"
-              >
-                <RiCloseLine className="text-lg" />
-              </button>
-
-              <div className="space-y-3 pr-10">
-                <div className="flex flex-wrap gap-2">
-                  <span className="px-2 py-0.5 rounded bg-primary/10 text-primary text-[10px] font-mono font-bold uppercase tracking-wider">
-                    {activeJob.department}
-                  </span>
-                  <span className="px-2 py-0.5 rounded bg-secondary/10 text-secondary text-[10px] font-mono font-bold uppercase tracking-wider">
-                    {activeJob.jobType}
-                  </span>
-                </div>
-                <h2 className="text-lg font-bold font-heading text-heading leading-tight">
-                  {activeJob.title}
-                </h2>
-                <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[10px] font-mono text-muted-foreground">
-                  <div className="flex items-center gap-1">
-                    <RiMapPin2Line /> <span>{activeJob.location}</span>
-                  </div>
-                  <div className="flex items-center gap-1">
-                    <RiCoinsLine className="text-base text-primary" /> <span>{activeJob.salaryRange}</span>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            {/* Content Body (Scrollable) */}
-            <div className="p-6 sm:p-8 overflow-y-auto space-y-6 flex-grow">
-              
-              {/* Description */}
-              <div className="space-y-2">
-                <h4 className="text-xs font-mono font-bold text-heading uppercase tracking-widest flex items-center gap-1.5 border-b border-border/60 pb-1">
-                  {language === "en" ? "Job Description" : "কাজের বিবরণ"}
-                </h4>
-                <p className="text-xs text-muted-foreground leading-relaxed whitespace-pre-wrap font-sans">
-                  {activeJob.description}
-                </p>
-              </div>
-
-              {/* Requirements */}
-              <div className="space-y-3 pt-2">
-                <h4 className="text-xs font-mono font-bold text-heading uppercase tracking-widest flex items-center gap-1.5 border-b border-border/60 pb-1">
-                  {language === "en" ? "Job Requirements" : "কাজের যোগ্যতাসমূহ"}
-                </h4>
-                <div className="rounded border border-border bg-muted/20 p-5 blueprint-corners">
-                  <div className="blueprint-corners-inner" />
-                  <ul className="space-y-2.5 relative z-10">
-                    {activeJob.requirements.split("\n").filter((r) => r.trim().length > 0).map((req, i) => (
-                      <li key={i} className="flex gap-2 items-start text-xs text-muted-foreground leading-relaxed font-sans">
-                        <RiCheckDoubleLine className="text-primary shrink-0 text-base mt-0.5" />
-                        <span>{req}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              </div>
-
-            </div>
-
-            {/* Footer Apply CTA */}
-            <div className="p-6 border-t border-border/60 bg-card flex flex-wrap gap-4 items-center justify-between shrink-0">
-              <div className="flex items-center gap-1.5 text-[10px] font-sans text-muted-foreground">
-                <RiShieldUserLine className="text-base text-primary" />
-                <span>{language === "en" ? "Your privacy is protected under our hiring policies." : "নিয়োগ নীতিমালা অনুযায়ী তথ্যের নিরাপত্তা নিশ্চিত থাকবে।"}</span>
-              </div>
-
-              <a
-                href={activeJob.googleFormUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="px-6 py-2.5 rounded bg-primary text-primary-foreground font-heading font-bold text-xs uppercase tracking-wider hover:opacity-90 transition-all shadow-sm cursor-pointer"
-              >
-                <span>{language === "en" ? "Apply Now" : "আবেদন করুন"}</span>
-              </a>
-            </div>
-
-          </div>
-        </div>
-      )}
     </div>
   );
 }
