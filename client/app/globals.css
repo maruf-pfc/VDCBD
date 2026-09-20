@@ -678,39 +678,53 @@ a.btn-technical:active {
 }
 
 /* ==========================================================================
-   ON-SCROLL REVEAL & MOTION SYSTEM
+   ON-SCROLL & ENTRANCE REVEAL MOTION SYSTEM
    ========================================================================== */
 
-/* Elements are visible by default (zero blank text on load/reload) */
+/* Elements are visible by default (zero blank text for SSR and fallback) */
 .reveal-pending,
 .text-reveal-init {
   opacity: 1;
   transform: none;
 }
 
-/* Only when animation engine is active on client and element is below viewport */
+/* Initial hidden state when animation engine is active */
 html.has-anim-engine .reveal-pending {
   opacity: 0;
-  transform: translateY(16px);
-  transition: opacity 0.65s cubic-bezier(0.16, 1, 0.3, 1),
-              transform 0.65s cubic-bezier(0.16, 1, 0.3, 1);
+  transform: translateY(20px);
+  transition: opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1),
+              transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
   will-change: opacity, transform;
 }
 
+/* Revealed active state */
 html.has-anim-engine .reveal-pending.is-revealed,
 html.has-anim-engine .text-reveal-init.text-revealed {
   opacity: 1 !important;
   transform: translateY(0) scale(1) !important;
 }
 
+/* Variations */
 html.has-anim-engine .reveal-hero.reveal-pending {
-  transform: translateY(18px) scale(0.985);
-  transition: opacity 0.75s cubic-bezier(0.16, 1, 0.3, 1),
-              transform 0.75s cubic-bezier(0.16, 1, 0.3, 1);
+  transform: translateY(24px) scale(0.985);
+  transition: opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1),
+              transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-html.has-anim-engine .reveal-stagger-1.reveal-pending {
-  transition-delay: 120ms;
+html.has-anim-engine .reveal-badge.reveal-pending,
+html.has-anim-engine .section-badge.reveal-pending {
+  transform: scale(0.92);
+  transition: opacity 0.5s cubic-bezier(0.16, 1, 0.3, 1),
+              transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+html.has-anim-engine .reveal-stagger-1.reveal-pending,
+html.has-anim-engine .section-subheading.reveal-pending {
+  transition-delay: 100ms;
+}
+
+html.has-anim-engine .reveal-stagger-2.reveal-pending {
+  transition-delay: 200ms;
 }
 
 /* ==========================================================================
