@@ -109,8 +109,8 @@ const getTeam = (language: string) => [
     role: language === "en" ? "Founder & Project Director" : "প্রতিষ্ঠাতা ও প্রজেক্ট ডিরেক্টর",
     specialty: language === "en" ? "Project Management & Construction Direction" : "প্রজেক্ট ম্যানেজমেন্ট ও কনস্ট্রাকশন নির্দেশনা",
     image: "/partners/Engr. Zahidul Islam.png",
-    linkedin: "https://www.linkedin.com/",
-    email: "info@vdcbd.com"
+    linkedin: "https://www.linkedin.com/in/engr-zahidul-islam-a83581434/",
+    email: "zahidulislamshovo@gmail.com"
   },
   {
     name: "Mahmodul Hoque Misho",
@@ -141,8 +141,8 @@ const getTeam = (language: string) => [
     role: language === "en" ? "Lead Designer & Trainer" : "লিড ডিজাইনার ও ট্রেইনার",
     specialty: language === "en" ? "3D Visualization & CAD/BIM Training" : "3D ভিজ্যুয়ালাইজেশন ও ক্যাড/বিআইএম প্রশিক্ষণ",
     image: "/partners/MD. TANVIR AHMED RATUL.jpeg",
-    linkedin: "https://www.linkedin.com/",
-    email: "info@vdcbd.com"
+    linkedin: "https://www.linkedin.com/in/md-tanvir-ahmed-ratul-02b7332b2",
+    email: "mdtanvirahmedratul376@gmail.com"
   },
   {
     name: "Md. Maruf Sarker",
