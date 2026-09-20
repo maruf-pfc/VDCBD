@@ -193,10 +193,12 @@ export default function AdminProjectsPage() {
 
     setGalleryImages(loadedGallery);
 
-    // Normalize category to one of the 4 standard categories
+    // Normalize category to one of the 5 standard categories
     let normalizedCategory = project.category || "Project Design";
     const catLower = normalizedCategory.toLowerCase();
-    if (catLower.includes("interior") && catLower.includes("construction")) {
+    if (catLower.includes("web") || catLower.includes("software") || catLower.includes("development")) {
+      normalizedCategory = "Web Design & Development";
+    } else if (catLower.includes("interior") && catLower.includes("construction")) {
       normalizedCategory = "Interior Construction";
     } else if (catLower.includes("interior")) {
       normalizedCategory = "Interior Design";
@@ -337,10 +339,11 @@ export default function AdminProjectsPage() {
                     {...register("category")}
                     className="w-full px-3 py-2 rounded-xl border border-border bg-background text-sm font-medium text-foreground focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all"
                   >
-                    <option value="Project Design">Project Design</option>
-                    <option value="Project Construction">Project Construction</option>
+                    <option value="Project Design">Project Design (Civil / Architecture)</option>
+                    <option value="Project Construction">Project Construction (Civil)</option>
                     <option value="Interior Design">Interior Design</option>
                     <option value="Interior Construction">Interior Construction</option>
+                    <option value="Web Design & Development">Web Design &amp; Development (SWE)</option>
                   </select>
                   {errors.category && <p className="text-xs text-destructive">{errors.category.message}</p>}
                 </div>

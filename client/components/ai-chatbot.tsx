@@ -98,12 +98,12 @@ export function AiChatbot() {
         href="https://wa.me/8801834743755?text=Hello,%20I%20have%20an%20inquiry%20regarding%20Victory%20Design%20%26%20Construction%20services."
         target="_blank"
         rel="noopener noreferrer"
-        className="w-14 h-14 rounded-full flex items-center justify-center text-white bg-[#25D366] shadow-md hover:opacity-90 hover:scale-105 active:scale-95 transition-all duration-300 relative group animate-vibrate"
+        className="w-14 h-14 rounded-full flex items-center justify-center text-white bg-[#25D366] shadow-md hover:opacity-95 hover:scale-105 active:scale-95 transition-[transform,opacity,box-shadow] duration-200 ease-out relative group animate-vibrate"
         title="Chat on WhatsApp"
       >
         <RiWhatsappLine className="text-3xl" />
         <span className="absolute -top-0.5 -right-0.5 w-3.5 h-3.5 bg-green-500 border-2 border-background rounded-full animate-pulse" />
-        <span className="absolute bottom-16 right-0 bg-card text-foreground border border-border px-2.5 py-1.5 rounded-md text-[10px] font-heading font-bold shadow-sm whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none uppercase tracking-wider">
+        <span className="absolute bottom-16 right-0 bg-card text-foreground border border-border px-2.5 py-1.5 rounded-md text-[10px] font-heading font-bold shadow-sm whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity duration-150 pointer-events-none uppercase tracking-wider">
           WhatsApp Support
         </span>
       </a>
@@ -112,17 +112,17 @@ export function AiChatbot() {
       {!isOpen ? (
         <button
           onClick={() => setIsOpen(true)}
-          className="w-14 h-14 rounded-full flex items-center justify-center text-primary-foreground bg-primary shadow-md hover:opacity-90 hover:scale-105 active:scale-95 transition-all duration-300 relative group animate-vibrate"
+          className="w-14 h-14 rounded-full flex items-center justify-center text-primary-foreground bg-primary shadow-md hover:opacity-95 hover:scale-105 active:scale-95 transition-[transform,opacity,box-shadow] duration-200 ease-out relative group animate-vibrate"
           title="Victory AI Assistant"
         >
           <RiChatSmile3Line className="text-2xl" />
           <span className="absolute -top-0.5 -right-0.5 w-3.5 h-3.5 bg-green-500 border-2 border-background rounded-full animate-pulse" />
-          <span className="absolute bottom-16 right-0 bg-card text-foreground border border-border px-2.5 py-1.5 rounded-md text-[10px] font-heading font-bold shadow-sm whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none uppercase tracking-wider">
+          <span className="absolute bottom-16 right-0 bg-card text-foreground border border-border px-2.5 py-1.5 rounded-md text-[10px] font-heading font-bold shadow-sm whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity duration-150 pointer-events-none uppercase tracking-wider">
             AI Assistant
           </span>
         </button>
       ) : (
-        <div className="w-80 sm:w-96 h-[520px] rounded-md border border-border bg-card shadow-lg flex flex-col overflow-hidden animate-in fade-in slide-in-from-bottom-5 duration-200 technical-card">
+        <div className="w-80 sm:w-96 h-[520px] rounded-md border border-border bg-card shadow-lg flex flex-col overflow-hidden origin-bottom-right animate-in fade-in zoom-in-95 slide-in-from-bottom-4 duration-200 motion-reduce:animate-none technical-card">
           {/* Header */}
           <div className="px-5 py-4 bg-muted/40 border-b border-border text-foreground flex items-center justify-between shrink-0">
             <div className="flex items-center gap-3">

@@ -53,6 +53,7 @@ export function Navbar() {
         { label: "Construction Projects", href: "/interior?category=construction" },
       ],
     },
+    { label: "Web & Software", href: "/web-development" },
     { label: "Trainings", href: "/courses" },
     {
       label: "Resources",
@@ -62,9 +63,9 @@ export function Navbar() {
         { label: "Our Partners", href: "/team" },
         { label: "Careers", href: "/career" },
         { label: "Blogs", href: "/blogs" },
+        { label: "Contact", href: "/contact" },
       ],
     },
-    { label: "Contact", href: "/contact" },
   ];
 
   useEffect(() => {

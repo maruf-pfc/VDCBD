@@ -237,13 +237,19 @@ export default function AboutPage() {
             </p>
           </div>
 
-          <div className="lg:col-span-5 relative rounded-2xl border border-border bg-card p-8 sm:p-10 shadow-sm blueprint-corners">
+          <div className="lg:col-span-5 relative rounded-2xl border border-border/80 bg-card p-8 sm:p-10 shadow-sm blueprint-corners mission-card-accent">
             <div className="blueprint-corners-inner" />
-            <RiCompass3Line className="text-4xl text-primary mb-4 animate-pulse" />
+            <div className="flex items-center justify-between mb-4">
+              <RiCompass3Line className="text-4xl text-primary mission-icon-floating" />
+              <span className="text-[11px] font-mono font-semibold uppercase tracking-widest text-secondary/90 bg-secondary/10 px-2.5 py-1 rounded-full border border-secondary/20">
+                {language === "en" ? "Purpose & Drive" : "উদ্দেশ্য ও দর্শন"}
+              </span>
+            </div>
             
             {/* Vision */}
             <div className="space-y-2 mb-8">
-              <h3 className="text-lg font-bold text-heading font-heading">
+              <h3 className="text-lg font-bold text-heading font-heading flex items-center gap-2">
+                <span className="h-2 w-2 rounded-full bg-secondary animate-pulse" />
                 {language === "en" ? "Our Vision" : "আমাদের লক্ষ্য ও স্বপ্ন"}
               </h3>
               <CmsContent
@@ -258,7 +264,8 @@ export default function AboutPage() {
 
             {/* Mission */}
             <div className="space-y-2 border-t border-border/60 pt-6">
-              <h3 className="text-lg font-bold text-heading font-heading">
+              <h3 className="text-lg font-bold text-heading font-heading flex items-center gap-2">
+                <span className="h-2 w-2 rounded-full bg-primary" />
                 {language === "en" ? "Our Mission" : "আমাদের মূল লক্ষ্য"}
               </h3>
               <p className="text-sm sm:text-base text-muted-foreground leading-relaxed font-sans">
