@@ -678,36 +678,87 @@ a.btn-technical:active {
 }
 
 /* ==========================================================================
-   GLOBAL ON-SCROLL TEXT ANIMATION EFFECT
+   ON-SCROLL REVEAL & MOTION SYSTEM
    ========================================================================== */
 
+/* Elements are visible by default (zero blank text on load/reload) */
+.reveal-pending,
 .text-reveal-init {
-  opacity: 0;
-  transform: translateY(28px);
-  filter: blur(4px);
-  transition: opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1),
-              transform 0.8s cubic-bezier(0.16, 1, 0.3, 1),
-              filter 0.8s cubic-bezier(0.16, 1, 0.3, 1);
-  will-change: opacity, transform, filter;
-}
-
-.text-reveal-init.text-revealed {
   opacity: 1;
-  transform: translateY(0);
-  filter: none;
+  transform: none;
 }
 
-/* Stagger for subtitles & description paragraphs */
-.text-reveal-stagger.text-reveal-init,
-.section-subheading.text-reveal-init {
-  transition-delay: 150ms;
+/* Only when animation engine is active on client and element is below viewport */
+html.has-anim-engine .reveal-pending {
+  opacity: 0;
+  transform: translateY(16px);
+  transition: opacity 0.65s cubic-bezier(0.16, 1, 0.3, 1),
+              transform 0.65s cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: opacity, transform;
+}
+
+html.has-anim-engine .reveal-pending.is-revealed,
+html.has-anim-engine .text-reveal-init.text-revealed {
+  opacity: 1 !important;
+  transform: translateY(0) scale(1) !important;
+}
+
+html.has-anim-engine .reveal-hero.reveal-pending {
+  transform: translateY(18px) scale(0.985);
+  transition: opacity 0.75s cubic-bezier(0.16, 1, 0.3, 1),
+              transform 0.75s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+html.has-anim-engine .reveal-stagger-1.reveal-pending {
+  transition-delay: 120ms;
+}
+
+/* ==========================================================================
+   MISSION & VISION CARD MOTION
+   ========================================================================== */
+
+@keyframes mission-glow {
+  0%, 100% {
+    box-shadow: 0 4px 20px -2px oklch(0.49 0.09 225 / 0.1);
+  }
+  50% {
+    box-shadow: 0 8px 30px 2px oklch(0.49 0.09 225 / 0.2);
+  }
+}
+
+@keyframes float-gentle {
+  0%, 100% {
+    transform: translateY(0px) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-4px) rotate(4deg);
+  }
+}
+
+.mission-card-accent {
+  animation: mission-glow 5s ease-in-out infinite;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.mission-card-accent:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 32px -4px oklch(0.49 0.09 225 / 0.22);
+}
+
+.mission-card-accent .mission-icon-floating {
+  animation: float-gentle 4s ease-in-out infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
+  html.has-anim-engine .reveal-pending,
+  .reveal-pending,
   .text-reveal-init {
     opacity: 1 !important;
     transform: none !important;
-    filter: none !important;
     transition: none !important;
+  }
+  .mission-card-accent,
+  .mission-card-accent .mission-icon-floating {
+    animation: none !important;
   }
 }
