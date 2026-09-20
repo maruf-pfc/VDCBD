@@ -732,13 +732,14 @@ html.has-anim-engine .reveal-stagger-2.reveal-pending {
   transition-delay: 160ms;
 }
 
-/* Card / grid-item reveal: subtle Y + scale entrance, slightly longer */
-html.has-anim-engine .technical-card.reveal-pending,
-html.has-anim-engine .service-card.reveal-pending,
-html.has-anim-engine [data-animate].reveal-pending {
-  transform: translateY(16px) scale(0.985);
-  transition: opacity 550ms cubic-bezier(0.23, 1, 0.32, 1),
-              transform 550ms cubic-bezier(0.23, 1, 0.32, 1);
+/* Card / grid-item reveal — separate from text reveal.
+   Provider adds .reveal-card class to .technical-card, .service-card,
+   .capability-card-anim etc. */
+html.has-anim-engine .reveal-card.reveal-pending {
+  transform: translateY(20px) scale(0.97);
+  transition: opacity 560ms cubic-bezier(0.23, 1, 0.32, 1),
+              transform 560ms cubic-bezier(0.23, 1, 0.32, 1);
+  will-change: opacity, transform;
 }
 
 /* ==========================================================================

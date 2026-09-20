@@ -53,16 +53,7 @@ export function Navbar() {
         { label: "Construction Projects", href: "/interior?category=construction" },
       ],
     },
-    {
-      label: "Web & Software",
-      href: "/web-development",
-      dropdownItems: [
-        { label: "All Web Projects", href: "/web-development" },
-        { label: "Full-Stack Apps", href: "/web-development?category=fullstack" },
-        { label: "Corporate Websites", href: "/web-development?category=corporate" },
-        { label: "E-Commerce & Systems", href: "/web-development?category=ecommerce" },
-      ],
-    },
+    { label: "Web & Software", href: "/web-development" },
     { label: "Trainings", href: "/courses" },
     {
       label: "Resources",
