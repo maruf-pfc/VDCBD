@@ -140,10 +140,10 @@ export function TextAnimationProvider({ children }: { children: React.ReactNode 
       });
     };
 
-    // ── Settle delay: long enough for React to finish its render pass,
-    //    short enough to feel instant to the user (~1 frame at 60fps = 16ms;
-    //    React batched commit typically finishes < 50ms; 100ms is safe).
-    const timer = setTimeout(initAnimations, 100);
+    // Settle delay: just enough for React to flush its render commit.
+    // Short so the instant-hide (opacity 0) happens before the eye can register it.
+    // The visible stagger starts at 200ms anyway, so there's still a clear entrance.
+    const timer = setTimeout(initAnimations, 30);
 
     return () => {
       clearTimeout(timer);

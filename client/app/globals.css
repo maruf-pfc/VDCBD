@@ -684,62 +684,61 @@ a.btn-technical:active {
    ON-SCROLL & ENTRANCE REVEAL MOTION SYSTEM (web-animation-design aligned)
    ========================================================================== */
 
-/* Elements are visible by default (zero blank text for SSR and fallback) */
+/* SSR/no-JS fallback: always visible */
 .reveal-pending,
 .text-reveal-init {
   opacity: 1;
   transform: none;
 }
 
-/* Initial hidden state when animation engine is active */
+/* ── HIDDEN STATE ──────────────────────────────────────────────────────────
+   NO transition here — the hide must be INSTANT.
+   If transition were here, the browser would animate opacity 1→0 on the
+   first frame (slow fade-out), which is the "looks odd" bug.              */
 html.has-anim-engine .reveal-pending {
   opacity: 0;
-  transform: translateY(14px);
-  transition: opacity 480ms cubic-bezier(0.23, 1, 0.32, 1),
-              transform 480ms cubic-bezier(0.23, 1, 0.32, 1);
+  transform: translateY(10px);
   will-change: opacity, transform;
 }
 
-/* Revealed active state */
+html.has-anim-engine .reveal-hero.reveal-pending {
+  transform: translateY(14px) scale(0.99);
+}
+
+html.has-anim-engine .reveal-badge.reveal-pending,
+html.has-anim-engine .section-badge.reveal-pending {
+  transform: translateY(6px) scale(0.97);
+}
+
+/* ── REVEALED STATE ────────────────────────────────────────────────────────
+   Transition is ONLY here. When .is-revealed is added, the browser picks up
+   this transition and animates opacity 0→1 / transform → none smoothly.   */
 html.has-anim-engine .reveal-pending.is-revealed,
 html.has-anim-engine .text-reveal-init.text-revealed {
   opacity: 1 !important;
-  transform: translateY(0) scale(1) !important;
+  transform: none !important;
+  transition: opacity 450ms cubic-bezier(0.23, 1, 0.32, 1),
+              transform 450ms cubic-bezier(0.23, 1, 0.32, 1);
 }
 
-/* Hero title variation: gentle scale and slightly longer easing curve */
-html.has-anim-engine .reveal-hero.reveal-pending {
-  transform: translateY(18px) scale(0.985);
-  transition: opacity 540ms cubic-bezier(0.23, 1, 0.32, 1),
-              transform 540ms cubic-bezier(0.23, 1, 0.32, 1);
+html.has-anim-engine .reveal-hero.reveal-pending.is-revealed {
+  transition-duration: 560ms;
 }
 
-/* Badges / tag pills: subtle scale entrance */
-html.has-anim-engine .reveal-badge.reveal-pending,
-html.has-anim-engine .section-badge.reveal-pending {
-  transform: scale(0.94);
-  transition: opacity 360ms cubic-bezier(0.23, 1, 0.32, 1),
-              transform 360ms cubic-bezier(0.23, 1, 0.32, 1);
+html.has-anim-engine .reveal-badge.reveal-pending.is-revealed,
+html.has-anim-engine .section-badge.reveal-pending.is-revealed {
+  transition-duration: 340ms;
 }
 
-/* Stagger timings (web-animation-design rule: 60-120ms between sequential items) */
-html.has-anim-engine .reveal-stagger-1.reveal-pending,
-html.has-anim-engine .section-subheading.reveal-pending {
-  transition-delay: 80ms;
-}
-
-html.has-anim-engine .reveal-stagger-2.reveal-pending {
-  transition-delay: 160ms;
-}
-
-/* Card / grid-item reveal — separate from text reveal.
-   Provider adds .reveal-card class to .technical-card, .service-card,
-   .capability-card-anim etc. */
+/* ── CARD / GRID ITEM REVEAL ───────────────────────────────────────────── */
 html.has-anim-engine .reveal-card.reveal-pending {
-  transform: translateY(20px) scale(0.97);
-  transition: opacity 560ms cubic-bezier(0.23, 1, 0.32, 1),
-              transform 560ms cubic-bezier(0.23, 1, 0.32, 1);
-  will-change: opacity, transform;
+  transform: translateY(18px) scale(0.975);
+  /* No transition here either — same rule applies */
+}
+
+html.has-anim-engine .reveal-card.reveal-pending.is-revealed {
+  transition: opacity 520ms cubic-bezier(0.23, 1, 0.32, 1),
+              transform 520ms cubic-bezier(0.23, 1, 0.32, 1);
 }
 
 /* ==========================================================================
