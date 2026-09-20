@@ -680,21 +680,14 @@ a.btn-technical:active {
   line-height: 1.35;
 }
 
-/* ==========================================================================
-   ON-SCROLL & ENTRANCE REVEAL MOTION SYSTEM (web-animation-design aligned)
-   ========================================================================== */
+/* Reveal motion system */
 
-/* SSR/no-JS fallback: always visible */
 .reveal-pending,
 .text-reveal-init {
   opacity: 1;
   transform: none;
 }
 
-/* ── HIDDEN STATE ──────────────────────────────────────────────────────────
-   NO transition here — the hide must be INSTANT.
-   If transition were here, the browser would animate opacity 1→0 on the
-   first frame (slow fade-out), which is the "looks odd" bug.              */
 html.has-anim-engine .reveal-pending {
   opacity: 0;
   transform: translateY(10px);
@@ -710,9 +703,6 @@ html.has-anim-engine .section-badge.reveal-pending {
   transform: translateY(6px) scale(0.97);
 }
 
-/* ── REVEALED STATE ────────────────────────────────────────────────────────
-   Transition is ONLY here. When .is-revealed is added, the browser picks up
-   this transition and animates opacity 0→1 / transform → none smoothly.   */
 html.has-anim-engine .reveal-pending.is-revealed,
 html.has-anim-engine .text-reveal-init.text-revealed {
   opacity: 1 !important;
@@ -730,10 +720,8 @@ html.has-anim-engine .section-badge.reveal-pending.is-revealed {
   transition-duration: 340ms;
 }
 
-/* ── CARD / GRID ITEM REVEAL ───────────────────────────────────────────── */
 html.has-anim-engine .reveal-card.reveal-pending {
   transform: translateY(18px) scale(0.975);
-  /* No transition here either — same rule applies */
 }
 
 html.has-anim-engine .reveal-card.reveal-pending.is-revealed {
@@ -796,13 +784,10 @@ html.has-anim-engine .reveal-card.reveal-pending.is-revealed {
   }
 }
 
-/* ============================================================
-   UTILITY: hide scrollbar while preserving scroll behaviour
-   ============================================================ */
 .no-scrollbar {
-  -ms-overflow-style: none;   /* IE/Edge */
-  scrollbar-width: none;      /* Firefox */
+  -ms-overflow-style: none;
+  scrollbar-width: none;
 }
 .no-scrollbar::-webkit-scrollbar {
-  display: none;              /* Chrome/Safari */
+  display: none;
 }
