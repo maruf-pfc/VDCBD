@@ -3,6 +3,7 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { ThemeProvider } from "@/components/theme-provider";
 import { SmoothScrollProvider } from "@/components/smooth-scroll-provider";
+import { TextAnimationProvider } from "@/components/text-animation-provider";
 import { Toaster } from "sonner";
 import { useState, useEffect } from "react";
 import { useLanguageStore } from "@/stores/language.store";
@@ -36,7 +37,9 @@ export function Providers({ children }: { children: React.ReactNode }) {
     <QueryClientProvider client={queryClient}>
       <ThemeProvider>
         <SmoothScrollProvider>
-          {children}
+          <TextAnimationProvider>
+            {children}
+          </TextAnimationProvider>
           <Toaster
             position="top-right"
             richColors

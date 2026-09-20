@@ -676,3 +676,38 @@ a.btn-technical:active {
   font-size: 0.75rem; /* 12px minimum for human legibility and mobile screens */
   line-height: 1.35;
 }
+
+/* ==========================================================================
+   GLOBAL ON-SCROLL TEXT ANIMATION EFFECT
+   ========================================================================== */
+
+.text-reveal-init {
+  opacity: 0;
+  transform: translateY(28px);
+  filter: blur(4px);
+  transition: opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1),
+              transform 0.8s cubic-bezier(0.16, 1, 0.3, 1),
+              filter 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: opacity, transform, filter;
+}
+
+.text-reveal-init.text-revealed {
+  opacity: 1;
+  transform: translateY(0);
+  filter: none;
+}
+
+/* Stagger for subtitles & description paragraphs */
+.text-reveal-stagger.text-reveal-init,
+.section-subheading.text-reveal-init {
+  transition-delay: 150ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .text-reveal-init {
+    opacity: 1 !important;
+    transform: none !important;
+    filter: none !important;
+    transition: none !important;
+  }
+}
