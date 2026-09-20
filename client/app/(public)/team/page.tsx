@@ -42,8 +42,8 @@ const teamMembers: TeamMember[] = [
     specialty: "Project Management & Construction Direction",
     specialtyBn: "প্রজেক্ট ম্যানেজমেন্ট ও কনস্ট্রাকশন নির্দেশনা",
     image: "/partners/Engr. Zahidul Islam.png",
-    linkedin: "https://www.linkedin.com/",
-    email: "info@vdcbd.com",
+    linkedin: "https://www.linkedin.com/in/engr-zahidul-islam-a83581434/",
+    email: "zahidulislamshovo@gmail.com",
     level: "director",
   },
   {
@@ -102,8 +102,8 @@ const teamMembers: TeamMember[] = [
     specialty: "3D Visualization & CAD/BIM Training",
     specialtyBn: "3D ভিজ্যুয়ালাইজেশন ও ক্যাড/বিআইএম প্রশিক্ষণ",
     image: "/partners/MD. TANVIR AHMED RATUL.jpeg",
-    linkedin: "https://www.linkedin.com/",
-    email: "info@vdcbd.com",
+    linkedin: "https://www.linkedin.com/in/md-tanvir-ahmed-ratul-02b7332b2",
+    email: "mdtanvirahmedratul376@gmail.com",
     level: "engineer",
   },
   {
