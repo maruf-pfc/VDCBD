@@ -164,7 +164,7 @@ export function PartnerSlider({ partners }: PartnerSliderProps) {
         onTouchEnd={handleTouchEnd}
       >
         <div
-          className="flex transition-transform duration-500 ease-out"
+          className="flex transition-transform duration-400 ease-[cubic-bezier(0.25,1,0.5,1)] will-change-transform"
           style={{
             gap: `${gap}px`,
             transform:
@@ -174,7 +174,7 @@ export function PartnerSlider({ partners }: PartnerSliderProps) {
           {partners.map((member, i) => (
             <article
               key={i}
-              className="group shrink-0 rounded-2xl border border-border bg-card overflow-hidden hover:border-primary/40 hover:shadow-lg transition-all duration-300 blueprint-corners"
+              className="group shrink-0 rounded-2xl border border-border bg-card overflow-hidden hover:border-primary/40 hover:shadow-lg transition-[border-color,box-shadow] duration-250 ease-out blueprint-corners"
               style={{
                 width: cardWidth !== undefined ? `${cardWidth}px` : "100%",
               }}
@@ -188,7 +188,7 @@ export function PartnerSlider({ partners }: PartnerSliderProps) {
                     src={member.image}
                     alt={`${member.name} - ${member.role}`}
                     loading="lazy"
-                    className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                    className="w-full h-full object-cover transition-transform duration-400 ease-out group-hover:scale-105 will-change-transform motion-reduce:transform-none"
                   />
                 ) : (
                   <div className="w-full h-full flex items-center justify-center bg-primary/5 text-primary/30">
@@ -197,7 +197,7 @@ export function PartnerSlider({ partners }: PartnerSliderProps) {
                 )}
 
                 {/* Social Overlay */}
-                <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end justify-center p-4 gap-3">
+                <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-200 ease-out flex items-end justify-center p-4 gap-3">
                   {member.linkedin && (
                     <a
                       href={member.linkedin}

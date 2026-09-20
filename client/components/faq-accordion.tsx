@@ -69,32 +69,34 @@ export function FaqAccordion() {
         return (
           <div
             key={idx}
-            className="rounded-2xl border border-border bg-card overflow-hidden transition-all duration-300 shadow-sm hover:border-primary/30"
+            className="rounded-2xl border border-border bg-card overflow-hidden transition-[border-color,box-shadow] duration-200 ease-out shadow-sm hover:border-primary/30"
           >
             {/* Header / Trigger */}
             <button
               onClick={() => toggle(idx)}
-              className="w-full flex items-center justify-between p-5 text-left font-heading font-semibold text-sm sm:text-base text-heading hover:text-primary transition-colors cursor-pointer select-none active:scale-[0.99]"
+              className="w-full flex items-center justify-between p-5 text-left font-heading font-semibold text-sm sm:text-base text-heading hover:text-primary transition-colors cursor-pointer select-none active:scale-[0.98]"
             >
               <div className="flex items-center gap-3 pr-4">
                 <RiQuestionLine className="text-lg text-primary shrink-0" />
                 <span>{faq.question}</span>
               </div>
               <RiArrowDownSLine
-                className={`text-lg text-muted-foreground shrink-0 transition-transform duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] ${
+                className={`text-lg text-muted-foreground shrink-0 transition-transform duration-250 ease-[cubic-bezier(0.23,1,0.32,1)] ${
                   isOpen ? "rotate-180 text-primary" : ""
                 }`}
               />
             </button>
 
-            {/* Answer Content */}
+            {/* Answer Content - Grid Height Animation */}
             <div
-              className={`transition-all duration-400 ease-[cubic-bezier(0.32,0.72,0,1)] overflow-hidden ${
-                isOpen ? "max-h-[500px] border-t border-border/60 opacity-100" : "max-h-0 opacity-0"
+              className={`grid transition-[grid-template-rows,opacity] duration-250 ease-[cubic-bezier(0.23,1,0.32,1)] overflow-hidden ${
+                isOpen ? "grid-rows-[1fr] opacity-100 border-t border-border/60" : "grid-rows-[0fr] opacity-0"
               }`}
             >
-              <div className="p-5 text-sm text-muted-foreground leading-relaxed font-sans bg-muted/10">
-                {faq.answer}
+              <div className="overflow-hidden">
+                <div className="p-5 text-sm text-muted-foreground leading-relaxed font-sans bg-muted/10">
+                  {faq.answer}
+                </div>
               </div>
             </div>
           </div>

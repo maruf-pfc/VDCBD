@@ -410,10 +410,13 @@
 .animate-marquee {
   width: max-content;
   animation: marquee 28s linear infinite;
+  will-change: transform;
 }
 
-.animate-marquee:hover {
-  animation-play-state: paused;
+@media (hover: hover) and (pointer: fine) {
+  .animate-marquee:hover {
+    animation-play-state: paused;
+  }
 }
 
 /* ==========================================================================
@@ -777,7 +780,9 @@ html.has-anim-engine .reveal-stagger-2.reveal-pending {
     transition: none !important;
   }
   .mission-card-accent,
-  .mission-card-accent .mission-icon-floating {
+  .mission-card-accent .mission-icon-floating,
+  .animate-marquee,
+  .animate-vibrate {
     animation: none !important;
   }
 }
