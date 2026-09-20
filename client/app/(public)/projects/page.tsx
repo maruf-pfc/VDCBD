@@ -38,17 +38,18 @@ function ProjectsContent() {
   const filtered = projects.filter((p) => {
     const projectCategory = (p.category ?? "").toLowerCase();
     const isInterior = projectCategory.includes("interior");
+    const isWeb = projectCategory.includes("web") || projectCategory.includes("software") || projectCategory.includes("development");
 
     let matchesCategory = false;
     if (categoryParam === "all") {
-      // Default view on projects page shows all non-interior projects (Project Design & Project Construction)
-      matchesCategory = !isInterior;
+      // Default view on projects page shows all civil/arch projects (excludes interior AND web)
+      matchesCategory = !isInterior && !isWeb;
     } else if (categoryParam === "design" || categoryParam.includes("design")) {
-      matchesCategory = !isInterior && projectCategory.includes("design");
+      matchesCategory = !isInterior && !isWeb && projectCategory.includes("design");
     } else if (categoryParam === "construction" || categoryParam.includes("construction")) {
-      matchesCategory = !isInterior && projectCategory.includes("construction");
+      matchesCategory = !isInterior && !isWeb && projectCategory.includes("construction");
     } else {
-      matchesCategory = projectCategory === categoryParam || projectCategory.includes(categoryParam);
+      matchesCategory = !isInterior && !isWeb && (projectCategory === categoryParam || projectCategory.includes(categoryParam));
     }
 
     const matchesSearch =

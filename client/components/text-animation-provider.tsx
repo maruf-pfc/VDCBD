@@ -42,7 +42,7 @@ export function TextAnimationProvider({ children }: { children: React.ReactNode 
       );
     };
 
-    const SELECTOR = "h1, h2, h3, .section-heading, .section-subheading, .section-badge, [data-text-anim]";
+    const SELECTOR = "h1, h2, h3, .section-heading, .section-subheading, .section-badge, .technical-card, .service-card, [data-text-anim], [data-animate]";
 
     // IntersectionObserver for below-the-fold elements
     const observer = new IntersectionObserver(
@@ -105,8 +105,8 @@ export function TextAnimationProvider({ children }: { children: React.ReactNode 
       }
     };
 
-    // Run after a tiny delay so page content has mounted on route transition
-    const initTimer = setTimeout(initAnimations, 50);
+    // Run after a short settle so page content has mounted on route transition
+    const initTimer = setTimeout(initAnimations, 120);
 
     // Watch for dynamic DOM additions
     const mutationObserver = new MutationObserver(() => {

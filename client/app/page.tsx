@@ -1045,19 +1045,20 @@ export default function HomePage() {
         {/* ── Stats Section ─────────────────────────────────────────────────── */}
         <section ref={statsRef} className="section section-surface-1 !py-12 stat-card-trigger">
           <div className="section-inner">
-            <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
+            {/* Always horizontal: flex-row with touch-scroll on mobile, 5-col grid on sm+ */}
+            <div className="flex flex-row gap-3 overflow-x-auto no-scrollbar sm:grid sm:grid-cols-5 sm:gap-4 sm:overflow-visible">
               {stats.map(({ label, value, icon: Icon }) => (
                 <div
                   key={label}
-                  className="technical-card stat-card stat-card-anim flex flex-col items-center text-center p-6 rounded-xl"
+                  className="technical-card stat-card stat-card-anim flex flex-col items-center text-center p-5 sm:p-6 rounded-xl shrink-0 w-36 sm:w-auto"
                 >
-                  <div className="w-11 h-11 rounded-lg bg-primary/10 flex items-center justify-center mb-3">
-                    <Icon className="text-primary text-2xl" />
+                  <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-lg bg-primary/10 flex items-center justify-center mb-3">
+                    <Icon className="text-primary text-xl sm:text-2xl" />
                   </div>
-                  <div className="text-2xl sm:text-3xl font-heading font-bold text-heading tabular-nums">
+                  <div className="text-xl sm:text-2xl lg:text-3xl font-heading font-bold text-heading tabular-nums">
                     <AnimatedCounter value={value} />
                   </div>
-                  <div className="text-xs sm:text-sm font-sans font-medium text-muted-foreground mt-1">{getTranslatedStatLabel(label)}</div>
+                  <div className="text-[11px] sm:text-xs lg:text-sm font-sans font-medium text-muted-foreground mt-1 leading-tight">{getTranslatedStatLabel(label)}</div>
                 </div>
               ))}
             </div>

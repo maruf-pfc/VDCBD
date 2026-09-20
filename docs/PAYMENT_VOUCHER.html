@@ -1,0 +1,795 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Payment Voucher & Milestone Invoice - VDCBD | Blackstart Labs</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #0f172a;
+      --primary-light: #1e293b;
+      --accent: #1d4ed8;
+      --accent-soft: #eff6ff;
+      --accent-border: #bfdbfe;
+      --success: #15803d;
+      --success-soft: #f0fdf4;
+      --success-border: #bbf7d0;
+      --warning: #b45309;
+      --warning-soft: #fffbeb;
+      --warning-border: #fde68a;
+      --text-main: #334155;
+      --text-dark: #0f172a;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --bg: #0b0f19;
+      --card-bg: #ffffff;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', 'Hind Siliguri', -apple-system, BlinkMacSystemFont, sans-serif;
+      color: var(--text-main);
+      line-height: 1.5;
+      padding: 36px 20px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .voucher-wrapper {
+      max-width: 900px;
+      margin: 0 auto;
+      background: var(--card-bg);
+      border-radius: 14px;
+      box-shadow: 0 16px 36px -6px rgba(0, 0, 0, 0.35);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      overflow: hidden;
+    }
+
+    .header-band {
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+      color: #ffffff;
+      padding: 28px 36px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      border-bottom: 3px solid var(--accent);
+    }
+
+    .brand-title {
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      color: #ffffff;
+    }
+
+    .brand-sub {
+      font-size: 13px;
+      color: #94a3b8;
+      margin-top: 3px;
+      font-weight: 500;
+    }
+
+    .voucher-meta {
+      text-align: right;
+    }
+
+    .voucher-badge {
+      display: inline-block;
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      padding: 4px 12px;
+      background: rgba(37, 99, 235, 0.25);
+      border: 1px solid rgba(59, 130, 246, 0.5);
+      border-radius: 20px;
+      color: #93c5fd;
+      margin-bottom: 5px;
+    }
+
+    .voucher-id {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13px;
+      font-weight: 600;
+      color: #f1f5f9;
+    }
+
+    .voucher-date {
+      font-size: 12.5px;
+      color: #94a3b8;
+      margin-top: 2px;
+    }
+
+    .content-body {
+      padding: 28px 36px;
+    }
+
+    .parties-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+      padding-bottom: 22px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .party-card {
+      background: #f8fafc;
+      padding: 16px 18px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+
+    .party-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: var(--accent);
+      margin-bottom: 6px;
+    }
+
+    .party-name {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text-dark);
+      margin-bottom: 4px;
+    }
+
+    .party-detail {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      line-height: 1.55;
+    }
+
+    .party-detail strong {
+      color: var(--text-dark);
+    }
+
+    .party-detail a {
+      color: var(--accent);
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    .section-title {
+      font-size: 13.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--text-dark);
+      margin: 22px 0 12px 0;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .section-title::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+
+    .section-subtext {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: none;
+      letter-spacing: normal;
+    }
+
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .feature-card {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 12px;
+      display: flex;
+      gap: 8px;
+      align-items: flex-start;
+    }
+
+    .feature-icon {
+      color: var(--accent);
+      font-size: 13px;
+      line-height: 1.2;
+      flex-shrink: 0;
+    }
+
+    .feature-title-en {
+      font-weight: 700;
+      color: var(--text-dark);
+      font-size: 12.5px;
+    }
+
+    .feature-card p {
+      color: var(--text-muted);
+      font-size: 11.5px;
+      line-height: 1.45;
+      margin-top: 2px;
+    }
+
+    .table-container {
+      width: 100%;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      overflow: hidden;
+      margin-bottom: 16px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 12.5px;
+    }
+
+    thead {
+      background: #f1f5f9;
+      color: var(--text-dark);
+      font-weight: 700;
+    }
+
+    th, td {
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    tbody tr:hover {
+      background-color: #fafbfc;
+    }
+
+    .badge-paid {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--success-soft);
+      color: var(--success);
+      padding: 3px 10px;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 11px;
+      border: 1px solid var(--success-border);
+    }
+
+    .badge-pending {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--warning-soft);
+      color: var(--warning);
+      padding: 3px 10px;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 11px;
+      border: 1px solid var(--warning-border);
+    }
+
+    .badge-active {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-weight: 600;
+      font-size: 11px;
+    }
+
+    .total-summary-card {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px 18px;
+      margin-bottom: 18px;
+    }
+
+    .total-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      text-align: center;
+    }
+
+    .total-col {
+      padding: 10px;
+      border-radius: 6px;
+      background: #ffffff;
+      border: 1px solid var(--border);
+    }
+
+    .total-col.paid-card {
+      border-color: var(--success-border);
+      background: #f8fdf9;
+    }
+
+    .total-col.due-card {
+      border-color: var(--warning-border);
+      background: #fffdf9;
+    }
+
+    .total-col .label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--text-muted);
+      margin-bottom: 3px;
+    }
+
+    .total-col .amount {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--text-dark);
+    }
+
+    .total-col.paid-card .amount {
+      color: var(--success);
+    }
+
+    .total-col.due-card .amount {
+      color: var(--warning);
+    }
+
+    .notice-box {
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      border-left: 4px solid var(--accent);
+      border-radius: 6px;
+      padding: 12px 15px;
+      font-size: 12px;
+      color: #1e3a8a;
+      line-height: 1.55;
+      margin-bottom: 16px;
+    }
+
+    .terms-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 12px 15px;
+      font-size: 11.5px;
+      color: var(--text-main);
+      line-height: 1.55;
+      margin-bottom: 22px;
+    }
+
+    .terms-box ul {
+      padding-left: 18px;
+      margin-top: 5px;
+    }
+
+    .terms-box li {
+      margin-bottom: 3px;
+    }
+
+    .signatures-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 36px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+    }
+
+    .signature-card {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .sig-line {
+      height: 38px;
+      border-bottom: 1.5px solid #94a3b8;
+      margin-bottom: 8px;
+    }
+
+    .sig-name {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--text-dark);
+    }
+
+    .sig-title {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      line-height: 1.4;
+    }
+
+    .page-footer {
+      padding: 12px 36px;
+      background: #f8fafc;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      color: #94a3b8;
+    }
+
+    .actions-bar {
+      margin: 10px auto 24px auto;
+      text-align: center;
+    }
+
+    .btn-print {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--accent);
+      color: #ffffff;
+      padding: 10px 24px;
+      border-radius: 6px;
+      font-weight: 600;
+      font-size: 13px;
+      border: none;
+      cursor: pointer;
+      box-shadow: 0 4px 14px rgba(29, 78, 216, 0.35);
+      transition: all 0.2s;
+    }
+
+    .btn-print:hover {
+      background: #1e40af;
+      transform: translateY(-1px);
+    }
+
+    .closing-financial-section {
+      margin-top: 18px;
+    }
+
+    @media print {
+      body {
+        background: #ffffff !important;
+        padding: 0 !important;
+      }
+
+      .voucher-wrapper {
+        box-shadow: none !important;
+        border: none !important;
+        max-width: 100% !important;
+        border-radius: 0 !important;
+      }
+
+      .actions-bar {
+        display: none !important;
+      }
+
+      .closing-financial-section {
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
+      }
+
+      .header-band,
+      .total-col,
+      .badge-paid,
+      .badge-pending,
+      .notice-box,
+      .party-card {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Floating Print CTA -->
+  <div class="actions-bar">
+    <button class="btn-print" onclick="window.print()">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="6 9 6 2 18 2 18 9"></polyline>
+        <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
+        <rect x="6" y="14" width="12" height="8"></rect>
+      </svg>
+      Print / Save as PDF
+    </button>
+  </div>
+
+  <div class="voucher-wrapper">
+
+    <!-- Header -->
+    <div class="header-band">
+      <div>
+        <div class="brand-title">Blackstart Labs</div>
+        <div class="brand-sub">Software Development & Digital Solutions</div>
+      </div>
+      <div class="voucher-meta">
+        <div class="voucher-badge">Milestone Payment Voucher</div>
+        <div class="voucher-id">REF: BSL-VDCBD-2026-INV01</div>
+        <div class="voucher-date">Date: September 18, 2026</div>
+      </div>
+    </div>
+
+    <div class="content-body">
+      <!-- Parties Information -->
+      <div class="parties-grid">
+        <div class="party-card">
+          <div class="party-label">Service Provider / Developer</div>
+          <div class="party-name">Md. Maruf Sarker</div>
+          <div class="party-detail">
+            Lead Software Engineer<br />
+            <strong>Blackstart Labs</strong><br />
+            Dhaka, Bangladesh
+          </div>
+        </div>
+
+        <div class="party-card">
+          <div class="party-label">Billed To (Client)</div>
+          <div class="party-name">Victory Design & Construction</div>
+          <div class="party-detail">
+            Project: <strong>VDCBD</strong><br />
+            Live Website: <a href="https://vdcbd.com" target="_blank">https://vdcbd.com</a><br />
+            Staging / Preview: <a href="https://vdcbd.vercel.app" target="_blank">https://vdcbd.vercel.app</a><br />
+            Dhaka, Bangladesh
+          </div>
+        </div>
+      </div>
+
+      <!-- Scope & Features -->
+      <div class="section-title">
+        Delivered Features & Scope of Work
+        <span class="section-subtext">(বাস্তবায়িত কার্যাবলী ও ফিচারসমূহ)</span>
+      </div>
+
+      <div class="features-grid">
+        <div class="feature-card">
+          <span class="feature-icon">✦</span>
+          <div>
+            <span class="feature-title-en">Online Academy & Video DRM Protection</span>
+            <p>Full video course player with IDM download blocker, right-click & inspect prevention, tab-switch auto pause, and dynamic student email watermark to stop screen recording. Includes 2–3 free preview lessons per course.</p>
+          </div>
+        </div>
+
+        <div class="feature-card">
+          <span class="feature-icon">✦</span>
+          <div>
+            <span class="feature-title-en">Instant Bilingual Switcher (English & বাংলা)</span>
+            <p>Zero-reload language toggle allowing users and students to browse the entire website, courses, menus, and forms in either English or Bengali.</p>
+          </div>
+        </div>
+
+        <div class="feature-card">
+          <span class="feature-icon">✦</span>
+          <div>
+            <span class="feature-title-en">Student Learning Portal & Certificates</span>
+            <p>Personalized student dashboard with course progress tracking, lecture notes download, automated PDF completion certificate issuance, and online credential verification links.</p>
+          </div>
+        </div>
+
+        <div class="feature-card">
+          <span class="feature-icon">✦</span>
+          <div>
+            <span class="feature-title-en">Seminars & Live Masterclasses Hub</span>
+            <p>Event scheduling portal for publishing free and paid masterclasses, displaying dates, venue, seat counters, and integrated Google Form registration links.</p>
+          </div>
+        </div>
+
+        <div class="feature-card">
+          <span class="feature-icon">✦</span>
+          <div>
+            <span class="feature-title-en">Interactive Nationwide Project Map</span>
+            <p>Leaflet-powered map showcasing completed structural, architectural, and interior projects across Bangladesh with high-res photos, video walkthroughs, and specs.</p>
+          </div>
+        </div>
+
+        <div class="feature-card">
+          <span class="feature-icon">✦</span>
+          <div>
+            <span class="feature-title-en">Interior Design & Engineering Services</span>
+            <p>Dedicated interior showcase (residential, commercial, corporate) alongside civil engineering services (Rajuk approval, soil test, structural design) with instant consultation inquiry forms.</p>
+          </div>
+        </div>
+
+        <div class="feature-card">
+          <span class="feature-icon">✦</span>
+          <div>
+            <span class="feature-title-en">Technical Blog & Discussion Forum</span>
+            <p>Markdown publishing system for engineering articles with estimated reading time, author attribution, and nested interactive comment threads for students.</p>
+          </div>
+        </div>
+
+        <div class="feature-card">
+          <span class="feature-icon">✦</span>
+          <div>
+            <span class="feature-title-en">Career & Recruitment Portal</span>
+            <p>Online job board for open positions with direct CV attachment submission for applicants and an admin review portal for candidate shortlisting.</p>
+          </div>
+        </div>
+
+        <div class="feature-card">
+          <span class="feature-icon">✦</span>
+          <div>
+            <span class="feature-title-en">Smart AI Virtual Assistant (Chatbot)</span>
+            <p>24/7 AI chatbot powered by Google Gemini, trained on VDCBD company context, services, and courses, with built-in fallback intelligence for reliable responses.</p>
+          </div>
+        </div>
+
+        <div class="feature-card">
+          <span class="feature-icon">✦</span>
+          <div>
+            <span class="feature-title-en">Central Admin Suite & CMS</span>
+            <p>Protected administrative control panel to manage user roles (Admin vs Student), course modules, seminar schedules, FAQs, reviews, and homepage banners.</p>
+          </div>
+        </div>
+
+        <div class="feature-card">
+          <span class="feature-icon">✦</span>
+          <div>
+            <span class="feature-title-en">High-Speed API & Secure Database</span>
+            <p>16 dedicated REST API controllers built with ASP.NET Core 10, PostgreSQL relational database, encrypted JWT authentication, and secure password hashing.</p>
+          </div>
+        </div>
+
+        <div class="feature-card">
+          <span class="feature-icon">✦</span>
+          <div>
+            <span class="feature-title-en">Cloud Media Storage, SEO & Security</span>
+            <p>Cloudinary CDN integration for high-speed course media and student avatars, Google Schema.org structured data, dynamic sitemaps, and HTTP security headers.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tech Summary Table -->
+      <div class="section-title">
+        Core Technology Stack & Architecture
+      </div>
+      <div class="table-container">
+        <table>
+          <thead>
+            <tr>
+              <th>Technology / Service</th>
+              <th>Role in Project</th>
+              <th>Environment & Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Next.js 16 + React 19 + TypeScript</strong></td>
+              <td>Modern frontend, responsive UI, glassmorphism design, and state management</td>
+              <td><span class="badge-active">Live & Staged (Vercel)</span></td>
+            </tr>
+            <tr>
+              <td><strong>ASP.NET Core 10 Web API</strong></td>
+              <td>High-performance backend logic, authentication, and REST endpoints</td>
+              <td><span class="badge-active">Operational</span></td>
+            </tr>
+            <tr>
+              <td><strong>PostgreSQL 16 Database</strong></td>
+              <td>Relational transactional database with EF Core 10 migrations</td>
+              <td><span class="badge-active">Connected & Seeded</span></td>
+            </tr>
+            <tr>
+              <td><strong>Cloudinary Media CDN</strong></td>
+              <td>Fast cloud storage and delivery for student avatars and course media</td>
+              <td><span class="badge-active">Active Cloud Service</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Milestone Payment Breakdown Table -->
+      <div class="section-title">
+        Cost & Installment Payment Breakdown
+        <span class="section-subtext">(খরচ ও কিস্তির বিবরণ)</span>
+      </div>
+      
+      <div class="table-container">
+        <table>
+          <thead>
+            <tr>
+              <th>Milestone Installment</th>
+              <th>Scope of Delivered Work</th>
+              <th>Amount (BDT)</th>
+              <th>Payment Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Installment 1 (১ম কিস্তি)</strong></td>
+              <td>Project Planning, Database Architecture, Backend API Foundation & Core Next.js UI Layout</td>
+              <td style="font-family: 'JetBrains Mono', monospace; font-weight: 700;">10,000 BDT</td>
+              <td><span class="badge-paid">✓ PAID (পরিশোধিত)</span></td>
+            </tr>
+            <tr>
+              <td><strong>Installment 2 (২য় কিস্তি)</strong></td>
+              <td>Online Academy, Video DRM Protection, Bilingual System, Seminars, Interactive Map & Admin CMS</td>
+              <td style="font-family: 'JetBrains Mono', monospace; font-weight: 700;">10,000 BDT</td>
+              <td><span class="badge-paid">✓ PAID (পরিশোধিত)</span></td>
+            </tr>
+            <tr>
+              <td><strong>Installment 3 (৩য় কিস্তি)</strong></td>
+              <td>Final Testing & QA, Staging Verification, Production Handover, DNS Setup & Launch Sign-off</td>
+              <td style="font-family: 'JetBrains Mono', monospace; font-weight: 700;">10,000 BDT</td>
+              <td><span class="badge-pending">⏳ DUE (বাকি / প্রদেয়)</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Notice Box Regarding Domain & Hosting -->
+      <div class="notice-box">
+        <strong>🌐 Notice on Domain & Hosting Infrastructure (ডোমেইন ও হোস্টিং সংক্রান্ত তথ্য):</strong><br />
+        The agreed development fee covers software engineering, UI design, and platform integrations. Third-party infrastructure expenses — specifically <strong>custom domain registration (<a href="https://vdcbd.com" target="_blank" style="color: #1d4ed8; font-weight: 700;">vdcbd.com</a>)</strong> and <strong>production cloud server hosting</strong> — are not included in the development fee. These recurring infrastructure charges will be invoiced separately upon final hosting setup and renewal configuration.
+      </div>
+
+      <!-- Terms & Warranty Summary -->
+      <div class="terms-box">
+        <strong>📜 Handover Terms & Technical Support (হস্তান্তর শর্তাবলী ও সাপোর্ট):</strong>
+        <ul>
+          <li><strong>Live Staging Preview:</strong> The application is currently active and reviewable at <a href="https://vdcbd.vercel.app" target="_blank" style="color: var(--accent); font-weight: 600;">https://vdcbd.vercel.app</a>.</li>
+          <li><strong>Handover & Source Code:</strong> Complete source code repository, admin master credentials, and live production domain routing will be transferred upon settlement of Installment 3.</li>
+          <li><strong>Post-Launch Warranty:</strong> Includes 30 days of complimentary bug fixing and technical support post-handover.</li>
+        </ul>
+      </div>
+
+      <!-- Final Financial Summary & Signatures (Positioned at the end / last page) -->
+      <div class="closing-financial-section">
+        <!-- 3-Column Financial Summary Card -->
+        <div class="total-summary-card">
+          <div class="total-grid">
+            <div class="total-col">
+              <div class="label">Total Project Cost</div>
+              <div class="amount">30,000 BDT</div>
+            </div>
+            <div class="total-col paid-card">
+              <div class="label">Total Received (2 Installments)</div>
+              <div class="amount">20,000 BDT</div>
+            </div>
+            <div class="total-col due-card">
+              <div class="label">Balance Due</div>
+              <div class="amount">10,000 BDT</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Signatures Section -->
+        <div class="signatures-grid">
+          <div class="signature-card">
+            <div class="sig-line"></div>
+            <div class="sig-name">Md. Maruf Sarker</div>
+            <div class="sig-title">
+              Lead Software Engineer<br />
+              <strong>Blackstart Labs</strong>
+            </div>
+          </div>
+
+          <div class="signature-card">
+            <div class="sig-line"></div>
+            <div class="sig-name">Authorized Client Signatory</div>
+            <div class="sig-title">
+              Authorized Signature & Seal<br />
+              <strong>Victory Design & Construction (VDCBD)</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <div class="page-footer">
+      <span>VDCBD Platform — Milestone Voucher (Ref: BSL-VDCBD-2026-INV01)</span>
+      <span>Blackstart Labs</span>
+    </div>
+
+  </div>
+
+</body>
+</html>
