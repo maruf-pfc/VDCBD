@@ -819,10 +819,10 @@ export default function HomePage() {
 
   const serviceCategories = [
     { id: "all", labelEn: "All Capabilities", labelBn: "সব সেবা" },
-    { id: "web", labelEn: "Web Design & Development", labelBn: "ওয়েব ডিজাইন ও ডেভেলপমেন্ট" },
     { id: "structural", labelEn: "Civil & Structural", labelBn: "সিভিল ও স্ট্রাকচারাল" },
     { id: "interior", labelEn: "Interior Architecture", labelBn: "ইন্টেরিয়র আর্কিটেকচার" },
     { id: "management", labelEn: "BIM & Project Management", labelBn: "বিআইএম ও প্রজেক্ট ম্যানেজমেন্ট" },
+    { id: "web", labelEn: "Web Design & Development", labelBn: "ওয়েব ডিজাইন ও ডেভেলপমেন্ট" },
   ];
 
   const filteredServices = displayServices.filter((service: ServiceType) => {
