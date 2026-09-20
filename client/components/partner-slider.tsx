@@ -25,15 +25,18 @@ interface PartnerSliderProps {
 export function PartnerSlider({ partners }: PartnerSliderProps) {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isAutoplay, setIsAutoplay] = useState(true);
-  const [itemsPerPage, setItemsPerPage] = useState(4);
+  const [itemsPerPage, setItemsPerPage] = useState(1);
+  const [containerWidth, setContainerWidth] = useState(0);
   const sliderRef = useRef<HTMLDivElement>(null);
   const touchStartX = useRef<number>(0);
   const touchEndX = useRef<number>(0);
+  const timerRef = useRef<NodeJS.Timeout | null>(null);
 
-  // Update items per page based on responsive breakpoints
-  const updateItemsPerPage = useCallback(() => {
-    if (typeof window === "undefined") return;
-    const width = window.innerWidth;
+  // Update items per page & container width based on responsive breakpoints
+  const updateDimensions = useCallback(() => {
+    if (!sliderRef.current) return;
+    const width = sliderRef.current.clientWidth;
+    setContainerWidth(width);
     if (width < 640) {
       setItemsPerPage(1);
     } else if (width < 768) {
@@ -46,33 +49,57 @@ export function PartnerSlider({ partners }: PartnerSliderProps) {
   }, []);
 
   useEffect(() => {
-    updateItemsPerPage();
-    window.addEventListener("resize", updateItemsPerPage);
-    return () => window.removeEventListener("resize", updateItemsPerPage);
-  }, [updateItemsPerPage]);
+    updateDimensions();
+    const el = sliderRef.current;
+    if (!el) return;
+
+    const resizeObserver = new ResizeObserver(() => {
+      updateDimensions();
+    });
+    resizeObserver.observe(el);
+
+    return () => {
+      resizeObserver.disconnect();
+    };
+  }, [updateDimensions]);
 
   const maxIndex = Math.max(0, partners.length - itemsPerPage);
 
+  // Keep currentIndex within valid bounds if itemsPerPage changes
+  useEffect(() => {
+    setCurrentIndex((prev) => Math.min(prev, Math.max(0, partners.length - itemsPerPage)));
+  }, [itemsPerPage, partners.length]);
+
+  const resetAutoplay = useCallback(() => {
+    if (timerRef.current) clearInterval(timerRef.current);
+    if (!isAutoplay) return;
+    timerRef.current = setInterval(() => {
+      setCurrentIndex((prev) => (prev >= maxIndex ? 0 : prev + 1));
+    }, 4000);
+  }, [isAutoplay, maxIndex]);
+
+  useEffect(() => {
+    resetAutoplay();
+    return () => {
+      if (timerRef.current) clearInterval(timerRef.current);
+    };
+  }, [resetAutoplay]);
+
   const nextSlide = useCallback(() => {
-    setCurrentIndex((prevIndex) => (prevIndex >= maxIndex ? 0 : prevIndex + 1));
-  }, [maxIndex]);
+    setCurrentIndex((prev) => (prev >= maxIndex ? 0 : prev + 1));
+    resetAutoplay();
+  }, [maxIndex, resetAutoplay]);
 
   const prevSlide = useCallback(() => {
-    setCurrentIndex((prevIndex) => (prevIndex <= 0 ? maxIndex : prevIndex - 1));
-  }, [maxIndex]);
-
-  // Autoplay interval effect
-  useEffect(() => {
-    if (!isAutoplay) return;
-    const interval = setInterval(() => {
-      nextSlide();
-    }, 4000);
-    return () => clearInterval(interval);
-  }, [isAutoplay, nextSlide]);
+    setCurrentIndex((prev) => (prev <= 0 ? maxIndex : prev - 1));
+    resetAutoplay();
+  }, [maxIndex, resetAutoplay]);
 
   // Touch Swipe handlers for mobile devices
   const handleTouchStart = (e: React.TouchEvent) => {
     touchStartX.current = e.targetTouches[0].clientX;
+    touchEndX.current = e.targetTouches[0].clientX;
+    setIsAutoplay(false);
   };
 
   const handleTouchMove = (e: React.TouchEvent) => {
@@ -80,13 +107,22 @@ export function PartnerSlider({ partners }: PartnerSliderProps) {
   };
 
   const handleTouchEnd = () => {
-    if (touchStartX.current - touchEndX.current > 50) {
+    const diff = touchStartX.current - touchEndX.current;
+    if (diff > 50) {
       nextSlide();
-    }
-    if (touchEndX.current - touchStartX.current > 50) {
+    } else if (diff < -50) {
       prevSlide();
     }
+    setIsAutoplay(true);
   };
+
+  const gap = 24; // gap-6 in pixels
+  const cardWidth =
+    containerWidth > 0
+      ? (containerWidth - (itemsPerPage - 1) * gap) / itemsPerPage
+      : undefined;
+  const stepWidth = cardWidth !== undefined ? cardWidth + gap : 0;
+  const translateX = cardWidth !== undefined ? -(currentIndex * stepWidth) : 0;
 
   return (
     <div
@@ -98,7 +134,6 @@ export function PartnerSlider({ partners }: PartnerSliderProps) {
     >
       {/* Slider Controls Header */}
       <div className="flex items-center justify-end pb-2 border-b border-border/40">
-
         <div className="flex items-center gap-2">
           {/* Previous Button */}
           <button
@@ -129,9 +164,11 @@ export function PartnerSlider({ partners }: PartnerSliderProps) {
         onTouchEnd={handleTouchEnd}
       >
         <div
-          className="flex transition-transform duration-500 ease-out gap-6"
+          className="flex transition-transform duration-500 ease-out"
           style={{
-            transform: `translateX(-${currentIndex * (100 / itemsPerPage)}%)`,
+            gap: `${gap}px`,
+            transform:
+              cardWidth !== undefined ? `translateX(${translateX}px)` : undefined,
           }}
         >
           {partners.map((member, i) => (
@@ -139,7 +176,7 @@ export function PartnerSlider({ partners }: PartnerSliderProps) {
               key={i}
               className="group shrink-0 rounded-2xl border border-border bg-card overflow-hidden hover:border-primary/40 hover:shadow-lg transition-all duration-300 blueprint-corners"
               style={{
-                width: `calc((100% - ${(itemsPerPage - 1) * 24}px) / ${itemsPerPage})`,
+                width: cardWidth !== undefined ? `${cardWidth}px` : "100%",
               }}
             >
               <div className="blueprint-corners-inner" />
@@ -206,7 +243,10 @@ export function PartnerSlider({ partners }: PartnerSliderProps) {
         {Array.from({ length: maxIndex + 1 }).map((_, idx) => (
           <button
             key={idx}
-            onClick={() => setCurrentIndex(idx)}
+            onClick={() => {
+              setCurrentIndex(idx);
+              resetAutoplay();
+            }}
             className={`h-2 rounded-full transition-all duration-300 cursor-pointer ${
               currentIndex === idx
                 ? "w-8 bg-primary"
