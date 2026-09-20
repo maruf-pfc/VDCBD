@@ -111,18 +111,20 @@ export default function BlogsPage() {
                 <div className="p-6 flex flex-col flex-grow justify-between space-y-4">
                   <div className="space-y-2">
                     {/* Meta info */}
-                    <div className="flex items-center gap-4 text-xs font-mono text-muted-foreground">
-                      <span className="flex items-center gap-1.5">
-                        <RiCalendarLine className="text-xs text-primary/70" />
-                        {new Date(post.createdAt).toLocaleDateString("en-US", {
-                          year: "numeric",
-                          month: "short",
-                          day: "numeric",
-                        })}
+                    <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-4 w-full text-xs font-mono text-muted-foreground">
+                      <span className="flex items-center gap-1.5 w-full sm:w-auto">
+                        <RiCalendarLine className="text-xs text-primary/70 shrink-0" />
+                        <span>
+                          {new Date(post.createdAt).toLocaleDateString("en-US", {
+                            year: "numeric",
+                            month: "short",
+                            day: "numeric",
+                          })}
+                        </span>
                       </span>
-                      <span className="flex items-center gap-1.5">
-                        <RiUserLine className="text-xs text-primary/70" />
-                        {post.authorName || "VDCBD Admin"}
+                      <span className="flex items-center gap-1.5 w-full sm:w-auto">
+                        <RiUserLine className="text-xs text-primary/70 shrink-0" />
+                        <span className="truncate">{post.authorName || "VDCBD Admin"}</span>
                       </span>
                     </div>
 

@@ -239,18 +239,20 @@ export default function BlogDetailsPage() {
 
         {/* Article Metadata */}
         <div className="space-y-4 mb-8">
-          <div className="flex items-center gap-4 text-[10px] font-mono text-muted-foreground">
-            <span className="flex items-center gap-1">
-              <RiCalendarLine className="text-xs text-primary/70" />
-              {new Date(post.createdAt).toLocaleDateString("en-US", {
-                year: "numeric",
-                month: "long",
-                day: "numeric",
-              })}
+          <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-4 w-full text-xs font-mono text-muted-foreground">
+            <span className="flex items-center gap-1.5 w-full sm:w-auto">
+              <RiCalendarLine className="text-xs text-primary/70 shrink-0" />
+              <span>
+                {new Date(post.createdAt).toLocaleDateString("en-US", {
+                  year: "numeric",
+                  month: "long",
+                  day: "numeric",
+                })}
+              </span>
             </span>
-            <span className="flex items-center gap-1">
-              <RiUserLine className="text-xs text-primary/70" />
-              Published by {post.authorName || "VDCBD Admin"}
+            <span className="flex items-center gap-1.5 w-full sm:w-auto">
+              <RiUserLine className="text-xs text-primary/70 shrink-0" />
+              <span className="truncate">Published by {post.authorName || "VDCBD Admin"}</span>
             </span>
           </div>
           
