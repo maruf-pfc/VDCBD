@@ -91,14 +91,18 @@ export default function CompletedWorksMap() {
         L.marker(loc.coords, { icon })
           .addTo(map)
           .bindPopup(
-            `<div style="font-family: inherit; font-size: 13px; color: #18181b; line-height: 1.5; padding: 4px;">
-              <h4 style="font-weight: 700; margin: 0; color: #0f172a; font-size: 14px; display: flex; align-items: center; gap: 6px;">
-                <span style="display: inline-block; width: 8px; height: 8px; border-radius: 50%; background-color: #f43f5e;"></span>
+            `<div style="font-family: inherit; font-size: 13px; color: #18181b; line-height: 1.5; padding: 2px; min-width: 220px; max-width: 280px;">
+              <h4 style="font-weight: 700; margin: 0; color: #0f172a; font-size: 14px; display: flex; align-items: center; gap: 6px; white-space: nowrap;">
+                <span style="display: inline-block; width: 8px; height: 8px; border-radius: 50%; background-color: #f43f5e; flex-shrink: 0;"></span>
                 ${loc.name}
               </h4>
-              <p style="margin: 6px 0 0 0; color: #4b5563; font-size: 12px; font-weight: 500;">${loc.desc}</p>
+              <p style="margin: 6px 0 0 0; color: #4b5563; font-size: 12px; font-weight: 500; line-height: 1.45;">${loc.desc}</p>
               <span style="display: inline-block; margin-top: 6px; font-size: 10px; font-family: monospace; font-weight: bold; color: #f43f5e; background-color: rgba(244,63,94,0.1); padding: 2px 6px; border-radius: 4px; border: 1px solid rgba(244,63,94,0.2);">COMPLETED WORK</span>
-            </div>`
+            </div>`,
+            {
+              minWidth: 220,
+              maxWidth: 280,
+            }
           );
       });
     }
@@ -180,6 +184,12 @@ export default function CompletedWorksMap() {
           box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.15), 0 4px 6px -2px rgba(0, 0, 0, 0.1);
           border: 1px solid #e2e8f0;
           padding: 2px;
+        }
+        .leaflet-popup-content {
+          margin: 10px 14px !important;
+          min-width: 220px !important;
+          max-width: 280px !important;
+          line-height: 1.5 !important;
         }
         .leaflet-popup-tip {
           background-color: white !important;

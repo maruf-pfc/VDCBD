@@ -1,29 +1,38 @@
 # 🏗️ VDCBD (Victory Design & Construction)
 
-[![CI/CD Pipeline](https://github.com/maruf-pfc/VictoryTechnologiesAndConstructionLtd/actions/workflows/ci-cd.yml/badge.svg)](https://github.com/maruf-pfc/VictoryTechnologiesAndConstructionLtd/actions/workflows/ci-cd.yml)
+[![CI/CD Pipeline](https://github.com/maruf-pfc/VDCBD/actions/workflows/ci-cd.yml/badge.svg)](https://github.com/maruf-pfc/VDCBD/actions/workflows/ci-cd.yml)
 [![Framework](https://img.shields.io/badge/Next.js-16-black?style=flat-square&logo=next.js)](https://nextjs.org/)
+[![React](https://img.shields.io/badge/React-19-blue?style=flat-square&logo=react)](https://react.dev/)
 [![Backend](https://img.shields.io/badge/.NET-10.0-purple?style=flat-square&logo=dotnet)](https://dotnet.microsoft.com/)
 [![Database](https://img.shields.io/badge/PostgreSQL-16-blue?style=flat-square&logo=postgresql)](https://www.postgresql.org/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5.9-blue?style=flat-square&logo=typescript)](https://www.typescriptlang.org/)
+[![Tailwind CSS](https://img.shields.io/badge/Tailwind-4.0-38bdf8?style=flat-square&logo=tailwind-css)](https://tailwindcss.com/)
 
-**VDCBD** is an enterprise-grade construction engineering, structural design, architectural modeling, and technical academy platform engineered to empower civil engineering and design professionals across Bangladesh. It combines interactive video mastercourses, real-time seminar scheduling, automated credential certification, and a comprehensive administrative suite.
+**VDCBD** is an enterprise-grade civil engineering, structural design, architectural modeling, and technical academy platform engineered to empower civil engineering and design professionals across Bangladesh. It combines interactive video mastercourses, real-time seminar scheduling, automated credential certification, intelligent AI consultation, and a comprehensive administrative suite.
 
 ---
 
 ## 🚀 Key Features
 
+*   **🤖 Google Gemini AI Chatbot & Context Manager**: Intelligent engineering assistant (`/api/chat`) powered by Google Gemini, capable of answering queries regarding structural engineering, project estimation, and mastercourses. Includes an admin portal (`/admin/chatbot-context`) to dynamically tune the AI's system knowledge base.
+*   **📅 Calendly Meeting & Consultation Scheduling**: Directly integrated 1-on-1 virtual or in-person engineering appointment scheduling on the Contact page (`/contact`) with dual-branch routing (Dhaka Head Office & Cumilla Branch).
 *   **🔒 Enterprise DRM Video Protection**: In-memory Blob URL obfuscation (`blob:`), anti-IDM downloader blocking, right-click & drag prevention, shifting student email telemetry watermarks, and focus-loss privacy guards.
 *   **🎓 Interactive Student Academy**: Video course player, free watchable video previews (2-3 lessons per course), modular curriculum syllabus, resource link downloads, and dynamic course completion progress.
+*   **📜 Automated Certificate Verification**: Immediate auto-issuance of unique, trackable PDF certificates upon 100% course completion, verifiable via public certificate IDs.
+*   **💼 Career & Recruitment Portal**: Public career listings (`/career`), job detail specifications (`/career/[id]`), and admin candidate/job posting manager (`/admin/careers`).
+*   **🛋️ Interior Design & Architectural Showcase**: Dedicated showcase for interior design (`/interior`, `/interior/[id]`) and civil engineering projects (`/projects`, `/projects/[id]`) featuring interactive photo collages, concept specifications, and location tracking.
+*   **💳 Multi-Gateway Payment System**: End-to-end checkout supporting SSLCommerz, bKash automated IPN webhooks, and manual/bank transfer workflows with an admin payment audit ledger (`/admin/payments`).
 *   **🎯 Free & Paid Seminars Manager**: Admin panel to publish live masterclass/seminar schedules with Google Form registration links, bilingual date/time badges, and homepage integration.
 *   **🤝 Corporate Alliances & Glassmorphism Marquee**: Interactive partner marquee featuring blueprint glass cards, sector badges (Govt Infrastructure, Real Estate, Commercial, Urban, Industrial), and smooth edge-faded animation.
 *   **🌐 Full Bilingual Support (English & বাংলা)**: Instant language switcher toggle in the navigation bar supporting full bilingual copy across all sections, course cards, and modal dialogs.
-*   **📝 Full-Stack Blog Platform**: A markdown-based publications hub with a split-pane live-preview editor, admin management panels, and nested, recursive comments for student discussions.
+*   **📝 Full-Stack Blog Platform**: A markdown-based publications hub with a split-pane live-preview editor, admin management panels (`/admin/blogs`), and nested, recursive comments for student discussions.
 *   **🗺️ Interactive Project Map**: Integrated LeafletJS map tracking structural design, MEP coordination, and interior projects completed in key locations across Bangladesh.
-*   **💬 Dynamic FAQs & Services Engine**: Admin-manageable FAQ directory and service offerings injected dynamically across courses and client landing pages.
+*   **💬 Dynamic FAQs & Services Engine**: Admin-manageable FAQ directory (`/admin/faqs`) and service offerings (`/admin/services`) injected dynamically across courses and client landing pages.
+*   **💻 Web & Digital Engineering Services**: Technology consultancy showcase (`/web-development`) presenting modern full-stack web and cloud engineering solutions.
+*   **👤 User Profile & Cloudinary Avatar Management**: Secure profile picture upload system (`JPG`, `PNG`, `WEBP` up to 5MB) via Cloudinary storage, interactive drag & drop with live preview, removal control, and instant avatar synchronization across desktop/mobile navigation bars, student dashboard, and admin sidebar.
+*   **🛠️ Comprehensive Admin Control Suite (`/admin`)**: Unified administrative dashboard for Users (role promotion, status toggles), Courses & Curriculum, Blogs, Seminars, Projects, Careers, Payments, FAQs, Services, and AI Chatbot Context.
 *   **🚀 Production Security & SEO Infrastructure**: Google Schema.org JSON-LD structured data, dynamic `sitemap.ts`, `robots.ts`, and strict HTTP security headers (`X-Frame-Options`, `X-Content-Type-Options`, `X-XSS-Protection`).
-*   **📜 Automated Certificate Verification**: Immediate auto-issuance of unique, trackable PDF certificates upon 100% course completion.
-*   **👤 User Profile & Avatar Management**: Secure profile picture upload system (`JPG`, `PNG`, `WEBP` up to 5MB) via Cloudinary storage, interactive drag & drop with live preview, removal control, and instant avatar synchronization across desktop/mobile navigation bars, student dashboard, and admin sidebar.
-*   **🛠️ Admin Control Suite**: Full user role management (User ⇄ Admin), real-time user status toggles, seminar management, project publishing, and dynamic CMS content configuration.
-*   **⚡ Strict Code Quality**: Fully typed with TypeScript, tested with **xUnit** (Backend) and **Vitest** (Frontend), with zero lint or build errors.
+*   **⚡ Strict Code Quality**: Fully typed with TypeScript, tested with **xUnit** (Backend - 46 tests) and **Vitest** (Frontend - 8 tests), with zero lint or build errors.
 
 ---
 
@@ -34,7 +43,10 @@ graph TD
     User([🌐 Browser / Client]) <-->|HTTPS / JSON REST API| Next[Next.js 16 Client App]
     Next <-->|Zustand & React Query| API[.NET 10 Web API Server]
     API <-->|Entity Framework Core 10| DB[(PostgreSQL Database)]
-    API -->|Third-Party Services| Services[SSLCommerz / bKash / Google Forms]
+    Next -->|Direct AI Integration| Gemini[Google Gemini API]
+    Next -->|Interactive Booking| Calendly[Calendly Scheduling]
+    API -->|Image & Media Storage| Cloudinary[Cloudinary CDN]
+    API -->|Payment Gateways| Gateways[SSLCommerz / bKash]
 ```
 
 ### Component Architecture
@@ -44,38 +56,97 @@ graph LR
         Nav[Navbar & Lang Toggle] --> Store[Language & Auth Zustand Stores]
         Seminars[Seminars Section] --> SeminarSvc[Seminar API Service]
         Courses[Courses & Lessons] --> CourseSvc[Course API Service]
-        Admin[Admin Dashboard] --> AdminSvcs[Services / FAQs / Seminars / Users APIs]
+        Projects[Projects & Interior] --> ProjectSvc[Project API Service]
+        Admin[Admin Dashboard] --> AdminSvcs[Courses / Users / Payments / Careers APIs]
+        Chatbot[AI Chatbot] --> GeminiRoute[Next.js /api/chat]
     end
 ```
 
 ### Technology Stack
 
-| Layer | Technology |
-| :--- | :--- |
-| **Frontend** | Next.js 16 (App Router), React 19, TypeScript |
-| **Styling** | Modern CSS Variables, Tailwind CSS 4, Glassmorphism UI |
-| **State & Querying** | TanStack React Query v5, Zustand, Axios |
-| **Frontend Testing** | Vitest, React Testing Library |
-| **Backend Runtime** | .NET Core 10.0 Web API |
-| **ORM & DB** | Entity Framework Core 10, PostgreSQL |
-| **Backend Testing** | xUnit, EF Core InMemory |
-| **Build & CI/CD** | Bun, GitHub Actions, Docker & Docker Compose |
+| Layer | Technology | Version | Description |
+| :--- | :--- | :--- | :--- |
+| **Frontend Framework** | Next.js (App Router) | 16.1.7 | Server-side rendering, streaming, Turbopack |
+| **UI Library** | React | 19.2.4 | Modern concurrent React with Server Components |
+| **Language** | TypeScript | 5.9.3 | Strict type safety across the entire client |
+| **Styling** | Tailwind CSS & Modern CSS | 4.2.1 | Blueprint grid aesthetics, HSL color tokens, dark mode |
+| **Animations** | GSAP & Lenis | 3.15 / 1.3 | Fluid smooth scroll and micro-interactions |
+| **State Management** | Zustand & React Query | 5.0 / 5.100 | Client state and optimized server cache |
+| **Maps** | Leaflet & React-Leaflet | 1.9.4 | Interactive Bangladesh project geographic visualizer |
+| **Frontend Testing** | Vitest & React Testing Library | 4.1.7 | Unit and integration testing |
+| **Backend Framework** | ASP.NET Core Web API | 10.0 | High-performance C# REST API |
+| **ORM & Database** | Entity Framework Core & PostgreSQL | 10.0 / 16 | Relational persistence, migrations, and DbSeeder |
+| **Backend Testing** | xUnit & EF Core InMemory | 2.9.3 | Controller and service unit tests (46 tests) |
+| **AI Integration** | Google Gemini API | `@google/genai` | Intelligent chat and customer consultation |
+| **Cloud Storage** | Cloudinary | Latest | Cloud asset management & profile picture uploads |
+| **Build & Tooling** | Bun & .NET SDK | Bun 1.2+ / .NET 10 | Fast package management and runtime toolchains |
 
 ---
 
-## 📦 Quick Start & Automation Scripts
+## 📁 Project Directory Structure
 
-The project includes one-command setup and deployment scripts located in the [`scripts/`](file:///home/maruf/Documents/GitHub/Office%20Projects/VictoryTechnologiesAndConstructionLtd/scripts) directory.
+```text
+VDCBD/
+├── client/                     # Next.js 16 Frontend Application
+│   ├── app/                    # Next.js App Router (Public, Dashboard, Admin, Auth)
+│   │   ├── (admin)/admin/      # Admin Suite (Courses, Blogs, Users, Payments, etc.)
+│   │   ├── (auth)/auth/        # Authentication (Login, Register, Password Reset)
+│   │   ├── (dashboard)/        # Student Dashboard, Course Player, Certificates
+│   │   ├── (public)/           # Public Pages (About, Services, Projects, Career, Contact)
+│   │   └── api/chat/           # Google Gemini AI Chat API Route
+│   ├── components/             # Reusable UI Components (Chatbot, Map, Accordion, etc.)
+│   ├── hooks/                  # Custom React Hooks (useTranslation, useAuth, etc.)
+│   ├── services/               # API Service Layer (Axios instances & typed endpoints)
+│   ├── stores/                 # Zustand Stores (auth, language, theme)
+│   └── public/                 # Static assets, logos, and icons
+├── server/                     # ASP.NET Core 10 Web API
+│   ├── VDCBD.API/              # Main Web API Application
+│   │   ├── Controllers/        # 16 REST API Controllers
+│   │   ├── Data/               # ApplicationDbContext & DbSeeder
+│   │   ├── Models/             # Entity Framework Core Domain Models
+│   │   ├── Services/           # Business Logic (Auth, Course, Blog, Payment, etc.)
+│   │   └── appsettings.json    # Application configuration & CORS origins
+│   └── VDCBD.Tests/            # xUnit Backend Test Suite (46 unit tests)
+├── scripts/                    # Automation & Orchestration Shell Scripts
+│   ├── setup.sh                # Complete environment setup, build, and test verification
+│   └── deploy.sh               # One-command Docker production deployment
+├── dev.sh                      # Concurrent local development runner (Backend + Frontend)
+├── docker-compose.yml          # Production multi-container orchestration
+├── VDCBD.slnx                  # .NET Solution file (API + Tests)
+└── README.md                   # Comprehensive project documentation
+```
 
-### 1. Automated Environment Setup & Health Check
-Run the complete automated setup, dependency installation, database seed check, typechecking, and test suite verification:
+---
+
+## ⚡ Quick Start & Development
+
+### 1. Concurrent Development Server (Recommended)
+Run both the **ASP.NET Core Web API** and the **Next.js Client** concurrently with a single command from the project root:
+
+```bash
+./dev.sh
+```
+
+*   **Frontend**: `http://localhost:3000`
+*   **Backend API**: `http://localhost:5240` (Swagger UI: `http://localhost:5240/swagger`)
+*   *Press `Ctrl+C` to gracefully shut down both services.*
+
+---
+
+### 2. Automated Environment Setup & Verification
+Run the complete automated environment check, dependency restoration, typecheck, and full test suite verification:
+
 ```bash
 ./scripts/setup.sh
 ```
-*This script automatically checks prerequisites (.NET 10 SDK, Bun/Node, Docker), verifies `.env` files, builds the backend solution, executes 43 backend xUnit unit tests, checks TypeScript types, runs 5 frontend Vitest tests, and compiles the Next.js production build.*
 
-### 2. One-Command Production Docker Deployment
-Launch the full containerized stack (PostgreSQL 16, ASP.NET Core 10 Web API, Next.js 16 Web Client):
+*This script verifies prerequisites (.NET 10 SDK, Bun/Node, Docker), initializes `.env` configurations, executes all 46 backend xUnit tests, verifies TypeScript types, runs 8 frontend Vitest tests, and verifies the production Next.js build.*
+
+---
+
+### 3. One-Command Production Docker Deployment
+Launch the full containerized stack (PostgreSQL 16, ASP.NET Core 10 API, Next.js 16 Web Client):
+
 ```bash
 ./scripts/deploy.sh
 ```
@@ -85,45 +156,42 @@ Launch the full containerized stack (PostgreSQL 16, ASP.NET Core 10 Web API, Nex
 ## 🛠️ Manual Development Setup
 
 ### Prerequisites
-*   Node.js (v20+) or Bun (v1.2+)
-*   .NET 10.0 SDK
-*   PostgreSQL running locally (or use Neon/Supabase cloud)
+*   **Bun** (v1.2+) or **Node.js** (v20+)
+*   **.NET 10.0 SDK**
+*   **PostgreSQL 15+** running locally (or use Neon/Supabase cloud)
 
-### 1. Setting Up Backend (.NET 10 API)
-1. Navigate to `server/VDCBD.API`.
-2. Copy the example environment file and fill in your values:
+### 1. Backend Setup (.NET 10 API)
+1. Navigate to the API directory:
    ```bash
-   cp server/.env.example server/VDCBD.API/.env.local
-   # then edit server/VDCBD.API/.env.local with real values
+   cd server/VDCBD.API
    ```
-   Key variables required:
-   ```env
-   ConnectionStrings__DefaultConnection="Host=...;Database=vdcbd;..."
-   Jwt__Key="your-32+-char-secret"
-   Cloudinary__CloudName="..."
-   Admin__Password="..."
-   ```
-3. Run the API (migrations and seed data are applied automatically on startup):
+2. Create and configure your environment file:
    ```bash
-   dotnet run --project server/VDCBD.API
+   cp ../.env.example .env.local
    ```
-   *The API will start on `http://localhost:5237`. Swagger UI: `http://localhost:5237/swagger`*
+3. Run the API (database migrations and seed data are applied automatically on startup):
+   ```bash
+   dotnet run
+   ```
+   *The API will start on `http://localhost:5240`. Swagger documentation is available at `http://localhost:5240/swagger`.*
 
-### 2. Setting Up Frontend (Next.js 16 Client)
-1. Navigate to the `client` directory.
-2. Copy the example environment file and fill in values:
+### 2. Frontend Setup (Next.js 16 Client)
+1. Navigate to the client directory:
    ```bash
-   cp client/.env.example client/.env.local
-   # then edit client/.env.local
+   cd client
    ```
-   Required variables:
+2. Create and configure your environment variables:
+   ```bash
+   cp .env.example .env.local
+   ```
+   *Ensure the API URLs match your local or production backend:*
    ```env
-   NEXT_PUBLIC_API_URL=https://your-api-domain.com/api
-   NEXT_PUBLIC_LOCAL_API_URL=http://localhost:5237/api
-   GEMINI_API_KEY=your_gemini_api_key
-   NEXT_PUBLIC_WEB3FORMS_ACCESS_KEY=your_web3forms_key
+   NEXT_PUBLIC_API_URL=http://localhost:5240/api
+   NEXT_PUBLIC_LOCAL_API_URL=http://localhost:5240/api
+   GEMINI_API_KEY=your_gemini_api_key_here
+   NEXT_PUBLIC_WEB3FORMS_ACCESS_KEY=your_web3forms_key_here
    ```
-3. Install dependencies and start the dev server:
+3. Install dependencies and start the dev server on port 3000:
    ```bash
    bun install
    bun run dev
@@ -132,25 +200,25 @@ Launch the full containerized stack (PostgreSQL 16, ASP.NET Core 10 Web API, Nex
 
 ---
 
-## 🧪 Testing & Verification Commands
+## 🧪 Testing & Code Quality Verification
 
-### Frontend Tests & Code Quality
+### Frontend Verification
 ```bash
 cd client
 
-# Run Vitest component unit tests
+# Run Vitest unit & integration test suite (8 tests)
 bun run test
 
-# Run TypeScript type checker
+# Run strict TypeScript typecheck
 bun run typecheck
 
-# Run ESLint check
+# Run ESLint validation
 bun run lint
 ```
 
-### Backend Tests
+### Backend Verification
 ```bash
-# Run xUnit test suite from repo root
+# Run the complete xUnit test suite from the repository root (46 tests)
 dotnet test VDCBD.slnx
 ```
 
@@ -158,39 +226,47 @@ dotnet test VDCBD.slnx
 
 ## 🐳 Docker Deployment & Container Orchestration
 
-The application is fully containerized using multi-stage Docker builds. Launch or manage the full production stack:
+The application is containerized using multi-stage Docker builds.
 
 ```bash
-# 1. Configure environment variables (optional - defaults provided in compose file)
+# 1. Configure environment variables (optional - sensible defaults are provided)
 cp .env.example .env
 
-# 2. Launch containers with live build check
+# 2. Build and launch all services in detached mode
 docker compose up --build -d
+
+# 3. View service status
+docker compose ps
 ```
 
-### Exposed Services
-*   **Frontend Client**: `http://localhost:3000`
-*   **Backend Web API**: `http://localhost:5237/api` (Swagger UI: `http://localhost:5237/swagger`)
-*   **PostgreSQL DB**: `localhost:5432`
+### Exposed Endpoints
+
+| Service | Host / Local URL | Docker Container Port | Description |
+| :--- | :--- | :--- | :--- |
+| **Frontend Web App** | `http://localhost:3000` | `3000` | Next.js 16 Client Application |
+| **Backend Web API** | `http://localhost:5240` (Host) / `http://localhost:5237` (Docker) | `5237` | ASP.NET Core 10 REST API |
+| **API Documentation** | `http://localhost:5240/swagger` (Host) / `http://localhost:5237/swagger` (Docker) | `5237` | Swagger UI & OpenAPI Specification |
+| **PostgreSQL Database** | `localhost:5432` | `5432` | PostgreSQL 15/16 Alpine Container |
 
 ---
 
-## 🛡️ Seeded Accounts
+## 🛡️ Seeded Accounts & Credentials
 
-On first startup, the database is seeded with demo accounts. Credentials come from environment variables:
+On initial startup, `DbSeeder.cs` provisions default accounts for development and testing. Credentials can be customized via environment variables:
 
-| Role | Email | Password |
-| :--- | :--- | :--- |
-| **Administrator** | Value of `Admin__Email` in `.env.local` | Value of `Admin__Password` in `.env.local` |
-| **Student** | `student@vdcbd.com` | Set in `DbSeeder.cs` (change before production) |
+| Role | Email | Password | Purpose |
+| :--- | :--- | :--- | :--- |
+| **Administrator** | Defined in `Admin__Email` (`admin@vtclbd.com`) | Defined in `Admin__Password` | Full administrative access to `/admin` |
+| **Student** | `student@vdcbd.com` | `Student@123` | Testing the learning player, dashboard & certificates |
 
-> ⚠️ **Always change seeded credentials before deploying to a production environment.**
+> ⚠️ **Security Warning**: Always change default passwords and JWT secret keys prior to deploying to a public production environment.
 
 ---
 
-## ⚙️ CI/CD Workflow
+## ⚙️ CI/CD Pipeline
 
-The `.github/workflows/ci-cd.yml` pipeline automates validation on every commit and pull request:
-1. **Backend CI**: Restores solution dependencies, compiles in Release mode, and runs **xUnit** tests.
-2. **Frontend CI**: Sets up Bun, executes TypeScript `typecheck`, validates **ESLint**, runs **Vitest** tests, and compiles static Next.js production bundles.
-3. **Docker Dry Run**: Verifies container build integrity for both frontend and backend Dockerfiles.
+The automated [GitHub Actions Pipeline](https://github.com/maruf-pfc/VDCBD/actions/workflows/ci-cd.yml) validates code on every push and pull request to `main`, `master`, and `final-branch`:
+
+1. **Backend CI**: Restores solution dependencies via `VDCBD.slnx`, builds in Release configuration, and executes all 46 xUnit tests.
+2. **Frontend CI**: Sets up Bun, installs dependencies, verifies TypeScript type safety (`tsc --noEmit`), checks ESLint rules, executes Vitest tests, and compiles the Next.js production build.
+3. **Docker Build Check**: Verifies that both frontend and backend multi-stage Dockerfiles compile cleanly without layer caching bugs.

@@ -16,6 +16,7 @@ import {
   RiCheckDoubleLine,
   RiBuildingLine,
   RiCalendarEventLine,
+  RiExternalLinkLine,
 } from "react-icons/ri";
 import dynamic from "next/dynamic";
 import { useTranslation } from "@/hooks/useTranslation";
@@ -237,8 +238,40 @@ function ContactContent() {
                 </div>
               </div>
 
-
-
+              {/* Schedule a Meeting Contact Card */}
+              <div className="flex gap-4 items-start rounded-2xl border border-border p-5 bg-card shadow-sm hover:border-primary/30 transition-all duration-300">
+                <div className="w-10 h-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center shrink-0">
+                  <RiCalendarEventLine className="text-xl" />
+                </div>
+                <div className="w-full">
+                  <h4 className="font-heading font-bold text-base text-heading">
+                    {language === "en" ? "Schedule a Meeting" : "মিটিং সিডিউল করুন"}
+                  </h4>
+                  <p className="text-xs sm:text-sm text-muted-foreground font-sans mt-1 leading-relaxed">
+                    {language === "en"
+                      ? "Book a direct 1-on-1 consultation slot via Calendly."
+                      : "ক্যালেন্ডার থেকে সরাসরি পরামর্শের সময় বেছে নিন।"}
+                  </p>
+                  <div className="flex items-center gap-3 mt-3">
+                    <a
+                      href="#calendly-booking"
+                      className="inline-flex items-center gap-1 text-xs font-mono font-bold text-primary hover:underline cursor-pointer"
+                    >
+                      {language === "en" ? "Select Time Slot ↓" : "সময় নির্বাচন করুন ↓"}
+                    </a>
+                    <span className="text-muted-foreground/40">•</span>
+                    <a
+                      href="https://calendly.com/mmsmaruf-official/new-meeting"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 text-xs font-mono text-muted-foreground hover:text-foreground cursor-pointer"
+                    >
+                      <span>Calendly</span>
+                      <RiExternalLinkLine className="text-xs" />
+                    </a>
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
 
@@ -354,6 +387,52 @@ function ContactContent() {
                 </form>
               )}
             </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ── Calendly Booking Embed Section ────────────────────────────── */}
+      <section id="calendly-booking" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="rounded-3xl border border-border bg-card p-6 sm:p-10 shadow-sm blueprint-corners overflow-hidden">
+          <div className="blueprint-corners-inner" />
+
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-6 mb-8">
+            <div className="space-y-2">
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary/10 border border-primary/20 text-primary text-[10px] font-heading font-bold uppercase tracking-wider">
+                <RiCalendarEventLine className="text-xs" />
+                {language === "en" ? "Direct Scheduling" : "সরাসরি অ্যাপয়েন্টমেন্ট"}
+              </span>
+              <h2 className="text-2xl sm:text-3xl font-heading font-bold text-heading text-balance">
+                {language === "en" ? "Schedule a Meeting" : "মিটিং নির্ধারণ করুন"}
+              </h2>
+              <p className="text-xs sm:text-sm text-muted-foreground max-w-xl font-sans leading-relaxed text-pretty">
+                {language === "en"
+                  ? "Book a direct 1-on-1 consultation with our engineering and architectural design team at your convenience."
+                  : "আপনার সুবিধাজনক সময়ে আমাদের ইঞ্জিনিয়ারিং ও আর্কিটেকচারাল ডিজাইন টিমের সাথে সরাসরি পরামর্শের জন্য মিটিং বুক করুন।"}
+              </p>
+            </div>
+
+            <a
+              href="https://calendly.com/mmsmaruf-official/new-meeting"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-border bg-background hover:bg-muted text-xs font-mono font-bold text-foreground transition-all cursor-pointer shadow-sm self-start sm:self-auto shrink-0"
+            >
+              <span>{language === "en" ? "Open in Calendly" : "ক্যালেন্ডার খুলুন"}</span>
+              <RiExternalLinkLine className="text-sm text-muted-foreground" />
+            </a>
+          </div>
+
+          <div className="w-full rounded-2xl overflow-hidden border border-border bg-background shadow-inner">
+            <iframe
+              src="https://calendly.com/mmsmaruf-official/new-meeting?hide_gdpr_banner=1"
+              width="100%"
+              height="700"
+              frameBorder="0"
+              title="Schedule a Meeting with MMS Maruf - Calendly"
+              className="w-full h-[700px] border-0"
+              loading="lazy"
+            />
           </div>
         </div>
       </section>

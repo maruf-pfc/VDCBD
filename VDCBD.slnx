@@ -1,5 +1,6 @@
 <Solution>
   <Folder Name="/server/">
     <Project Path="server/VDCBD.API/VDCBD.API.csproj" />
+    <Project Path="server/VDCBD.Tests/VDCBD.Tests.csproj" />
   </Folder>
 </Solution>
