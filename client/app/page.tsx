@@ -497,6 +497,29 @@ export default function HomePage() {
   const [selectedServiceCategory, setSelectedServiceCategory] = useState<string>("all");
   const [clientFeedbackIdx, setClientFeedbackIdx] = useState(0);
   const [studentFeedbackIdx, setStudentFeedbackIdx] = useState(0);
+  const [statSlideIdx, setStatSlideIdx] = useState(0);
+  const statTouchStartX = useRef<number | null>(null);
+
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setStatSlideIdx((prev) => (prev + 1) % stats.length);
+    }, 4000);
+    return () => clearInterval(timer);
+  }, []);
+
+  const handleStatTouchStart = (e: React.TouchEvent) => {
+    statTouchStartX.current = e.touches[0].clientX;
+  };
+  const handleStatTouchEnd = (e: React.TouchEvent) => {
+    if (statTouchStartX.current === null) return;
+    const diff = e.changedTouches[0].clientX - statTouchStartX.current;
+    if (diff > 40) {
+      setStatSlideIdx((prev) => (prev - 1 + stats.length) % stats.length);
+    } else if (diff < -40) {
+      setStatSlideIdx((prev) => (prev + 1) % stats.length);
+    }
+    statTouchStartX.current = null;
+  };
   const { t, language } = useTranslation();
 
   const getTranslatedClientFeedback = (feedback: (typeof clientFeedbacks)[0] | { name: string; role: string; text: string }, key: "name" | "role" | "text") => {
@@ -1043,14 +1066,14 @@ export default function HomePage() {
         </section>
 
         {/* ── Stats Section ─────────────────────────────────────────────────── */}
-        <section ref={statsRef} className="section section-surface-1 !py-12 stat-card-trigger">
+        <section ref={statsRef} className="section section-surface-1 !py-10 sm:!py-12 stat-card-trigger">
           <div className="section-inner">
-            {/* Always horizontal: flex-row with touch-scroll on mobile, 5-col grid on sm+ */}
-            <div className="flex flex-row gap-3 overflow-x-auto no-scrollbar sm:grid sm:grid-cols-5 sm:gap-4 sm:overflow-visible">
+            {/* Desktop View: Full 5-column grid (lg:grid lg:grid-cols-5) */}
+            <div className="hidden lg:grid lg:grid-cols-5 gap-4">
               {stats.map(({ label, value, icon: Icon }) => (
                 <div
                   key={label}
-                  className="technical-card stat-card stat-card-anim flex flex-col items-center text-center p-5 sm:p-6 rounded-xl shrink-0 w-36 sm:w-auto"
+                  className="technical-card stat-card stat-card-anim flex flex-col items-center text-center p-5 lg:p-6 rounded-xl"
                 >
                   <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-lg bg-primary/10 flex items-center justify-center mb-3">
                     <Icon className="text-primary text-xl sm:text-2xl" />
@@ -1058,9 +1081,87 @@ export default function HomePage() {
                   <div className="text-xl sm:text-2xl lg:text-3xl font-heading font-bold text-heading tabular-nums">
                     <AnimatedCounter value={value} />
                   </div>
-                  <div className="text-[11px] sm:text-xs lg:text-sm font-sans font-medium text-muted-foreground mt-1 leading-tight">{getTranslatedStatLabel(label)}</div>
+                  <div className="text-[11px] sm:text-xs lg:text-sm font-sans font-medium text-muted-foreground mt-1 leading-tight">
+                    {getTranslatedStatLabel(label)}
+                  </div>
                 </div>
               ))}
+            </div>
+
+            {/* Mobile & Tablet Slider View (< 1024px) */}
+            <div
+              className="block lg:hidden relative px-6 sm:px-10"
+              onTouchStart={handleStatTouchStart}
+              onTouchEnd={handleStatTouchEnd}
+            >
+              {/* Previous Arrow */}
+              <button
+                type="button"
+                onClick={() => setStatSlideIdx((prev) => (prev - 1 + stats.length) % stats.length)}
+                aria-label="Previous stat"
+                className="absolute left-0 top-1/2 -translate-y-1/2 z-10 w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-card border border-border shadow-sm hover:bg-muted flex items-center justify-center text-foreground transition-all cursor-pointer"
+              >
+                <RiArrowLeftSLine className="text-lg sm:text-xl" />
+              </button>
+
+              {/* Next Arrow */}
+              <button
+                type="button"
+                onClick={() => setStatSlideIdx((prev) => (prev + 1) % stats.length)}
+                aria-label="Next stat"
+                className="absolute right-0 top-1/2 -translate-y-1/2 z-10 w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-card border border-border shadow-sm hover:bg-muted flex items-center justify-center text-foreground transition-all cursor-pointer"
+              >
+                <RiArrowRightSLine className="text-lg sm:text-xl" />
+              </button>
+
+              {/* Slider Cards: 2 cards on mobile (< 640px), 3 cards on tablet (sm:grid-cols-3) */}
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4 items-stretch">
+                {[0, 1, 2].map((offset) => {
+                  const idx = (statSlideIdx + offset) % stats.length;
+                  const item = stats[idx];
+                  if (!item) return null;
+                  const { label, value, icon: Icon } = item;
+
+                  return (
+                    <div
+                      key={label}
+                      className={`technical-card stat-card flex flex-col items-center text-center p-4 sm:p-5 rounded-xl transition-all duration-300 ${
+                        offset === 2 ? "hidden sm:flex" : "flex"
+                      }`}
+                    >
+                      <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-lg bg-primary/10 flex items-center justify-center mb-2.5">
+                        <Icon className="text-primary text-lg sm:text-xl" />
+                      </div>
+                      <div className="text-lg sm:text-xl md:text-2xl font-heading font-bold text-heading tabular-nums">
+                        <AnimatedCounter value={value} />
+                      </div>
+                      <div className="text-[11px] sm:text-xs font-sans font-medium text-muted-foreground mt-1 leading-tight">
+                        {getTranslatedStatLabel(label)}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+
+              {/* Pagination Dots */}
+              <div className="flex items-center justify-center gap-1.5 pt-4">
+                {stats.map((_, dotIdx) => {
+                  const isActive = statSlideIdx === dotIdx;
+                  return (
+                    <button
+                      key={dotIdx}
+                      type="button"
+                      onClick={() => setStatSlideIdx(dotIdx)}
+                      aria-label={`Jump to stat ${dotIdx + 1}`}
+                      className={`h-1.5 rounded-full transition-all duration-300 cursor-pointer ${
+                        isActive
+                          ? "w-5 bg-primary shadow-xs"
+                          : "w-1.5 bg-muted-foreground/30 hover:bg-muted-foreground/50"
+                      }`}
+                    />
+                  );
+                })}
+              </div>
             </div>
           </div>
         </section>

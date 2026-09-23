@@ -12,6 +12,7 @@ import {
   RiCalculatorLine,
   RiArrowRightLine,
   RiBuildingLine,
+  RiTeamLine,
 } from "react-icons/ri";
 
 export interface TeamMember {
@@ -181,9 +182,9 @@ export default function TeamPage() {
         }}
       >
         <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-5">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-primary/25 bg-primary/10 text-primary text-xs font-mono font-bold uppercase tracking-wider shadow-xs">
-            <RiBuildingLine className="text-sm" />
-            <span>{language === "en" ? "Civil Engineering & Architecture Partners" : "সিভিল ইঞ্জিনিয়ারিং ও আর্কিটেকচার পার্টনারগণ"}</span>
+          <div className="inline-flex items-center justify-center gap-1.5 px-3 py-1 rounded-full border border-primary/25 bg-primary/10 text-primary text-xs font-mono font-bold uppercase tracking-wider shadow-xs">
+            <RiTeamLine className="text-sm shrink-0" />
+            <span>{language === "en" ? "Meet Our Team" : "আমাদের টিম"}</span>
           </div>
 
           <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-heading font-heading leading-tight text-balance">
@@ -198,10 +199,10 @@ export default function TeamPage() {
             )}
           </h1>
 
-          <p className="max-w-2xl mx-auto text-xs sm:text-sm text-muted-foreground leading-relaxed font-sans px-2">
+          <p className="max-w-xl mx-auto text-xs sm:text-sm text-muted-foreground leading-relaxed font-sans px-2">
             {language === "en"
-              ? "Discover our collaborative network of founders, civil engineers, software specialists, and quantity surveyors working together as dedicated key partners."
-              : "আমাদের প্রতিষ্ঠাতা, সিভিল ইঞ্জিনিয়ার, সফটওয়্যার স্পেশালিস্ট এবং কোয়ান্টিটি সার্ভেয়ার পার্টনারদের সমন্বিত দক্ষ টিম দেখে নিন।"}
+              ? "The dedicated engineers, architects, and leadership driving innovation and excellence at VDCBD."
+              : "ভিক্টরি ডিজাইন অ্যান্ড কনস্ট্রাকশনের বিশেষজ্ঞ ইঞ্জিনিয়ার, আর্কিটেক্ট ও পরিচালনা পর্ষদ।"}
           </p>
 
           {/* View Mode Toggle Buttons */}
@@ -275,7 +276,7 @@ export default function TeamPage() {
                   <div className="w-full space-y-4">
                     <div className="text-center">
                       <span className="px-3 py-1 rounded-full bg-muted text-muted-foreground text-xs font-mono font-semibold uppercase tracking-wider border border-border">
-                        {language === "en" ? "Technical Engineering & Operations Partners" : "টেকনিক্যাল ইঞ্জিনিয়ারিং ও অপারেশনস পার্টনারবৃন্দ"}
+                        {language === "en" ? "Technical Engineering & Operations Team" : "টেকনিক্যাল ইঞ্জিনিয়ারিং ও অপারেশনস টিম"}
                       </span>
                     </div>
 

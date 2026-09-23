@@ -81,26 +81,34 @@ export default function ContactMap({ center, zoom = 14, activeBranch }: ContactM
       const dhakaMarker = L.marker(locations.dhaka.coords, { icon: dhakaIcon })
         .addTo(map)
         .bindPopup(
-          `<div style="font-family: inherit; font-size: 13px; color: #18181b; line-height: 1.5; padding: 4px;">
-            <h4 style="font-weight: 700; margin: 0; color: #0f172a; font-size: 14px; display: flex; align-items: center; gap: 6px;">
-              <span style="display: inline-block; width: 8px; height: 8px; border-radius: 50%; background-color: #0284c7;"></span>
+          `<div style="font-family: inherit; font-size: 13px; color: #18181b; line-height: 1.5; padding: 2px; min-width: 220px; max-width: 280px;">
+            <h4 style="font-weight: 700; margin: 0; color: #0f172a; font-size: 14px; display: flex; align-items: center; gap: 6px; white-space: nowrap;">
+              <span style="display: inline-block; width: 8px; height: 8px; border-radius: 50%; background-color: #0284c7; flex-shrink: 0;"></span>
               ${locations.dhaka.title}
             </h4>
-            <p style="margin: 6px 0 0 0; color: #4b5563; font-size: 12px; font-weight: 500;">${locations.dhaka.desc}</p>
-          </div>`
+            <p style="margin: 6px 0 0 0; color: #4b5563; font-size: 12px; font-weight: 500; line-height: 1.45;">${locations.dhaka.desc}</p>
+          </div>`,
+          {
+            minWidth: 220,
+            maxWidth: 280,
+          }
         );
 
       // Place Cumilla Marker
       const cumillaMarker = L.marker(locations.cumilla.coords, { icon: cumillaIcon })
         .addTo(map)
         .bindPopup(
-          `<div style="font-family: inherit; font-size: 13px; color: #18181b; line-height: 1.5; padding: 4px;">
-            <h4 style="font-weight: 700; margin: 0; color: #0f172a; font-size: 14px; display: flex; align-items: center; gap: 6px;">
-              <span style="display: inline-block; width: 8px; height: 8px; border-radius: 50%; background-color: #10b981;"></span>
+          `<div style="font-family: inherit; font-size: 13px; color: #18181b; line-height: 1.5; padding: 2px; min-width: 220px; max-width: 280px;">
+            <h4 style="font-weight: 700; margin: 0; color: #0f172a; font-size: 14px; display: flex; align-items: center; gap: 6px; white-space: nowrap;">
+              <span style="display: inline-block; width: 8px; height: 8px; border-radius: 50%; background-color: #10b981; flex-shrink: 0;"></span>
               ${locations.cumilla.title}
             </h4>
-            <p style="margin: 6px 0 0 0; color: #4b5563; font-size: 12px; font-weight: 500;">${locations.cumilla.desc}</p>
-          </div>`
+            <p style="margin: 6px 0 0 0; color: #4b5563; font-size: 12px; font-weight: 500; line-height: 1.45;">${locations.cumilla.desc}</p>
+          </div>`,
+          {
+            minWidth: 220,
+            maxWidth: 280,
+          }
         );
 
       markersRef.current = {
@@ -208,6 +216,12 @@ export default function ContactMap({ center, zoom = 14, activeBranch }: ContactM
           box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.15), 0 4px 6px -2px rgba(0, 0, 0, 0.1);
           border: 1px solid #e2e8f0;
           padding: 2px;
+        }
+        .leaflet-popup-content {
+          margin: 10px 14px !important;
+          min-width: 220px !important;
+          max-width: 280px !important;
+          line-height: 1.5 !important;
         }
         .leaflet-popup-tip {
           background-color: white !important;
