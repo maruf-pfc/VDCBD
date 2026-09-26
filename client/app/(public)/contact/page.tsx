@@ -43,6 +43,16 @@ const schema = z.object({
 
 type ContactForm = z.infer<typeof schema>;
 
+const FALLBACK_SERVICES = [
+  { id: "structural", title: "Structural Engineering & Analysis" },
+  { id: "architectural", title: "Architectural Design & Planning" },
+  { id: "mep", title: "MEP Coordination & Routing" },
+  { id: "interior", title: "Interior Design & Space Planning" },
+  { id: "estimation", title: "Quantity Takeoff & Cost Estimation" },
+  { id: "supervision", title: "Site Supervision & Quality Control" },
+  { id: "web-dev", title: "Custom Web & Full-Stack Development" },
+];
+
 function ContactContent() {
   const [submitted, setSubmitted] = useState(false);
   const [activeBranch, setActiveBranch] = useState<"dhaka" | "cumilla">("dhaka");
@@ -54,8 +64,12 @@ function ContactContent() {
   const { data: servicesData } = useQuery({
     queryKey: ["services-contact"],
     queryFn: () => serviceService.getAll(true),
+    retry: 1,
   });
-  const services = servicesData?.data ?? [];
+  const services =
+    servicesData?.data && servicesData.data.length > 0
+      ? servicesData.data
+      : FALLBACK_SERVICES;
 
   const { register, handleSubmit, reset, formState: { errors, isSubmitting } } = useForm<ContactForm>({
     resolver: zodResolver(schema),
@@ -68,13 +82,18 @@ function ContactContent() {
   const onSubmit = async (data: ContactForm) => {
     try {
       const selectedService = services.find(s => s.id === data.serviceId);
-      const response = await fetch("/api/contact", {
+      const accessKey =
+        process.env.NEXT_PUBLIC_WEB3FORMS_ACCESS_KEY ||
+        "719dcfc2-adce-425a-8ba6-5b8198ae5ba5";
+
+      const response = await fetch("https://api.web3forms.com/submit", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
           Accept: "application/json",
         },
         body: JSON.stringify({
+          access_key: accessKey,
           name: data.name,
           email: data.email,
           subject: data.subject,
