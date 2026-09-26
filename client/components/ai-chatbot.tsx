@@ -10,6 +10,7 @@ import {
   RiWhatsappLine,
 } from "react-icons/ri";
 import { getSystemPrompt, getLocalFallbackResponse } from "@/lib/chat-utils";
+import { cmsService } from "@/services/cms.service";
 
 interface Message {
   role: "user" | "assistant";
@@ -31,18 +32,16 @@ export function AiChatbot() {
   );
   const chatEndRef = useRef<HTMLDivElement>(null);
 
-  // Fetch AI context from CMS on mount — fall back to default if missing
+  // Fetch AI context from CMS on mount — fall back to default if missing or network error
   useEffect(() => {
-    const apiUrl = process.env.NEXT_PUBLIC_API_URL;
-    if (!apiUrl) return;
-    fetch(`${apiUrl}/cms/ai-chatbot-context`)
-      .then((r) => r.json())
-      .then((json) => {
-        const content = json?.data?.content;
+    cmsService
+      .getByIdentifier("ai-chatbot-context")
+      .then((res) => {
+        const content = res?.data?.content;
         if (content) setSystemContext(content);
       })
       .catch(() => {
-        /* use default context */
+        /* use default fallback context */
       });
   }, []);
 
