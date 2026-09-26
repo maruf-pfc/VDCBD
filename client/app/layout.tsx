@@ -14,21 +14,18 @@ const fontSans = Geist({
 const fontHeading = Manrope({
   subsets: ["latin"],
   variable: "--font-heading",
-  weight: ["500", "600", "700"],
   display: "swap",
 });
 
 const fontMono = Geist_Mono({
   subsets: ["latin"],
   variable: "--font-mono",
-  weight: ["400", "500", "600", "700"],
   display: "swap",
 });
 
 const fontBangla = Noto_Sans_Bengali({ 
   subsets: ["bengali"], 
   variable: "--font-bangla",
-  weight: ["400", "500", "600", "700"],
   display: "swap",
 });
 
