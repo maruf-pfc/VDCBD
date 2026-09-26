@@ -198,7 +198,7 @@ app.UseHttpsRedirection();
 
 // Enable CORS — origins are configured per environment in Cors:AllowedOrigins with dynamic preview URL matching
 var configuredOrigins = builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>()
-    ?? ["http://localhost:3000", "http://localhost:3001", "https://vdcbd.vercel.app"];
+    ?? ["http://localhost:3000", "http://localhost:3001", "https://vdcbd.vercel.app", "https://vdcbd.com", "https://www.vdcbd.com"];
 
 app.UseCors(options =>
 {
@@ -220,8 +220,11 @@ app.UseCors(options =>
             if (uri.Host.EndsWith(".vercel.app", StringComparison.OrdinalIgnoreCase) || uri.Host.Equals("vercel.app", StringComparison.OrdinalIgnoreCase))
                 return true;
 
-            // Allow custom production domains
-            if (uri.Host.EndsWith("vdcbd.com", StringComparison.OrdinalIgnoreCase) || uri.Host.EndsWith("itsniloy.eu.org", StringComparison.OrdinalIgnoreCase))
+            // Allow custom production domains (vdcbd.com, www.vdcbd.com, and subdomains)
+            if (uri.Host.Equals("vdcbd.com", StringComparison.OrdinalIgnoreCase) ||
+                uri.Host.EndsWith(".vdcbd.com", StringComparison.OrdinalIgnoreCase) ||
+                uri.Host.Equals("itsniloy.eu.org", StringComparison.OrdinalIgnoreCase) ||
+                uri.Host.EndsWith(".itsniloy.eu.org", StringComparison.OrdinalIgnoreCase))
                 return true;
         }
 

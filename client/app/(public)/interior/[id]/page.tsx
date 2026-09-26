@@ -127,7 +127,7 @@ export default function InteriorDetailPage() {
     "provider": {
       "@type": "Organization",
       "name": "Victory Design & Construction (VDCBD)",
-      "url": "https://vtclbd.com"
+      "url": "https://vdcbd.com"
     }
   };
 

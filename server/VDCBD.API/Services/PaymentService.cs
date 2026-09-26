@@ -286,7 +286,7 @@ namespace VDCBD.API.Services
                 { "cancel_url", cancelUrl },
                 { "ipn_url", ipnUrl },
                 { "cus_name", user.FullName ?? "Student" },
-                { "cus_email", user.Email ?? "student@vtclbd.com" },
+                { "cus_email", user.Email ?? "student@vdcbd.com" },
                 { "cus_add1", "Dhaka" },
                 { "cus_city", "Dhaka" },
                 { "cus_state", "Dhaka" },
