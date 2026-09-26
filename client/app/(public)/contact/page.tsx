@@ -251,7 +251,7 @@ function ContactContent() {
                 <div>
                   <h4 className="font-heading font-bold text-base text-heading">{language === "en" ? "Email Us" : "ইমেইল করুন"}</h4>
                   <p className="text-xs sm:text-sm text-foreground font-mono font-semibold mt-1">
-                    support@vdcbd.com
+                    vdcbd.official@gmail.com
                   </p>
                 </div>
               </div>
