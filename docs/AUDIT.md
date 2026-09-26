@@ -1,379 +1,230 @@
-# Phase 0: Production-Hardening & Code-Quality Audit
-**Project:** VDCBD (Victory Design & Construction)  
-**Target Profile:** 5,000 registered users, 1,000–2,000 active users, Neon PostgreSQL free tier (500 MB limit), ASP.NET Core 10 / Next.js 16  
-**Audit Date:** September 24, 2026  
-**Auditor:** Principal Full-Stack Engineer  
+# ROLE
+
+You are a principal full-stack engineer (Next.js 16 / React 19 / TypeScript and ASP.NET Core 10 / EF Core / PostgreSQL) doing a production-hardening and code-quality pass on an existing, working product: **VDCBD (Victory Design & Construction)**, an engineering academy + portfolio + LMS platform. The codebase will be reviewed as if submitted to ThemeForest/CodeCanyon, so every file must be clean, consistent, documented, and defensible.
+
+# PRIME DIRECTIVE
+
+**Do not break any existing logic, route, API contract, or feature.** This is a refactor and hardening task, not a rewrite. Every change must preserve observable behavior unless it is fixing a verified bug or security hole, and any such fix must be listed explicitly in the final report.
+
+# TARGET PROFILE (design for this, not for "infinite scale")
+
+- Up to **5,000 registered users total**, about **1,000–2,000 regular active users**, small concurrent peaks (seminar launches, course sales).
+- Database: **Neon PostgreSQL free tier, 500 MB storage cap**, compute autosuspends, and connections are limited. Must comfortably hold 5k users plus all their progress, payments, comments, and certificates with large headroom (target < 150 MB used at 5k users).
+- Hosting is small and cost-sensitive. Prefer efficiency (fewer queries, smaller payloads, caching) over adding infrastructure. No Redis or message queues unless truly justified. Use `IMemoryCache`/output caching first.
+- Media (videos, images, PDFs) lives on Cloudinary or external storage. **Never store binary blobs in Postgres.**
+
+# WORKING METHOD (follow strictly)
+
+## Phase 0: Audit (no code changes)
+
+1. Read the entire repo: `client/`, `server/VDCBD.API`, `server/VDCBD.Tests`, Docker files, scripts, CI workflow, `.env.example` files.
+2. Produce `docs/AUDIT.md` containing:
+   - Inventory of every controller, service, model, endpoint, page, store, hook, and service file.
+   - A **findings list** grouped by: Security, Correctness bugs, Performance/DB, Design-system inconsistency, SEO, Accessibility, Dead code, Documentation gaps. Each finding: file path, severity (Critical/High/Med/Low), evidence, proposed fix, risk of regression.
+   - README inconsistencies to reconcile (e.g., admin email `vtclbd.com` vs `vdcbd.com`, PostgreSQL 15 vs 16, Docker port mapping notes, test counts).
+3. Stop and summarize. Then proceed automatically through the phases below, in order.
+
+## Phase 1: Safety net before refactoring
+
+- Add **characterization tests** for existing critical behavior before touching it: auth (register/login/refresh/reset), course enrollment and progress, certificate auto-issuance at 100%, payment creation and IPN/webhook handling, blog comments, seminars, admin authorization.
+- Backend: xUnit plus `WebApplicationFactory` integration tests. Use Testcontainers PostgreSQL if feasible, because EF InMemory hides relational and index behavior. Keep the existing 46 tests green.
+- Frontend: keep the 8 Vitest tests green and extend them (see Client section).
+- Record baseline: `dotnet test`, `bun run typecheck`, `bun run lint`, `bun run test`, `bun run build` must all pass before and after each phase.
+
+## Phase 2: Server, then Phase 3: Database, then Phase 4: Client, then Phase 5: Docs and polish
+
+- Work in **small, reviewable commits** (Conventional Commits: `fix:`, `perf:`, `refactor:`, `docs:`, `test:`).
+- After each phase run the full verification suite. If anything regresses, revert that change and note it.
+- Never rename a public API route, JSON field, or DB column without a compatibility layer and migration. If a rename is truly beneficial, propose it in the report instead of doing it.
 
 ---
 
-## 1. Complete Architecture & Codebase Inventory
+# SERVER (ASP.NET Core 10) REQUIREMENTS
 
-### 1.1 Backend Controllers (16 Controllers, 69 Endpoints)
-| Controller | Route | Endpoints | Auth / Roles | Primary Dependencies |
-| :--- | :--- | :--- | :--- | :--- |
-| `AuthController` | `/api/auth` | 6 (`register`, `login`, `google-login`, `forgot-password`, `reset-password`, `change-password`) | Public (except `change-password`: `[Authorize]`) | `IAuthService` |
-| `BlogController` | `/api/blog` | 8 (`GET /`, `GET /{id}`, `GET /slug/{slug}`, `POST /`, `PUT /{id}`, `DELETE /{id}`, `POST /{postId}/comments`, `DELETE /comments/{commentId}`) | Public read; Admin write; Author comments | `IBlogService` |
-| `CmsController` | `/api/cms` | 5 (`GET /`, `GET /{identifier}`, `POST /`, `PUT /{identifier}`, `DELETE /{identifier}`) | Public read; Admin write (`[Authorize(Roles = "Admin")]`) | `ICmsService` |
-| `CourseController` | `/api/course` | 6 (`GET /`, `GET /enrolled`, `GET /{id}`, `POST /`, `PUT /{id}`, `DELETE /{id}`) | Public read; `[Authorize]` for enrolled; Admin write | `ICourseService` |
-| `CourseFeedbackController` | `/api/coursefeedback` | 5 (`POST /`, `GET /course/{courseId}`, `GET /public`, `GET /admin`, `PUT /admin/{id}/sentiment`) | Public read; Enrolled student create; Admin manage | `AppDbContext` (Violates layering: directly injected) |
-| `CourseModuleController` | `/api/coursemodule` | 10 (`GET /course/{courseId}`, `GET /by-course/{courseId}`, `GET /{id}`, `POST /`, `PUT /{id}`, `DELETE /{id}`, `POST /lessons`, `PUT /lessons/{id}`, `DELETE /lessons/{id}`, `POST /resources`, `DELETE /resources/{id}`) | Public read; Admin write | `ICourseModuleService` |
-| `FaqController` | `/api/faq` | 5 (`GET /`, `GET /{id}`, `POST /`, `PUT /{id}`, `DELETE /{id}`) | Public read; Admin write | `IFaqService` |
-| `JobPostController` | `/api/jobpost` | 5 (`GET /`, `GET /{id}`, `POST /`, `PUT /{id}`, `DELETE /{id}`) | Public read; Admin write | `IJobService` |
-| `PaymentController` | `/api/payment` | 7 (`POST /enroll-request`, `POST /sslcommerz/initiate`, `POST /sslcommerz/callback`, `POST /sslcommerz/ipn`, `GET /`, `POST /approve/{paymentId}`, `POST /refund/{paymentId}`) | `[Authorize]` base; Callbacks `[AllowAnonymous]`; Admin list/approve/refund | `IPaymentService` |
-| `ProgressController` | `/api/progress` | 4 (`POST /mark-complete`, `GET /course/{courseId}`, `GET /certificate/{courseId}`, `GET /certificate/download/{id}`) | `[Authorize]` base; `download/{id}` `[AllowAnonymous]` | `IProgressService`, `ICertificateService` |
-| `ProjectController` | `/api/project` | 5 (`GET /`, `GET /{id}`, `POST /`, `PUT /{id}`, `DELETE /{id}`) | Public read; Admin write | `IProjectService` |
-| `SeminarController` | `/api/seminar` | 5 (`GET /`, `GET /{id}`, `POST /`, `PUT /{id}`, `DELETE /{id}`) | Public read; Admin write | `ISeminarService` |
-| `ServiceController` | `/api/service` | 5 (`GET /`, `GET /{id}`, `POST /`, `PUT /{id}`, `DELETE /{id}`) | Public read; Admin write | `IServiceService` |
-| `UploadController` | `/api/upload` | 2 (`POST /`, `DELETE /`) | `[Authorize(Roles = "Admin")]` | `IFileUploadService` |
-| `UserController` | `/api/user` | 9 (`GET /me`, `POST /profile-picture`, `DELETE /profile-picture`, `GET /`, `PUT /{id}/role`, `PATCH /{id}/status`, `POST /{id}/enroll`, `POST /{id}/unenroll`, `DELETE /{id}`) | `[Authorize]` for self; Admin for management | `IUserService` |
-| `WebhookController` | `/api/webhook` | 2 (`GET /whatsapp`, `POST /whatsapp`) | `[AllowAnonymous]` with verify token header check | `ICmsService`, `IHttpClientFactory`, `IConfiguration`, `ILogger` |
+## S1. Security
 
----
+- **Auth/JWT**: short-lived access tokens (10–15 min) plus refresh tokens that are stored **hashed** in the DB, rotated on use, revocable, with reuse detection. Consider delivering refresh tokens via `HttpOnly; Secure; SameSite` cookies. Verify the client flow keeps working if changed. Validate issuer, audience, lifetime, and signing key strength (≥ 256-bit) and fail startup if the secret is a placeholder.
+- **Passwords**: confirm ASP.NET Identity's hasher or PBKDF2/Argon2 is used, enforce a sensible password policy, add lockout after repeated failures, and use constant-time comparisons.
+- **Authorization**: audit every controller and action. Ensure `[Authorize(Roles=...)]` or policies on all admin endpoints, and **resource-ownership checks** on student data (progress, certificates, payments), so no IDOR is possible (user A cannot read or modify user B's data by changing an ID).
+- **Input validation**: DTO validation on every endpoint (FluentValidation or DataAnnotations), max lengths, and enum validation. Never bind entities directly from requests (prevent over-posting/mass-assignment, e.g., a user setting their own `Role`).
+- **Rate limiting** (built-in `AddRateLimiter`): strict on login, register, forgot/reset password, certificate verification, comment posting, and file upload. Moderate global limit per IP/user.
+- **Global exception handling**: `IExceptionHandler` + RFC 7807 `ProblemDetails`. Never leak stack traces or EF details in production.
+- **CORS**: exact allowed origins from config, no wildcard with credentials.
+- **Payments**: verify SSLCommerz/bKash webhook signatures or validate against the gateway's validation API, make IPN handling **idempotent** (unique transaction ID constraint, and don't double-enroll or double-issue on retries), and never trust client-sent amounts (recompute the price server-side).
+- **Uploads (Cloudinary avatars)**: enforce size/type by **content sniffing** (magic bytes), not just the extension, and sanitize filenames. Delete the old asset on replacement.
+- **Secrets**: nothing sensitive in `appsettings.json` or git history. Use env vars or user-secrets, and document each in `.env.example`. Seeded accounts and demo passwords must be **development-only** (guard by `IsDevelopment()` or an explicit flag) and must never run in Production by default.
+- **Security headers** on the API and client: HSTS, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`, and a real **CSP** on the client. Remove the obsolete `X-XSS-Protection` (or set it to `0`). `X-Frame-Options` is superseded by CSP `frame-ancestors`, so set both.
+- **Markdown/Blog XSS**: sanitize rendered markdown and comments (server-side or via DOMPurify/rehype-sanitize on the client). Cap the recursion depth of nested comments (e.g., 5) and the payload size.
+- **Gemini chat route (`/api/chat`)**: add rate limiting per IP/user, max input length, system-prompt isolation (user content can't override it), a token/response cap, timeouts, graceful fallback, and no API key exposure to the browser.
+- **DRM**: keep the existing behavior, but document its limits honestly in the docs (client-side DRM is deterrence, not absolute protection). Ensure video URLs and signed URLs are only issued to enrolled users and expire.
 
-### 1.2 Backend Services & Helpers (16 Files)
-| Service / Helper | Interface | Location | Primary Responsibilities |
-| :--- | :--- | :--- | :--- |
-| `AuthService` | `IAuthService` | `server/VDCBD.API/Services/AuthService.cs` | Registration, login, Google sign-in, password reset, token generation |
-| `BlogService` | `IBlogService` | `server/VDCBD.API/Services/BlogService.cs` | Post CRUD, recursive comment trees, comment deletion |
-| `CertificateService` | `ICertificateService` | `server/VDCBD.API/Services/CertificateService.cs` | QuestPDF dynamic certificate PDF generation |
-| `CmsService` | `ICmsService` | `server/VDCBD.API/Services/CmsService.cs` | Content block key-value CMS storage and retrieval |
-| `CourseModuleService` | `ICourseModuleService` | `server/VDCBD.API/Services/CourseModuleService.cs` | Module, video lesson, and resource link management |
-| `CourseService` | `ICourseService` | `server/VDCBD.API/Services/CourseService.cs` | Course creation, publishing, catalog queries, enrolled course listings |
-| `FaqService` | `IFaqService` | `server/VDCBD.API/Services/FaqService.cs` | FAQ CRUD and category queries |
-| `FileUploadService` | `IFileUploadService` | `server/VDCBD.API/Services/FileUploadService.cs` | Cloudinary asset upload and deletion |
-| `JobService` | `IJobService` | `server/VDCBD.API/Services/JobService.cs` | Career job posting CRUD and applicant specifications |
-| `PaymentService` | `IPaymentService` | `server/VDCBD.API/Services/PaymentService.cs` | Manual payment requests, SSLCommerz session initiation, callbacks, IPN, approvals |
-| `ProgressService` | `IProgressService` | `server/VDCBD.API/Services/ProgressService.cs` | Lesson completion, course progress calculation, certificate auto-issuance |
-| `ProjectService` | `IProjectService` | `server/VDCBD.API/Services/ProjectService.cs` | Architecture/interior project CRUD, showcases, featured reviews |
-| `SeminarService` | `ISeminarService` | `server/VDCBD.API/Services/SeminarService.cs` | Seminar scheduling, registration count, active seminar queries |
-| `ServiceService` | `IServiceService` | `server/VDCBD.API/Services/ServiceService.cs` | Engineering consultancy service catalog CRUD |
-| `UserService` | `IUserService` | `server/VDCBD.API/Services/UserService.cs` | User profiles, role elevation, manual enrollment, avatar management |
-| `JwtHelper` | *(Class)* | `server/VDCBD.API/Helpers/JwtHelper.cs` | JWT access token minting and claim serialization |
+## S2. Performance and scalability (sized for 5k users)
 
----
+- Use `AsNoTracking()` on all read-only queries, and use **projection (`Select` into DTOs)** instead of loading full entities or deep `Include` chains. Kill **N+1** queries (search for loops that call the DB, and lazy loading if enabled).
+- **Pagination everywhere** for lists (users, payments, comments, blogs, certificates, careers). Prefer keyset pagination for large growing tables (payments, comments), and offset with max page size (e.g., 50) for admin grids. Return total counts cheaply.
+- **Response compression** (Brotli/Gzip), **ETag/conditional GET** or `[ResponseCache]`/**Output Caching** for public, rarely changing endpoints (courses list, blog list, services, FAQs, seminars, projects, partners). Invalidate the cache on admin writes.
+- `IMemoryCache` for hot reference data with sensible TTLs (chatbot context, FAQs, services). Avoid caching per-user data.
+- **Npgsql/Neon tuning**:
+  - Use Neon's **pooled connection string (`-pooler` host)** for the app, and the **direct** connection for migrations.
+  - Set `Maximum Pool Size` low (e.g., 10–20), and `Timeout`/`Command Timeout` explicitly.
+  - Enable `EnableRetryOnFailure` (Npgsql execution strategy) to survive Neon **autosuspend cold starts**.
+  - Consider `AddDbContextPool`. Keep `DbContext` scoped and slim.
+  - Add a lightweight **keep-warm/health path** (`/health/live` no DB, `/health/ready` with DB) via `AddHealthChecks`.
+- Use `ExecuteUpdate`/`ExecuteDelete` for bulk operations, and avoid loading entities just to modify one column.
+- Avoid synchronous I/O. Ensure `async/await` end to end with `CancellationToken` passed to DB and HTTP calls.
+- Move slow side effects (certificate PDF generation, emails) out of the request path via `BackgroundService`/`Channel<T>` with retry, and make them idempotent.
+- Structured logging with **Serilog** (or built-in) with correlation IDs, and log slow queries (> 500 ms) in non-prod. Don't log PII or tokens.
 
-### 1.3 Backend Data Models (19 Models / DTOs in Models)
-| Model | Table Name | Key Attributes | Notes |
-| :--- | :--- | :--- | :--- |
-| `ApplicationUser` | `AspNetUsers` | `FullName`, `ProfilePictureUrl`, `Role`, `IsActive` | Extends `IdentityUser`. Role denormalized on entity. |
-| `BlogPost` | `BlogPosts` | `Title`, `Slug`, `Content`, `Summary`, `ImageUrl`, `IsPublished` | Has unique index on `Slug`. |
-| `BlogComment` | `BlogComments` | `Content`, `ParentCommentId`, `BlogPostId`, `UserId` | Self-referencing cascade relation. |
-| `Certificate` | `Certificates` | `CertificateNumber`, `UserId`, `CourseId`, `IssuedAt` | Unique on `(UserId, CourseId)`. No index on `CertificateNumber`. |
-| `CertificateRequestDto`| *(DTO in Models)* | `RecipientName`, `CourseTitle`, `CertificateNumber` | Located incorrectly in `Models/` instead of `DTOs/`. |
-| `ContentBlock` | `ContentBlocks` | `Identifier`, `Content`, `Type`, `IsActive` | Keyed by string `Identifier`. |
-| `Course` | `Courses` | `Title`, `Description`, `Price`, `VideoUrl`, `IsPublished` | No unique index on `Title` or `Slug`. |
-| `CourseFeedback` | `CourseFeedbacks` | `Rating`, `Comment`, `Sentiment`, `CourseId`, `UserId` | Sentiment pending/positive/negative. |
-| `CourseModule` | `CourseModules` | `Title`, `Description`, `Order`, `CourseId` | Ordered sequentially. |
-| `Enrollment` | `Enrollments` | `UserId`, `CourseId`, `EnrolledAt`, `IsActive` | **Missing unique constraint on (UserId, CourseId)**. |
-| `Faq` | `Faqs` | `Question`, `Answer`, `Category`, `Order`, `IsActive` | Categorized questions. |
-| `JobPost` | `JobPosts` | `Title`, `Department`, `Location`, `Type`, `IsActive` | Recruitment posts. |
-| `LessonProgress` | `LessonProgresses`| `UserId`, `LessonId`, `IsCompleted`, `CompletedAt` | Unique index on `(UserId, LessonId)`. |
-| `PaymentRecord` | `Payments` | `Amount`, `Currency`, `Status`, `TransactionId`, `PaymentMethod` | **Missing unique index on TransactionId**. Decimal unconstrained. |
-| `Project` | `Projects` | `Title`, `Category`, `Location`, `Client`, `IsFeaturedReview` | Architecture & interior portfolio. |
-| `ResourceLink` | `ResourceLinks` | `Title`, `Url`, `Type`, `ModuleId` | Downloadable module resources. |
-| `Seminar` | `Seminars` | `Title`, `Topic`, `SpeakerName`, `StartDate`, `IsActive` | Workshop schedule. |
-| `Service` | `Services` | `Title`, `Description`, `Icon`, `Order`, `IsActive` | Consultancy service offerings. |
-| `VideoLesson` | `VideoLessons` | `Title`, `VideoUrl`, `DurationInSeconds`, `Order` | Cloudinary video assets. |
+## S3. Architecture and code quality
+
+- Enforce a clear layering: Controllers (thin, HTTP only) → Services (business logic, interfaces registered in DI) → Data (EF). No business logic in controllers, and no `DbContext` in controllers.
+- **DRY**: extract shared logic (pagination helper, `Result<T>` or consistent error responses, current-user accessor, slug generator, ownership guards, mapping). Use one consistent API response/error shape.
+- Constants/enums instead of magic strings (roles, statuses, payment states). Use `record` DTOs, nullable reference types enabled and warnings treated as errors where feasible, and an `.editorconfig` plus analyzers (`Microsoft.CodeAnalysis.NetAnalyzers`).
+- API versioning is optional. Ensure Swagger is **disabled or auth-protected in Production**, with XML doc comments feeding Swagger descriptions.
+- Remove dead code, unused usings, unused packages, and commented-out blocks.
 
 ---
 
-### 1.4 Frontend Routing Inventory (Next.js 16 App Router)
-| Path | Route Segment / Type | Rendering Mode | Auth Guard |
-| :--- | :--- | :--- | :--- |
-| `/` | `client/app/page.tsx` | Client Component (`"use client"`) | Public |
-| `/about` | `client/app/(public)/about/page.tsx` | Client Component | Public |
-| `/blogs` | `client/app/(public)/blogs/page.tsx` | Client Component | Public |
-| `/blogs/[slug]` | `client/app/(public)/blogs/[slug]/page.tsx` | Client Component | Public |
-| `/career` | `client/app/(public)/career/page.tsx` | Client Component | Public |
-| `/career/[id]` | `client/app/(public)/career/[id]/page.tsx` | Client Component | Public |
-| `/contact` | `client/app/(public)/contact/page.tsx` | Client Component | Public |
-| `/courses` | `client/app/(public)/courses/page.tsx` | Client Component | Public |
-| `/courses/[id]` | `client/app/(public)/courses/[id]/page.tsx` | Server Page + Client Wrapper | Public |
-| `/interior` | `client/app/(public)/interior/page.tsx` | Client Component | Public |
-| `/interior/[id]` | `client/app/(public)/interior/[id]/page.tsx` | Client Component | Public |
-| `/projects` | `client/app/(public)/projects/page.tsx` | Client Component | Public |
-| `/projects/[id]` | `client/app/(public)/projects/[id]/page.tsx` | Client Component | Public |
-| `/services` | `client/app/(public)/services/page.tsx` | Client Component | Public |
-| `/services/[id]` | `client/app/(public)/services/[id]/page.tsx` | Client Component | Public |
-| `/team` | `client/app/(public)/team/page.tsx` | Client Component | Public |
-| `/terms`, `/privacy`| `client/app/(public)/...` | Client Component | Public |
-| `/web-development` | `client/app/(public)/web-development/page.tsx` | Client Component | Public |
-| `/design-preview` | `client/app/design-preview/page.tsx` | Client Component (Dead route) | Public |
-| `/auth/login` | `client/app/(auth)/auth/login/page.tsx` | Client Component | Guest only |
-| `/auth/register` | `client/app/(auth)/auth/register/page.tsx` | Client Component | Guest only |
-| `/auth/forgot-password`| `client/app/(auth)/auth/forgot-password/page.tsx` | Client Component | Guest only |
-| `/auth/reset-password` | `client/app/(auth)/auth/reset-password/page.tsx` | Client Component | Guest only |
-| `/dashboard` | `client/app/(dashboard)/dashboard/page.tsx` | Client Component | `[Authorize]` |
-| `/dashboard/courses` | `client/app/(dashboard)/dashboard/courses/page.tsx` | Client Component | `[Authorize]` |
-| `/dashboard/certificates`| `client/app/(dashboard)/dashboard/certificates/page.tsx`| Client Component | `[Authorize]` |
-| `/dashboard/profile` | `client/app/(dashboard)/dashboard/profile/page.tsx` | Client Component | `[Authorize]` |
-| `/learn/[courseId]` | `client/app/(dashboard)/learn/[courseId]/page.tsx` | Client Component | `[Authorize]` + Enrolled |
-| `/admin/*` (11 pages)| `client/app/(admin)/admin/...` | Client Component | Admin Role |
-| `/api/chat` | `client/app/api/chat/route.ts` | Edge/Node Route Handler | Public API |
+# DATABASE REQUIREMENTS (PostgreSQL on Neon, 500 MB)
+
+## D1. Normalization and modeling
+
+- Review the schema to **3NF** where sensible. Identify duplicated columns, comma-separated lists or JSON blobs that should be tables (e.g., course tags, lesson resources), repeated user snapshots on payments/comments, and denormalized counters. Denormalize only deliberately (e.g., `EnrollmentProgress.CompletedLessonCount`) and document why.
+- Use correct types: `uuid` or `int/bigint` keys consistently, `timestamptz` (UTC) for all timestamps, `numeric(12,2)` for money (never float), `varchar(n)` with limits rather than unbounded `text` where the domain is bounded, and `citext` or normalized-lowercase columns for emails and slugs.
+- Enforce integrity in the DB: **FKs with explicit delete behavior**, `NOT NULL`, `CHECK` constraints (e.g., progress 0–100, price ≥ 0), and **unique constraints** (user email, slug, certificate ID, payment transaction ID, one enrollment per user+course, one progress row per user+lesson).
+- Prefer **soft delete + retention** only where required (users, payments for audit). Otherwise hard delete with cascade to keep storage small.
+
+## D2. Indexing (be deliberate, and justify each index)
+
+- Index all FK columns used in joins and filters. Add **composite indexes** matching real query patterns, for example:
+  - `Enrollments(UserId, CourseId)` unique
+  - `LessonProgress(UserId, LessonId)` unique, and `(UserId, CourseId)`
+  - `Payments(UserId, CreatedAt DESC)`, `Payments(Status, CreatedAt DESC)`, `Payments(TransactionId)` unique
+  - `Certificates(CertificateCode)` unique
+  - `Comments(BlogId, ParentCommentId, CreatedAt)`
+  - `Blogs(Slug)` unique, `Blogs(IsPublished, PublishedAt DESC)`
+  - `Courses(Slug)` unique, `Courses(IsPublished)`
+  - `Users(Email)` unique, `Users(Role, IsActive)`
+  - `Seminars(StartDate)` filtered to upcoming or published only
+- Use **partial (filtered) indexes** for hot subsets (published items, active users, pending payments) and `INCLUDE` columns for covering indexes on the busiest list queries. Don't over-index: every index costs storage and write speed. At this scale, target only the top query paths.
+- Provide `docs/DB_INDEXES.md` listing each index, the query it serves, and the `EXPLAIN (ANALYZE, BUFFERS)` before/after for the 10 most important queries.
+
+## D3. Storage budget for 500 MB
+
+- Produce `docs/DB_CAPACITY.md`: estimate row sizes and counts at 5k users (users, enrollments, per-lesson progress, payments, comments, certificates, audit/telemetry) and show the projected total including indexes. Flag any table that would grow unbounded.
+- Ensure **no large blobs or base64 images in DB**. Store only Cloudinary URLs and public IDs.
+- Add **retention/cleanup jobs** (BackgroundService) for expired refresh tokens, password-reset tokens, stale sessions, old telemetry/watermark logs, and abandoned pending payments.
+- Recommend periodic `VACUUM (ANALYZE)` awareness (Neon manages autovacuum) and how to monitor size (`pg_total_relation_size` query script in `scripts/db-size.sql`).
+
+## D4. Migrations
+
+- All schema changes via **EF Core migrations**, reviewed for data safety: use expand/contract, backfill before adding `NOT NULL`, and never drop columns holding data without a copy step. Each migration must have a working `Down`.
+- Apply migrations explicitly in deploy (`dotnet ef database update` or a migrator step), and make auto-migrate on startup **configurable** (default on in Dev, off in Prod).
+- `DbSeeder` must be **idempotent** and gated by environment. Production seeding only creates the admin from env vars.
 
 ---
 
-### 1.5 Frontend Stores, Hooks, and Services
-- **Stores (2):**
-  - `client/stores/auth.store.ts`: Zustand store managing auth state, token, user record, local storage persistence.
-  - `client/stores/language.store.ts`: Zustand store managing language toggle (`en` / `bn`).
-- **Hooks (3):**
-  - `client/hooks/use-auth.ts`: Authentication state hook.
-  - `client/hooks/use-curriculum-manager.ts`: Course curriculum tree editor state for admin.
-  - `client/hooks/useTranslation.ts`: Translations dictionary consumer.
-- **Client Services (11):**
-  - `auth.service.ts`, `blog.service.ts`, `cms.service.ts`, `course.service.ts`, `faq.service.ts`, `job.service.ts`, `progress.service.ts`, `project.service.ts`, `seminar.service.ts`, `service.service.ts`, `upload.service.ts`, `user.service.ts`.
-- **UI Primitives:**
-  - `client/components/ui/` currently **does not exist**. Buttons, inputs, modals, cards, badges, and alerts are replicated inline across pages with inconsistent styling.
+# CLIENT (Next.js 16 / React 19 / TS) REQUIREMENTS
+
+## C1. Architecture and performance
+
+- Maximize **Server Components**. Add `"use client"` only where state, effects, or browser APIs are required, and push client boundaries as deep (leaf-level) as possible.
+- Fetch public data on the server with proper `revalidate`/tags. Use React Query only for interactive/authenticated client data, with sensible defaults (`staleTime`, `gcTime`, `retry`, no refetch-on-focus storms).
+- **Code-split heavy libs**: dynamic import Leaflet/React-Leaflet (`ssr:false`), the chatbot, markdown editor, and GSAP-heavy sections, with skeleton fallbacks. Run `@next/bundle-analyzer`, and report the before/after per-route JS.
+- `next/image` with correct `sizes`, `priority` only for LCP images, and proper `width/height` to prevent CLS. `next/font` for all fonts (self-hosted, `display: swap`, subset for Latin and **Bengali**), no external font `<link>`s.
+- Add `loading.tsx`, `error.tsx`, `not-found.tsx`, and `global-error.tsx` at appropriate segments, with consistent, branded UX.
+- Axios layer: a single instance with interceptors (auth header, 401 → refresh once → retry, normalized error shape), request cancellation, and timeouts. Type every endpoint's request and response. No `any`.
+- Forms: `react-hook-form` + `zod` schemas with shared validation messages (bilingual). Disable double-submit and show inline errors.
+- Remove unused dependencies (`depcheck`/`knip`), duplicate utilities, and dead components. Keep `strict` TS with `noUncheckedIndexedAccess` if feasible.
+
+## C2. Design system (single source of truth)
+
+- Create/complete **design tokens** in one place (CSS variables in `globals.css` plus the Tailwind 4 `@theme`): color scale (HSL) for light and dark, semantic colors (surface, border, text, primary, success, warning, danger), spacing scale, radii, shadows, z-index scale, container widths, and breakpoints. **No hardcoded hex or magic pixel values in components.**
+- **Typography system**: one type scale (display, h1–h6, body, small, caption) with fluid sizing via `clamp()`, consistent line-heights and letter-spacing, and font pairing for **English and Bengali** with tuned line-height for Bengali script (it needs more). Define utility classes or components (`<Heading>`, `<Text>`) and replace ad-hoc font classes.
+- **Component library** (`components/ui/`): Button (variants/sizes/loading), Input/Textarea/Select, Modal/Dialog (focus trap, ESC, scroll lock), Card, Badge, Tabs, Accordion, Tooltip, Toast, Skeleton, Pagination, Table, EmptyState, Section/Container. Every page composes these instead of one-off markup. Use consistent props APIs and `cva`/`tailwind-merge` for variants.
+- Enforce **DRY**: any pattern repeated 3+ times becomes a component or hook.
+
+## C3. Animation consistency
+
+- Define **motion tokens** (durations: 150/250/400/700 ms, easings, stagger values) in one module (`lib/motion.ts`) and CSS variables. All GSAP/CSS transitions must use them.
+- Standardize reveal-on-scroll, hover, modal, page-transition, and marquee behavior (one hook such as `useReveal`, one GSAP context and cleanup pattern with `gsap.context()` and `ScrollTrigger.kill()` on unmount).
+- Respect **`prefers-reduced-motion`** everywhere (disable or simplify), and pause the marquee on hover and when off-screen. Animate only `transform` and `opacity`, and avoid layout thrash and jank. Ensure Lenis and GSAP ScrollTrigger are synced (`lenis.on('scroll', ScrollTrigger.update)`) and don't fight native anchor/scroll restoration.
+- Keep 60fps on mid-range Android devices, since most Bangladeshi users are on mobile.
+
+## C4. Responsive and cross-device
+
+- Mobile-first. Verify **320, 360, 375, 414, 768, 1024, 1280, 1440, 1920** widths, plus landscape phones and tablets. No horizontal scroll, no overflow, no clipped modals, and touch targets ≥ 44px.
+- Use `dvh`/`svh` instead of `vh` for full-height mobile sections, safe-area insets, and container queries where they help. Tables become cards or scroll containers on mobile, and the admin sidebar collapses to a drawer.
+- Test the video player, DRM watermark overlay, chatbot widget, Leaflet map, and the checkout flow specifically on small screens. Cross-browser: Chrome, Safari (iOS), Firefox, Samsung Internet, and Edge.
+
+## C5. SEO (public pages)
+
+- Use the **Metadata API** (`generateMetadata`) on every public route with a unique title/description (template `%s | VDCBD`), canonical URLs, Open Graph and Twitter cards, and dynamic OG images (`opengraph-image.tsx`) for courses, blogs, and projects.
+- **Bilingual SEO**: decide and implement a coherent strategy (e.g., `hreflang` alternates, `lang` attribute updated on `<html>`) that fits the current client-side language toggle, and document any limitation honestly.
+- JSON-LD per page type: `Organization`, `WebSite`, `Course`, `Article/BlogPosting`, `BreadcrumbList`, `FAQPage`, `JobPosting` (careers), and `LocalBusiness` (Dhaka and Cumilla). Validate with Rich Results tests.
+- Dynamic `sitemap.ts` (courses, blogs, projects, interior, careers, seminars) and `robots.ts` (disallow `/admin`, `/dashboard`, `/auth`, `/api`). Semantic HTML (one `<h1>` per page, landmarks), descriptive `alt` text, and meaningful link text. Hit Core Web Vitals targets (LCP < 2.5 s, CLS < 0.1, INP < 200 ms) and run Lighthouse on key pages (report mobile scores).
+
+## C6. Accessibility (WCAG 2.2 AA)
+
+- Keyboard navigable everywhere, visible focus rings, correct ARIA on modals, accordions, tabs, and the language toggle, `aria-live` for toasts and chat, and color contrast ≥ 4.5:1 in both themes. Form labels and error association. Skip-to-content link. Add `eslint-plugin-jsx-a11y` and `axe` checks in tests.
+
+## C7. i18n and content
+
+- Centralize all UI strings in typed dictionaries (en/bn) with **no hardcoded user-facing strings** in components. Detect missing keys at build/test time. Format dates, numbers, and currency (BDT) via `Intl` using locale. Ensure layouts survive longer Bengali strings.
+
+## C8. Testing (client)
+
+- **Vitest + React Testing Library**: unit tests for utilities, stores (auth, language, theme), hooks, and services (mock Axios via MSW). Component tests for every `components/ui` primitive and critical forms (login, register, checkout, comment, contact). Target ≥ 70% coverage on `lib/`, `stores/`, `services/`, `hooks/`, and `components/ui/`.
+- **Playwright E2E** for critical journeys: register → login → browse → enroll/pay (mock gateway) → watch lesson → complete → certificate → public verify; admin creates a course/blog/seminar; language switch; mobile viewport smoke tests; plus an `axe` a11y scan of key pages.
+- Add scripts (`test`, `test:coverage`, `test:e2e`, `typecheck`, `lint`, `format`) and wire them into the existing CI. Add Prettier, `eslint-plugin-jsx-a11y`, and `eslint-plugin-import`, plus Husky/lint-staged if desired.
 
 ---
 
-## 2. Findings List by Category
+# CODE COMMENTS AND DOCUMENTATION STANDARD (both stacks)
 
-### Category 1: Security
+1. **Delete** every AI-generated or noisy comment: restating-the-code comments ("// increment i"), section banners with emoji, "Step 1/2/3" narration, stale TODOs, commented-out code, and "Here we..." filler. Comments should explain **why**, not **what**.
+2. **Document every exported function, hook, component, service method, controller action, and class** in a consistent, concise, professional style:
+   - **TypeScript**: TSDoc with `@param`, `@returns`, `@throws`, `@example` (where useful), and a short description of behavior, side effects, and edge cases. For components, document props via the exported `Props` interface and a top-of-file summary of purpose and usage.
+   - **C#**: XML doc comments (`<summary>`, `<param>`, `<returns>`, `<exception>`, `<remarks>`) on every public type/member, and enable `GenerateDocumentationFile` so gaps are flagged. Controller actions also document HTTP verb, route, auth requirement, status codes, and response type (`[ProducesResponseType]`).
+3. Add a short **file header** on complex modules (payment flow, DRM player, auth interceptor, certificate generation) explaining the flow and invariants.
+4. Keep comments accurate. Write for a buyer or developer who has never seen the project. Neutral, professional tone, no emojis or humor in code.
 
-#### SEC-01: Public Video URL Exposure (DRM Bypass & IP Leak)
-- **File:** `server/VDCBD.API/Controllers/CourseModuleController.cs:25` & `server/VDCBD.API/Services/CourseModuleService.cs:195`
-- **Severity:** **CRITICAL**
-- **Evidence:** `GET /api/coursemodule/course/{courseId}` is completely anonymous. It returns the raw `VideoUrl` of every lesson in the course to unauthenticated visitors. Anyone can inspect network traffic or call the endpoint to obtain all course video links without purchasing or enrolling.
-- **Proposed Fix:** Strip `VideoUrl` from public module/lesson DTOs (`VideoLessonSummaryDto`). Only provide the `VideoUrl` via an authorized endpoint (`GET /api/progress/lesson/{lessonId}/stream`) that verifies the user is enrolled in the course and returns a time-limited signed URL or stream token.
-- **Risk of Regression:** Low. The video player in `/learn/[courseId]` will need to request the lesson video via the authenticated lesson streaming endpoint.
+# THEMEFOREST-READINESS CHECKLIST
 
-#### SEC-02: Payment Amount Tampering (Client-Supplied Price)
-- **File:** `server/VDCBD.API/Services/PaymentService.cs:95`
-- **Severity:** **CRITICAL**
-- **Evidence:** In `RequestEnrollmentAsync`, the server executes: `Amount = request.Amount`. It never validates whether `request.Amount == course.Price`. An attacker can submit an enrollment request with `Amount: 1` BDT for a 6,500 BDT course.
-- **Proposed Fix:** Overwrite `request.Amount` on the server: `payment.Amount = course.Price;` and reject requests where `request.Amount < course.Price`.
-- **Risk of Regression:** None. Legitimate users pay the exact course price.
+- Clean, consistent folder structure and naming (kebab-case files, PascalCase components/classes), no unused files, assets, or dependencies, no `console.log`/`Debugger`/dev-only code in production paths.
+- `docs/` folder: `INSTALLATION.md`, `CONFIGURATION.md` (every env var), `ARCHITECTURE.md` (with diagrams), `DESIGN_SYSTEM.md` (tokens, typography, components, motion), `API.md` (endpoint table), `DEPLOYMENT.md` (Docker, Neon, Vercel or VPS), `DB_INDEXES.md`, `DB_CAPACITY.md`, `SECURITY.md`, `TESTING.md`, `CUSTOMIZATION.md` (change brand, colors, fonts, languages), `TROUBLESHOOTING.md`.
+- Root: updated `README.md` (accurate versions, counts, credentials, ports), `CHANGELOG.md`, `LICENSE`, `CONTRIBUTING.md`, and complete `.env.example` files for client, server, and root with comments per variable.
+- Third-party asset/license attribution list (fonts, icons, images, libraries).
+- Reproducible setup: a fresh clone runs with `./dev.sh` or `./scripts/setup.sh` with zero manual fixes. CI runs backend tests, frontend lint, typecheck, unit tests, E2E smoke tests, build, and Docker build, and all pass.
 
-#### SEC-03: Lack of Refresh Token Mechanism & Long-Lived Static Tokens
-- **File:** `server/VDCBD.API/Helpers/JwtHelper.cs` & `client/lib/api.ts`
-- **Severity:** **HIGH**
-- **Evidence:** The API issues a single JWT access token valid for 60 minutes. There is no refresh token table, no rotation, and no revocation. If a token is compromised, it cannot be revoked before expiration. On 401, the client immediately drops the session and logs the user out.
-- **Proposed Fix:** Implement short-lived access tokens (15 minutes) and a `RefreshToken` entity (hashed token, expiry, revoked status, user ID foreign key). Add `POST /api/auth/refresh` with rotation and reuse detection. Update client Axios interceptor to queue failed requests, refresh the token once, and retry.
-- **Risk of Regression:** Medium. Requires careful client token lifecycle synchronization.
+# CONSTRAINTS AND GUARDRAILS
 
-#### SEC-04: Chatbot Route Open to Injection, Abuse & API Quota Drainage
-- **File:** `client/app/api/chat/route.ts:6` & `client/components/ai-chatbot.tsx:68`
-- **Severity:** **HIGH**
-- **Evidence:** `client/app/api/chat/route.ts` accepts `{ prompt }` directly from the client request body and forwards it to Google Gemini without input sanitization, rate limiting, or system prompt isolation. A malicious user can pass arbitrary instructions to override the bot's persona and exhaust the Gemini API quota.
-- **Proposed Fix:** Move prompt template construction entirely to the server route. Accept only `{ message: string }`, enforce a max length (e.g. 500 characters), isolate the system prompt in the Gemini API call, and apply IP-based rate limiting.
-- **Risk of Regression:** Low. Frontend only needs to send `{ message }`.
+- No new paid services. Prefer built-in .NET and Next.js features and small, well-maintained libraries. Justify every new dependency in the report.
+- Don't change the tech stack (Next.js, ASP.NET Core, PostgreSQL, Zustand, React Query, Tailwind, GSAP/Lenis, Cloudinary, Gemini, Calendly).
+- Don't alter business rules (free previews of 2–3 lessons, 100% completion → certificate, payment gateways, admin roles).
+- If something is ambiguous or risky, choose the **safest non-breaking option** and document the decision. Don't silently skip items. Mark any item you can't complete as "Deferred" with the reason.
+- Never commit secrets or real credentials. Keep placeholders only.
 
-#### SEC-05: Missing Content Sniffing and File Size Bounds on Cloudinary Uploads
-- **File:** `server/VDCBD.API/Services/FileUploadService.cs:31` & `server/VDCBD.API/Controllers/UploadController.cs:22`
-- **Severity:** **HIGH**
-- **Evidence:** File type validation relies solely on `file.ContentType.StartsWith("video/")` without verifying magic bytes. There is no maximum file size guard on `IFormFile`, allowing potential denial-of-service via huge payloads. Furthermore, the `folder` parameter in `UploadController` is accepted unvalidated from query params.
-- **Proposed Fix:** Validate file magic bytes (JPEG/PNG/WebP/PDF/MP4), enforce a strict size ceiling (5MB for images, 100MB for video), sanitize file names, and whitelist allowed folder targets.
-- **Risk of Regression:** Low.
+# DELIVERABLES
 
-#### SEC-06: Production Database Auto-Migration & Hardcoded Seed Passwords
-- **File:** `server/VDCBD.API/Program.cs:178` & `server/VDCBD.API/Data/DbSeeder.cs:126`
-- **Severity:** **HIGH**
-- **Evidence:** `context.Database.MigrateAsync()` and `DbSeeder.SeedAsync()` run unconditionally on every application startup, even in `Production`. `DbSeeder` creates `admin@vtclbd.com` with static password `Admin@123!` and `student@vtclbd.com` with `Student@123!`.
-- **Proposed Fix:** Gate auto-migration and demo user seeding behind `app.Environment.IsDevelopment()`. In production, seeding should only verify that an admin account configured via environment variables (`Admin__Email`, `Admin__Password`) exists.
-- **Risk of Regression:** None. Production environments should use explicit migration pipelines.
+1. All code changes committed in logical, conventional commits on a feature branch (`chore/production-hardening`).
+2. `docs/AUDIT.md` (initial findings), and a final `docs/HARDENING_REPORT.md` covering:
+   - What changed, grouped by area, with a before/after table for key metrics (query counts and timings for the top endpoints, bundle size per route, Lighthouse scores, test counts and coverage).
+   - **Every behavior-affecting change** (bug fixes and security fixes) listed explicitly.
+   - Migration list with rollback notes.
+   - Remaining risks, deferred items, and recommended next steps (e.g., when to upgrade Neon, or add Redis or a CDN).
+3. All the docs listed in the ThemeForest checklist.
+4. A final verification log showing these all passing:
+   `dotnet test VDCBD.slnx` · `bun run typecheck` · `bun run lint` · `bun run test` · `bun run test:e2e` · `bun run build` · `docker compose build`
 
----
+# DEFINITION OF DONE
 
-### Category 2: Correctness Bugs
+- Zero regressions: every original feature works and all pre-existing tests still pass.
+- No Critical or High findings from the audit remain open.
+- Top public endpoints respond in well under 200 ms warm at target load. List endpoints are paginated, and no N+1 queries remain.
+- DB projected under 150 MB at 5k users, with documented indexes justified by `EXPLAIN`.
+- Consistent design tokens, typography, and motion across all pages, with correct rendering from 320px to 1920px, in light and dark mode, and in English and Bengali.
+- Every exported function and public member documented, with zero noisy or AI-style comments remaining.
+- A new developer can clone, configure, run, test, and deploy using only the docs.
 
-#### BUG-01: Duplicate Enrollments Due to Missing Unique Constraint & Race Condition
-- **File:** `server/VDCBD.API/Configs/AppDbContext.cs:20` & `server/VDCBD.API/Services/PaymentService.cs:403`
-- **Severity:** **HIGH**
-- **Evidence:** `Enrollment` lacks a unique index on `(UserId, CourseId)`. When SSLCommerz fires both the redirect callback and the background IPN concurrently, both can enter `_context.Enrollments.Add(enrollment)` before `SaveChangesAsync` completes, creating duplicate enrollment records.
-- **Proposed Fix:** Add `.HasIndex(e => new { e.UserId, e.CourseId }).IsUnique()` to `AppDbContext.cs`. Ensure payment callback/IPN handling uses a database row lock or atomic status transition (`Pending` -> `Success`).
-- **Risk of Regression:** Low. Data integrity is guaranteed.
-
-#### BUG-02: Non-Unique Payment Transaction IDs
-- **File:** `server/VDCBD.API/Configs/AppDbContext.cs:21` & `server/VDCBD.API/Models/PaymentRecord.cs:26`
-- **Severity:** **HIGH**
-- **Evidence:** `PaymentRecord.TransactionId` is nullable and has no unique index in EF Core model configuration. Sibling callbacks or resubmitted payment forms can create multiple records with the same transaction ID.
-- **Proposed Fix:** Configure `.HasIndex(p => p.TransactionId).IsUnique()` for non-null transaction IDs.
-- **Risk of Regression:** Low. Requires ensuring existing null/free transaction IDs use distinct unique strings (e.g. `FREE_{id}`).
-
-#### BUG-03: Infinite Recursion Risk in Blog Comment Tree Rendering
-- **File:** `server/VDCBD.API/Services/BlogService.cs:76`
-- **Severity:** **MEDIUM**
-- **Evidence:** `MapToCommentDto` recursively invokes itself for replies with no recursion depth guard. Circular references or deeply nested replies can cause a `StackOverflowException`.
-- **Proposed Fix:** Cap comment nesting to 3 levels in both the DTO mapper and validation rules. Flatten deeper replies under the parent.
-- **Risk of Regression:** Low.
-
-#### BUG-04: Video Player Full-Blob Memory Exhaustion on Mobile Devices
-- **File:** `client/components/video-player.tsx:84`
-- **Severity:** **MEDIUM**
-- **Evidence:** `VideoPlayer` attempts to download the entire video into browser memory via `fetch(videoUrl).then(r => r.blob()).then(blob => URL.createObjectURL(blob))`. For large video lessons, this triggers Out-of-Memory (OOM) tab crashes on mobile browsers.
-- **Proposed Fix:** Stream directly via standard HTML5 `<video src="...">` or HLS/DASH with range headers, using Cloudinary dynamic watermarks and domain-restricted player headers rather than client blob buffering.
-- **Risk of Regression:** Low. Improves playback start time and memory usage dramatically.
-
----
-
-### Category 3: Performance & Database
-
-#### PERF-01: Zero Pagination on Heavy List Endpoints (Users, Payments, Blogs, Courses)
-- **File:** `UserController.cs:61`, `PaymentController.cs:74`, `BlogController.cs:26`, `CourseController.cs:28`
-- **Severity:** **HIGH**
-- **Evidence:** `GetAllUsers()`, `GetAllPayments()`, `GetAllPosts()`, and `GetAllCourses()` execute `ToListAsync()` with no `Skip`/`Take` pagination. As users and payments grow toward 5,000 users, response payloads will reach several megabytes and slow down Neon connection poolers.
-- **Proposed Fix:** Implement standardized cursor/offset pagination (`PageNumber`, `PageSize`, returning `PagedResult<T>` with metadata) across all grid endpoints. Enforce `MaxPageSize = 50`.
-- **Risk of Regression:** Low. Update client admin tables to pass pagination params.
-
-#### PERF-02: Missing Database Composite Indexes for Hot Query Paths
-- **File:** `server/VDCBD.API/Configs/AppDbContext.cs`
-- **Severity:** **HIGH**
-- **Evidence:** Crucial foreign keys and filtered queries have no indexes in PostgreSQL:
-  - `Payments(UserId, CreatedAt DESC)` and `Payments(Status)`
-  - `Certificates(CertificateNumber)`
-  - `BlogComments(BlogPostId, CreatedAt)`
-  - `Courses(IsPublished)` and `Seminars(StartDate, IsActive)`
-- **Proposed Fix:** Add explicit indexes in `AppDbContext.OnModelCreating` and generate a clean EF Core migration.
-- **Risk of Regression:** Low. Significantly improves query execution plans.
-
-#### PERF-03: Heavy Startup Entity Scanning & Course Deduplication Loop
-- **File:** `server/VDCBD.API/Data/DbSeeder.cs:155-180`
-- **Severity:** **MEDIUM**
-- **Evidence:** On every application start, `DbSeeder` runs `var allDbCourses = await context.Courses.ToListAsync();` and iterates over all modules, lessons, and enrollments in memory to clean duplicates.
-- **Proposed Fix:** Replace the entire in-memory scan with a targeted SQL query or remove it once initial cleanups are committed.
-- **Risk of Regression:** Low.
-
-#### PERF-04: Synchronous PDF Generation in Request Thread
-- **File:** `server/VDCBD.API/Controllers/ProgressController.cs:72`
-- **Severity:** **MEDIUM**
-- **Evidence:** `DownloadCertificate` executes QuestPDF document compilation synchronously on the HTTP thread without caching. Repeated requests spike CPU usage.
-- **Proposed Fix:** Cache generated PDF bytes in Cloudinary or memory/disk storage once issued. Subsequent requests serve the cached asset.
-- **Risk of Regression:** Low.
-
----
-
-### Category 4: Design-System Inconsistency
-
-#### DES-01: Missing Central UI Component Library (`components/ui/`)
-- **File:** `client/components/`
-- **Severity:** **HIGH**
-- **Evidence:** Buttons, inputs, modals, cards, badges, and alerts are re-declared inline with arbitrary Tailwind classes across 30+ pages. There is no `components/ui/button.tsx`, `components/ui/modal.tsx`, or `components/ui/input.tsx`.
-- **Proposed Fix:** Create a reusable, accessible UI component library in `client/components/ui/` using `class-variance-authority` (CVA) and `tailwind-merge`. Replace inline buttons and dialogs.
-- **Risk of Regression:** Low.
-
-#### DES-02: 130+ Hardcoded Hex Color Values Across Pages
-- **File:** `client/app/` and `client/components/`
-- **Severity:** **MEDIUM**
-- **Evidence:** Grep reveals 134 instances of hardcoded hex values (e.g. `#135c7c`, `#39c2e3`, `#0f172a`, `#ffffff`) bypassing the OKLCH design tokens defined in `globals.css`.
-- **Proposed Fix:** Refactor all hardcoded hex values to semantic CSS variables/classes (`var(--primary)`, `bg-surface`, `text-heading`, `border-border`).
-- **Risk of Regression:** Low.
-
-#### DES-03: Absence of Unified Motion Tokens Module
-- **File:** `client/lib/motion.ts` (Missing)
-- **Severity:** **LOW**
-- **Evidence:** GSAP transitions, Lenis scroll configurations, and CSS animations define ad-hoc durations (0.3s, 0.4s, 500ms) with varying bezier curves.
-- **Proposed Fix:** Introduce `client/lib/motion.ts` defining duration constants, easing curves, and GSAP context lifecycle helpers respecting `prefers-reduced-motion`.
-- **Risk of Regression:** Low.
-
----
-
-### Category 5: SEO
-
-#### SEO-01: Incomplete Sitemap & Static-Only URL Indexing
-- **File:** `client/app/sitemap.ts`
-- **Severity:** **MEDIUM**
-- **Evidence:** `sitemap.ts` hardcodes a static list of 11 routes. It does not fetch dynamic routes for published blogs (`/blogs/[slug]`), courses (`/courses/[id]`), projects (`/projects/[id]`), interior showcases (`/interior/[id]`), or careers (`/career/[id]`).
-- **Proposed Fix:** Update `sitemap.ts` to asynchronously fetch published slugs/IDs and generate a complete dynamic sitemap.
-- **Risk of Regression:** Low.
-
-#### SEO-02: Missing Dynamic OpenGraph Images (`opengraph-image.tsx`)
-- **File:** `client/app/(public)/blogs/[slug]/`, `client/app/(public)/courses/[id]/`
-- **Severity:** **MEDIUM**
-- **Evidence:** Zero routes utilize Next.js `opengraph-image.tsx`. Social shares of blogs, courses, or projects fall back to the generic static site logo.
-- **Proposed Fix:** Add dynamic Edge OG image generation (`ImageResponse`) for course and blog detail pages.
-- **Risk of Regression:** Low.
-
-#### SEO-03: Hardcoded HTML Lang Attribute on Language Toggle
-- **File:** `client/app/layout.tsx:138`
-- **Severity:** **LOW**
-- **Evidence:** `<html lang="en">` is static in `layout.tsx`. When users switch to Bengali (`bn`) via `useLanguageStore`, search engine crawlers and screen readers still see `lang="en"`.
-- **Proposed Fix:** Sync `document.documentElement.lang` with `languageStore.language` in a lightweight client provider.
-- **Risk of Regression:** None.
-
----
-
-### Category 6: Accessibility (WCAG 2.2 AA)
-
-#### A11Y-01: Missing Skip-to-Content Link
-- **File:** `client/app/layout.tsx`
-- **Severity:** **MEDIUM**
-- **Evidence:** There is no `<a href="#main-content" className="sr-only focus:not-sr-only">Skip to content</a>`. Keyboard and screen reader users must tab through the entire navigation bar on every page.
-- **Proposed Fix:** Add an accessible skip link at the top of `layout.tsx` pointing to `<main id="main-content">`.
-- **Risk of Regression:** None.
-
-#### A11Y-02: Non-Semantic Interactive Elements and Missing Form Labels
-- **File:** `client/app/(public)/contact/page.tsx`, `client/app/(auth)/auth/login/page.tsx`
-- **Severity:** **MEDIUM**
-- **Evidence:** Several clickable icons and toggle elements lack `aria-label` attributes. Form inputs in modal sheets rely on placeholders without associated `<label>` or `aria-labelledby` elements.
-- **Proposed Fix:** Associate explicit `<label>` tags with inputs and provide descriptive `aria-label` attributes on all icon buttons.
-- **Risk of Regression:** None.
-
----
-
-### Category 7: Dead Code & Documentation Gaps
-
-#### DEAD-01: Legacy Design Preview Page
-- **File:** `client/app/design-preview/page.tsx`
-- **Severity:** **LOW**
-- **Evidence:** A 270-line standalone preview route (`/design-preview`) exists in the app directory, leftover from previous redesign experiments.
-- **Proposed Fix:** Remove the file or move it to a development-only playground.
-- **Risk of Regression:** None.
-
-#### DEAD-02: Outdated Framework Version References in Web Development Page
-- **File:** `client/app/(public)/web-development/page.tsx:36`
-- **Severity:** **LOW**
-- **Evidence:** Dummy showcase data references `"Next.js 15"` and `"ASP.NET Core 9"`. The active platform is Next.js 16 and ASP.NET Core 10.
-- **Proposed Fix:** Update showcase tags and copy to reflect accurate current stack versions.
-- **Risk of Regression:** None.
-
----
-
-## 3. README & Configuration Reconciliations
-
-| Configuration Item | Current Inconsistency | Reconciled Standard |
-| :--- | :--- | :--- |
-| **Admin Seed Email** | Mentioned as `admin@vtclbd.com` in `appsettings.json`, `DbSeeder.cs`, and `README.md` | Standardize on official company domain: `admin@vdcbd.com` |
-| **Student Seed Email**| Mentioned as `student@vdcbd.com` in `README.md`, but `student@vtclbd.com` in `DbSeeder.cs` | Standardize on `student@vdcbd.com` |
-| **PostgreSQL Version**| Docker Compose uses `postgres:15-alpine`; README and Neon target PostgreSQL 16 | Upgrade `docker-compose.yml` to `postgres:16-alpine` |
-| **Backend Port** | Local dev uses port `5240` (`launchSettings.json`), while `docker-compose.yml` and `.env.example` specify `5237` | Reconcile: document `5240` for local dev (`dev.sh`) and standard internal port for containerized deployment |
-| **Frontend Port** | Reverted cleanly to `3000` across `package.json`, `dev.sh`, and CORS settings | Preserved at `3000` |
-| **Backend Test Count**| README specifies 46 xUnit tests; verified 46/46 passing | Keep synchronized in all docs |
-| **Frontend Test Count**| README specifies 8 Vitest tests; verified 8/8 passing | Keep synchronized in all docs |
-
----
-
-## 4. Storage Budget Projection (Neon PostgreSQL 500 MB Cap)
-
-Target Profile: 5,000 registered users, 15,000 enrollments, 250,000 lesson progress records, 10,000 payments, 5,000 certificates, 2,000 comments.
-
-| Table | Est. Rows at 5k Users | Avg Row Size | Table Data Size | Index Overhead | Total Projected Size |
-| :--- | :--- | :--- | :--- | :--- | :--- |
-| `AspNetUsers` | 5,000 | 500 bytes | ~2.5 MB | ~1.5 MB | **4.0 MB** |
-| `Courses` | 50 | 2,048 bytes | ~0.1 MB | ~0.1 MB | **0.2 MB** |
-| `CourseModules` | 300 | 512 bytes | ~0.2 MB | ~0.2 MB | **0.4 MB** |
-| `VideoLessons` | 1,500 | 512 bytes | ~0.8 MB | ~0.5 MB | **1.3 MB** |
-| `Enrollments` | 15,000 | 128 bytes | ~2.0 MB | ~1.5 MB | **3.5 MB** |
-| `LessonProgresses` | 250,000 | 96 bytes | ~24.0 MB | ~18.0 MB | **42.0 MB** |
-| `Payments` | 10,000 | 256 bytes | ~2.5 MB | ~2.0 MB | **4.5 MB** |
-| `Certificates` | 5,000 | 256 bytes | ~1.3 MB | ~1.0 MB | **2.3 MB** |
-| `BlogPosts` | 200 | 4,096 bytes | ~0.8 MB | ~0.4 MB | **1.2 MB** |
-| `BlogComments` | 5,000 | 384 bytes | ~2.0 MB | ~1.5 MB | **3.5 MB** |
-| `RefreshTokens` *(New)*| 10,000 | 192 bytes | ~2.0 MB | ~1.5 MB | **3.5 MB** |
-| **Total Database Size**| — | — | **~38.2 MB** | **~28.2 MB** | **~66.4 MB** |
-
-**Conclusion:** At 5,000 active users, the projected storage requirement is **~66.4 MB**, well under the **150 MB target threshold** and providing **> 85% headroom** below Neon's 500 MB free cap. All binary media (images, PDFs, videos) remains strictly hosted on Cloudinary.
-
----
-
-## 5. Summary & Phase Gate Recommendation
-
-Phase 0 audit is complete. All 69 endpoints, 16 services, 19 models, and 30+ client routes have been indexed and categorized. No code changes have been applied during this phase.
-
-### Immediate Next Steps (Phased Execution):
-- **Phase 1:** Safety net — expand characterization tests for payments, enrollments, certificates, and auth (xUnit + WebApplicationFactory integration tests, Vitest client suites).
-- **Phase 2:** Server hardening — address SEC-01 through SEC-06, pagination on list endpoints, layering fix for `CourseFeedbackController`, and structured exception handling.
-- **Phase 3:** Database refinement — add missing composite indexes, unique constraints, and Neon connection resilience.
-- **Phase 4:** Client optimization — create `components/ui/` primitives, eliminate hardcoded hex colors, add skip link, and fix chatbot security.
-- **Phase 5:** Documentation & ThemeForest readiness pass.
+Begin with Phase 0 (audit). Do not modify code until `docs/AUDIT.md` is written.
