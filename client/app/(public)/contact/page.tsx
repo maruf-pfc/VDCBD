@@ -68,14 +68,13 @@ function ContactContent() {
   const onSubmit = async (data: ContactForm) => {
     try {
       const selectedService = services.find(s => s.id === data.serviceId);
-      const response = await fetch("https://api.web3forms.com/submit", {
+      const response = await fetch("/api/contact", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
           Accept: "application/json",
         },
         body: JSON.stringify({
-          access_key: process.env.NEXT_PUBLIC_WEB3FORMS_ACCESS_KEY,
           name: data.name,
           email: data.email,
           subject: data.subject,

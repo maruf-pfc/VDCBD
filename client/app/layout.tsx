@@ -32,8 +32,13 @@ const fontBangla = Noto_Sans_Bengali({
   display: "swap",
 });
 
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://vdcbd.com";
+
 export const metadata: Metadata = {
-  metadataBase: new URL("https://vdcbd.com"),
+  metadataBase: new URL(siteUrl),
+  alternates: {
+    canonical: "/",
+  },
   title: {
     default: "Victory Design & Construction | Architectural & Structural Consultancy",
     template: "%s | Victory Design & Construction",

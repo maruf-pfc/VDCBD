@@ -10,6 +10,9 @@
 
 **VDCBD** is an enterprise-grade civil engineering, structural design, architectural modeling, and technical academy platform engineered to empower civil engineering and design professionals across Bangladesh. It combines interactive video mastercourses, real-time seminar scheduling, automated credential certification, intelligent AI consultation, and a comprehensive administrative suite.
 
+*   🌐 **Live Production Website**: [https://vdcbd.com](https://vdcbd.com) (or [https://www.vdcbd.com](https://www.vdcbd.com))
+*   ⚡ **Staging / Vercel Preview**: [https://vdcbd.vercel.app](https://vdcbd.vercel.app)
+
 ---
 
 ## 🚀 Key Features
@@ -189,7 +192,7 @@ Launch the full containerized stack (PostgreSQL 16, ASP.NET Core 10 API, Next.js
    NEXT_PUBLIC_API_URL=http://localhost:5240/api
    NEXT_PUBLIC_LOCAL_API_URL=http://localhost:5240/api
    GEMINI_API_KEY=your_gemini_api_key_here
-   NEXT_PUBLIC_WEB3FORMS_ACCESS_KEY=your_web3forms_key_here
+   WEB3FORMS_ACCESS_KEY=your_web3forms_key_here
    ```
 3. Install dependencies and start the dev server on port 3000:
    ```bash
