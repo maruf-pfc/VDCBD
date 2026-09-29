@@ -6,6 +6,8 @@ import { useTranslation } from "@/hooks/useTranslation";
 import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
 import { serviceService } from "@/services/service.service";
+import { partnerService } from "@/services/partner.service";
+import type { PartnerResponseDto } from "@/types";
 import {
   RiCompass3Line,
   RiBuilding4Line,
@@ -176,6 +178,20 @@ export default function AboutPage() {
   const servicesList = dbServices.length > 0
     ? dbServices.map((s) => ({ title: s.title, iconName: s.iconName, id: s.id }))
     : services.map((s) => ({ title: s, iconName: "architecture", id: "" }));
+
+  const { data: teamPartnersData } = useQuery({
+    queryKey: ["partners", "team"],
+    queryFn: () => partnerService.getAll("Team", true),
+  });
+  const dbTeamPartners: PartnerResponseDto[] = teamPartnersData?.data ?? [];
+  const teamPartners = dbTeamPartners.map((p) => ({
+    name: language === "bn" && p.nameBn ? p.nameBn : p.name,
+    role: language === "bn" && p.roleOrSectorBn ? p.roleOrSectorBn : (p.roleOrSector || ""),
+    specialty: language === "bn" && p.specialtyBn ? p.specialtyBn : (p.specialty || ""),
+    image: p.imageUrl || "/partners/Engr. Zahidul Islam.png",
+    linkedin: p.linkedinUrl,
+    email: p.email,
+  }));
 
   return (
     <div className="about-gsap-load text-foreground">
@@ -377,29 +393,31 @@ export default function AboutPage() {
       </section>
 
       {/* Team Members Section */}
-      <section className="section section-surface-1">
-        <div className="section-inner space-y-12">
-        <div className="text-center max-w-2xl mx-auto space-y-3">
-          <div className="flex justify-center items-center gap-3">
-            <div className="h-0.5 w-6 bg-primary/80 rounded-full" />
-            <span className="text-xs font-mono font-bold text-primary uppercase tracking-widest">
-              {language === "en" ? "Our Key Partners" : "আমাদের কি পার্টনারগণ"}
-            </span>
-            <div className="h-0.5 w-6 bg-primary/80 rounded-full" />
+      {teamPartners.length > 0 && (
+        <section className="section section-surface-1">
+          <div className="section-inner space-y-12">
+          <div className="text-center max-w-2xl mx-auto space-y-3">
+            <div className="flex justify-center items-center gap-3">
+              <div className="h-0.5 w-6 bg-primary/80 rounded-full" />
+              <span className="text-xs font-mono font-bold text-primary uppercase tracking-widest">
+                {language === "en" ? "Our Key Partners" : "আমাদের কি পার্টনারগণ"}
+              </span>
+              <div className="h-0.5 w-6 bg-primary/80 rounded-full" />
+            </div>
+            <h2 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-heading font-heading">
+              {language === "en" ? "Our Partners" : "আমাদের পার্টনারগণ"}
+            </h2>
+            <p className="text-sm sm:text-base text-muted-foreground font-sans">
+              {language === "en"
+                ? "A dedicated group of architects, engineers, and project specialists collaborating to bring your visions to life."
+                : "স্থাপত্যবিদ, প্রকৌশলী ও প্রজেক্ট স্পেশালিস্টদের একটি দক্ষ দল যা আপনার স্বপ্ন বাস্তবায়নে সদা প্রস্তুত।"}
+            </p>
           </div>
-          <h2 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-heading font-heading">
-            {language === "en" ? "Our Partners" : "আমাদের পার্টনারগণ"}
-          </h2>
-          <p className="text-sm sm:text-base text-muted-foreground font-sans">
-            {language === "en"
-              ? "A dedicated group of architects, engineers, and project specialists collaborating to bring your visions to life."
-              : "স্থাপত্যবিদ, প্রকৌশলী ও প্রজেক্ট স্পেশালিস্টদের একটি দক্ষ দল যা আপনার স্বপ্ন বাস্তবায়নে সদা প্রস্তুত।"}
-          </p>
-        </div>
 
-          <PartnerSlider partners={team} />
-        </div>
-      </section>
+            <PartnerSlider partners={teamPartners} />
+          </div>
+        </section>
+      )}
 
       {/* Start project CTA banner */}
       <section className="section section-surface-0 !pb-24">

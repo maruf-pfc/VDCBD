@@ -101,6 +101,537 @@ namespace VDCBD.API.Data
                     }
                 }
             }
+
+            var dbContext = serviceProvider.GetRequiredService<AppDbContext>();
+            await SeedServicesAsync(dbContext, logger);
+            await SeedProjectsAsync(dbContext, logger);
+            await SeedFaqsAsync(dbContext, logger);
+            await SeedPartnersAsync(dbContext, logger);
+        }
+
+        private static async Task SeedServicesAsync(AppDbContext context, Microsoft.Extensions.Logging.ILogger logger)
+        {
+            if (await context.Services.AnyAsync()) return;
+
+            var services = new List<Service>
+            {
+                new()
+                {
+                    Title = "Architectural Design & Revit Modeling",
+                    Subtitle = "Modern Space Planning & LOD 100-500",
+                    Description = "Modern space planning, 2D/3D visualization, and BNBC-compliant layouts modeled from LOD 100 to 500 in Revit.",
+                    Features = "Space planning|2D floor plans|3D exterior rendering|BNBC zoning guidelines",
+                    WorkflowSteps = "Client Brief|Concept Design|3D Visualization|Zoning Approval",
+                    IconName = "architecture",
+                    Category = "Design",
+                    DisplayOrder = 1,
+                    IsPublished = true,
+                    CreatedAt = DateTime.UtcNow
+                },
+                new()
+                {
+                    Title = "Structural Engineering & Analysis",
+                    Subtitle = "BNBC-compliant Structural Engineering & ETABS",
+                    Description = "Detailed safety analysis, BNBC-compliant structural designs, ETABS modeling, and cost-efficient reinforcement drafting.",
+                    Features = "Seismic resistance|ETABS analysis|Soil analysis matching|Cost-optimized steel",
+                    WorkflowSteps = "Soil Report Review|Load Calculation|ETABS Modeling|Reinforcement Drafting",
+                    IconName = "beam",
+                    Category = "Structural",
+                    DisplayOrder = 2,
+                    IsPublished = true,
+                    CreatedAt = DateTime.UtcNow
+                },
+                new()
+                {
+                    Title = "MEP Coordination & Routing",
+                    Subtitle = "Full-Service Mechanical, Electrical & Plumbing",
+                    Description = "Full MEP coordination using Revit, routing mechanical ducts, electrical conduits, and plumbing networks to ensure a clash-free installation.",
+                    Features = "Mechanical duct routing|Electrical conduit modeling|Plumbing layouts|Navisworks clash detection",
+                    WorkflowSteps = "Routing & System Planning|Individual System Layouts|Inter-disciplinary Coordination|Clash Resolution & Delivery",
+                    IconName = "settings",
+                    Category = "MEP",
+                    DisplayOrder = 3,
+                    IsPublished = true,
+                    CreatedAt = DateTime.UtcNow
+                },
+                new()
+                {
+                    Title = "BIM Management & Coordination",
+                    Subtitle = "ISO 19650 Compliance & BEP Orchestration",
+                    Description = "Professional BIM project management, establishing the BIM Execution Plan (BEP), setting up Common Data Environments (CDE), and workshared models.",
+                    Features = "BIM Execution Plan (BEP)|Common Data Environment setup|Clash management & reviews|ISO 19650 compliance",
+                    WorkflowSteps = "BEP Setup & Alignment|CDE & Worksharing Init|Regular Coordination Meetings|As-Built Delivery",
+                    IconName = "network",
+                    Category = "Coordination",
+                    DisplayOrder = 4,
+                    IsPublished = true,
+                    CreatedAt = DateTime.UtcNow
+                },
+                new()
+                {
+                    Title = "Interior Design & Space Planning",
+                    Subtitle = "Luxury Residential & Commercial Aesthetics",
+                    Description = "Modern interior styling, custom furniture designs, ceiling decoration, and bespoke residential/commercial space revamping.",
+                    Features = "Bespoke furniture|Lighting plans|Acoustic panels|Modern styling",
+                    WorkflowSteps = "Site Measurement|Moodboards|3D Mockups|Material Selection",
+                    IconName = "interior",
+                    Category = "Interior",
+                    DisplayOrder = 5,
+                    IsPublished = true,
+                    CreatedAt = DateTime.UtcNow
+                },
+                new()
+                {
+                    Title = "Quantity Takeoff & Cost Estimation",
+                    Subtitle = "BIM-driven Rate Analysis & Comprehensive BOQ",
+                    Description = "Advanced material takeoff and construction cost estimation from 2D drawings and 3D BIM models, ensuring accurate budget planning.",
+                    Features = "3D model-based takeoffs|Detailed material breakdown|Cost estimations & budget plans|BOQ preparation",
+                    WorkflowSteps = "Drawing & Model Review|Quantity Takeoff Extraction|Rate Analysis & Estimating|BOQ Generation & Reporting",
+                    IconName = "settings",
+                    Category = "Estimation",
+                    DisplayOrder = 6,
+                    IsPublished = true,
+                    CreatedAt = DateTime.UtcNow
+                },
+                new()
+                {
+                    Title = "Site Supervision & Quality Control",
+                    Subtitle = "Engineering Inspection & Compliance Auditing",
+                    Description = "On-site engineering supervision, safety auditing, and design compliance checking to ensure construction matches plans.",
+                    Features = "Routine checks|Design compliance check|Contractor work audit|Checklist approvals",
+                    WorkflowSteps = "Site Visit Scheduling|Checklist Inspection|Correction Orders|Final Sign-off",
+                    IconName = "construction",
+                    Category = "Supervision",
+                    DisplayOrder = 7,
+                    IsPublished = true,
+                    CreatedAt = DateTime.UtcNow
+                },
+                new()
+                {
+                    Title = "Structural Steel & Rebar Detailing",
+                    Subtitle = "Precision Shop Drawings & Bar Bending Schedules",
+                    Description = "Precise reinforcement and structural steel modeling and detailing, delivering exact shop drawings and cutting schedules.",
+                    Features = "Rebar bending schedules|Steel connection details|Pre-fabrication shop drawings|Material lists",
+                    WorkflowSteps = "Detailed Specifications Review|3D Detailing Model Creation|Shop Drawing Generation|Fabricator Sign-off & Quality Audit",
+                    IconName = "beam",
+                    Category = "Detailing",
+                    DisplayOrder = 8,
+                    IsPublished = true,
+                    CreatedAt = DateTime.UtcNow
+                },
+                new()
+                {
+                    Title = "Custom Web & Full-Stack Development",
+                    Subtitle = "MERN Stack & ASP.NET Enterprise Systems",
+                    Description = "High-performance custom web applications built with modern architectures: Next.js/React, Node.js, Express, MongoDB (MERN) and enterprise backends with ASP.NET Core & C#.",
+                    Features = "MERN Stack (React, Node, Express, Mongo)|ASP.NET Core & C# Enterprise APIs|Responsive Next.js & Tailwind/CSS|Cloud Deployment & Docker CI/CD",
+                    WorkflowSteps = "Requirement & Wireframing|Architecture & DB Design|Full-Stack Development|Testing & Deployment",
+                    IconName = "code",
+                    Category = "Web & Software",
+                    DisplayOrder = 9,
+                    IsPublished = true,
+                    CreatedAt = DateTime.UtcNow
+                },
+                new()
+                {
+                    Title = "CMS Website Design & Development",
+                    Subtitle = "WordPress & Webflow Digital Experiences",
+                    Description = "Bespoke visual experiences built on WordPress and Webflow, engineered for lightning speed, SEO dominance, dynamic content management, and effortless client editing.",
+                    Features = "Custom WordPress Themes & ACF|Interactive Webflow CMS Websites|Technical SEO & Speed Optimization|Client-Friendly Visual Editor",
+                    WorkflowSteps = "Figma UI/UX Mockup|CMS Setup & Modeling|Interactive Build|SEO & Launch",
+                    IconName = "cms",
+                    Category = "Web & Software",
+                    DisplayOrder = 10,
+                    IsPublished = true,
+                    CreatedAt = DateTime.UtcNow
+                },
+                new()
+                {
+                    Title = "Workflow Automation & Systems Integration",
+                    Subtitle = "n8n Automation & API Integration",
+                    Description = "End-to-end business workflow automation using n8n, connecting CRMs, databases, email services, webhooks, and AI models to eliminate repetitive tasks and streamline operations.",
+                    Features = "Custom n8n Pipeline Workflows|Multi-Service REST API Webhooks|CRM & Payment Gateway Sync|AI Agent & Chatbot Integrations",
+                    WorkflowSteps = "Process Audit & Mapping|n8n Workflow Engineering|API & Webhook Testing|Monitoring & Automation Rollout",
+                    IconName = "automation",
+                    Category = "Web & Software",
+                    DisplayOrder = 11,
+                    IsPublished = true,
+                    CreatedAt = DateTime.UtcNow
+                }
+            };
+
+            await context.Services.AddRangeAsync(services);
+            await context.SaveChangesAsync();
+            logger.LogInformation("Seeded {Count} website services successfully.", services.Count);
+        }
+
+        private static async Task SeedProjectsAsync(AppDbContext context, Microsoft.Extensions.Logging.ILogger logger)
+        {
+            if (await context.Projects.AnyAsync()) return;
+
+            var projects = new List<Project>
+            {
+                new()
+                {
+                    Title = "VDCBD – Corporate Platform & Training LMS",
+                    Description = "Full-stack Next.js + ASP.NET Core platform with training enrollment, admin dashboard, project showcase, multi-role auth, Cloudinary media, and SSE-powered AI chatbot.",
+                    Category = "custom",
+                    ClientName = "Victory Design & Construction BD",
+                    Location = "Dhaka, Bangladesh",
+                    Status = "Completed",
+                    VideoUrl = "https://vdcbd.com",
+                    ImageUrl = "https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=800&auto=format&fit=crop&q=80",
+                    SecondaryImages = "Next.js 15,ASP.NET Core 9,PostgreSQL,Cloudinary,TailwindCSS",
+                    IsPublished = true,
+                    IsFeaturedReview = false,
+                    CreatedAt = DateTime.UtcNow
+                },
+                new()
+                {
+                    Title = "ArchSpace – WordPress Architecture Studio Site",
+                    Description = "Pixel-perfect WordPress site with Elementor Pro, custom ACF project gallery, multilingual support, and sub-2s LCP score.",
+                    Category = "cms",
+                    ClientName = "ArchSpace Consultancy",
+                    Location = "Dhaka, Bangladesh",
+                    Status = "Completed",
+                    VideoUrl = "https://archspace.com.bd",
+                    ImageUrl = "https://images.unsplash.com/photo-1486325212027-8081e485255e?w=800&auto=format&fit=crop&q=80",
+                    SecondaryImages = "WordPress,Elementor Pro,ACF,WPML,WooCommerce",
+                    IsPublished = true,
+                    IsFeaturedReview = false,
+                    CreatedAt = DateTime.UtcNow
+                },
+                new()
+                {
+                    Title = "LeadFlow – n8n CRM & WhatsApp Automation Pipeline",
+                    Description = "Self-hosted n8n workflow: lead capture → CRM entry → automated WhatsApp & email follow-up → Airtable reporting. Reduced manual data entry by 90%.",
+                    Category = "automation",
+                    ClientName = "Real Estate Firm (NDA)",
+                    Location = "Dhaka, Bangladesh",
+                    Status = "Completed",
+                    VideoUrl = "",
+                    ImageUrl = "https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=800&auto=format&fit=crop&q=80",
+                    SecondaryImages = "n8n,WhatsApp API,Airtable,Make.com,OpenAI",
+                    IsPublished = true,
+                    IsFeaturedReview = false,
+                    CreatedAt = DateTime.UtcNow
+                },
+                new()
+                {
+                    Title = "ShopDhaka – Multi-Vendor E-Commerce Platform",
+                    Description = "MERN stack multi-vendor marketplace with Stripe & bKash payment gateway, vendor onboarding, real-time order tracking, and admin analytics.",
+                    Category = "custom",
+                    ClientName = "ShopDhaka Ltd.",
+                    Location = "Dhaka, Bangladesh",
+                    Status = "Completed",
+                    VideoUrl = "",
+                    ImageUrl = "https://images.unsplash.com/photo-1556742044-3c52d6e88c62?w=800&auto=format&fit=crop&q=80",
+                    SecondaryImages = "React,Node.js,MongoDB,Stripe,bKash API",
+                    IsPublished = true,
+                    IsFeaturedReview = false,
+                    CreatedAt = DateTime.UtcNow
+                },
+                new()
+                {
+                    Title = "BrightPath Academy – School Management Portal",
+                    Description = "WordPress + Tutor LMS portal for 1,200+ students: online admissions, result publication, noticeboard, attendance tracker, and parent portal.",
+                    Category = "cms",
+                    ClientName = "BrightPath International School",
+                    Location = "Chittagong, Bangladesh",
+                    Status = "Completed",
+                    VideoUrl = "https://brightpathacademy.edu.bd",
+                    ImageUrl = "https://images.unsplash.com/photo-1580582932707-520aed937b7b?w=800&auto=format&fit=crop&q=80",
+                    SecondaryImages = "WordPress,Tutor LMS,BuddyPress,WooCommerce,SEO",
+                    IsPublished = true,
+                    IsFeaturedReview = false,
+                    CreatedAt = DateTime.UtcNow
+                },
+                new()
+                {
+                    Title = "TenderAlert – Automated Government Tender Monitor",
+                    Description = "Python + n8n scraper that monitors e-GP portal, parses tender notices, and pushes daily Telegram + email digests filtered by category and budget.",
+                    Category = "automation",
+                    ClientName = "Construction Consortium (NDA)",
+                    Location = "Dhaka, Bangladesh",
+                    Status = "Completed",
+                    VideoUrl = "",
+                    ImageUrl = "https://images.unsplash.com/photo-1563986768609-322da13575f3?w=800&auto=format&fit=crop&q=80",
+                    SecondaryImages = "Python,n8n,Telegram Bot API,PostgreSQL,Puppeteer",
+                    IsPublished = true,
+                    IsFeaturedReview = false,
+                    CreatedAt = DateTime.UtcNow
+                }
+            };
+
+            await context.Projects.AddRangeAsync(projects);
+            await context.SaveChangesAsync();
+            logger.LogInformation("Seeded {Count} web development projects successfully.", projects.Count);
+        }
+
+        private static async Task SeedFaqsAsync(AppDbContext context, Microsoft.Extensions.Logging.ILogger logger)
+        {
+            if (await context.Faqs.AnyAsync()) return;
+
+            var faqs = new List<Faq>
+            {
+                new()
+                {
+                    Question = "What services does Victory Design & Construction offer?",
+                    Answer = "We offer a wide range of engineering and construction solutions, including architectural design, structural engineering & analysis, MEP coordination, interior design, quantity takeoff, and project supervision.",
+                    DisplayOrder = 1,
+                    IsPublished = true,
+                    CreatedAt = DateTime.UtcNow
+                },
+                new()
+                {
+                    Question = "Do you comply with Bangladesh National Building Code (BNBC)?",
+                    Answer = "Yes, absolutely. All our structural designs, architectural layouts, and engineering calculations are strictly compliant with the latest BNBC codes and municipal guidelines to ensure ultimate safety and approval.",
+                    DisplayOrder = 2,
+                    IsPublished = true,
+                    CreatedAt = DateTime.UtcNow
+                },
+                new()
+                {
+                    Question = "Can I get a custom interior design package for my space?",
+                    Answer = "Yes! We specialize in custom luxury interior design for both residential and commercial spaces. Our design package includes detailed 2D layouts, 3D renderings, and material specifications suited to your budget.",
+                    DisplayOrder = 3,
+                    IsPublished = true,
+                    CreatedAt = DateTime.UtcNow
+                },
+                new()
+                {
+                    Question = "How do we get started with a new construction project?",
+                    Answer = "You can schedule a consultation with our engineers directly via our contact page. We will assess your requirements, conduct a site survey, and prepare a detailed cost estimation and project blueprint for you.",
+                    DisplayOrder = 4,
+                    IsPublished = true,
+                    CreatedAt = DateTime.UtcNow
+                }
+            };
+
+            await context.Faqs.AddRangeAsync(faqs);
+            await context.SaveChangesAsync();
+            logger.LogInformation("Seeded {Count} FAQs successfully.", faqs.Count);
+        }
+
+        private static async Task SeedPartnersAsync(AppDbContext context, Microsoft.Extensions.Logging.ILogger logger)
+        {
+            if (await context.Partners.AnyAsync()) return;
+
+            var partners = new List<Partner>
+            {
+                // Corporate Alliances ("Supported & Trusted By")
+                new()
+                {
+                    Name = "Bangladesh Highways Authority",
+                    NameBn = "বাংলাদেশ হাইওয়ে কর্তৃপক্ষ",
+                    RoleOrSector = "Govt Infrastructure",
+                    RoleOrSectorBn = "সরকারি অবকাঠামো",
+                    Category = "Corporate",
+                    ImageUrl = "/logo-transparent.png",
+                    DisplayOrder = 1,
+                    IsActive = true,
+                    CreatedAt = DateTime.UtcNow
+                },
+                new()
+                {
+                    Name = "Dhanmondi Developers",
+                    NameBn = "ধানমন্ডি ডেভেলপারস",
+                    RoleOrSector = "Real Estate & Housing",
+                    RoleOrSectorBn = "রিয়েল এস্টেট ও হাউজিং",
+                    Category = "Corporate",
+                    ImageUrl = "/logo-transparent.png",
+                    DisplayOrder = 2,
+                    IsActive = true,
+                    CreatedAt = DateTime.UtcNow
+                },
+                new()
+                {
+                    Name = "Cumilla Trade Center",
+                    NameBn = "কুমিল্লা ট্রেড সেন্টার",
+                    RoleOrSector = "Commercial Complex",
+                    RoleOrSectorBn = "কমার্শিয়াল কমপ্লেক্স",
+                    Category = "Corporate",
+                    ImageUrl = "/logo-transparent.png",
+                    DisplayOrder = 3,
+                    IsActive = true,
+                    CreatedAt = DateTime.UtcNow
+                },
+                new()
+                {
+                    Name = "Dhaka Urban Housing Co",
+                    NameBn = "ঢাকা আরবান হাউজিং",
+                    RoleOrSector = "Urban Residential",
+                    RoleOrSectorBn = "আর্বান রেসিডেন্সিয়াল",
+                    Category = "Corporate",
+                    ImageUrl = "/logo-transparent.png",
+                    DisplayOrder = 4,
+                    IsActive = true,
+                    CreatedAt = DateTime.UtcNow
+                },
+                new()
+                {
+                    Name = "Apex Steel & Concrete",
+                    NameBn = "অ্যাপেক্স স্টিল ও কনক্রিট",
+                    RoleOrSector = "Industrial Material",
+                    RoleOrSectorBn = "ইন্ডাস্ট্রিয়াল ম্যাটেরিয়াল",
+                    Category = "Corporate",
+                    ImageUrl = "/logo-transparent.png",
+                    DisplayOrder = 5,
+                    IsActive = true,
+                    CreatedAt = DateTime.UtcNow
+                },
+                new()
+                {
+                    Name = "Meghna Infrastructure Ltd",
+                    NameBn = "মেঘনা ইনফ্রাস্ট্রাকচার লি.",
+                    RoleOrSector = "Heavy Civil Works",
+                    RoleOrSectorBn = "হেভি সিভিল ওয়ার্কস",
+                    Category = "Corporate",
+                    ImageUrl = "/logo-transparent.png",
+                    DisplayOrder = 6,
+                    IsActive = true,
+                    CreatedAt = DateTime.UtcNow
+                },
+
+                // Team Leadership Partners ("Our Key Partners")
+                new()
+                {
+                    Name = "Engr. Zahidul Islam",
+                    NameBn = "ইঞ্জি. জাহিদুল ইসলাম",
+                    RoleOrSector = "Founder & Project Director",
+                    RoleOrSectorBn = "প্রতিষ্ঠাতা ও প্রজেক্ট ডিরেক্টর",
+                    Department = "Executive Leadership",
+                    DepartmentBn = "নির্বাহী নেতৃত্ব",
+                    Specialty = "Project Management & Construction Direction",
+                    SpecialtyBn = "প্রজেক্ট ম্যানেজমেন্ট ও কনস্ট্রাকশন নির্দেশনা",
+                    ImageUrl = "/partners/Engr. Zahidul Islam.png",
+                    LinkedinUrl = "https://www.linkedin.com/in/engr-zahidul-islam-a83581434/",
+                    Email = "zahidulislamshovo@gmail.com",
+                    Level = "director",
+                    Category = "Team",
+                    DisplayOrder = 1,
+                    IsActive = true,
+                    CreatedAt = DateTime.UtcNow
+                },
+                new()
+                {
+                    Name = "Mahmodul Hoque Misho",
+                    NameBn = "মাহমুদুল হক মিশো",
+                    RoleOrSector = "Founder & Design Director",
+                    RoleOrSectorBn = "প্রতিষ্ঠাতা ও ডিজাইন ডিরেক্টর",
+                    Department = "Executive Leadership",
+                    DepartmentBn = "নির্বাহী নেতৃত্ব",
+                    Specialty = "CAD & BIM (Civil)",
+                    SpecialtyBn = "ক্যাড ও বিআইএম (সিভিল)",
+                    ImageUrl = "/partners/Mahmodul Hoque Misho.jpg",
+                    LinkedinUrl = "https://www.linkedin.com/in/mahmodul-hoque-790a1519a/",
+                    Email = "mahmodulhoque25@gmail.com",
+                    Level = "founder",
+                    Category = "Team",
+                    DisplayOrder = 2,
+                    IsActive = true,
+                    CreatedAt = DateTime.UtcNow
+                },
+                new()
+                {
+                    Name = "Tushar Ahammed Khan",
+                    NameBn = "তুষার আহমেদ খান",
+                    RoleOrSector = "Head of Business Development",
+                    RoleOrSectorBn = "হেড অব বিজনেস ডেভেলপমেন্ট",
+                    Department = "Executive Leadership",
+                    DepartmentBn = "নির্বাহী নেতৃত্ব",
+                    Specialty = "Business Development & Strategic Growth",
+                    SpecialtyBn = "বিজনেস ডেভেলপমেন্ট ও স্ট্র্যাটেজিক গ্রোথ",
+                    ImageUrl = "/partners/Tushar Ahammed Khan.jpg",
+                    LinkedinUrl = "https://www.linkedin.com/in/toshar-ahammed-khan-03b7a5365/",
+                    Email = "Khantoshar626@gmail.com",
+                    Level = "director",
+                    Category = "Team",
+                    DisplayOrder = 3,
+                    IsActive = true,
+                    CreatedAt = DateTime.UtcNow
+                },
+                new()
+                {
+                    Name = "Md. Nazmul Hasan",
+                    NameBn = "মোঃ নাজমুল হাসান",
+                    RoleOrSector = "Sr. Architect",
+                    RoleOrSectorBn = "সিনিয়র আর্কিটেক্ট",
+                    Department = "Engineering & Design",
+                    DepartmentBn = "ইঞ্জিনিয়ারিং ও ডিজাইন",
+                    Specialty = "Architectural Design & Space Planning",
+                    SpecialtyBn = "আর্কিটেকচারাল ডিজাইন ও স্পেস প্ল্যানিং",
+                    ImageUrl = "/partners/Md. Nazmul Hasan.jpeg",
+                    LinkedinUrl = "https://www.linkedin.com/in/md-nazmul-hasan-54a396204/",
+                    Email = "zahidulislamshovo@gmail.com",
+                    Level = "engineer",
+                    Category = "Team",
+                    DisplayOrder = 4,
+                    IsActive = true,
+                    CreatedAt = DateTime.UtcNow
+                },
+                new()
+                {
+                    Name = "Md. Tanvir Ahmed Ratul",
+                    NameBn = "মোঃ তানভীর আহমেদ রাতুল",
+                    RoleOrSector = "Lead Designer & Trainer",
+                    RoleOrSectorBn = "লিড ডিজাইনার ও ট্রেইনার",
+                    Department = "Engineering & Design",
+                    DepartmentBn = "ইঞ্জিনিয়ারিং ও ডিজাইন",
+                    Specialty = "3D Visualization & CAD/BIM Training",
+                    SpecialtyBn = "3D ভিজ্যুয়ালাইজেশন ও ক্যাড/বিআইএম প্রশিক্ষণ",
+                    ImageUrl = "/partners/MD. TANVIR AHMED RATUL.jpeg",
+                    LinkedinUrl = "https://www.linkedin.com/in/md-tanvir-ahmed-ratul-02b7332b2",
+                    Email = "mdtanvirahmedratul376@gmail.com",
+                    Level = "engineer",
+                    Category = "Team",
+                    DisplayOrder = 5,
+                    IsActive = true,
+                    CreatedAt = DateTime.UtcNow
+                },
+                new()
+                {
+                    Name = "Md. Maruf Sarker",
+                    NameBn = "মোঃ মারুফ সরকার",
+                    RoleOrSector = "Software Engineer",
+                    RoleOrSectorBn = "সফটওয়্যার ইঞ্জিনিয়ার",
+                    Department = "Software & Technology",
+                    DepartmentBn = "সফটওয়্যার ও প্রযুক্তি",
+                    Specialty = "Full-Stack Web, AI & DevOps",
+                    SpecialtyBn = "ফুল-স্ট্যাক ওয়েব, এআই ও ডেভঅপ্স",
+                    ImageUrl = "/partners/Md. Maruf Sarker.png",
+                    LinkedinUrl = "https://www.linkedin.com/in/mdmarufsarker/",
+                    Email = "marufsarker.work@gmail.com",
+                    Level = "engineer",
+                    Category = "Team",
+                    DisplayOrder = 6,
+                    IsActive = true,
+                    CreatedAt = DateTime.UtcNow
+                },
+                new()
+                {
+                    Name = "Lailo Akter",
+                    NameBn = "লাইলো আক্তার",
+                    RoleOrSector = "Quantity Surveyor (QS)",
+                    RoleOrSectorBn = "কোয়ান্টিটি সার্ভেয়ার (QS)",
+                    Department = "Estimation & Surveying",
+                    DepartmentBn = "এস্টিমেশন ও সার্ভেয়িং",
+                    Specialty = "Cost Estimation & Quantity Surveying",
+                    SpecialtyBn = "কস্ট এস্টিমেশন ও পরিমাণ জরিপ",
+                    ImageUrl = "/partners/Female.png",
+                    LinkedinUrl = "https://www.linkedin.com/in/lailo-akter-7a9675337",
+                    Email = "lailoakter13@gmail.com",
+                    Level = "surveyor",
+                    Category = "Team",
+                    DisplayOrder = 7,
+                    IsActive = true,
+                    CreatedAt = DateTime.UtcNow
+                }
+            };
+
+            await context.Partners.AddRangeAsync(partners);
+            await context.SaveChangesAsync();
+            logger.LogInformation("Seeded {Count} partners successfully.", partners.Count);
         }
     }
 }

@@ -27,6 +27,7 @@ namespace VDCBD.API.Configs
         public DbSet<BlogPost> BlogPosts { get; set; }
         public DbSet<BlogComment> BlogComments { get; set; }
         public DbSet<Seminar> Seminars { get; set; }
+        public DbSet<Partner> Partners { get; set; }
 
         protected override void OnModelCreating(ModelBuilder builder)
         {

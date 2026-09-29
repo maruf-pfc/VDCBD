@@ -21,81 +21,11 @@ export function SeminarsSection() {
 
   const seminars: SeminarResponseDto[] = data?.data ?? [];
 
-  // Fallback initial list if API has no records yet
-  const displaySeminars = seminars.length > 0 ? seminars : [
-    {
-      id: "1",
-      title: "RCC Building Structural Analysis Design & Detailing Mastercourse",
-      titleBn: "আরসিসি বিল্ডিং স্ট্রাকচারাল এনালাইসিস ডিজাইন এবং ডিটেইলিং মাস্টারকোর্স",
-      dateText: "10 July 2026",
-      dateTextBn: "১০ জুলাই ২০২৬",
-      timeText: "9:00 PM",
-      timeTextBn: "৯:০০ PM",
-      location: "ONLINE",
-      locationBn: "অনলাইন",
-      isFree: true,
-      formUrl: "https://docs.google.com/forms",
-      statusText: "Seminar time is coming soon 🎉",
-      statusTextBn: "Seminar time is coming soon 🎉",
-      isActive: true,
-      displayOrder: 1,
-      createdAt: "",
-    },
-    {
-      id: "2",
-      title: "Professional AutoCAD Mastercourse (Civil & Arch)",
-      titleBn: "প্রফেশনাল অটোক্যাড মাস্টারকোর্স (সিভিল ও আর্কিটেকচারাল)",
-      dateText: "10 July 2026",
-      dateTextBn: "১০ জুলাই ২০২৬",
-      timeText: "8:00 PM",
-      timeTextBn: "৮:০০ PM",
-      location: "ONLINE",
-      locationBn: "অনলাইন",
-      isFree: true,
-      formUrl: "https://docs.google.com/forms",
-      statusText: "Seminar time is coming soon 🎉",
-      statusTextBn: "Seminar time is coming soon 🎉",
-      isActive: true,
-      displayOrder: 2,
-      createdAt: "",
-    },
-    {
-      id: "3",
-      title: "Professional Architectural BIM Modeling Mastercourse",
-      titleBn: "প্রফেশনাল আর্কিটেকচারাল বিআইএম মডেলিং মাস্টারকোর্স",
-      dateText: "13 July 2026",
-      dateTextBn: "১৩ জুলাই ২০২৬",
-      timeText: "9:00 PM",
-      timeTextBn: "৯:০০ PM",
-      location: "ONLINE",
-      locationBn: "অনলাইন",
-      isFree: true,
-      formUrl: "https://docs.google.com/forms",
-      statusText: "Seminar time is coming soon 🎉",
-      statusTextBn: "Seminar time is coming soon 🎉",
-      isActive: true,
-      displayOrder: 3,
-      createdAt: "",
-    },
-    {
-      id: "4",
-      title: "RCC Bridge Design Analysis Mastercourse",
-      titleBn: "আরসিসি ব্রিজ ডিজাইন এনালাইসিস মাস্টারকোর্স",
-      dateText: "14 July 2026",
-      dateTextBn: "১৪ জুলাই ২০২৬",
-      timeText: "8:00 PM",
-      timeTextBn: "৮:০০ PM",
-      location: "ONLINE",
-      locationBn: "অনলাইন",
-      isFree: true,
-      formUrl: "https://docs.google.com/forms",
-      statusText: "Seminar time is coming soon 🎉",
-      statusTextBn: "Seminar time is coming soon 🎉",
-      isActive: true,
-      displayOrder: 4,
-      createdAt: "",
-    },
-  ];
+  if (!seminars || seminars.length === 0) {
+    return null;
+  }
+
+  const displaySeminars = seminars;
 
   return (
     <section className="section section-surface-2 py-16 border-b border-border relative overflow-hidden">

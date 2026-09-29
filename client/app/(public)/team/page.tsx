@@ -14,6 +14,9 @@ import {
   RiBuildingLine,
   RiTeamLine,
 } from "react-icons/ri";
+import { useQuery } from "@tanstack/react-query";
+import { partnerService } from "@/services/partner.service";
+import type { PartnerResponseDto } from "@/types";
 
 export interface TeamMember {
   id: string;
@@ -31,126 +34,52 @@ export interface TeamMember {
   level: "founder" | "director" | "engineer" | "surveyor";
 }
 
-const teamMembers: TeamMember[] = [
-  {
-    id: "zahidul",
-    name: "Engr. Zahidul Islam",
-    nameBn: "ইঞ্জি. জাহিদুল ইসলাম",
-    role: "Founder & Project Director",
-    roleBn: "প্রতিষ্ঠাতা ও প্রজেক্ট ডিরেক্টর",
-    department: "Executive Leadership",
-    departmentBn: "নির্বাহী নেতৃত্ব",
-    specialty: "Project Management & Construction Direction",
-    specialtyBn: "প্রজেক্ট ম্যানেজমেন্ট ও কনস্ট্রাকশন নির্দেশনা",
-    image: "/partners/Engr. Zahidul Islam.png",
-    linkedin: "https://www.linkedin.com/in/engr-zahidul-islam-a83581434/",
-    email: "zahidulislamshovo@gmail.com",
-    level: "director",
-  },
-  {
-    id: "misho",
-    name: "Mahmodul Hoque Misho",
-    nameBn: "মাহমুদুল হক মিশো",
-    role: "Founder & Design Director",
-    roleBn: "প্রতিষ্ঠাতা ও ডিজাইন ডিরেক্টর",
-    department: "Executive Leadership",
-    departmentBn: "নির্বাহী নেতৃত্ব",
-    specialty: "CAD & BIM (Civil)",
-    specialtyBn: "ক্যাড ও বিআইএম (সিভিল)",
-    image: "/partners/Mahmodul Hoque Misho.jpg",
-    linkedin: "https://www.linkedin.com/in/mahmodul-hoque-790a1519a/",
-    email: "mahmodulhoque25@gmail.com",
-    level: "founder",
-  },
-  {
-    id: "tushar",
-    name: "Tushar Ahammed Khan",
-    nameBn: "তুষার আহমেদ খান",
-    role: "Head of Business Development",
-    roleBn: "হেড অব বিজনেস ডেভেলপমেন্ট",
-    department: "Executive Leadership",
-    departmentBn: "নির্বাহী নেতৃত্ব",
-    specialty: "Business Development & Strategic Growth",
-    specialtyBn: "বিজনেস ডেভেলপমেন্ট ও স্ট্র্যাটেজিক গ্রোথ",
-    image: "/partners/Tushar Ahammed Khan.jpg",
-    linkedin: "https://www.linkedin.com/in/toshar-ahammed-khan-03b7a5365/",
-    email: "Khantoshar626@gmail.com",
-    level: "director",
-  },
-  {
-    id: "nazmul",
-    name: "Md. Nazmul Hasan",
-    nameBn: "মোঃ নাজমুল হাসান",
-    role: "Sr. Architect",
-    roleBn: "সিনিয়র আর্কিটেক্ট",
-    department: "Engineering & Design",
-    departmentBn: "ইঞ্জিনিয়ারিং ও ডিজাইন",
-    specialty: "Architectural Design & Space Planning",
-    specialtyBn: "আর্কিটেকচারাল ডিজাইন ও স্পেস প্ল্যানিং",
-    image: "/partners/Md. Nazmul Hasan.jpeg",
-    linkedin: "https://www.linkedin.com/in/md-nazmul-hasan-54a396204/",
-    email: "zahidulislamshovo@gmail.com",
-    level: "engineer",
-  },
-  {
-    id: "ratul",
-    name: "Md. Tanvir Ahmed Ratul",
-    nameBn: "মোঃ তানভীর আহমেদ রাতুল",
-    role: "Lead Designer & Trainer",
-    roleBn: "লিড ডিজাইনার ও ট্রেইনার",
-    department: "Engineering & Design",
-    departmentBn: "ইঞ্জিনিয়ারিং ও ডিজাইন",
-    specialty: "3D Visualization & CAD/BIM Training",
-    specialtyBn: "3D ভিজ্যুয়ালাইজেশন ও ক্যাড/বিআইএম প্রশিক্ষণ",
-    image: "/partners/MD. TANVIR AHMED RATUL.jpeg",
-    linkedin: "https://www.linkedin.com/in/md-tanvir-ahmed-ratul-02b7332b2",
-    email: "mdtanvirahmedratul376@gmail.com",
-    level: "engineer",
-  },
-  {
-    id: "maruf",
-    name: "Md. Maruf Sarker",
-    nameBn: "মোঃ মারুফ সরকার",
-    role: "Software Engineer",
-    roleBn: "সফটওয়্যার ইঞ্জিনিয়ার",
-    department: "Software & Technology",
-    departmentBn: "সফটওয়্যার ও প্রযুক্তি",
-    specialty: "Full-Stack Web, AI & DevOps",
-    specialtyBn: "ফুল-স্ট্যাক ওয়েব, এআই ও ডেভঅপ্স",
-    image: "/partners/Md. Maruf Sarker.png",
-    linkedin: "https://www.linkedin.com/in/mdmarufsarker/",
-    email: "marufsarker.work@gmail.com",
-    level: "engineer",
-  },
-  {
-    id: "lailo",
-    name: "Lailo Akter",
-    nameBn: "লাইলো আক্তার",
-    role: "Quantity Surveyor (QS)",
-    roleBn: "কোয়ান্টিটি সার্ভেয়ার (QS)",
-    department: "Estimation & Surveying",
-    departmentBn: "এস্টিমেশন ও সার্ভেয়িং",
-    specialty: "Cost Estimation & Quantity Surveying",
-    specialtyBn: "কস্ট এস্টিমেশন ও পরিমাণ জরিপ",
-    image: "/partners/Female.png",
-    linkedin: "https://www.linkedin.com/in/lailo-akter-7a9675337",
-    email: "lailoakter13@gmail.com",
-    level: "surveyor",
-  },
-];
-
 export default function TeamPage() {
   const { language } = useTranslation();
   const [activeTab, setActiveTab] = useState<"tree" | "grid">("tree");
   const [selectedDept, setSelectedDept] = useState<string>("all");
 
-  const founderMisho = teamMembers.find((m) => m.id === "misho");
-  const directorZahidul = teamMembers.find((m) => m.id === "zahidul");
-  const headTushar = teamMembers.find((m) => m.id === "tushar");
-  const engineerMaruf = teamMembers.find((m) => m.id === "maruf");
-  const surveyorLailo = teamMembers.find((m) => m.id === "lailo");
-  const architectNazmul = teamMembers.find((m) => m.id === "nazmul");
-  const designerRatul = teamMembers.find((m) => m.id === "ratul");
+  const { data: teamPartnersData } = useQuery({
+    queryKey: ["partners", "team"],
+    queryFn: () => partnerService.getAll("Team", true),
+  });
+
+  const dbPartners: PartnerResponseDto[] = teamPartnersData?.data ?? [];
+  const activeTeamMembers: TeamMember[] = dbPartners.map((m) => {
+    const lowerName = m.name.toLowerCase();
+    let slug = "other";
+    if (lowerName.includes("zahidul")) slug = "zahidul";
+    else if (lowerName.includes("misho")) slug = "misho";
+    else if (lowerName.includes("tushar")) slug = "tushar";
+    else if (lowerName.includes("nazmul")) slug = "nazmul";
+    else if (lowerName.includes("ratul") || lowerName.includes("tanvir")) slug = "ratul";
+    else if (lowerName.includes("maruf")) slug = "maruf";
+    else if (lowerName.includes("lailo")) slug = "lailo";
+
+    return {
+      id: slug,
+      name: m.name,
+      nameBn: m.nameBn || m.name,
+      role: m.roleOrSector || "",
+      roleBn: m.roleOrSectorBn || m.roleOrSector || "",
+      department: (m.department as any) || "Executive Leadership",
+      departmentBn: (m.departmentBn as any) || "নির্বাহী নেতৃত্ব",
+      specialty: m.specialty || "",
+      specialtyBn: m.specialtyBn || m.specialty || "",
+      image: m.imageUrl || "/partners/Engr. Zahidul Islam.png",
+      linkedin: m.linkedinUrl,
+      email: m.email || "",
+      level: (m.level as any) || "director",
+    };
+  });
+
+  const founderMisho = activeTeamMembers.find((m) => m.id === "misho");
+  const directorZahidul = activeTeamMembers.find((m) => m.id === "zahidul");
+  const headTushar = activeTeamMembers.find((m) => m.id === "tushar");
+  const engineerMaruf = activeTeamMembers.find((m) => m.id === "maruf");
+  const surveyorLailo = activeTeamMembers.find((m) => m.id === "lailo");
+  const architectNazmul = activeTeamMembers.find((m) => m.id === "nazmul");
+  const designerRatul = activeTeamMembers.find((m) => m.id === "ratul");
 
   const departments = [
     { id: "all", label: language === "en" ? "All Departments" : "সকল ডিপার্টমেন্ট" },
@@ -162,8 +91,8 @@ export default function TeamPage() {
 
   const filteredMembers =
     selectedDept === "all"
-      ? teamMembers
-      : teamMembers.filter((m) => m.department === selectedDept);
+      ? activeTeamMembers
+      : activeTeamMembers.filter((m) => m.department === selectedDept);
 
   return (
     <div className="text-foreground min-h-screen">
