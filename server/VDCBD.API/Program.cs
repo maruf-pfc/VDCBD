@@ -12,44 +12,51 @@ using Microsoft.IdentityModel.Tokens;
 using Asp.Versioning;
 using Microsoft.AspNetCore.RateLimiting;
 using System.Threading.RateLimiting;
+using Npgsql;
 
-// Load environment variables from .env.local or .env if they exist (checking current directory and parent directory)
-var candidatePaths = new[]
+// Load environment variables from .env and .env.local across potential paths (.env first, then .env.local overrides)
+var searchDirs = new[]
 {
-    System.IO.Path.Combine(System.IO.Directory.GetCurrentDirectory(), ".env.local"),
-    System.IO.Path.Combine(System.IO.Directory.GetCurrentDirectory(), ".env"),
-    System.IO.Path.Combine(System.IO.Directory.GetCurrentDirectory(), "..", ".env.local"),
-    System.IO.Path.Combine(System.IO.Directory.GetCurrentDirectory(), "..", ".env"),
-    System.IO.Path.Combine(AppContext.BaseDirectory, ".env.local"),
-    System.IO.Path.Combine(AppContext.BaseDirectory, ".env"),
-    System.IO.Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", ".env.local"),
-    System.IO.Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", ".env")
+    AppContext.BaseDirectory,
+    System.IO.Path.Combine(AppContext.BaseDirectory, "..", "..", "..", ".."),
+    System.IO.Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "server"),
+    System.IO.Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "server", "VDCBD.API"),
+    System.IO.Directory.GetCurrentDirectory(),
+    System.IO.Path.Combine(System.IO.Directory.GetCurrentDirectory(), ".."),
+    System.IO.Path.Combine(System.IO.Directory.GetCurrentDirectory(), "server"),
+    System.IO.Path.Combine(System.IO.Directory.GetCurrentDirectory(), "server", "VDCBD.API")
 };
 
-foreach (var envFilePath in candidatePaths.Distinct())
+var envFilesToLoad = new List<string>();
+foreach (var dir in searchDirs)
 {
-    if (System.IO.File.Exists(envFilePath))
+    if (!System.IO.Directory.Exists(dir)) continue;
+    var envPath = System.IO.Path.GetFullPath(System.IO.Path.Combine(dir, ".env"));
+    var envLocalPath = System.IO.Path.GetFullPath(System.IO.Path.Combine(dir, ".env.local"));
+    if (System.IO.File.Exists(envPath) && !envFilesToLoad.Contains(envPath)) envFilesToLoad.Add(envPath);
+    if (System.IO.File.Exists(envLocalPath) && !envFilesToLoad.Contains(envLocalPath)) envFilesToLoad.Add(envLocalPath);
+}
+
+foreach (var envFilePath in envFilesToLoad)
+{
+    foreach (var rawLine in System.IO.File.ReadAllLines(envFilePath))
     {
-        foreach (var rawLine in System.IO.File.ReadAllLines(envFilePath))
+        var line = rawLine.Trim();
+        if (string.IsNullOrWhiteSpace(line) || line.StartsWith("#")) continue;
+        var parts = line.Split('=', 2);
+        if (parts.Length == 2)
         {
-            var line = rawLine.Trim();
-            if (string.IsNullOrWhiteSpace(line) || line.StartsWith("#")) continue;
-            var parts = line.Split('=', 2);
-            if (parts.Length == 2)
+            var envKey = parts[0].Trim();
+            var envVal = parts[1].Trim();
+            if (envVal.EndsWith(",")) envVal = envVal[..^1].Trim();
+            if (envVal.StartsWith("\"") && envVal.EndsWith("\"") && envVal.Length >= 2) envVal = envVal[1..^1];
+            else if (envVal.StartsWith("'") && envVal.EndsWith("'") && envVal.Length >= 2) envVal = envVal[1..^1];
+            
+            if (!string.IsNullOrEmpty(envKey))
             {
-                var envKey = parts[0].Trim();
-                var envVal = parts[1].Trim();
-                if (envVal.EndsWith(",")) envVal = envVal[..^1].Trim();
-                if (envVal.StartsWith("\"") && envVal.EndsWith("\"") && envVal.Length >= 2) envVal = envVal[1..^1];
-                else if (envVal.StartsWith("'") && envVal.EndsWith("'") && envVal.Length >= 2) envVal = envVal[1..^1];
-                
-                if (!string.IsNullOrEmpty(envKey))
-                {
-                    Environment.SetEnvironmentVariable(envKey, envVal);
-                }
+                Environment.SetEnvironmentVariable(envKey, envVal);
             }
         }
-        break;
     }
 }
 
@@ -111,8 +118,9 @@ builder.Services.AddRateLimiter(options =>
 });
 
 // Configure Database
-var connectionString = builder.Configuration.GetConnectionString("DefaultConnection") 
+var rawConnectionString = builder.Configuration.GetConnectionString("DefaultConnection") 
     ?? throw new InvalidOperationException("Connection string 'DefaultConnection' not found.");
+var connectionString = NormalizeConnectionString(rawConnectionString);
 
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseNpgsql(connectionString, npgsqlOptions =>
@@ -281,3 +289,58 @@ app.MapGet("/health/ready", async (AppDbContext dbContext, CancellationToken can
 }).AllowAnonymous();
 
 app.Run();
+
+static string NormalizeConnectionString(string raw)
+{
+    if (string.IsNullOrWhiteSpace(raw)) return raw;
+    var trimmed = raw.Trim();
+    if (!trimmed.StartsWith("postgresql://", StringComparison.OrdinalIgnoreCase) &&
+        !trimmed.StartsWith("postgres://", StringComparison.OrdinalIgnoreCase))
+    {
+        return trimmed;
+    }
+
+    var uri = new Uri(trimmed);
+    var builder = new NpgsqlConnectionStringBuilder();
+
+    if (!string.IsNullOrEmpty(uri.Host)) builder.Host = uri.Host;
+    if (uri.Port > 0) builder.Port = uri.Port;
+    var dbName = uri.AbsolutePath.TrimStart('/');
+    if (!string.IsNullOrEmpty(dbName)) builder.Database = dbName;
+
+    if (!string.IsNullOrEmpty(uri.UserInfo))
+    {
+        var parts = uri.UserInfo.Split(':', 2);
+        if (parts.Length > 0 && !string.IsNullOrEmpty(parts[0]))
+            builder.Username = Uri.UnescapeDataString(parts[0]);
+        if (parts.Length > 1 && !string.IsNullOrEmpty(parts[1]))
+            builder.Password = Uri.UnescapeDataString(parts[1]);
+    }
+
+    if (!string.IsNullOrEmpty(uri.Query))
+    {
+        var query = uri.Query.TrimStart('?');
+        var pairs = query.Split('&', StringSplitOptions.RemoveEmptyEntries);
+        foreach (var pair in pairs)
+        {
+            var kv = pair.Split('=', 2);
+            var k = Uri.UnescapeDataString(kv[0]).Trim();
+            var v = kv.Length > 1 ? Uri.UnescapeDataString(kv[1]).Trim() : "";
+
+            if (k.Equals("sslmode", StringComparison.OrdinalIgnoreCase))
+            {
+                if (Enum.TryParse<SslMode>(v, true, out var sm)) builder.SslMode = sm;
+            }
+            else if (k.Equals("channel_binding", StringComparison.OrdinalIgnoreCase))
+            {
+                if (Enum.TryParse<ChannelBinding>(v, true, out var cb)) builder.ChannelBinding = cb;
+            }
+            else
+            {
+                builder[k] = v;
+            }
+        }
+    }
+
+    return builder.ConnectionString;
+}

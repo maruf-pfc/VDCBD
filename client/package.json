@@ -4,13 +4,13 @@
   "type": "module",
   "private": true,
   "scripts": {
-    "dev": "../scripts/with-modern-node.sh next dev --turbopack -p 3000",
-    "build": "../scripts/with-modern-node.sh next build",
-    "start": "../scripts/with-modern-node.sh next start",
-    "lint": "../scripts/with-modern-node.sh eslint",
+    "dev": "./scripts/with-modern-node.sh next dev --turbopack -p 3000",
+    "build": "./scripts/with-modern-node.sh next build",
+    "start": "./scripts/with-modern-node.sh next start",
+    "lint": "./scripts/with-modern-node.sh eslint",
     "format": "prettier --write \"**/*.{ts,tsx}\"",
-    "typecheck": "../scripts/with-modern-node.sh tsc --noEmit --project tsconfig.typecheck.json",
-    "test": "../scripts/with-modern-node.sh vitest run"
+    "typecheck": "./scripts/with-modern-node.sh tsc --noEmit --project tsconfig.typecheck.json",
+    "test": "./scripts/with-modern-node.sh vitest run"
   },
   "dependencies": {
     "@gsap/react": "^2.1.2",
