@@ -235,6 +235,8 @@ namespace VDCBD.API.Migrations
                         .IsUnique()
                         .HasDatabaseName("UserNameIndex");
 
+                    b.HasIndex("Role", "IsActive");
+
                     b.ToTable("AspNetUsers", (string)null);
                 });
 
@@ -263,11 +265,11 @@ namespace VDCBD.API.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("BlogPostId");
-
                     b.HasIndex("ParentCommentId");
 
                     b.HasIndex("UserId");
+
+                    b.HasIndex("BlogPostId", "ParentCommentId", "CreatedAt");
 
                     b.ToTable("BlogComments");
                 });
@@ -316,6 +318,8 @@ namespace VDCBD.API.Migrations
                     b.HasIndex("Slug")
                         .IsUnique();
 
+                    b.HasIndex("IsPublished", "CreatedAt");
+
                     b.ToTable("BlogPosts");
                 });
 
@@ -343,6 +347,9 @@ namespace VDCBD.API.Migrations
                         .HasColumnType("text");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("CertificateNumber")
+                        .IsUnique();
 
                     b.HasIndex("CourseId");
 
@@ -423,7 +430,12 @@ namespace VDCBD.API.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("Courses");
+                    b.HasIndex("IsPublished");
+
+                    b.ToTable("Courses", t =>
+                        {
+                            t.HasCheckConstraint("CK_Courses_Price_NonNegative", "\"Price\" >= 0");
+                        });
                 });
 
             modelBuilder.Entity("VDCBD.API.Models.CourseFeedback", b =>
@@ -459,7 +471,10 @@ namespace VDCBD.API.Migrations
 
                     b.HasIndex("UserId");
 
-                    b.ToTable("CourseFeedbacks");
+                    b.ToTable("CourseFeedbacks", t =>
+                        {
+                            t.HasCheckConstraint("CK_CourseFeedbacks_Rating_Range", "\"Rating\" >= 1 AND \"Rating\" <= 5");
+                        });
                 });
 
             modelBuilder.Entity("VDCBD.API.Models.CourseModule", b =>
@@ -521,7 +536,8 @@ namespace VDCBD.API.Migrations
 
                     b.HasIndex("CourseId");
 
-                    b.HasIndex("UserId");
+                    b.HasIndex("UserId", "CourseId")
+                        .IsUnique();
 
                     b.ToTable("Enrollments");
                 });
@@ -637,6 +653,8 @@ namespace VDCBD.API.Migrations
 
                     b.HasIndex("LessonId");
 
+                    b.HasIndex("UserId");
+
                     b.HasIndex("UserId", "LessonId")
                         .IsUnique();
 
@@ -683,9 +701,17 @@ namespace VDCBD.API.Migrations
 
                     b.HasIndex("CourseId");
 
-                    b.HasIndex("UserId");
+                    b.HasIndex("TransactionId")
+                        .IsUnique();
 
-                    b.ToTable("Payments");
+                    b.HasIndex("Status", "CreatedAt");
+
+                    b.HasIndex("UserId", "CreatedAt");
+
+                    b.ToTable("Payments", t =>
+                        {
+                            t.HasCheckConstraint("CK_Payments_Amount_NonNegative", "\"Amount\" >= 0");
+                        });
                 });
 
             modelBuilder.Entity("VDCBD.API.Models.Project", b =>
@@ -848,6 +874,8 @@ namespace VDCBD.API.Migrations
                         .HasColumnType("timestamp with time zone");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("IsActive", "ScheduledAt");
 
                     b.ToTable("Seminars");
                 });
