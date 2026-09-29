@@ -1,23 +1,33 @@
 import axios from "axios";
 import { useAuthStore } from "@/stores/auth.store";
 
-// Use NEXT_PUBLIC_LOCAL_API_URL on localhost, NEXT_PUBLIC_API_URL in production
-let baseURL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:5240/api";
+export function getBaseUrl(): string {
+  if (typeof window !== "undefined") {
+    const hostname = window.location.hostname;
+    const isLocal =
+      hostname === "localhost" ||
+      hostname === "127.0.0.1" ||
+      hostname.startsWith("192.168.") ||
+      hostname.startsWith("10.") ||
+      hostname.startsWith("172.") ||
+      hostname.endsWith(".local");
 
-if (typeof window !== "undefined") {
-  const hostname = window.location.hostname;
-  if (hostname === "localhost" || hostname === "127.0.0.1") {
-    baseURL = process.env.NEXT_PUBLIC_LOCAL_API_URL ?? "http://localhost:5240/api";
+    if (isLocal) {
+      return process.env.NEXT_PUBLIC_LOCAL_API_URL || "http://localhost:5240/api";
+    }
   }
+
+  return process.env.NEXT_PUBLIC_API_URL || process.env.NEXT_PUBLIC_LOCAL_API_URL || "http://localhost:5240/api";
 }
 
 const api = axios.create({
-  baseURL,
+  baseURL: getBaseUrl(),
   headers: { "Content-Type": "application/json" },
 });
 
-// Attach JWT token to every request automatically
+// Attach JWT token and dynamic base URL to every request
 api.interceptors.request.use((config) => {
+  config.baseURL = getBaseUrl();
   const token = useAuthStore.getState().token;
   if (token) {
     config.headers.Authorization = `Bearer ${token}`;

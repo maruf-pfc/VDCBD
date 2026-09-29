@@ -24,10 +24,24 @@ namespace VDCBD.API.Data
                 }
             }
 
-            // Provision admin account if configured and not yet existing
-            var adminEmail = configuration["Admin:Email"];
-            var adminPassword = configuration["Admin:Password"];
-            var adminName = configuration["Admin:Name"] ?? "System Administrator";
+            // Provision admin account if configured and not yet existing, or sync password if already existing
+            var adminEmail = Environment.GetEnvironmentVariable("Admin__Email")
+                ?? Environment.GetEnvironmentVariable("Admin:Email")
+                ?? configuration["Admin:Email"]
+                ?? configuration["Admin__Email"];
+
+            var adminPassword = Environment.GetEnvironmentVariable("Admin__Password")
+                ?? Environment.GetEnvironmentVariable("Admin:Password")
+                ?? configuration["Admin:Password"]
+                ?? configuration["Admin__Password"];
+
+            var adminName = Environment.GetEnvironmentVariable("Admin__Name")
+                ?? Environment.GetEnvironmentVariable("Admin:Name")
+                ?? configuration["Admin:Name"]
+                ?? configuration["Admin__Name"]
+                ?? "System Administrator";
+
+            var logger = serviceProvider.GetRequiredService<Microsoft.Extensions.Logging.ILogger<AppDbContext>>();
 
             if (!string.IsNullOrWhiteSpace(adminEmail) && !string.IsNullOrWhiteSpace(adminPassword))
             {
@@ -41,6 +55,7 @@ namespace VDCBD.API.Data
                         FullName = adminName,
                         Role = "Admin",
                         IsActive = true,
+                        EmailConfirmed = true,
                         CreatedAt = DateTime.UtcNow
                     };
 
@@ -48,6 +63,41 @@ namespace VDCBD.API.Data
                     if (result.Succeeded)
                     {
                         await userManager.AddToRoleAsync(admin, "Admin");
+                        logger.LogInformation("Admin user {Email} created successfully.", adminEmail);
+                    }
+                    else
+                    {
+                        var errors = string.Join("; ", result.Errors.Select(e => $"{e.Code}: {e.Description}"));
+                        logger.LogError("Failed to create admin user {Email}: {Errors}", adminEmail, errors);
+                    }
+                }
+                else
+                {
+                    if (!existingAdmin.IsActive)
+                    {
+                        existingAdmin.IsActive = true;
+                        await userManager.UpdateAsync(existingAdmin);
+                    }
+                    if (!await userManager.IsInRoleAsync(existingAdmin, "Admin"))
+                    {
+                        await userManager.AddToRoleAsync(existingAdmin, "Admin");
+                    }
+                    if (existingAdmin.Role != "Admin")
+                    {
+                        existingAdmin.Role = "Admin";
+                        await userManager.UpdateAsync(existingAdmin);
+                    }
+
+                    var token = await userManager.GeneratePasswordResetTokenAsync(existingAdmin);
+                    var resetResult = await userManager.ResetPasswordAsync(existingAdmin, token, adminPassword);
+                    if (resetResult.Succeeded)
+                    {
+                        logger.LogInformation("Admin user {Email} password successfully synchronized.", adminEmail);
+                    }
+                    else
+                    {
+                        var errors = string.Join("; ", resetResult.Errors.Select(e => $"{e.Code}: {e.Description}"));
+                        logger.LogWarning("Admin password synchronization for {Email}: {Errors}", adminEmail, errors);
                     }
                 }
             }
