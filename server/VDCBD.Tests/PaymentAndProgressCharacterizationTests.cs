@@ -94,6 +94,24 @@ public class PaymentAndProgressCharacterizationTests : IDisposable
     }
 
     [Fact]
+    public async Task RequestEnrollmentAsync_PaidCourse_StoresServerSideCoursePriceInsteadOfClientAmount()
+    {
+        var course = await SeedCourseAsync(price: 1500m);
+
+        await _paymentService.RequestEnrollmentAsync(UserId, new InitiatePaymentDto
+        {
+            CourseId = course.Id,
+            Amount = 1m,
+            PaymentMethod = "bKash",
+            TransactionId = "TXN-LOW-AMOUNT",
+            PhoneNumber = "01700000000"
+        });
+
+        var payment = await _context.Payments.SingleAsync(p => p.TransactionId == "TXN-LOW-AMOUNT");
+        Assert.Equal(1500m, payment.Amount);
+    }
+
+    [Fact]
     public async Task ApprovePaymentAsync_CreatesEnrollmentAndCancelsSiblingPendingPayments()
     {
         var course = await SeedCourseAsync(price: 2000m);
