@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Net;
+using System.Text;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Configuration;
@@ -41,14 +43,20 @@ namespace VDCBD.Tests
                 {"Jwt:Key", "SuperSecretKeyForVictoryTechnologiesAndConstruction123!"},
                 {"Jwt:Issuer", "VDCBD.API"},
                 {"Jwt:Audience", "VDCBD.Client"},
-                {"Jwt:DurationInMinutes", "60"}
+                {"Jwt:DurationInMinutes", "60"},
+                {"Authentication:Google:ClientId", "google-client-id"}
             };
             IConfiguration configuration = new ConfigurationBuilder()
                 .AddInMemoryCollection(inMemorySettings)
                 .Build();
 
             _jwtHelper = new JwtHelper(configuration);
-            _authService = new AuthService(_mockUserManager.Object, _mockRoleManager.Object, _jwtHelper);
+            _authService = new AuthService(
+                _mockUserManager.Object,
+                _mockRoleManager.Object,
+                _jwtHelper,
+                CreateHttpClientFactory(),
+                configuration);
         }
 
         [Fact]
@@ -135,8 +143,8 @@ namespace VDCBD.Tests
 
             var googleRequest = new GoogleLoginRequestDto
             {
-                Email = "google@example.com",
-                FullName = "Google User",
+                Email = "attacker@example.com",
+                FullName = "Attacker Supplied Name",
                 IdToken = "valid-google-oauth-token-12345"
             };
 
@@ -166,6 +174,35 @@ namespace VDCBD.Tests
             var exception = await Assert.ThrowsAsync<ApiException>(() => _authService.GoogleLoginAsync(googleRequest));
             Assert.Equal(400, exception.StatusCode);
             Assert.Contains("Invalid Google", exception.Message);
+        }
+
+        private static IHttpClientFactory CreateHttpClientFactory()
+        {
+            var handler = new StubHttpMessageHandler();
+            var client = new HttpClient(handler);
+            var factory = new Mock<IHttpClientFactory>();
+            factory.Setup(f => f.CreateClient(It.IsAny<string>())).Returns(client);
+            return factory.Object;
+        }
+
+        private sealed class StubHttpMessageHandler : HttpMessageHandler
+        {
+            protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+            {
+                var json = """
+                {
+                  "aud": "google-client-id",
+                  "email": "google@example.com",
+                  "email_verified": "true",
+                  "name": "Google User"
+                }
+                """;
+
+                return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK)
+                {
+                    Content = new StringContent(json, Encoding.UTF8, "application/json")
+                });
+            }
         }
 
         [Fact]
