@@ -191,7 +191,7 @@ namespace VDCBD.API.Services
                                 .Background("#f0f8fc")
                                 .Padding(5)
                                 .AlignCenter()
-                                .Text("Eastern Kamalapur Complex, 2nd Floor, Kamalapur, Dhaka 1000  |  +88 01779481486  |  support@vdcbd.com")
+                                .Text("Eastern Kamalapur Complex, 2nd Floor, Kamalapur, Dhaka 1000  |  +88 01779481486  |  vdcbd.official@gmail.com")
                                 .FontSize(7.5f)
                                 .FontColor("#4a7a8a")
                                 .LetterSpacing(0.02f);

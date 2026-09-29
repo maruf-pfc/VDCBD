@@ -1163,7 +1163,7 @@ export default function HomePage() {
         <SeminarsSection />
 
         {/* ── Featured Services ─────────────────────────────────────────────── */}
-        <section className="section section-surface-0 capability-trigger">
+        <section id="services" className="section section-surface-0 capability-trigger">
           <div className="section-inner">
             <div className="text-center max-w-2xl mx-auto mb-12">
               <p className="section-label mb-2">{t("home.capabilities")}</p>

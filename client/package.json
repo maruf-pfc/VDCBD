@@ -5,7 +5,7 @@
   "private": true,
   "scripts": {
     "dev": "./scripts/with-modern-node.sh next dev --turbopack -p 3000",
-    "build": "./scripts/with-modern-node.sh next build",
+    "build": "./scripts/with-modern-node.sh next build --webpack",
     "start": "./scripts/with-modern-node.sh next start",
     "lint": "./scripts/with-modern-node.sh eslint",
     "format": "prettier --write \"**/*.{ts,tsx}\"",
