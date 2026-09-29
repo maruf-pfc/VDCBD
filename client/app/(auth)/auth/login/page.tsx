@@ -29,7 +29,6 @@ export default function LoginPage() {
   const {
     register,
     handleSubmit,
-    setValue,
     formState: { errors },
   } = useForm<FormData>({ resolver: zodResolver(schema) });
 
@@ -126,31 +125,6 @@ export default function LoginPage() {
               ? (language === "en" ? "Signing in..." : "লগইন হচ্ছে...") 
               : (language === "en" ? "Sign In" : "লগইন করুন")}
           </button>
-
-          {/* Demo credentials */}
-          <div className="rounded border border-border bg-muted/20 p-4 space-y-2.5">
-            <p className="text-[9px] font-mono font-bold text-muted-foreground uppercase tracking-wider">
-              🔐 {language === "en" ? "Demo Login Credentials" : "ডেমো লগইন একাউন্ট"}
-            </p>
-            <div className="grid grid-cols-2 gap-2">
-              <button
-                type="button"
-                className="flex flex-col items-start gap-0.5 px-3 py-1.5 rounded border border-primary/20 bg-primary/5 hover:bg-primary/10 transition-all text-left cursor-pointer"
-                onClick={() => { setValue("email", "admin@vtclbd.com"); setValue("password", "Admin@123!"); }}
-              >
-                <span className="text-[9px] text-muted-foreground font-mono font-bold">ADMIN</span>
-                <span className="text-[11px] text-primary font-bold">{language === "en" ? "👑 Fill Admin" : "👑 অ্যাডমিন"}</span>
-              </button>
-              <button
-                type="button"
-                className="flex flex-col items-start gap-0.5 px-3 py-1.5 rounded border-green-500/20 bg-green-500/5 hover:bg-green-500/10 transition-all text-left cursor-pointer"
-                onClick={() => { setValue("email", "student@vtclbd.com"); setValue("password", "Student@123!"); }}
-              >
-                <span className="text-[9px] text-muted-foreground font-mono font-bold">STUDENT</span>
-                <span className="text-[11px] text-green-600 font-bold">{language === "en" ? "🎓 Fill Student" : "🎓 স্টুডেন্ট"}</span>
-              </button>
-            </div>
-          </div>
         </form>
 
         <p className="text-xs text-center text-muted-foreground border-t border-border/60 pt-4 font-sans">

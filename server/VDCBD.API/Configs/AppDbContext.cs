@@ -27,6 +27,7 @@ namespace VDCBD.API.Configs
         public DbSet<BlogPost> BlogPosts { get; set; }
         public DbSet<BlogComment> BlogComments { get; set; }
         public DbSet<Seminar> Seminars { get; set; }
+        public DbSet<Partner> Partners { get; set; }
 
         protected override void OnModelCreating(ModelBuilder builder)
         {
@@ -37,10 +38,50 @@ namespace VDCBD.API.Configs
                 .HasIndex(lp => new { lp.UserId, lp.LessonId })
                 .IsUnique();
 
+            builder.Entity<LessonProgress>()
+                .HasIndex(lp => lp.LessonId);
+
+            builder.Entity<LessonProgress>()
+                .HasIndex(lp => lp.UserId);
+
+            // Prevent duplicate active or historical enrollment rows for the same user/course pair
+            builder.Entity<Enrollment>()
+                .HasIndex(e => new { e.UserId, e.CourseId })
+                .IsUnique();
+
             // Prevent duplicate certificates per user per course
             builder.Entity<Certificate>()
                 .HasIndex(c => new { c.UserId, c.CourseId })
                 .IsUnique();
+
+            builder.Entity<Certificate>()
+                .HasIndex(c => c.CertificateNumber)
+                .IsUnique();
+
+            builder.Entity<PaymentRecord>()
+                .HasIndex(p => p.TransactionId)
+                .IsUnique();
+
+            builder.Entity<PaymentRecord>()
+                .HasIndex(p => new { p.UserId, p.CreatedAt });
+
+            builder.Entity<PaymentRecord>()
+                .HasIndex(p => new { p.Status, p.CreatedAt });
+
+            builder.Entity<Course>()
+                .HasIndex(c => c.IsPublished);
+
+            builder.Entity<BlogPost>()
+                .HasIndex(b => new { b.IsPublished, b.CreatedAt });
+
+            builder.Entity<BlogComment>()
+                .HasIndex(c => new { c.BlogPostId, c.ParentCommentId, c.CreatedAt });
+
+            builder.Entity<ApplicationUser>()
+                .HasIndex(u => new { u.Role, u.IsActive });
+
+            builder.Entity<Seminar>()
+                .HasIndex(s => new { s.IsActive, s.ScheduledAt });
 
             // Unique slug for BlogPosts
             builder.Entity<BlogPost>()
@@ -53,6 +94,15 @@ namespace VDCBD.API.Configs
                 .WithMany(c => c.Replies)
                 .HasForeignKey(c => c.ParentCommentId)
                 .OnDelete(DeleteBehavior.Cascade);
+
+            builder.Entity<Course>()
+                .ToTable(t => t.HasCheckConstraint("CK_Courses_Price_NonNegative", "\"Price\" >= 0"));
+
+            builder.Entity<PaymentRecord>()
+                .ToTable(t => t.HasCheckConstraint("CK_Payments_Amount_NonNegative", "\"Amount\" >= 0"));
+
+            builder.Entity<CourseFeedback>()
+                .ToTable(t => t.HasCheckConstraint("CK_CourseFeedbacks_Rating_Range", "\"Rating\" >= 1 AND \"Rating\" <= 5"));
         }
     }
 }

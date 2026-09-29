@@ -5,6 +5,7 @@ using VDCBD.API.Interfaces;
 using VDCBD.API.Models;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Identity;
+using System.Globalization;
 
 namespace VDCBD.API.Services
 {
@@ -92,7 +93,7 @@ namespace VDCBD.API.Services
             {
                 UserId = userId,
                 CourseId = request.CourseId,
-                Amount = request.Amount,
+                Amount = course.Price,
                 Status = "Pending",
                 TransactionId = request.TransactionId,
                 PaymentMethod = request.PaymentMethod,
@@ -161,25 +162,7 @@ namespace VDCBD.API.Services
                 sibling.Status = "Cancelled";
             }
 
-            // 2. Create or reactivate enrollment (prevent duplicates)
-            var enrollment = await _context.Enrollments
-                .FirstOrDefaultAsync(e => e.UserId == payment.UserId && e.CourseId == payment.CourseId);
-            if (enrollment == null)
-            {
-                enrollment = new Enrollment
-                {
-                    UserId = payment.UserId,
-                    CourseId = payment.CourseId,
-                    EnrolledAt = DateTime.UtcNow,
-                    IsActive = true
-                };
-                _context.Enrollments.Add(enrollment);
-            }
-            else
-            {
-                enrollment.IsActive = true;
-                enrollment.EnrolledAt = DateTime.UtcNow;
-            }
+            await EnsureEnrollmentAsync(payment.UserId, payment.CourseId);
 
             // 3. Upgrade user role to Student if they are currently just a "User"
             var user = payment.User;
@@ -384,6 +367,16 @@ namespace VDCBD.API.Services
                 return $"{frontendUrl}/payment/failed?reason=Gateway marked payment as invalid.";
             }
 
+            if (!decimal.TryParse(valRes.Amount, NumberStyles.Number, CultureInfo.InvariantCulture, out var validatedAmount) ||
+                validatedAmount != payment.Amount ||
+                !string.Equals(valRes.Currency, payment.Currency, StringComparison.OrdinalIgnoreCase) ||
+                !string.Equals(valRes.Tran_id, payment.TransactionId, StringComparison.OrdinalIgnoreCase))
+            {
+                payment.Status = "Failed";
+                await _context.SaveChangesAsync();
+                return $"{frontendUrl}/payment/failed?reason=Gateway payment details did not match the order.";
+            }
+
             // Payment is valid! Let's enroll the student!
             if (payment.Status != "Success")
             {
@@ -392,15 +385,7 @@ namespace VDCBD.API.Services
                 // Set payment method details
                 payment.PaymentMethod = "SSLCommerz";
 
-                // Create Enrollment
-                var enrollment = new Enrollment
-                {
-                    UserId = payment.UserId,
-                    CourseId = payment.CourseId,
-                    EnrolledAt = DateTime.UtcNow,
-                    IsActive = true
-                };
-                _context.Enrollments.Add(enrollment);
+                await EnsureEnrollmentAsync(payment.UserId, payment.CourseId);
 
                 // Upgrade role to Student
                 var user = payment.User;
@@ -412,6 +397,28 @@ namespace VDCBD.API.Services
 
             return $"{frontendUrl}/dashboard?payment=success&tranId={tranId}";
         }
+
+        private async Task EnsureEnrollmentAsync(string userId, Guid courseId)
+        {
+            var enrollment = await _context.Enrollments
+                .FirstOrDefaultAsync(e => e.UserId == userId && e.CourseId == courseId);
+
+            if (enrollment == null)
+            {
+                _context.Enrollments.Add(new Enrollment
+                {
+                    UserId = userId,
+                    CourseId = courseId,
+                    EnrolledAt = DateTime.UtcNow,
+                    IsActive = true
+                });
+                return;
+            }
+
+            enrollment.IsActive = true;
+            enrollment.EnrolledAt = DateTime.UtcNow;
+        }
+
         /// <summary>
         /// Upgrades a user's role to "Student" if they do not already hold a Student or Admin role.
         /// Handles both the Identity role table and the denormalized <see cref="ApplicationUser.Role"/> property.

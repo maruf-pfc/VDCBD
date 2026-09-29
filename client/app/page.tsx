@@ -42,7 +42,8 @@ import {
 import { courseService } from "@/services/course.service";
 import { projectService } from "@/services/project.service";
 import { serviceService } from "@/services/service.service";
-import type { CourseResponseDto, ServiceResponseDto } from "@/types";
+import { partnerService } from "@/services/partner.service";
+import type { CourseResponseDto, ServiceResponseDto, PartnerResponseDto } from "@/types";
 import { Navbar } from "@/components/layout/navbar";
 import { Footer } from "@/components/layout/footer";
 import { CmsContent } from "@/components/cms-content";
@@ -809,9 +810,15 @@ export default function HomePage() {
     queryFn: () => serviceService.getAll(true),
   });
 
+  const { data: corporatePartnersData } = useQuery({
+    queryKey: ["partners", "corporate"],
+    queryFn: () => partnerService.getAll("Corporate", true),
+  });
+
   const courses: CourseResponseDto[] = coursesData?.data?.slice(0, 3) ?? [];
   const dbFeedbacks = feedbacksData?.data ?? [];
   const dbProjects = projectsData?.data ?? [];
+  const corporatePartners: PartnerResponseDto[] = corporatePartnersData?.data ?? [];
 
   const featuredProjects = dbProjects.filter(p => p.isFeaturedReview && p.clientReview && p.clientReview.trim().length > 0);
   const sourceProjects = featuredProjects.length > 0 ? featuredProjects.slice(0, 6) : dbProjects.filter(p => p.clientReview && p.clientReview.trim().length > 0).slice(0, 6);
@@ -823,22 +830,10 @@ export default function HomePage() {
       text: p.clientReview!,
     }));
 
-  const displayClientFeedbacks =
-    dbProjectFeedbacks.length >= 6
-      ? dbProjectFeedbacks
-      : dbProjectFeedbacks.length > 0
-      ? [...dbProjectFeedbacks, ...clientFeedbacks.slice(dbProjectFeedbacks.length)]
-      : clientFeedbacks;
+  const displayClientFeedbacks = dbProjectFeedbacks;
 
-  const apiServices = servicesData?.data;
-  const displayServices = apiServices && apiServices.length > 0
-    ? [
-        ...apiServices,
-        ...services.filter(
-          (s) => !apiServices.some((dbS: any) => dbS.title?.toLowerCase() === s.title.toLowerCase())
-        ),
-      ]
-    : services;
+  const apiServices = servicesData?.data ?? [];
+  const displayServices = apiServices;
 
   const serviceCategories = [
     { id: "all", labelEn: "All Capabilities", labelBn: "সব সেবা" },
@@ -902,16 +897,14 @@ export default function HomePage() {
     return true;
   });
 
-  const displayStudentFeedbacks = dbFeedbacks.length > 0
-    ? dbFeedbacks.map((f, idx) => ({
-        name: f.userFullName || studentFeedbacks[idx % studentFeedbacks.length].name,
-        role: f.courseTitle ? `Student | ${f.courseTitle}` : studentFeedbacks[idx % studentFeedbacks.length].role,
-        course: f.courseTitle || studentFeedbacks[idx % studentFeedbacks.length].course,
-        rating: f.rating || 5,
-        avatar: (f as any).userAvatar || studentFeedbacks[idx % studentFeedbacks.length].avatar,
-        text: f.comment,
-      }))
-    : studentFeedbacks;
+  const displayStudentFeedbacks = dbFeedbacks.map((f) => ({
+    name: f.userFullName || "Student",
+    role: f.courseTitle ? `Student | ${f.courseTitle}` : "Student",
+    course: f.courseTitle || "",
+    rating: f.rating || 5,
+    avatar: (f as any).userAvatar || undefined,
+    text: f.comment,
+  }));
 
   // Auto-rotate Hero Slide
   useEffect(() => {
@@ -1428,80 +1421,91 @@ export default function HomePage() {
         </section>
 
         {/* ── Client & Partners Carousel ─────────────────────────────────────── */}
-        <section className="section section-surface-1">
-          <div className="section-inner">
-            <div className="text-center max-w-2xl mx-auto mb-12">
-              <p className="section-label mb-2">
-                {language === "en" ? "Corporate Alliances" : "আমাদের ক্লায়েন্ট ও অংশীদারগণ"}
-              </p>
-              <h2 className="section-heading">
-                {language === "en" ? "Supported & Trusted By" : "সমর্থিত ও বিশ্বস্ত সংস্থা সমূহ"}
-              </h2>
-              <p className="section-subheading">
-                {language === "en"
-                  ? "Proudly collaborating with leading government authorities, real estate developers, and construction enterprises across Bangladesh."
-                  : "বাংলাদেশের শীর্ষস্থানীয় সরকারি কর্তৃপক্ষ, রিয়েল এস্টেট ডেভেলপার এবং নির্মাণ প্রতিষ্ঠানের সাথে যৌথভাবে কাজ করতে আমরা গর্বিত।"}
-              </p>
-            </div>
+        {corporatePartners.length > 0 && (
+          <section className="section section-surface-1">
+            <div className="section-inner">
+              <div className="text-center max-w-2xl mx-auto mb-12">
+                <p className="section-label mb-2">
+                  {language === "en" ? "Corporate Alliances" : "আমাদের ক্লায়েন্ট ও অংশীদারগণ"}
+                </p>
+                <h2 className="section-heading">
+                  {language === "en" ? "Supported & Trusted By" : "সমর্থিত ও বিশ্বস্ত সংস্থা সমূহ"}
+                </h2>
+                <p className="section-subheading">
+                  {language === "en"
+                    ? "Proudly collaborating with leading government authorities, real estate developers, and construction enterprises across Bangladesh."
+                    : "বাংলাদেশের শীর্ষস্থানীয় সরকারি কর্তৃপক্ষ, রিয়েল এস্টেট ডেভেলপার এবং নির্মাণ প্রতিষ্ঠানের সাথে যৌথভাবে কাজ করতে আমরা গর্বিত।"}
+                </p>
+              </div>
 
-            <div className="relative overflow-hidden py-4">
-              {/* side gradient masks */}
-              <div className="absolute left-0 top-0 z-10 h-full w-24 bg-gradient-to-r from-background via-background/90 to-transparent pointer-events-none" />
-              <div className="absolute right-0 top-0 z-10 h-full w-24 bg-gradient-to-l from-background via-background/90 to-transparent pointer-events-none" />
+              <div className="relative overflow-hidden py-4">
+                {/* side gradient masks */}
+                <div className="absolute left-0 top-0 z-10 h-full w-24 bg-gradient-to-r from-background via-background/90 to-transparent pointer-events-none" />
+                <div className="absolute right-0 top-0 z-10 h-full w-24 bg-gradient-to-l from-background via-background/90 to-transparent pointer-events-none" />
 
-              <div className="flex items-center gap-6 animate-marquee whitespace-nowrap hover:[animation-play-state:paused]">
-                {partners.concat(partners).concat(partners).map((partner, idx) => {
-                  const Icon = partner.icon;
-                  const partnerName = language === "bn" ? partner.nameBn : partner.name;
-                  const sectorName = language === "bn" ? partner.sectorBn : partner.sector;
+                <div className="flex items-center gap-6 animate-marquee whitespace-nowrap hover:[animation-play-state:paused]">
+                  {(corporatePartners.length < 6
+                    ? [...corporatePartners, ...corporatePartners, ...corporatePartners]
+                    : [...corporatePartners, ...corporatePartners]
+                  ).map((partner, idx) => {
+                    const partnerName = language === "bn" && partner.nameBn ? partner.nameBn : partner.name;
+                    const sectorName = language === "bn" && partner.roleOrSectorBn ? partner.roleOrSectorBn : partner.roleOrSector;
 
-                  return (
-                    <div
-                      key={idx}
-                      className="group flex items-center gap-4 px-5 py-3.5 rounded-2xl border border-border bg-card/90 backdrop-blur-md shadow-xs hover:border-primary/50 hover:shadow-lg hover:shadow-primary/5 transition-all duration-300 shrink-0 blueprint-corners cursor-pointer"
-                    >
-                      <div className="blueprint-corners-inner" />
-                      <div className="w-10 h-10 rounded-xl bg-primary/10 border border-primary/20 text-primary flex items-center justify-center shrink-0 group-hover:bg-primary group-hover:text-primary-foreground transition-all duration-300 shadow-xs">
-                        <Icon className="text-xl" />
+                    return (
+                      <div
+                        key={`${partner.id}-${idx}`}
+                        className="group flex items-center gap-4 px-5 py-3.5 rounded-2xl border border-border bg-card/90 backdrop-blur-md shadow-xs hover:border-primary/50 hover:shadow-lg hover:shadow-primary/5 transition-all duration-300 shrink-0 blueprint-corners cursor-pointer"
+                      >
+                        <div className="blueprint-corners-inner" />
+                        <div className="w-10 h-10 rounded-xl bg-primary/10 border border-primary/20 text-primary flex items-center justify-center shrink-0 group-hover:bg-primary group-hover:text-primary-foreground transition-all duration-300 shadow-xs">
+                          {partner.imageUrl ? (
+                            <img src={partner.imageUrl} alt={partner.name} className="w-6 h-6 object-contain" />
+                          ) : (
+                            <RiBuilding4Line className="text-xl" />
+                          )}
+                        </div>
+
+                        <div className="space-y-0.5 text-left">
+                          <h4 className="font-heading font-bold text-sm sm:text-base text-heading group-hover:text-primary transition-colors">
+                            {partnerName}
+                          </h4>
+                          <span className="inline-block text-xs font-mono font-semibold uppercase tracking-wider text-muted-foreground group-hover:text-muted-foreground/80">
+                            {sectorName}
+                          </span>
+                        </div>
                       </div>
-
-                      <div className="space-y-0.5 text-left">
-                        <h4 className="font-heading font-bold text-sm sm:text-base text-heading group-hover:text-primary transition-colors">
-                          {partnerName}
-                        </h4>
-                        <span className="inline-block text-xs font-mono font-semibold uppercase tracking-wider text-muted-foreground group-hover:text-muted-foreground/80">
-                          {sectorName}
-                        </span>
-                      </div>
-                    </div>
-                  );
-                })}
+                    );
+                  })}
+                </div>
               </div>
             </div>
-          </div>
-        </section>
+          </section>
+        )}
 
         {/* ── Client Feedbacks (3D Orbiting Circular Carousel) ───────────────────────── */}
-        <section className="section section-surface-0 relative overflow-hidden">
-          {/* Abstract background shapes */}
-          <div className="absolute top-0 left-0 w-full h-full pointer-events-none overflow-hidden opacity-30">
-            <div className="absolute -top-[10%] -left-[10%] w-[50%] h-[50%] rounded-full bg-primary/10 blur-[120px]" />
-            <div className="absolute top-[40%] -right-[10%] w-[40%] h-[60%] rounded-full bg-secondary/10 blur-[100px]" />
-          </div>
-
-          <div className="section-inner relative z-10">
-            <div className="max-w-6xl mx-auto">
-              <OrbitingTestimonials
-                testimonials={displayClientFeedbacks}
-                language={language}
-                getTranslatedFeedback={getTranslatedClientFeedback}
-              />
+        {displayClientFeedbacks.length > 0 && (
+          <section className="section section-surface-0 relative overflow-hidden">
+            {/* Abstract background shapes */}
+            <div className="absolute top-0 left-0 w-full h-full pointer-events-none overflow-hidden opacity-30">
+              <div className="absolute -top-[10%] -left-[10%] w-[50%] h-[50%] rounded-full bg-primary/10 blur-[120px]" />
+              <div className="absolute top-[40%] -right-[10%] w-[40%] h-[60%] rounded-full bg-secondary/10 blur-[100px]" />
             </div>
-          </div>
-        </section>
+
+            <div className="section-inner relative z-10">
+              <div className="max-w-6xl mx-auto">
+                <OrbitingTestimonials
+                  testimonials={displayClientFeedbacks}
+                  language={language}
+                  getTranslatedFeedback={getTranslatedClientFeedback}
+                />
+              </div>
+            </div>
+          </section>
+        )}
 
         {/* ── Student Reviews & Success Stories ─────────────────────────────── */}
-        <section className="section section-surface-1 relative overflow-hidden py-16 sm:py-24">
+        {displayStudentFeedbacks.length > 0 && (
+          <section className="section section-surface-1 relative overflow-hidden py-16 sm:py-24">
           {/* Subtle Ambient Background Gradients */}
           <div className="absolute top-0 -left-20 w-96 h-96 rounded-full bg-primary/10 blur-3xl pointer-events-none" />
           <div className="absolute top-1/2 -right-20 w-96 h-96 rounded-full bg-primary/5 blur-3xl pointer-events-none" />
@@ -1668,6 +1672,7 @@ export default function HomePage() {
 
           </div>
         </section>
+        )}
 
         {/* ── FAQ Section ───────────────────────────────────────────────────── */}
         <section id="faqs" className="section section-surface-3">

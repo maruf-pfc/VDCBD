@@ -16,94 +16,16 @@ import {
 } from "react-icons/ri";
 import { useTranslation } from "@/hooks/useTranslation";
 
+import { useQuery } from "@tanstack/react-query";
+import { projectService } from "@/services/project.service";
+import type { ProjectResponseDto } from "@/types";
+
 // ── Service category filters ────────────────────────────────────────────────
 const FILTERS = [
   { id: "all", labelEn: "All Projects", labelBn: "সব প্রজেক্ট", icon: RiGlobalLine },
   { id: "custom", labelEn: "Custom Web Service", labelBn: "কাস্টম ওয়েব", icon: RiCodeSSlashLine },
   { id: "cms", labelEn: "CMS Web Service", labelBn: "সিএমএস ওয়েব", icon: RiLayoutMasonryLine },
   { id: "automation", labelEn: "Automation Service", labelBn: "অটোমেশন", icon: RiRobotLine },
-];
-
-// ── Dummy / seed projects (replaced by live API data once admin publishes them) ─
-const DUMMY_PROJECTS = [
-  {
-    id: "demo-vdcbd",
-    category: "custom",
-    title: "VDCBD – Corporate Platform & Training LMS",
-    client: "Victory Design & Construction BD",
-    summary:
-      "Full-stack Next.js + ASP.NET Core platform with training enrollment, admin dashboard, project showcase, multi-role auth, Cloudinary media, and SSE-powered AI chatbot.",
-    tags: ["Next.js 15", "ASP.NET Core 9", "PostgreSQL", "Cloudinary", "TailwindCSS"],
-    liveUrl: "https://vdcbd.com",
-    imageUrl:
-      "https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=800&auto=format&fit=crop&q=80",
-    status: "Live",
-  },
-  {
-    id: "demo-arch-firm",
-    category: "cms",
-    title: "ArchSpace – WordPress Architecture Studio Site",
-    client: "ArchSpace Consultancy",
-    summary:
-      "Pixel-perfect WordPress site with Elementor Pro, custom ACF project gallery, multilingual support, and sub-2s LCP score.",
-    tags: ["WordPress", "Elementor Pro", "ACF", "WPML", "WooCommerce"],
-    liveUrl: "https://archspace.com.bd",
-    imageUrl:
-      "https://images.unsplash.com/photo-1486325212027-8081e485255e?w=800&auto=format&fit=crop&q=80",
-    status: "Live",
-  },
-  {
-    id: "demo-crm-auto",
-    category: "automation",
-    title: "LeadFlow – n8n CRM & WhatsApp Automation Pipeline",
-    client: "Real Estate Firm (NDA)",
-    summary:
-      "Self-hosted n8n workflow: lead capture → CRM entry → automated WhatsApp & email follow-up → Airtable reporting. Reduced manual data entry by 90%.",
-    tags: ["n8n", "WhatsApp API", "Airtable", "Make.com", "OpenAI"],
-    liveUrl: "",
-    imageUrl:
-      "https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=800&auto=format&fit=crop&q=80",
-    status: "Completed",
-  },
-  {
-    id: "demo-ecom",
-    category: "custom",
-    title: "ShopDhaka – Multi-Vendor E-Commerce Platform",
-    client: "ShopDhaka Ltd.",
-    summary:
-      "MERN stack multi-vendor marketplace with Stripe & bKash payment gateway, vendor onboarding, real-time order tracking, and admin analytics.",
-    tags: ["React", "Node.js", "MongoDB", "Stripe", "bKash API"],
-    liveUrl: "",
-    imageUrl:
-      "https://images.unsplash.com/photo-1556742044-3c52d6e88c62?w=800&auto=format&fit=crop&q=80",
-    status: "Completed",
-  },
-  {
-    id: "demo-school",
-    category: "cms",
-    title: "BrightPath Academy – School Management Portal",
-    client: "BrightPath International School",
-    summary:
-      "WordPress + Tutor LMS portal for 1,200+ students: online admissions, result publication, noticeboard, attendance tracker, and parent portal.",
-    tags: ["WordPress", "Tutor LMS", "BuddyPress", "WooCommerce", "SEO"],
-    liveUrl: "https://brightpathacademy.edu.bd",
-    imageUrl:
-      "https://images.unsplash.com/photo-1580582932707-520aed937b7b?w=800&auto=format&fit=crop&q=80",
-    status: "Live",
-  },
-  {
-    id: "demo-tele-auto",
-    category: "automation",
-    title: "TenderAlert – Automated Government Tender Monitor",
-    client: "Construction Consortium (NDA)",
-    summary:
-      "Python + n8n scraper that monitors e-GP portal, parses tender notices, and pushes daily Telegram + email digests filtered by category and budget.",
-    tags: ["Python", "n8n", "Telegram Bot API", "PostgreSQL", "Puppeteer"],
-    liveUrl: "",
-    imageUrl:
-      "https://images.unsplash.com/photo-1563986768609-322da13575f3?w=800&auto=format&fit=crop&q=80",
-    status: "Live",
-  },
 ];
 
 function getStatusColor(status: string) {
@@ -117,7 +39,43 @@ function WebDevContent() {
   const catParam = searchParams.get("category") || "all";
   const { language } = useTranslation();
 
-  const filtered = DUMMY_PROJECTS.filter((p) => {
+  const { data: projectsData, isLoading } = useQuery({
+    queryKey: ["projects"],
+    queryFn: () => projectService.getAll(true),
+  });
+
+  const allProjects: ProjectResponseDto[] = projectsData?.data ?? [];
+  const webProjects = allProjects
+    .filter((p) => {
+      const cat = (p.category || "").toLowerCase();
+      return (
+        cat === "custom" ||
+        cat === "cms" ||
+        cat === "automation" ||
+        cat.includes("web") ||
+        cat.includes("software")
+      );
+    })
+    .map((p) => {
+      const tags = p.secondaryImages
+        ? p.secondaryImages.split(",").map((t) => t.trim()).filter(Boolean)
+        : [];
+      return {
+        id: p.id,
+        category: (p.category || "custom").toLowerCase(),
+        title: p.title,
+        client: p.clientName || "Valued Client",
+        summary: p.description || "",
+        tags: tags.length > 0 ? tags : ["Web", "Development"],
+        liveUrl: p.videoUrl || "",
+        imageUrl:
+          p.imageUrl ||
+          "https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=800&auto=format&fit=crop&q=80",
+        status: p.status || "Completed",
+      };
+    });
+
+  const filtered = webProjects.filter((p) => {
     const matchesCat = catParam === "all" || p.category === catParam;
     const q = search.toLowerCase();
     const matchesSearch =

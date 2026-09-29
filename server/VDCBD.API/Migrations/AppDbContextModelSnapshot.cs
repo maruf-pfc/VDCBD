@@ -235,6 +235,8 @@ namespace VDCBD.API.Migrations
                         .IsUnique()
                         .HasDatabaseName("UserNameIndex");
 
+                    b.HasIndex("Role", "IsActive");
+
                     b.ToTable("AspNetUsers", (string)null);
                 });
 
@@ -263,11 +265,11 @@ namespace VDCBD.API.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("BlogPostId");
-
                     b.HasIndex("ParentCommentId");
 
                     b.HasIndex("UserId");
+
+                    b.HasIndex("BlogPostId", "ParentCommentId", "CreatedAt");
 
                     b.ToTable("BlogComments");
                 });
@@ -316,6 +318,8 @@ namespace VDCBD.API.Migrations
                     b.HasIndex("Slug")
                         .IsUnique();
 
+                    b.HasIndex("IsPublished", "CreatedAt");
+
                     b.ToTable("BlogPosts");
                 });
 
@@ -343,6 +347,9 @@ namespace VDCBD.API.Migrations
                         .HasColumnType("text");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("CertificateNumber")
+                        .IsUnique();
 
                     b.HasIndex("CourseId");
 
@@ -423,7 +430,12 @@ namespace VDCBD.API.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("Courses");
+                    b.HasIndex("IsPublished");
+
+                    b.ToTable("Courses", t =>
+                        {
+                            t.HasCheckConstraint("CK_Courses_Price_NonNegative", "\"Price\" >= 0");
+                        });
                 });
 
             modelBuilder.Entity("VDCBD.API.Models.CourseFeedback", b =>
@@ -459,7 +471,10 @@ namespace VDCBD.API.Migrations
 
                     b.HasIndex("UserId");
 
-                    b.ToTable("CourseFeedbacks");
+                    b.ToTable("CourseFeedbacks", t =>
+                        {
+                            t.HasCheckConstraint("CK_CourseFeedbacks_Rating_Range", "\"Rating\" >= 1 AND \"Rating\" <= 5");
+                        });
                 });
 
             modelBuilder.Entity("VDCBD.API.Models.CourseModule", b =>
@@ -521,7 +536,8 @@ namespace VDCBD.API.Migrations
 
                     b.HasIndex("CourseId");
 
-                    b.HasIndex("UserId");
+                    b.HasIndex("UserId", "CourseId")
+                        .IsUnique();
 
                     b.ToTable("Enrollments");
                 });
@@ -637,10 +653,93 @@ namespace VDCBD.API.Migrations
 
                     b.HasIndex("LessonId");
 
+                    b.HasIndex("UserId");
+
                     b.HasIndex("UserId", "LessonId")
                         .IsUnique();
 
                     b.ToTable("LessonProgresses");
+                });
+
+            modelBuilder.Entity("VDCBD.API.Models.Partner", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Category")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Department")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<string>("DepartmentBn")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<int>("DisplayOrder")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Email")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<string>("ImagePublicId")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<string>("ImageUrl")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("Level")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<string>("LinkedinUrl")
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<string>("NameBn")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<string>("RoleOrSector")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<string>("RoleOrSectorBn")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<string>("Specialty")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<string>("SpecialtyBn")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Partners");
                 });
 
             modelBuilder.Entity("VDCBD.API.Models.PaymentRecord", b =>
@@ -683,9 +782,17 @@ namespace VDCBD.API.Migrations
 
                     b.HasIndex("CourseId");
 
-                    b.HasIndex("UserId");
+                    b.HasIndex("TransactionId")
+                        .IsUnique();
 
-                    b.ToTable("Payments");
+                    b.HasIndex("Status", "CreatedAt");
+
+                    b.HasIndex("UserId", "CreatedAt");
+
+                    b.ToTable("Payments", t =>
+                        {
+                            t.HasCheckConstraint("CK_Payments_Amount_NonNegative", "\"Amount\" >= 0");
+                        });
                 });
 
             modelBuilder.Entity("VDCBD.API.Models.Project", b =>
@@ -848,6 +955,8 @@ namespace VDCBD.API.Migrations
                         .HasColumnType("timestamp with time zone");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("IsActive", "ScheduledAt");
 
                     b.ToTable("Seminars");
                 });

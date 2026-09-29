@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
 import { courseService } from "@/services/course.service";
 import { projectService } from "@/services/project.service";
@@ -19,6 +20,8 @@ import {
   RiBarChartLine,
   RiLineChartLine,
   RiGroupLine,
+  RiArrowRightLine,
+  RiPulseLine,
 } from "react-icons/ri";
 import {
   ResponsiveContainer,
@@ -72,15 +75,16 @@ function ChartCard({
   emptyMsg?: string;
 }) {
   return (
-    <div className="rounded-2xl border border-border bg-card p-5 relative blueprint-corners shadow-xs">
-      <div className="blueprint-corners-inner" />
-      <h3 className="font-heading font-semibold text-xs text-heading border-b border-border/60 pb-3 flex items-center gap-2 relative z-10 mb-4">
-        <Icon className="text-primary text-base" />
+    <div className="rounded-[1.35rem] border border-border/70 bg-card/95 p-5 shadow-sm ring-1 ring-black/[0.02] transition-all hover:-translate-y-0.5 hover:shadow-md">
+      <h3 className="font-heading text-sm font-bold text-heading flex items-center gap-2 mb-4">
+        <span className="flex size-9 items-center justify-center rounded-xl bg-primary/10 text-primary">
+          <Icon className="text-lg" />
+        </span>
         <span>{title}</span>
       </h3>
-      <div className="relative z-10">
+      <div>
         {loading ? (
-          <div className="h-48 rounded-xl bg-muted/40 animate-pulse flex flex-col justify-end p-4 gap-2">
+          <div className="h-48 rounded-2xl bg-muted/50 animate-pulse flex flex-col justify-end p-4 gap-2">
             <div className="h-3 w-1/3 bg-muted rounded" />
             <div className="h-2 w-1/2 bg-muted/80 rounded" />
           </div>
@@ -98,12 +102,6 @@ function ChartCard({
 
 export default function AdminDashboardPage() {
   const { language } = useTranslation();
-  const [mounted, setMounted] = React.useState(false);
-
-  React.useEffect(() => {
-    setMounted(true);
-  }, []);
-
   const { data: coursesRes, isLoading: coursesLoading } = useQuery({
     queryKey: ["admin-courses"],
     queryFn: () => courseService.getAll(false),
@@ -249,6 +247,35 @@ export default function AdminDashboardPage() {
 
   const systemAlertsCount = pendingPayments + (chatbotRes?.data?.isActive ? 0 : 1);
 
+  const healthItems = [
+    {
+      label: language === "en" ? "Payment approval" : "পেমেন্ট অনুমোদন",
+      value: `${paymentApprovalRate}%`,
+      tone: paymentApprovalRate >= 75 ? "text-green-600" : "text-amber-600",
+    },
+    {
+      label: language === "en" ? "Avg. students/course" : "প্রতি কোর্সে গড় শিক্ষার্থী",
+      value: averageStudentsPerCourse,
+      tone: "text-primary",
+    },
+    {
+      label: language === "en" ? "Project completion" : "প্রজেক্ট সম্পন্ন",
+      value: `${projectCompletionRate}%`,
+      tone: "text-cyan-600",
+    },
+    {
+      label: language === "en" ? "Attention needed" : "মনোযোগ প্রয়োজন",
+      value: systemAlertsCount,
+      tone: systemAlertsCount > 0 ? "text-amber-600" : "text-green-600",
+    },
+  ];
+
+  const quickLinks = [
+    { label: language === "en" ? "Review payments" : "পেমেন্ট যাচাই", href: "/admin/payments" },
+    { label: language === "en" ? "Manage courses" : "কোর্স পরিচালনা", href: "/admin/courses" },
+    { label: language === "en" ? "Manage users" : "ব্যবহারকারী পরিচালনা", href: "/admin/users" },
+  ];
+
   // Custom tooltip style
   const chartTooltipStyle = {
     backgroundColor: "var(--card)",
@@ -261,30 +288,71 @@ export default function AdminDashboardPage() {
   };
 
   return (
-    <div className="px-4 py-6 sm:px-6 space-y-6 bg-background min-h-screen">
+    <div className="min-h-screen space-y-6 bg-gradient-to-br from-background via-background to-primary/5 px-4 py-6 sm:px-6">
       <title>{language === "en" ? "Dashboard Overview | VDCBD Admin" : "ড্যাশবোর্ড ওভারভিউ | অ্যাডমিন প্যানেল"}</title>
+
+      <section className="overflow-hidden rounded-[1.75rem] border border-primary/15 bg-card/95 shadow-sm ring-1 ring-black/[0.02]">
+        <div className="grid gap-6 p-6 lg:grid-cols-[1fr_420px] lg:p-8">
+          <div className="space-y-5">
+            <div className="inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/10 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-primary">
+              <RiPulseLine className="text-sm" />
+              {language === "en" ? "Live business overview" : "লাইভ বিজনেস ওভারভিউ"}
+            </div>
+            <div className="space-y-2">
+              <h1 className="font-heading text-3xl font-black tracking-tight text-heading sm:text-4xl">
+                {language === "en" ? "Admin Command Center" : "অ্যাডমিন কমান্ড সেন্টার"}
+              </h1>
+              <p className="max-w-2xl text-sm leading-6 text-muted-foreground">
+                {language === "en"
+                  ? "Track revenue, enrollments, content health, and pending operations from one polished control room."
+                  : "একটি পরিচ্ছন্ন কন্ট্রোল রুম থেকে রাজস্ব, এনরোলমেন্ট, কনটেন্ট হেলথ এবং পেন্ডিং অপারেশন দেখুন।"}
+              </p>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              {quickLinks.map((item) => (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  className="inline-flex items-center gap-2 rounded-full border border-border bg-background px-4 py-2 text-xs font-bold text-heading shadow-xs transition hover:border-primary/40 hover:text-primary"
+                >
+                  {item.label}
+                  <RiArrowRightLine />
+                </Link>
+              ))}
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 gap-3 rounded-3xl border border-border/70 bg-background/80 p-3">
+            {healthItems.map((item) => (
+              <div key={item.label} className="rounded-2xl border border-border/70 bg-card p-4 shadow-xs">
+                <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">{item.label}</p>
+                <p className={`mt-2 font-mono text-2xl font-black tabular-nums ${item.tone}`}>{item.value}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
 
       {/* Stats Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {stats.map(({ label, value, loading, icon: Icon, color }) => (
           <div
             key={label}
-            className="rounded-xl border border-border/80 bg-card p-5 hover:border-primary/40 hover:scale-[1.02] hover:shadow-md transition-all duration-300 relative blueprint-corners group"
+            className="group rounded-[1.35rem] border border-border/70 bg-card/95 p-5 shadow-sm ring-1 ring-black/[0.02] transition-all duration-300 hover:-translate-y-0.5 hover:border-primary/30 hover:shadow-md"
           >
-            <div className="blueprint-corners-inner" />
-            <div className="flex items-center justify-between relative z-10">
-              <span className="text-xs font-heading font-medium text-muted-foreground group-hover:text-primary transition-colors">
+            <div className="flex items-center justify-between">
+              <span className="font-heading text-xs font-bold text-muted-foreground transition-colors group-hover:text-primary">
                 {label}
               </span>
-              <div className={`w-9 h-9 rounded-lg flex items-center justify-center shrink-0 border ${color} transition-all duration-300 group-hover:scale-105`}>
+              <div className={`flex size-10 shrink-0 items-center justify-center rounded-2xl border ${color} transition-all duration-300 group-hover:scale-105`}>
                 <Icon className="text-lg" />
               </div>
             </div>
-            <div className="relative z-10 pt-2">
+            <div className="pt-4">
               {loading ? (
-                <div className="h-6 w-20 bg-muted rounded animate-pulse" />
+                <div className="h-7 w-24 animate-pulse rounded bg-muted" />
               ) : (
-                <span className="text-xl font-mono font-bold tracking-tight text-heading tabular-nums">{value}</span>
+                <span className="font-mono text-2xl font-black tracking-tight text-heading tabular-nums">{value}</span>
               )}
             </div>
           </div>
@@ -474,34 +542,35 @@ export default function AdminDashboardPage() {
         </ChartCard>
 
         {/* Operational Assets Summary */}
-        <div className="rounded-2xl border border-border bg-card p-5 relative blueprint-corners shadow-sm">
-          <div className="blueprint-corners-inner" />
-          <h3 className="font-heading font-bold text-[11px] text-heading border-b border-border/60 pb-3 flex items-center gap-2 relative z-10 uppercase tracking-wider mb-4">
-            <RiShieldCheckLine className="text-primary text-base" />
+        <div className="rounded-[1.35rem] border border-border/70 bg-card/95 p-5 shadow-sm ring-1 ring-black/[0.02] transition-all hover:-translate-y-0.5 hover:shadow-md">
+          <h3 className="font-heading mb-4 flex items-center gap-2 text-sm font-bold text-heading">
+            <span className="flex size-9 items-center justify-center rounded-xl bg-primary/10 text-primary">
+              <RiShieldCheckLine className="text-lg" />
+            </span>
             <span>{language === "en" ? "Operational Summary" : "অপারেশনাল সামারি"}</span>
           </h3>
-          <div className="grid grid-cols-2 gap-3 relative z-10">
+          <div className="grid grid-cols-2 gap-3">
             {[
               { label: language === "en" ? "Courses" : "কোর্স", value: courses.length, color: "text-primary" },
               { label: language === "en" ? "Job Posts" : "নিয়োগ বিজ্ঞপ্তি", value: jobs.length, color: "text-violet-500" },
               { label: language === "en" ? "Total Users" : "মোট ব্যবহারকারী", value: users.length, color: "text-cyan-500" },
               { label: language === "en" ? "Chatbot" : "চ্যাটবট", value: chatbotLoading ? "..." : chatbotActive, color: "text-green-500" },
             ].map((item) => (
-              <div key={item.label} className="rounded-xl border border-border bg-muted/10 p-3 space-y-0.5 hover:border-primary/20 transition-all">
-                <span className="text-[10px] font-heading font-bold text-muted-foreground uppercase tracking-wider block">{item.label}</span>
-                <p className={`text-base font-mono font-bold ${item.color}`}>{item.value}</p>
+              <div key={item.label} className="space-y-1 rounded-2xl border border-border/70 bg-background/70 p-3 transition-all hover:border-primary/25">
+                <span className="block font-heading text-[10px] font-bold uppercase tracking-wider text-muted-foreground">{item.label}</span>
+                <p className={`font-mono text-lg font-black ${item.color}`}>{item.value}</p>
               </div>
             ))}
           </div>
-          <div className="border-t border-border/60 pt-3 mt-4 relative z-10 space-y-1.5">
+          <div className="mt-4 space-y-2 border-t border-border/60 pt-4">
             <p className="text-[9px] font-mono font-bold text-muted-foreground uppercase tracking-wider">
               {language === "en" ? "Revenue Pipeline" : "রাজস্ব পাইপলাইন"}
             </p>
-            <div className="flex items-center gap-2">
-              <span className="px-2.5 py-1 rounded bg-green-500/10 border border-green-500/20 text-green-600 text-[10px] font-mono font-bold">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="rounded-full border border-green-500/20 bg-green-500/10 px-3 py-1 text-[10px] font-mono font-bold text-green-600">
                 ✓ {language === "en" ? "Approved" : "অনুমোদিত"}: {approvedPayments}
               </span>
-              <span className="px-2.5 py-1 rounded bg-amber-500/10 border border-amber-500/20 text-amber-600 text-[10px] font-mono font-bold animate-pulse">
+              <span className="rounded-full border border-amber-500/20 bg-amber-500/10 px-3 py-1 text-[10px] font-mono font-bold text-amber-600">
                 ⏳ {language === "en" ? "Pending" : "যাচাইাধীন"}: {pendingPayments}
               </span>
             </div>
@@ -511,4 +580,3 @@ export default function AdminDashboardPage() {
     </div>
   );
 }
-

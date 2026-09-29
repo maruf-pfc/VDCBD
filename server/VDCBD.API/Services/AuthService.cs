@@ -4,6 +4,8 @@ using VDCBD.API.Helpers;
 using VDCBD.API.Interfaces;
 using VDCBD.API.Models;
 using Microsoft.AspNetCore.Identity;
+using System.Net.Http.Json;
+using System.Text.Json.Serialization;
 
 namespace VDCBD.API.Services
 {
@@ -12,12 +14,21 @@ namespace VDCBD.API.Services
         private readonly UserManager<ApplicationUser> _userManager;
         private readonly RoleManager<IdentityRole> _roleManager;
         private readonly JwtHelper _jwtHelper;
+        private readonly IHttpClientFactory _httpClientFactory;
+        private readonly IConfiguration _configuration;
 
-        public AuthService(UserManager<ApplicationUser> userManager, RoleManager<IdentityRole> roleManager, JwtHelper jwtHelper)
+        public AuthService(
+            UserManager<ApplicationUser> userManager,
+            RoleManager<IdentityRole> roleManager,
+            JwtHelper jwtHelper,
+            IHttpClientFactory httpClientFactory,
+            IConfiguration configuration)
         {
             _userManager = userManager;
             _roleManager = roleManager;
             _jwtHelper = jwtHelper;
+            _httpClientFactory = httpClientFactory;
+            _configuration = configuration;
         }
 
         public async Task<AuthResponseDto> RegisterAsync(RegisterRequestDto request)
@@ -68,9 +79,17 @@ namespace VDCBD.API.Services
             if (!user.IsActive)
                 throw new ApiException("Your account has been deactivated. Please contact support.", 403);
 
+            if (await _userManager.IsLockedOutAsync(user))
+                throw new ApiException("This account is temporarily locked. Please try again later.", 423);
+
             var isPasswordValid = await _userManager.CheckPasswordAsync(user, request.Password);
             if (!isPasswordValid)
+            {
+                await _userManager.AccessFailedAsync(user);
                 throw new ApiException("Invalid credentials.", 401);
+            }
+
+            await _userManager.ResetAccessFailedCountAsync(user);
 
             var roles = await _userManager.GetRolesAsync(user);
             var role = roles.FirstOrDefault() ?? "User";
@@ -92,29 +111,33 @@ namespace VDCBD.API.Services
             if (string.IsNullOrWhiteSpace(request.IdToken))
                 throw new ApiException("Invalid Google Authentication token.", 400);
 
-            // SECURITY TODO: The IdToken from the client MUST be verified with Google's
-            // token verification endpoint before trusting any claims from it.
-            // Currently this endpoint trusts the email/name sent by the client body,
-            // which allows an attacker to impersonate any Google-authenticated account.
-            //
-            // Required fix: Call Google's tokeninfo endpoint or use GoogleJsonWebSignature.ValidateAsync()
-            // from the Google.Apis.Auth NuGet package to verify the IdToken and extract
-            // the email/name from the verified payload instead of the request body.
-            //
-            // Example:
-            //   var payload = await GoogleJsonWebSignature.ValidateAsync(request.IdToken,
-            //       new GoogleJsonWebSignature.ValidationSettings { Audience = [clientId] });
-            //   var verifiedEmail = payload.Email;
-            //   var verifiedName = payload.Name;
+            var googleClientId = _configuration["Authentication:Google:ClientId"];
+            if (string.IsNullOrWhiteSpace(googleClientId))
+                throw new ApiException("Google login is not configured.", 503);
 
-            var user = await _userManager.FindByEmailAsync(request.Email);
+            var client = _httpClientFactory.CreateClient();
+            var tokenInfo = await client.GetFromJsonAsync<GoogleTokenInfo>(
+                $"https://oauth2.googleapis.com/tokeninfo?id_token={Uri.EscapeDataString(request.IdToken)}");
+
+            if (tokenInfo == null ||
+                !string.Equals(tokenInfo.Audience, googleClientId, StringComparison.Ordinal) ||
+                !string.Equals(tokenInfo.EmailVerified, "true", StringComparison.OrdinalIgnoreCase) ||
+                string.IsNullOrWhiteSpace(tokenInfo.Email))
+            {
+                throw new ApiException("Invalid Google Authentication token.", 401);
+            }
+
+            var verifiedEmail = tokenInfo.Email;
+            var verifiedName = string.IsNullOrWhiteSpace(tokenInfo.Name) ? verifiedEmail : tokenInfo.Name;
+
+            var user = await _userManager.FindByEmailAsync(verifiedEmail);
             if (user == null)
             {
                 user = new ApplicationUser
                 {
-                    UserName = request.Email,
-                    Email = request.Email,
-                    FullName = request.FullName,
+                    UserName = verifiedEmail,
+                    Email = verifiedEmail,
+                    FullName = verifiedName,
                     Role = "User",
                     IsActive = true,
                     CreatedAt = DateTime.UtcNow
@@ -205,6 +228,21 @@ namespace VDCBD.API.Services
             }
 
             return true;
+        }
+
+        private sealed class GoogleTokenInfo
+        {
+            [JsonPropertyName("aud")]
+            public string Audience { get; set; } = string.Empty;
+
+            [JsonPropertyName("email")]
+            public string Email { get; set; } = string.Empty;
+
+            [JsonPropertyName("email_verified")]
+            public string EmailVerified { get; set; } = string.Empty;
+
+            [JsonPropertyName("name")]
+            public string Name { get; set; } = string.Empty;
         }
     }
 }

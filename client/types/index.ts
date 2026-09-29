@@ -242,6 +242,47 @@ export interface FaqResponseDto {
   updatedAt?: string;
 }
 
+export interface PartnerResponseDto {
+  id: string;
+  name: string;
+  nameBn?: string;
+  roleOrSector?: string;
+  roleOrSectorBn?: string;
+  category: "Corporate" | "Team" | string;
+  imageUrl?: string;
+  imagePublicId?: string;
+  department?: string;
+  departmentBn?: string;
+  specialty?: string;
+  specialtyBn?: string;
+  linkedinUrl?: string;
+  email?: string;
+  level?: string;
+  displayOrder: number;
+  isActive: boolean;
+  createdAt: string;
+  updatedAt?: string;
+}
+
+export interface CreatePartnerDto {
+  name: string;
+  nameBn?: string;
+  roleOrSector?: string;
+  roleOrSectorBn?: string;
+  category: "Corporate" | "Team" | string;
+  imageUrl?: string;
+  imagePublicId?: string;
+  department?: string;
+  departmentBn?: string;
+  specialty?: string;
+  specialtyBn?: string;
+  linkedinUrl?: string;
+  email?: string;
+  level?: string;
+  displayOrder?: number;
+  isActive?: boolean;
+}
+
 // ─────────────────────────────────────────────────────────────────────────────
 // Blog & Comments
 // ─────────────────────────────────────────────────────────────────────────────

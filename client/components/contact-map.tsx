@@ -115,15 +115,28 @@ export default function ContactMap({ center, zoom = 14, activeBranch }: ContactM
         dhaka: dhakaMarker,
         cumilla: cumillaMarker,
       };
-    }
 
-    return () => {
-      // Cleanup the map instance on unmount to prevent React double-init error in Strict Mode
-      if (mapRef.current) {
-        mapRef.current.remove();
-        mapRef.current = null;
-      }
-    };
+      // Invalidate size to guarantee tiles render properly even with dynamic mounting/animation
+      const invalidateTimer = setTimeout(() => {
+        map.invalidateSize();
+      }, 250);
+
+      const handleResize = () => {
+        if (mapRef.current) {
+          mapRef.current.invalidateSize();
+        }
+      };
+      window.addEventListener("resize", handleResize);
+
+      return () => {
+        clearTimeout(invalidateTimer);
+        window.removeEventListener("resize", handleResize);
+        if (mapRef.current) {
+          mapRef.current.remove();
+          mapRef.current = null;
+        }
+      };
+    }
   }, []);
 
   // Sync center and active branch animations
@@ -235,7 +248,7 @@ export default function ContactMap({ center, zoom = 14, activeBranch }: ContactM
           padding: 8px !important;
         }
       `}</style>
-      <div ref={mapContainerRef} className="w-full h-full" />
+      <div ref={mapContainerRef} className="w-full h-full min-h-[384px]" />
     </div>
   );
 }
