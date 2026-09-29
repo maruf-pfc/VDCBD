@@ -51,11 +51,11 @@ Passed during this pass:
 - `bun run lint` — passing.
 - `bun run test` — 13/13 passing.
 - `bun run build` — passing.
+- `docker compose build` — passing after moving the Node-version helper inside the client Docker context.
 
 Not completed in this pass:
 
 - `bun run test:e2e` — no Playwright setup/script exists yet.
-- `docker compose build` — not run in this pass.
 - Lighthouse/bundle analyzer/query timing tables — require browser/runtime and representative data.
 - `EXPLAIN (ANALYZE, BUFFERS)` before/after — pending staging PostgreSQL data; query checklist is in `docs/DB_INDEXES.md`.
 
