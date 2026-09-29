@@ -38,6 +38,10 @@ namespace VDCBD.Tests
             _mockRoleManager = new Mock<RoleManager<IdentityRole>>(
                 roleStoreMock.Object, null!, null!, null!, null!);
 
+            _mockUserManager.Setup(m => m.IsLockedOutAsync(It.IsAny<ApplicationUser>())).ReturnsAsync(false);
+            _mockUserManager.Setup(m => m.AccessFailedAsync(It.IsAny<ApplicationUser>())).ReturnsAsync(IdentityResult.Success);
+            _mockUserManager.Setup(m => m.ResetAccessFailedCountAsync(It.IsAny<ApplicationUser>())).ReturnsAsync(IdentityResult.Success);
+
             // Mock Configuration for JwtHelper
             var inMemorySettings = new Dictionary<string, string?> {
                 {"Jwt:Key", "SuperSecretKeyForVictoryTechnologiesAndConstruction123!"},
@@ -120,6 +124,32 @@ namespace VDCBD.Tests
             var exception = await Assert.ThrowsAsync<ApiException>(() => _authService.LoginAsync(loginRequest));
             Assert.Equal(403, exception.StatusCode);
             Assert.Contains("deactivated", exception.Message);
+        }
+
+        [Fact]
+        public async Task LoginAsync_WithLockedUser_ThrowsLockedException()
+        {
+            var testUser = new ApplicationUser
+            {
+                Email = "locked@example.com",
+                UserName = "locked@example.com",
+                FullName = "Locked User",
+                IsActive = true
+            };
+
+            _mockUserManager.Setup(m => m.FindByEmailAsync("locked@example.com"))
+                .ReturnsAsync(testUser);
+            _mockUserManager.Setup(m => m.IsLockedOutAsync(testUser))
+                .ReturnsAsync(true);
+
+            var exception = await Assert.ThrowsAsync<ApiException>(() => _authService.LoginAsync(new LoginRequestDto
+            {
+                Email = "locked@example.com",
+                Password = "Password123!"
+            }));
+
+            Assert.Equal(423, exception.StatusCode);
+            Assert.Contains("locked", exception.Message, StringComparison.OrdinalIgnoreCase);
         }
 
         [Fact]
