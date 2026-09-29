@@ -118,7 +118,7 @@ export default function AdminPartnersPage() {
         return (
           p.name.toLowerCase().includes(q) ||
           (p.nameBn && p.nameBn.toLowerCase().includes(q)) ||
-          p.roleOrSector.toLowerCase().includes(q) ||
+          (p.roleOrSector && p.roleOrSector.toLowerCase().includes(q)) ||
           (p.department && p.department.toLowerCase().includes(q)) ||
           (p.specialty && p.specialty.toLowerCase().includes(q))
         );
@@ -163,7 +163,7 @@ export default function AdminPartnersPage() {
     mutationFn: (partner: PartnerResponseDto) =>
       partnerService.update(partner.id, {
         name: partner.name,
-        roleOrSector: partner.roleOrSector,
+        roleOrSector: partner.roleOrSector ?? "",
         category: partner.category,
         isActive: !partner.isActive,
       }),
