@@ -1,0 +1,7 @@
+<Solution>
+  <Project Path="VDCBD.API/VDCBD.API.csproj" />
+  <Project Path="VDCBD.Application/VDCBD.Application.csproj" />
+  <Project Path="VDCBD.Domain/VDCBD.Domain.csproj" />
+  <Project Path="VDCBD.Infrastructure/VDCBD.Infrastructure.csproj" />
+  <Project Path="VDCBD.Tests/VDCBD.Tests.csproj" />
+</Solution>

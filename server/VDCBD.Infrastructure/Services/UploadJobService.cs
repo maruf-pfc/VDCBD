@@ -2,6 +2,7 @@ using System.Collections.Concurrent;
 using System.Runtime.CompilerServices;
 using VDCBD.API.DTOs.Common;
 using VDCBD.API.Interfaces;
+using Microsoft.Extensions.Logging;
 
 namespace VDCBD.API.Services
 {

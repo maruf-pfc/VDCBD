@@ -22,6 +22,9 @@
 
   <ItemGroup>
     <ProjectReference Include="..\VDCBD.API\VDCBD.API.csproj" />
+    <ProjectReference Include="..\VDCBD.Domain\VDCBD.Domain.csproj" />
+    <ProjectReference Include="..\VDCBD.Application\VDCBD.Application.csproj" />
+    <ProjectReference Include="..\VDCBD.Infrastructure\VDCBD.Infrastructure.csproj" />
   </ItemGroup>
 
 </Project>

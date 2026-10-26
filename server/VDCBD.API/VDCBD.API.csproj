@@ -29,4 +29,9 @@
     <PackageReference Include="Swashbuckle.AspNetCore" Version="10.1.7" />
   </ItemGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="..\VDCBD.Application\VDCBD.Application.csproj" />
+    <ProjectReference Include="..\VDCBD.Infrastructure\VDCBD.Infrastructure.csproj" />
+  </ItemGroup>
+
 </Project>

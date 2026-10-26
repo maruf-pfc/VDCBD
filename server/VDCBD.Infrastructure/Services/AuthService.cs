@@ -6,6 +6,7 @@ using VDCBD.API.Interfaces;
 using VDCBD.API.Models;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
 using System.Net.Http.Json;
 using System.Text.Json.Serialization;
 

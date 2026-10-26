@@ -26,15 +26,12 @@ namespace VDCBD.API.Repositories
             return await _context.SaveChangesAsync(cancellationToken);
         }
 
-        public async Task<IDbContextTransaction> BeginTransactionAsync(CancellationToken cancellationToken = default)
+        public async Task BeginTransactionAsync(CancellationToken cancellationToken = default)
         {
-            if (_currentTransaction != null)
+            if (_currentTransaction == null)
             {
-                return _currentTransaction;
+                _currentTransaction = await _context.Database.BeginTransactionAsync(cancellationToken);
             }
-
-            _currentTransaction = await _context.Database.BeginTransactionAsync(cancellationToken);
-            return _currentTransaction;
         }
 
         public async Task CommitTransactionAsync(CancellationToken cancellationToken = default)
