@@ -13,6 +13,10 @@ using Asp.Versioning;
 using Microsoft.AspNetCore.RateLimiting;
 using System.Threading.RateLimiting;
 using Npgsql;
+using Serilog;
+using FluentValidation;
+using VDCBD.API.Repositories;
+using VDCBD.API.Validators;
 
 // Load environment variables from .env and .env.local across potential paths (.env first, then .env.local overrides)
 var searchDirs = new[]
@@ -63,11 +67,30 @@ foreach (var envFilePath in envFilesToLoad)
 var builder = WebApplication.CreateBuilder(args);
 builder.Configuration.AddEnvironmentVariables();
 
+// Configure Serilog structured logging
+Log.Logger = new LoggerConfiguration()
+    .MinimumLevel.Information()
+    .MinimumLevel.Override("Microsoft", Serilog.Events.LogEventLevel.Warning)
+    .MinimumLevel.Override("Microsoft.Hosting.Lifetime", Serilog.Events.LogEventLevel.Information)
+    .Enrich.FromLogContext()
+    .Enrich.WithProperty("Application", "VDCBD.API")
+    .WriteTo.Console(outputTemplate: "[{Timestamp:HH:mm:ss} {Level:u3}] {SourceContext}: {Message:lj}{NewLine}{Exception}")
+    .WriteTo.File("logs/vdcbd-.log", rollingInterval: RollingInterval.Day, retainedFileCountLimit: 30)
+    .CreateLogger();
+
+builder.Host.UseSerilog();
+
 // Configure lowercase routes
 builder.Services.AddRouting(options => options.LowercaseUrls = true);
 
+// Configure FluentValidation
+builder.Services.AddValidatorsFromAssemblyContaining<Program>();
+
 // Add services to the container.
-builder.Services.AddControllers()
+builder.Services.AddControllers(options =>
+{
+    options.Filters.Add<ValidationFilter>();
+})
     .ConfigureApiBehaviorOptions(options =>
     {
         options.InvalidModelStateResponseFactory = context =>
@@ -196,6 +219,10 @@ builder.Services.AddScoped<IBlogService, BlogService>();
 builder.Services.AddScoped<ISeminarService, SeminarService>();
 builder.Services.AddScoped<IPartnerService, PartnerService>();
 
+// Register Repositories and Unit of Work (Repository Pattern)
+builder.Services.AddScoped(typeof(IGenericRepository<>), typeof(GenericRepository<>));
+builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
+
 var app = builder.Build();
 
 using (var scope = app.Services.CreateScope())
@@ -213,6 +240,9 @@ using (var scope = app.Services.CreateScope())
         logger.LogError(ex, "An error occurred while migrating or seeding the database.");
     }
 }
+
+// Serilog HTTP Request Logging
+app.UseSerilogRequestLogging();
 
 // Configure the HTTP request pipeline.
 app.UseMiddleware<ExceptionMiddleware>();
