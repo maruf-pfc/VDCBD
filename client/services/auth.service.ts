@@ -26,4 +26,10 @@ export const authService = {
 
   changePassword: (data: ChangePasswordRequestDto) =>
     api.post<ApiResponse<boolean>>("/auth/change-password", data).then((r) => r.data),
+
+  refreshToken: (refreshToken: string) =>
+    api.post<ApiResponse<AuthResponseDto>>("/auth/refresh-token", { refreshToken }).then((r) => r.data),
+
+  revokeToken: (refreshToken: string) =>
+    api.post<ApiResponse<boolean>>("/auth/revoke-token", { refreshToken }).then((r) => r.data),
 };

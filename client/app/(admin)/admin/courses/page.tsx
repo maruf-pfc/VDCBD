@@ -18,11 +18,14 @@ import {
   RiAttachmentLine,
   RiArrowDownSLine,
   RiArrowUpSLine,
+  RiUploadCloud2Line,
 } from "react-icons/ri";
 import { courseService } from "@/services/course.service";
 import type { CourseResponseDto, ModuleResponseDto } from "@/types";
 import { useCurriculumManager } from "@/hooks/use-curriculum-manager";
 import { useTranslation } from "@/hooks/useTranslation";
+import VideoLessonModal from "@/components/admin/video-lesson-modal";
+import BulkVideoModal from "@/components/admin/bulk-video-modal";
 
 // Validation schema for basic course details
 const courseSchema = z.object({
@@ -43,6 +46,7 @@ export default function AdminCoursesPage() {
   const [showAddForm, setShowAddForm] = useState(false);
   const [editingCourse, setEditingCourse] = useState<CourseResponseDto | null>(null);
   const [activeTab, setActiveTab] = useState<"details" | "curriculum">("details");
+  const [bulkModuleTarget, setBulkModuleTarget] = useState<{ id: string; title: string; count: number } | null>(null);
 
   const { register, handleSubmit, reset, setValue, formState: { errors } } = useForm<CourseForm>({
     resolver: zodResolver(courseSchema),
@@ -72,6 +76,7 @@ export default function AdminCoursesPage() {
     saveModule,
     deleteModule,
     saveLesson,
+    isSavingLesson,
     deleteLesson,
     addResource,
     deleteResource,
@@ -426,12 +431,20 @@ export default function AdminCoursesPage() {
                                     <h6 className="text-[11px] font-bold text-heading uppercase tracking-wider flex items-center gap-1">
                                       <RiPlayList2Fill className="text-primary text-sm" /> Classes & Videos
                                     </h6>
-                                    <button
-                                      onClick={() => setEditingLesson({ moduleId: m.id, title: "", videoUrl: "", order: (m.videoLessons?.length || 0) + 1, durationInSeconds: 600, isPublished: true })}
-                                      className="text-[10px] font-bold text-primary hover:underline flex items-center gap-0.5"
-                                    >
-                                      <RiAddLine /> Add Video Class
-                                    </button>
+                                    <div className="flex items-center gap-3">
+                                      <button
+                                        onClick={() => setBulkModuleTarget({ id: m.id, title: m.title, count: (m.videoLessons?.length || 0) })}
+                                        className="text-[10px] font-bold text-primary hover:underline flex items-center gap-1"
+                                      >
+                                        <RiUploadCloud2Line /> Bulk Upload Videos
+                                      </button>
+                                      <button
+                                        onClick={() => setEditingLesson({ moduleId: m.id, title: "", videoUrl: "", order: (m.videoLessons?.length || 0) + 1, durationInSeconds: 600, isPublished: true })}
+                                        className="text-[10px] font-bold text-primary hover:underline flex items-center gap-0.5"
+                                      >
+                                        <RiAddLine /> Add Video Class
+                                      </button>
+                                    </div>
                                   </div>
 
                                   {(m.videoLessons || []).length === 0 ? (
@@ -614,85 +627,30 @@ export default function AdminCoursesPage() {
         </div>
       )}
 
-      {/* 2. Video Lesson Add/Edit */}
+      {/* 2. Video Lesson Add/Edit with Cloudinary Uploader & Asset Search */}
       {editingLesson && (
-        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
-          <div className="rounded-xl border border-border bg-background p-5 space-y-4 shadow-xl w-full max-w-md animate-in fade-in zoom-in-95 duration-150 text-foreground">
-            <h4 className="font-bold text-sm text-heading">{editingLesson.id ? "Edit Video Class Details" : "Add Video Class"}</h4>
-            
-            <div className="space-y-3">
-              <div className="space-y-1">
-                <label className="text-[10px] font-bold text-muted-foreground">Class Title</label>
-                <input
-                  type="text"
-                  value={editingLesson.title}
-                  onChange={(e) => setEditingLesson({ ...editingLesson, title: e.target.value })}
-                  className="w-full px-3 py-1.5 rounded-lg border border-border bg-background text-xs focus:outline-none text-foreground"
-                />
-              </div>
+        <VideoLessonModal
+          lesson={editingLesson}
+          onClose={() => setEditingLesson(null)}
+          onSave={(updated) => saveLesson(updated)}
+          isSaving={isSavingLesson}
+        />
+      )}
 
-              <div className="space-y-1">
-                <label className="text-[10px] font-bold text-muted-foreground">Video Stream URL</label>
-                <input
-                  type="text"
-                  value={editingLesson.videoUrl || ""}
-                  placeholder="https://..."
-                  onChange={(e) => setEditingLesson({ ...editingLesson, videoUrl: e.target.value })}
-                  className="w-full px-3 py-1.5 rounded-lg border border-border bg-background text-xs focus:outline-none text-foreground"
-                />
-              </div>
-
-              <div className="grid grid-cols-2 gap-4">
-                <div className="space-y-1">
-                  <label className="text-[10px] font-bold text-muted-foreground">Class Order</label>
-                  <input
-                    type="number"
-                    value={editingLesson.order}
-                    onChange={(e) => setEditingLesson({ ...editingLesson, order: parseInt(e.target.value) || 1 })}
-                    className="w-full px-3 py-1.5 rounded-lg border border-border bg-background text-xs focus:outline-none text-foreground"
-                  />
-                </div>
-
-                <div className="space-y-1">
-                  <label className="text-[10px] font-bold text-muted-foreground">Duration (Seconds)</label>
-                  <input
-                    type="number"
-                    value={editingLesson.durationInSeconds}
-                    onChange={(e) => setEditingLesson({ ...editingLesson, durationInSeconds: parseInt(e.target.value) || 600 })}
-                    className="w-full px-3 py-1.5 rounded-lg border border-border bg-background text-xs focus:outline-none text-foreground"
-                  />
-                </div>
-              </div>
-
-              <div className="flex items-center gap-1.5 pt-1">
-                <input
-                  id="lessonPublishToggle"
-                  type="checkbox"
-                  checked={editingLesson.isPublished}
-                  onChange={(e) => setEditingLesson({ ...editingLesson, isPublished: e.target.checked })}
-                  className="w-3.5 h-3.5 text-primary border-border rounded"
-                />
-                <label htmlFor="lessonPublishToggle" className="text-[10px] font-bold text-muted-foreground cursor-pointer">Publish Video Immediately</label>
-              </div>
-            </div>
-
-            <div className="flex gap-2 justify-end pt-2">
-              <button
-                onClick={() => setEditingLesson(null)}
-                className="px-3 py-1.5 text-[10px] font-bold rounded-lg border border-border hover:bg-muted text-foreground"
-              >
-                Cancel
-              </button>
-              <button
-                onClick={() => saveLesson(editingLesson)}
-                disabled={!editingLesson.title.trim()}
-                className="px-3 py-1.5 text-[10px] font-bold rounded-lg bg-primary text-primary-foreground hover:opacity-90"
-              >
-                Save Class
-              </button>
-            </div>
-          </div>
-        </div>
+      {/* 2b. Bulk Video Upload Modal with SSE Live Streaming Progress */}
+      {bulkModuleTarget && (
+        <BulkVideoModal
+          moduleId={bulkModuleTarget.id}
+          moduleTitle={bulkModuleTarget.title}
+          existingCount={bulkModuleTarget.count}
+          onClose={() => setBulkModuleTarget(null)}
+          onLessonsCreated={async (newLessons) => {
+            for (const item of newLessons) {
+              await courseService.addLesson(item);
+            }
+            refetchModules();
+          }}
+        />
       )}
 
       {/* 3. Resource Attachment Add */}

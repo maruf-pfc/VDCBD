@@ -22,6 +22,7 @@ import {
   RiQuestionLine,
   RiCalendarEventLine,
   RiTeamLine,
+  RiFolderVideoLine,
 } from "react-icons/ri";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
@@ -31,6 +32,7 @@ const getAdminNavItems = (language: string) => [
   { label: language === "en" ? "Verify Payments" : "পেমেন্ট যাচাইকরণ", href: "/admin/payments", icon: RiShieldCheckLine },
   { label: language === "en" ? "Manage Seminars" : "সেমিনারসমূহ নিয়ন্ত্রণ", href: "/admin/seminars", icon: RiCalendarEventLine },
   { label: language === "en" ? "Manage Courses" : "কোর্সসমূহ নিয়ন্ত্রণ", href: "/admin/courses", icon: RiBookOpenLine },
+  { label: language === "en" ? "Media Library" : "মিডিয়া লাইব্রেরি", href: "/admin/media", icon: RiFolderVideoLine },
   { label: language === "en" ? "Manage Blogs" : "ব্লগসমূহ নিয়ন্ত্রণ", href: "/admin/blogs", icon: RiBookOpenLine },
   { label: language === "en" ? "Manage Projects" : "প্রজেক্টসমূহ নিয়ন্ত্রণ", href: "/admin/projects", icon: RiBuildingLine },
   { label: language === "en" ? "Manage Services" : "সার্ভিসসমূহ নিয়ন্ত্রণ", href: "/admin/services", icon: RiSettings4Line },

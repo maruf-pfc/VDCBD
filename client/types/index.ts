@@ -13,6 +13,7 @@ export interface ApiResponse<T> {
 // ─────────────────────────────────────────────────────────────────────────────
 export interface AuthResponseDto {
   token: string;
+  refreshToken?: string;
   id?: string;
   userId?: string;
   email: string;

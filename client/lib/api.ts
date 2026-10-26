@@ -35,13 +35,73 @@ api.interceptors.request.use((config) => {
   return config;
 });
 
-// Global response error handling
+let isRefreshing = false;
+let failedQueue: Array<{
+  resolve: (token: string) => void;
+  reject: (error: unknown) => void;
+}> = [];
+
+const processQueue = (error: unknown, token: string | null = null) => {
+  failedQueue.forEach((prom) => {
+    if (token) {
+      prom.resolve(token);
+    } else {
+      prom.reject(error);
+    }
+  });
+  failedQueue = [];
+};
+
+// Global response error handling with automatic token refresh
 api.interceptors.response.use(
   (res) => res,
-  (error) => {
-    // Only auto-logout on genuine 401 Unauthorized responses
-    if (error.response?.status === 401) {
+  async (error) => {
+    const originalRequest = error.config;
+
+    // Avoid infinite loop if the refresh request itself fails with 401
+    if (error.response?.status === 401 && !originalRequest._retry && !originalRequest.url?.includes("/auth/refresh-token")) {
       const authStore = useAuthStore.getState();
+      const refreshToken = authStore.refreshToken;
+
+      if (refreshToken) {
+        if (isRefreshing) {
+          return new Promise((resolve, reject) => {
+            failedQueue.push({ resolve, reject });
+          })
+            .then((newToken) => {
+              originalRequest.headers.Authorization = `Bearer ${newToken}`;
+              return api(originalRequest);
+            })
+            .catch((err) => Promise.reject(err));
+        }
+
+        originalRequest._retry = true;
+        isRefreshing = true;
+
+        try {
+          const refreshUrl = `${getBaseUrl()}/auth/refresh-token`;
+          const res = await axios.post(refreshUrl, { refreshToken });
+          const newAuthData = res.data?.data;
+
+          if (newAuthData?.token) {
+            authStore.setTokens(newAuthData.token, newAuthData.refreshToken);
+            processQueue(null, newAuthData.token);
+            originalRequest.headers.Authorization = `Bearer ${newAuthData.token}`;
+            return api(originalRequest);
+          }
+        } catch (refreshErr) {
+          processQueue(refreshErr, null);
+          authStore.logout();
+          if (typeof window !== "undefined") {
+            window.location.href = "/auth/login";
+          }
+          return Promise.reject(new Error("Session expired. Please log in again."));
+        } finally {
+          isRefreshing = false;
+        }
+      }
+
+      // No refresh token available - clear session
       if (authStore.isAuthenticated) {
         authStore.logout();
         if (typeof window !== "undefined") {
@@ -50,6 +110,7 @@ api.interceptors.response.use(
       }
       return Promise.reject(new Error("Session expired. Please login again."));
     }
+
     const message =
       error.response?.data?.message ?? error.message ?? "An error occurred";
     return Promise.reject(new Error(message));
