@@ -10,5 +10,7 @@ namespace VDCBD.API.Interfaces
         Task<string> ForgotPasswordAsync(ForgotPasswordRequestDto request);
         Task<string> ResetPasswordAsync(ResetPasswordRequestDto request);
         Task<bool> ChangePasswordAsync(string userId, ChangePasswordRequestDto request);
+        Task<AuthResponseDto> RefreshTokenAsync(string refreshToken, string? ipAddress = null);
+        Task<bool> RevokeTokenAsync(string refreshToken, string? ipAddress = null);
     }
 }

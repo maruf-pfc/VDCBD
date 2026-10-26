@@ -29,7 +29,10 @@ namespace VDCBD.API.Helpers
             };
 
             var creds = new SigningCredentials(key, SecurityAlgorithms.HmacSha256);
-            var expires = DateTime.UtcNow.AddMinutes(Convert.ToDouble(jwtSettings["DurationInMinutes"]));
+            var duration = !string.IsNullOrEmpty(jwtSettings["DurationInMinutes"]) 
+                ? Convert.ToDouble(jwtSettings["DurationInMinutes"]) 
+                : 15;
+            var expires = DateTime.UtcNow.AddMinutes(duration);
 
             var token = new JwtSecurityToken(
                 issuer: jwtSettings["Issuer"],
@@ -40,6 +43,17 @@ namespace VDCBD.API.Helpers
             );
 
             return new JwtSecurityTokenHandler().WriteToken(token);
+        }
+
+        public string GenerateRefreshToken()
+        {
+            var randomBytes = new byte[64];
+            using var rng = System.Security.Cryptography.RandomNumberGenerator.Create();
+            rng.GetBytes(randomBytes);
+            return Convert.ToBase64String(randomBytes)
+                .Replace("+", "-")
+                .Replace("/", "_")
+                .TrimEnd('=');
         }
     }
 }

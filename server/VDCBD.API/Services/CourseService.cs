@@ -45,6 +45,35 @@ namespace VDCBD.API.Services
             return courses;
         }
 
+        public async Task<VDCBD.API.Common.PagedResult<CourseResponseDto>> GetPagedCoursesAsync(VDCBD.API.Common.PaginationParams pagination, bool publishedOnly = false, CancellationToken cancellationToken = default)
+        {
+            var query = _context.Courses.AsNoTracking().AsQueryable();
+
+            if (publishedOnly)
+            {
+                query = query.Where(c => c.IsPublished);
+            }
+
+            var totalCount = await query.CountAsync(cancellationToken);
+            var items = await query
+                .OrderByDescending(c => c.CreatedAt)
+                .Skip((pagination.PageNumber - 1) * pagination.PageSize)
+                .Take(pagination.PageSize)
+                .Select(c => new CourseResponseDto(
+                    c.Id,
+                    c.Title,
+                    c.Description,
+                    c.Price,
+                    c.VideoUrl,
+                    c.InstructorName,
+                    c.IsPublished,
+                    c.CreatedAt,
+                    c.UpdatedAt
+                )).ToListAsync(cancellationToken);
+
+            return new VDCBD.API.Common.PagedResult<CourseResponseDto>(items, totalCount, pagination.PageNumber, pagination.PageSize);
+        }
+
         public async Task<IEnumerable<CourseResponseDto>> GetEnrolledCoursesAsync(string userId, CancellationToken cancellationToken = default)
         {
             var enrolledCourseIds = await _context.Enrollments

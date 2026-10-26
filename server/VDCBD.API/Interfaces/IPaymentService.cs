@@ -6,6 +6,7 @@ namespace VDCBD.API.Interfaces
     {
         Task<PaymentResponseDto> RequestEnrollmentAsync(string userId, InitiatePaymentDto request);
         Task<List<PaymentRecordDetailDto>> GetAllPaymentsAsync();
+        Task<VDCBD.API.Common.PagedResult<PaymentRecordDetailDto>> GetPagedPaymentsAsync(VDCBD.API.Common.PaginationParams pagination);
         Task<bool> ApprovePaymentAsync(Guid paymentId);
         Task<bool> RefundPaymentAsync(Guid paymentId);
         Task<PaymentResponseDto> InitiateSSLCommerzPaymentAsync(string userId, Guid courseId, string backendBaseUrl);

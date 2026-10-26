@@ -138,6 +138,39 @@ namespace VDCBD.API.Services
             }).ToList();
         }
 
+        public async Task<VDCBD.API.Common.PagedResult<PaymentRecordDetailDto>> GetPagedPaymentsAsync(VDCBD.API.Common.PaginationParams pagination)
+        {
+            var query = _context.Payments
+                .AsNoTracking()
+                .Include(p => p.User)
+                .Include(p => p.Course);
+
+            var totalCount = await query.CountAsync();
+            var items = await query
+                .OrderByDescending(p => p.CreatedAt)
+                .Skip((pagination.PageNumber - 1) * pagination.PageSize)
+                .Take(pagination.PageSize)
+                .Select(p => new PaymentRecordDetailDto
+                {
+                    Id = p.Id,
+                    UserId = p.UserId,
+                    UserEmail = p.User != null ? (p.User.Email ?? string.Empty) : string.Empty,
+                    UserFullName = p.User != null ? p.User.FullName : string.Empty,
+                    CourseId = p.CourseId,
+                    CourseTitle = p.Course != null ? p.Course.Title : string.Empty,
+                    Amount = p.Amount,
+                    Currency = p.Currency,
+                    Status = p.Status,
+                    TransactionId = p.TransactionId,
+                    PaymentMethod = p.PaymentMethod,
+                    PhoneNumber = p.PhoneNumber,
+                    CreatedAt = p.CreatedAt
+                })
+                .ToListAsync();
+
+            return new VDCBD.API.Common.PagedResult<PaymentRecordDetailDto>(items, totalCount, pagination.PageNumber, pagination.PageSize);
+        }
+
         public async Task<bool> ApprovePaymentAsync(Guid paymentId)
         {
             var payment = await _context.Payments
@@ -317,7 +350,11 @@ namespace VDCBD.API.Services
         {
             var sslSection = _configuration.GetSection("SSLCommerz");
             var frontendSection = _configuration.GetSection("Frontend");
-            var frontendUrl = frontendSection["BaseUrl"] ?? "http://localhost:3000";
+            var frontendUrl = (frontendSection["BaseUrl"] ?? "http://localhost:3000").TrimEnd('/');
+            
+            var successTemplate = frontendSection["PaymentSuccessPath"] ?? "dashboard?payment=success&tranId={tranId}";
+            var failTemplate = frontendSection["PaymentFailPath"] ?? "payment/failed?reason={reason}";
+            var cancelTemplate = frontendSection["PaymentCancelPath"] ?? "payment/failed?reason={reason}";
 
             var payment = await _context.Payments
                 .Include(p => p.User)
@@ -325,14 +362,16 @@ namespace VDCBD.API.Services
 
             if (payment == null)
             {
-                return $"{frontendUrl}/payment/failed?reason=Transaction not found.";
+                return $"{frontendUrl}/{failTemplate.Replace("{reason}", Uri.EscapeDataString("Transaction not found."))}";
             }
 
             if (status == "fail" || status == "cancel")
             {
                 payment.Status = status == "fail" ? "Failed" : "Cancelled";
                 await _context.SaveChangesAsync();
-                return $"{frontendUrl}/payment/failed?reason=Payment was {status}ed.";
+                var template = status == "cancel" ? cancelTemplate : failTemplate;
+                var reason = status == "cancel" ? "Payment was cancelled." : "Payment was failed by gateway.";
+                return $"{frontendUrl}/{template.Replace("{reason}", Uri.EscapeDataString(reason))}";
             }
 
             // Success callback: validate the transaction using order validation API
@@ -351,7 +390,7 @@ namespace VDCBD.API.Services
             var response = await client.GetAsync(validationUrl);
             if (!response.IsSuccessStatusCode)
             {
-                return $"{frontendUrl}/payment/failed?reason=Failed to validate payment with gateway.";
+                return $"{frontendUrl}/{failTemplate.Replace("{reason}", Uri.EscapeDataString("Failed to validate payment with gateway."))}";
             }
 
             var responseString = await response.Content.ReadAsStringAsync();
@@ -364,7 +403,7 @@ namespace VDCBD.API.Services
             {
                 payment.Status = "Failed";
                 await _context.SaveChangesAsync();
-                return $"{frontendUrl}/payment/failed?reason=Gateway marked payment as invalid.";
+                return $"{frontendUrl}/{failTemplate.Replace("{reason}", Uri.EscapeDataString("Gateway marked payment as invalid."))}";
             }
 
             if (!decimal.TryParse(valRes.Amount, NumberStyles.Number, CultureInfo.InvariantCulture, out var validatedAmount) ||
@@ -374,20 +413,17 @@ namespace VDCBD.API.Services
             {
                 payment.Status = "Failed";
                 await _context.SaveChangesAsync();
-                return $"{frontendUrl}/payment/failed?reason=Gateway payment details did not match the order.";
+                return $"{frontendUrl}/{failTemplate.Replace("{reason}", Uri.EscapeDataString("Gateway payment details did not match the order."))}";
             }
 
             // Payment is valid! Let's enroll the student!
             if (payment.Status != "Success")
             {
                 payment.Status = "Success";
-                
-                // Set payment method details
                 payment.PaymentMethod = "SSLCommerz";
 
                 await EnsureEnrollmentAsync(payment.UserId, payment.CourseId);
 
-                // Upgrade role to Student
                 var user = payment.User;
                 if (user != null)
                     await UpgradeUserToStudentRoleAsync(user);
@@ -395,7 +431,7 @@ namespace VDCBD.API.Services
                 await _context.SaveChangesAsync();
             }
 
-            return $"{frontendUrl}/dashboard?payment=success&tranId={tranId}";
+            return $"{frontendUrl}/{successTemplate.Replace("{tranId}", Uri.EscapeDataString(tranId))}";
         }
 
         private async Task EnsureEnrollmentAsync(string userId, Guid courseId)

@@ -6,5 +6,6 @@ namespace VDCBD.API.Interfaces
     {
         Task<FileUploadResponseDto> UploadFileAsync(IFormFile file, string folder = "victory");
         Task<bool> DeleteFileAsync(string publicId, bool isVideo = false);
+        CloudinarySignatureDto GetUploadSignature(string folder = "victory");
     }
 }

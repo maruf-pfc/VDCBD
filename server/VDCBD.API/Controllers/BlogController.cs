@@ -21,11 +21,20 @@ namespace VDCBD.API.Controllers
             _blogService = blogService;
         }
 
-        /// <summary>GET /api/blog?publishedOnly=true</summary>
+        /// <summary>GET /api/blog?publishedOnly=true&page=1&pageSize=20</summary>
         [HttpGet]
-        public async Task<ActionResult<ApiResponse<IEnumerable<BlogPostResponseDto>>>> GetAll(
-            [FromQuery] bool publishedOnly = false)
+        public async Task<IActionResult> GetAll(
+            [FromQuery] bool publishedOnly = false,
+            [FromQuery] int? page = null,
+            [FromQuery] int? pageSize = null)
         {
+            if (page.HasValue)
+            {
+                var pagination = new PaginationParams { PageNumber = page.Value, PageSize = pageSize ?? 20 };
+                var paged = await _blogService.GetPagedPostsAsync(pagination, publishedOnly);
+                return Ok(ApiResponse<PagedResult<BlogPostResponseDto>>.SuccessResponse(paged));
+            }
+
             var result = await _blogService.GetAllPostsAsync(publishedOnly);
             return Ok(ApiResponse<IEnumerable<BlogPostResponseDto>>.SuccessResponse(result));
         }

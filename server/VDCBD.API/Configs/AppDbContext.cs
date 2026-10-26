@@ -28,10 +28,18 @@ namespace VDCBD.API.Configs
         public DbSet<BlogComment> BlogComments { get; set; }
         public DbSet<Seminar> Seminars { get; set; }
         public DbSet<Partner> Partners { get; set; }
+        public DbSet<RefreshToken> RefreshTokens { get; set; }
 
         protected override void OnModelCreating(ModelBuilder builder)
         {
             base.OnModelCreating(builder);
+
+            builder.Entity<RefreshToken>()
+                .HasIndex(rt => rt.Token)
+                .IsUnique();
+
+            builder.Entity<RefreshToken>()
+                .HasIndex(rt => rt.UserId);
 
             // Prevent duplicate progress entries per user per lesson
             builder.Entity<LessonProgress>()

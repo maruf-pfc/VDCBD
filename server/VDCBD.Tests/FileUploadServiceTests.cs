@@ -41,6 +41,19 @@ public class FileUploadServiceTests
         Assert.Contains("5MB", exception.Message);
     }
 
+    [Fact]
+    public void GetUploadSignature_ReturnsValidSignatureAndTimestamp()
+    {
+        var result = _service.GetUploadSignature("courses");
+
+        Assert.NotNull(result);
+        Assert.NotEmpty(result.Signature);
+        Assert.True(result.Timestamp > 0);
+        Assert.Equal("cloud", result.CloudName);
+        Assert.Equal("key", result.ApiKey);
+        Assert.Equal("courses", result.Folder);
+    }
+
     private static IFormFile CreateFormFile(string fileName, string contentType, byte[] bytes)
     {
         return new FormFile(new MemoryStream(bytes), 0, bytes.Length, "file", fileName)

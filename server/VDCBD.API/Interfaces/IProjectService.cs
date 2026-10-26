@@ -5,6 +5,7 @@ namespace VDCBD.API.Interfaces
     public interface IProjectService
     {
         Task<IEnumerable<ProjectResponseDto>> GetAllProjectsAsync(bool publishedOnly = false);
+        Task<VDCBD.API.Common.PagedResult<ProjectResponseDto>> GetPagedProjectsAsync(VDCBD.API.Common.PaginationParams pagination, bool publishedOnly = false);
         Task<ProjectResponseDto> GetProjectByIdAsync(Guid id);
         Task<ProjectResponseDto> CreateProjectAsync(CreateProjectDto request);
         Task<ProjectResponseDto> UpdateProjectAsync(Guid id, UpdateProjectDto request);

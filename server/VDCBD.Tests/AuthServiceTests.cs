@@ -12,14 +12,19 @@ using VDCBD.API.DTOs.Auth;
 using VDCBD.API.Helpers;
 using VDCBD.API.Models;
 using VDCBD.API.Services;
+using Microsoft.EntityFrameworkCore;
+using VDCBD.API.Configs;
+using VDCBD.API.Interfaces;
 using Xunit;
 
 namespace VDCBD.Tests
 {
-    public class AuthServiceTests
+    public class AuthServiceTests : IDisposable
     {
         private readonly Mock<UserManager<ApplicationUser>> _mockUserManager;
         private readonly Mock<RoleManager<IdentityRole>> _mockRoleManager;
+        private readonly Mock<IEmailService> _mockEmailService;
+        private readonly AppDbContext _context;
         private readonly JwtHelper _jwtHelper;
         private readonly AuthService _authService;
         private readonly List<ApplicationUser> _usersList;
@@ -27,6 +32,12 @@ namespace VDCBD.Tests
         public AuthServiceTests()
         {
             _usersList = new List<ApplicationUser>();
+
+            var dbOptions = new DbContextOptionsBuilder<AppDbContext>()
+                .UseInMemoryDatabase(Guid.NewGuid().ToString())
+                .Options;
+            _context = new AppDbContext(dbOptions);
+            _mockEmailService = new Mock<IEmailService>();
 
             // Mock User Store & User Manager
             var userStoreMock = new Mock<IUserStore<ApplicationUser>>();
@@ -60,8 +71,12 @@ namespace VDCBD.Tests
                 _mockRoleManager.Object,
                 _jwtHelper,
                 CreateHttpClientFactory(),
-                configuration);
+                configuration,
+                _context,
+                _mockEmailService.Object);
         }
+
+        public void Dispose() => _context.Dispose();
 
         [Fact]
         public async Task LoginAsync_WithValidCredentials_ReturnsAuthResponse()
@@ -310,6 +325,152 @@ namespace VDCBD.Tests
             var ex = await Assert.ThrowsAsync<ApiException>(() => _authService.ChangePasswordAsync("user-123", request));
             Assert.Equal(400, ex.StatusCode);
             Assert.Contains("Incorrect password", ex.Message);
+        }
+
+        [Fact]
+        public async Task ForgotPasswordAsync_UserExists_SendsEmailWithResetLink()
+        {
+            // Arrange
+            var user = new ApplicationUser
+            {
+                Id = "reset-user-id",
+                Email = "learner@vdcbd.com",
+                UserName = "learner@vdcbd.com",
+                FullName = "Learner User"
+            };
+
+            _mockUserManager.Setup(m => m.FindByEmailAsync("learner@vdcbd.com"))
+                .ReturnsAsync(user);
+            _mockUserManager.Setup(m => m.GeneratePasswordResetTokenAsync(user))
+                .ReturnsAsync("sample-reset-token-xyz");
+
+            // Act
+            var result = await _authService.ForgotPasswordAsync(new ForgotPasswordRequestDto
+            {
+                Email = "learner@vdcbd.com"
+            });
+
+            // Assert
+            Assert.Equal("If the email is registered, a password reset link will be sent.", result);
+            _mockEmailService.Verify(e => e.SendPasswordResetEmailAsync(
+                "learner@vdcbd.com",
+                "Learner User",
+                It.Is<string>(link => link.Contains("token=sample-reset-token-xyz") && link.Contains("email=learner%40vdcbd.com"))
+            ), Times.Once);
+        }
+
+        [Fact]
+        public async Task RefreshTokenAsync_ValidActiveToken_RotatesTokenAndReturnsNewAuthResponse()
+        {
+            // Arrange
+            var user = new ApplicationUser
+            {
+                Id = "student-1",
+                Email = "student@vdcbd.com",
+                FullName = "Student One",
+                Role = "Student",
+                IsActive = true
+            };
+            _context.Users.Add(user);
+
+            var oldRefreshToken = new RefreshToken
+            {
+                UserId = user.Id,
+                Token = "valid-refresh-token-123",
+                CreatedAt = DateTime.UtcNow,
+                ExpiresAt = DateTime.UtcNow.AddDays(7)
+            };
+            _context.RefreshTokens.Add(oldRefreshToken);
+            await _context.SaveChangesAsync();
+
+            _mockUserManager.Setup(m => m.GetRolesAsync(It.IsAny<ApplicationUser>()))
+                .ReturnsAsync(new List<string> { "Student" });
+
+            // Act
+            var result = await _authService.RefreshTokenAsync("valid-refresh-token-123", "127.0.0.1");
+
+            // Assert
+            Assert.NotNull(result);
+            Assert.NotEmpty(result.Token);
+            Assert.NotEmpty(result.RefreshToken!);
+            Assert.NotEqual("valid-refresh-token-123", result.RefreshToken);
+
+            // Old token should be revoked
+            var updatedOldToken = await _context.RefreshTokens.FirstAsync(rt => rt.Token == "valid-refresh-token-123");
+            Assert.NotNull(updatedOldToken.RevokedAt);
+            Assert.Equal("127.0.0.1", updatedOldToken.RevokedByIp);
+            Assert.Equal(result.RefreshToken, updatedOldToken.ReplacedByToken);
+
+            // New token should be active in DB
+            var newDbToken = await _context.RefreshTokens.FirstAsync(rt => rt.Token == result.RefreshToken);
+            Assert.True(newDbToken.IsActive);
+        }
+
+        [Fact]
+        public async Task RefreshTokenAsync_RevokedTokenReused_TriggersCompromiseDetectionAndRevokesAllDescendants()
+        {
+            // Arrange
+            var user = new ApplicationUser
+            {
+                Id = "student-comp",
+                Email = "comp@vdcbd.com",
+                FullName = "Compromised User",
+                Role = "Student",
+                IsActive = true
+            };
+            _context.Users.Add(user);
+
+            var compromisedToken = new RefreshToken
+            {
+                UserId = user.Id,
+                Token = "already-revoked-token",
+                CreatedAt = DateTime.UtcNow.AddDays(-2),
+                ExpiresAt = DateTime.UtcNow.AddDays(5),
+                RevokedAt = DateTime.UtcNow.AddDays(-1)
+            };
+
+            var activeSiblingToken = new RefreshToken
+            {
+                UserId = user.Id,
+                Token = "active-descendant-token",
+                CreatedAt = DateTime.UtcNow.AddDays(-1),
+                ExpiresAt = DateTime.UtcNow.AddDays(6)
+            };
+
+            _context.RefreshTokens.AddRange(compromisedToken, activeSiblingToken);
+            await _context.SaveChangesAsync();
+
+            // Act & Assert
+            var ex = await Assert.ThrowsAsync<ApiException>(() => _authService.RefreshTokenAsync("already-revoked-token", "192.168.1.1"));
+            Assert.Equal(401, ex.StatusCode);
+
+            // Active sibling token should have been revoked by compromise detection!
+            var sibling = await _context.RefreshTokens.FirstAsync(rt => rt.Token == "active-descendant-token");
+            Assert.NotNull(sibling.RevokedAt);
+        }
+
+        [Fact]
+        public async Task RevokeTokenAsync_ActiveToken_MarksTokenRevoked()
+        {
+            // Arrange
+            var token = new RefreshToken
+            {
+                UserId = "user-revoke",
+                Token = "token-to-revoke",
+                CreatedAt = DateTime.UtcNow,
+                ExpiresAt = DateTime.UtcNow.AddDays(7)
+            };
+            _context.RefreshTokens.Add(token);
+            await _context.SaveChangesAsync();
+
+            // Act
+            var success = await _authService.RevokeTokenAsync("token-to-revoke", "10.0.0.1");
+
+            // Assert
+            Assert.True(success);
+            var dbToken = await _context.RefreshTokens.FirstAsync(rt => rt.Token == "token-to-revoke");
+            Assert.NotNull(dbToken.RevokedAt);
+            Assert.Equal("10.0.0.1", dbToken.RevokedByIp);
         }
     }
 }

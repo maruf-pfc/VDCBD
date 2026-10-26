@@ -84,6 +84,71 @@ namespace VDCBD.API.Services
             return result;
         }
 
+        public async Task<VDCBD.API.Common.PagedResult<UserDetailDto>> GetPagedUsersAsync(VDCBD.API.Common.PaginationParams pagination)
+        {
+            var baseQuery = _context.Users.AsNoTracking();
+            var totalCount = await baseQuery.CountAsync();
+
+            var users = await baseQuery
+                .OrderByDescending(u => u.CreatedAt)
+                .Skip((pagination.PageNumber - 1) * pagination.PageSize)
+                .Take(pagination.PageSize)
+                .ToListAsync();
+
+            var userIds = users.Select(u => u.Id).ToList();
+
+            var userRoles = await _context.UserRoles
+                .Where(ur => userIds.Contains(ur.UserId))
+                .Join(_context.Roles,
+                    ur => ur.RoleId,
+                    r => r.Id,
+                    (ur, r) => new { ur.UserId, RoleName = r.Name })
+                .ToListAsync();
+
+            var rolesByUserId = userRoles
+                .GroupBy(ur => ur.UserId)
+                .ToDictionary(g => g.Key, g => g.Select(ur => ur.RoleName).ToList());
+
+            var enrollments = await _context.Enrollments
+                .AsNoTracking()
+                .Where(e => userIds.Contains(e.UserId))
+                .Include(e => e.Course)
+                .ToListAsync();
+
+            var enrollmentsByUserId = enrollments
+                .GroupBy(e => e.UserId)
+                .ToDictionary(g => g.Key, g => g.ToList());
+
+            var items = users.Select(user =>
+            {
+                rolesByUserId.TryGetValue(user.Id, out var roles);
+                var role = roles?.FirstOrDefault() ?? user.Role;
+
+                enrollmentsByUserId.TryGetValue(user.Id, out var userEnrollments);
+                var enrollmentDtos = (userEnrollments ?? [])
+                    .Select(e => new UserEnrollmentDto
+                    {
+                        CourseId = e.CourseId,
+                        CourseTitle = e.Course?.Title ?? "Unknown Course",
+                        EnrolledAt = e.EnrolledAt
+                    }).ToList();
+
+                return new UserDetailDto
+                {
+                    Id = user.Id,
+                    Email = user.Email ?? string.Empty,
+                    FullName = user.FullName,
+                    Role = role,
+                    ProfilePictureUrl = user.ProfilePictureUrl,
+                    IsActive = user.IsActive,
+                    CreatedAt = user.CreatedAt,
+                    EnrolledCourses = enrollmentDtos
+                };
+            }).ToList();
+
+            return new VDCBD.API.Common.PagedResult<UserDetailDto>(items, totalCount, pagination.PageNumber, pagination.PageSize);
+        }
+
         public async Task<UserDetailDto> GetUserProfileAsync(string userId)
         {
             var user = await _userManager.FindByIdAsync(userId);

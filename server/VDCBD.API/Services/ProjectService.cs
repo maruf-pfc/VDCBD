@@ -29,7 +29,7 @@ namespace VDCBD.API.Services
             {
                 Id = p.Id,
                 Title = p.Title,
-                Description = p.Description,
+                Description = p.Description ?? string.Empty,
                 ImageUrl = p.ImageUrl,
                 Category = p.Category,
                 ClientName = p.ClientName,
@@ -49,6 +49,45 @@ namespace VDCBD.API.Services
             return projects;
         }
 
+        public async Task<VDCBD.API.Common.PagedResult<ProjectResponseDto>> GetPagedProjectsAsync(VDCBD.API.Common.PaginationParams pagination, bool publishedOnly = false)
+        {
+            var query = _context.Projects.AsNoTracking().AsQueryable();
+
+            if (publishedOnly)
+            {
+                query = query.Where(p => p.IsPublished);
+            }
+
+            var totalCount = await query.CountAsync();
+            var items = await query
+                .OrderByDescending(p => p.CreatedAt)
+                .Skip((pagination.PageNumber - 1) * pagination.PageSize)
+                .Take(pagination.PageSize)
+                .Select(p => new ProjectResponseDto
+                {
+                    Id = p.Id,
+                    Title = p.Title,
+                    Description = p.Description ?? string.Empty,
+                    ImageUrl = p.ImageUrl,
+                    Category = p.Category,
+                    ClientName = p.ClientName,
+                    Location = p.Location,
+                    CompletionDate = p.CompletionDate,
+                    Status = p.Status,
+                    VideoUrl = p.VideoUrl,
+                    ClientReview = p.ClientReview,
+                    ClientReviewerName = p.ClientReviewerName,
+                    SecondaryImages = p.SecondaryImages,
+                    IsPublished = p.IsPublished,
+                    IsFeaturedReview = p.IsFeaturedReview,
+                    CreatedAt = p.CreatedAt,
+                    UpdatedAt = p.UpdatedAt
+                })
+                .ToListAsync();
+
+            return new VDCBD.API.Common.PagedResult<ProjectResponseDto>(items, totalCount, pagination.PageNumber, pagination.PageSize);
+        }
+
         public async Task<ProjectResponseDto> GetProjectByIdAsync(Guid id)
         {
             var p = await _context.Projects.FindAsync(id);
@@ -60,7 +99,7 @@ namespace VDCBD.API.Services
             {
                 Id = p.Id,
                 Title = p.Title,
-                Description = p.Description,
+                Description = p.Description ?? string.Empty,
                 ImageUrl = p.ImageUrl,
                 Category = p.Category,
                 ClientName = p.ClientName,
@@ -106,7 +145,7 @@ namespace VDCBD.API.Services
             {
                 Id = project.Id,
                 Title = project.Title,
-                Description = project.Description,
+                Description = project.Description ?? string.Empty,
                 ImageUrl = project.ImageUrl,
                 Category = project.Category,
                 ClientName = project.ClientName,
@@ -155,7 +194,7 @@ namespace VDCBD.API.Services
             {
                 Id = project.Id,
                 Title = project.Title,
-                Description = project.Description,
+                Description = project.Description ?? string.Empty,
                 ImageUrl = project.ImageUrl,
                 Category = project.Category,
                 ClientName = project.ClientName,

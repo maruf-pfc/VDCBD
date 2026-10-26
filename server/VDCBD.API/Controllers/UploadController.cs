@@ -31,5 +31,12 @@ namespace VDCBD.API.Controllers
             var result = await _fileUploadService.DeleteFileAsync(publicId, isVideo);
             return Ok(ApiResponse<bool>.SuccessResponse(result, "File deleted successfully."));
         }
+
+        [HttpGet("signature")]
+        public ActionResult<ApiResponse<CloudinarySignatureDto>> GetSignature([FromQuery] string folder = "victory")
+        {
+            var signature = _fileUploadService.GetUploadSignature(folder);
+            return Ok(ApiResponse<CloudinarySignatureDto>.SuccessResponse(signature, "Upload signature generated successfully."));
+        }
     }
 }

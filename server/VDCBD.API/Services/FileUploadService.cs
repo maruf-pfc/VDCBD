@@ -93,6 +93,27 @@ namespace VDCBD.API.Services
             return result.Result == "ok";
         }
 
+        public CloudinarySignatureDto GetUploadSignature(string folder = "victory")
+        {
+            var timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+            var parameters = new SortedDictionary<string, object>
+            {
+                { "folder", folder },
+                { "timestamp", timestamp }
+            };
+
+            var signature = _cloudinary.Api.SignParameters(parameters);
+
+            return new CloudinarySignatureDto
+            {
+                Signature = signature,
+                Timestamp = timestamp,
+                ApiKey = _cloudinary.Api.Account.ApiKey,
+                CloudName = _cloudinary.Api.Account.Cloud,
+                Folder = folder
+            };
+        }
+
         private static async Task<FileKind> DetectFileKindAsync(IFormFile file)
         {
             var header = new byte[12];

@@ -71,8 +71,15 @@ namespace VDCBD.API.Controllers
 
         [HttpGet]
         [Authorize(Roles = "Admin")]
-        public async Task<ActionResult<ApiResponse<List<PaymentRecordDetailDto>>>> GetAllPayments()
+        public async Task<IActionResult> GetAllPayments([FromQuery] int? page = null, [FromQuery] int? pageSize = null)
         {
+            if (page.HasValue)
+            {
+                var pagination = new PaginationParams { PageNumber = page.Value, PageSize = pageSize ?? 20 };
+                var paged = await _paymentService.GetPagedPaymentsAsync(pagination);
+                return Ok(ApiResponse<PagedResult<PaymentRecordDetailDto>>.SuccessResponse(paged, "Payments retrieved."));
+            }
+
             var result = await _paymentService.GetAllPaymentsAsync();
             return Ok(ApiResponse<List<PaymentRecordDetailDto>>.SuccessResponse(result, "Payments retrieved."));
         }

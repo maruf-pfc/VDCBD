@@ -58,8 +58,15 @@ namespace VDCBD.API.Controllers
 
         [HttpGet]
         [Authorize(Roles = "Admin")]
-        public async Task<ActionResult<ApiResponse<IEnumerable<UserDetailDto>>>> GetAllUsers()
+        public async Task<IActionResult> GetAllUsers([FromQuery] int? page = null, [FromQuery] int? pageSize = null)
         {
+            if (page.HasValue)
+            {
+                var pagination = new PaginationParams { PageNumber = page.Value, PageSize = pageSize ?? 20 };
+                var paged = await _userService.GetPagedUsersAsync(pagination);
+                return Ok(ApiResponse<PagedResult<UserDetailDto>>.SuccessResponse(paged));
+            }
+
             var result = await _userService.GetAllUsersAsync();
             return Ok(ApiResponse<IEnumerable<UserDetailDto>>.SuccessResponse(result));
         }

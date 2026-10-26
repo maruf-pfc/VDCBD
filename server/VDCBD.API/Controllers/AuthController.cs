@@ -62,5 +62,21 @@ namespace VDCBD.API.Controllers
             var result = await _authService.ChangePasswordAsync(userId, request);
             return Ok(ApiResponse<bool>.SuccessResponse(result, "Password changed successfully."));
         }
+
+        [HttpPost("refresh-token")]
+        public async Task<ActionResult<ApiResponse<AuthResponseDto>>> RefreshToken([FromBody] RefreshTokenRequestDto request)
+        {
+            var ipAddress = HttpContext.Connection.RemoteIpAddress?.ToString();
+            var result = await _authService.RefreshTokenAsync(request.RefreshToken, ipAddress);
+            return Ok(ApiResponse<AuthResponseDto>.SuccessResponse(result, "Token refreshed successfully."));
+        }
+
+        [HttpPost("revoke-token")]
+        public async Task<ActionResult<ApiResponse<bool>>> RevokeToken([FromBody] RevokeTokenRequestDto request)
+        {
+            var ipAddress = HttpContext.Connection.RemoteIpAddress?.ToString();
+            var result = await _authService.RevokeTokenAsync(request.RefreshToken, ipAddress);
+            return Ok(ApiResponse<bool>.SuccessResponse(result, "Token revoked successfully."));
+        }
     }
 }

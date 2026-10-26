@@ -24,11 +24,19 @@ namespace VDCBD.API.Controllers
         }
 
         [HttpGet]
-        [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(ApiResponse<IEnumerable<CourseResponseDto>>))]
-        public async Task<ActionResult<ApiResponse<IEnumerable<CourseResponseDto>>>> GetAllCourses(
+        public async Task<IActionResult> GetAllCourses(
             [FromQuery] bool publishedOnly = false,
+            [FromQuery] int? page = null,
+            [FromQuery] int? pageSize = null,
             CancellationToken cancellationToken = default)
         {
+            if (page.HasValue)
+            {
+                var pagination = new PaginationParams { PageNumber = page.Value, PageSize = pageSize ?? 20 };
+                var paged = await _courseService.GetPagedCoursesAsync(pagination, publishedOnly, cancellationToken);
+                return Ok(ApiResponse<PagedResult<CourseResponseDto>>.SuccessResponse(paged));
+            }
+
             var result = await _courseService.GetAllCoursesAsync(publishedOnly, cancellationToken);
             return Ok(ApiResponse<IEnumerable<CourseResponseDto>>.SuccessResponse(result));
         }

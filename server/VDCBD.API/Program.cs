@@ -177,6 +177,7 @@ builder.Services.Configure<CloudinarySettings>(builder.Configuration.GetSection(
 // Register Dependencies
 builder.Services.AddHttpClient();
 builder.Services.AddScoped<JwtHelper>();
+builder.Services.AddScoped<IEmailService, EmailService>();
 builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddScoped<ICourseService, CourseService>();
 builder.Services.AddScoped<IProjectService, ProjectService>();

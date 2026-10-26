@@ -1,9 +1,11 @@
 using VDCBD.API.Common.Exceptions;
+using VDCBD.API.Configs;
 using VDCBD.API.DTOs.Auth;
 using VDCBD.API.Helpers;
 using VDCBD.API.Interfaces;
 using VDCBD.API.Models;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
 using System.Net.Http.Json;
 using System.Text.Json.Serialization;
 
@@ -16,19 +18,25 @@ namespace VDCBD.API.Services
         private readonly JwtHelper _jwtHelper;
         private readonly IHttpClientFactory _httpClientFactory;
         private readonly IConfiguration _configuration;
+        private readonly AppDbContext? _context;
+        private readonly IEmailService? _emailService;
 
         public AuthService(
             UserManager<ApplicationUser> userManager,
             RoleManager<IdentityRole> roleManager,
             JwtHelper jwtHelper,
             IHttpClientFactory httpClientFactory,
-            IConfiguration configuration)
+            IConfiguration configuration,
+            AppDbContext? context = null,
+            IEmailService? emailService = null)
         {
             _userManager = userManager;
             _roleManager = roleManager;
             _jwtHelper = jwtHelper;
             _httpClientFactory = httpClientFactory;
             _configuration = configuration;
+            _context = context;
+            _emailService = emailService;
         }
 
         public async Task<AuthResponseDto> RegisterAsync(RegisterRequestDto request)
@@ -59,10 +67,12 @@ namespace VDCBD.API.Services
             await _userManager.AddToRoleAsync(user, "User");
 
             var token = _jwtHelper.GenerateToken(user, "User");
+            var refreshToken = await GenerateAndSaveRefreshTokenAsync(user.Id);
 
             return new AuthResponseDto
             {
                 Token = token,
+                RefreshToken = refreshToken,
                 Email = user.Email ?? string.Empty,
                 FullName = user.FullName,
                 Role = "User",
@@ -92,13 +102,15 @@ namespace VDCBD.API.Services
             await _userManager.ResetAccessFailedCountAsync(user);
 
             var roles = await _userManager.GetRolesAsync(user);
-            var role = roles.FirstOrDefault() ?? "User";
+            var role = roles.FirstOrDefault() ?? user.Role;
 
             var token = _jwtHelper.GenerateToken(user, role);
+            var refreshToken = await GenerateAndSaveRefreshTokenAsync(user.Id);
 
             return new AuthResponseDto
             {
                 Token = token,
+                RefreshToken = refreshToken,
                 Email = user.Email ?? string.Empty,
                 FullName = user.FullName,
                 Role = role,
@@ -161,18 +173,127 @@ namespace VDCBD.API.Services
                 throw new ApiException("Your account has been deactivated. Please contact support.", 403);
 
             var roles = await _userManager.GetRolesAsync(user);
-            var role = roles.FirstOrDefault() ?? "User";
+            var role = roles.FirstOrDefault() ?? user.Role;
 
             var token = _jwtHelper.GenerateToken(user, role);
+            var refreshToken = await GenerateAndSaveRefreshTokenAsync(user.Id);
 
             return new AuthResponseDto
             {
                 Token = token,
+                RefreshToken = refreshToken,
                 Email = user.Email ?? string.Empty,
                 FullName = user.FullName,
                 Role = role,
                 ProfilePictureUrl = user.ProfilePictureUrl
             };
+        }
+
+        public async Task<AuthResponseDto> RefreshTokenAsync(string refreshToken, string? ipAddress = null)
+        {
+            if (_context == null)
+                throw new ApiException("Database context is not available for refresh tokens.", 500);
+
+            var existingToken = await _context.RefreshTokens
+                .Include(rt => rt.User)
+                .FirstOrDefaultAsync(rt => rt.Token == refreshToken);
+
+            if (existingToken == null)
+            {
+                throw new ApiException("Invalid refresh token.", 401);
+            }
+
+            // Compromise detection: if a revoked token is used, someone may have compromised the token family
+            if (existingToken.IsRevoked)
+            {
+                var userTokens = await _context.RefreshTokens
+                    .Where(rt => rt.UserId == existingToken.UserId && rt.RevokedAt == null)
+                    .ToListAsync();
+                foreach (var ut in userTokens)
+                {
+                    ut.RevokedAt = DateTime.UtcNow;
+                    ut.RevokedByIp = ipAddress;
+                }
+                await _context.SaveChangesAsync();
+                throw new ApiException("Refresh token has already been revoked. Please log in again.", 401);
+            }
+
+            if (existingToken.IsExpired)
+            {
+                throw new ApiException("Refresh token has expired. Please log in again.", 401);
+            }
+
+            var user = existingToken.User;
+            if (user == null || !user.IsActive)
+            {
+                throw new ApiException("User account is inactive or not found.", 403);
+            }
+
+            // Token rotation: revoke current token and generate replacement
+            var newRefreshTokenString = _jwtHelper.GenerateRefreshToken();
+            existingToken.RevokedAt = DateTime.UtcNow;
+            existingToken.RevokedByIp = ipAddress;
+            existingToken.ReplacedByToken = newRefreshTokenString;
+
+            var newRefreshToken = new RefreshToken
+            {
+                UserId = user.Id,
+                Token = newRefreshTokenString,
+                CreatedAt = DateTime.UtcNow,
+                ExpiresAt = DateTime.UtcNow.AddDays(7),
+                CreatedByIp = ipAddress
+            };
+            _context.RefreshTokens.Add(newRefreshToken);
+            await _context.SaveChangesAsync();
+
+            var roles = await _userManager.GetRolesAsync(user);
+            var role = roles.FirstOrDefault() ?? user.Role;
+            var newJwt = _jwtHelper.GenerateToken(user, role);
+
+            return new AuthResponseDto
+            {
+                Token = newJwt,
+                RefreshToken = newRefreshTokenString,
+                Email = user.Email ?? string.Empty,
+                FullName = user.FullName,
+                Role = role,
+                ProfilePictureUrl = user.ProfilePictureUrl
+            };
+        }
+
+        public async Task<bool> RevokeTokenAsync(string refreshToken, string? ipAddress = null)
+        {
+            if (_context == null) return false;
+
+            var existingToken = await _context.RefreshTokens
+                .FirstOrDefaultAsync(rt => rt.Token == refreshToken);
+
+            if (existingToken == null || !existingToken.IsActive)
+                return false;
+
+            existingToken.RevokedAt = DateTime.UtcNow;
+            existingToken.RevokedByIp = ipAddress;
+            await _context.SaveChangesAsync();
+            return true;
+        }
+
+        private async Task<string?> GenerateAndSaveRefreshTokenAsync(string userId, string? ipAddress = null)
+        {
+            if (_context == null) return null;
+
+            var tokenString = _jwtHelper.GenerateRefreshToken();
+            var refreshToken = new RefreshToken
+            {
+                UserId = userId,
+                Token = tokenString,
+                CreatedAt = DateTime.UtcNow,
+                ExpiresAt = DateTime.UtcNow.AddDays(7),
+                CreatedByIp = ipAddress
+            };
+
+            _context.RefreshTokens.Add(refreshToken);
+            await _context.SaveChangesAsync();
+            return tokenString;
         }
 
         public async Task<string> ForgotPasswordAsync(ForgotPasswordRequestDto request)
@@ -185,15 +306,12 @@ namespace VDCBD.API.Services
 
             var token = await _userManager.GeneratePasswordResetTokenAsync(user);
 
-            // TODO: Integrate an email service (e.g. SendGrid, Mailgun) to deliver
-            // the reset link to the user's email address. The link should include
-            // the encoded token and the user's email as query parameters.
-            // Example: https://yourdomain.com/reset-password?email={email}&token={encodedToken}
-
-            // DEVELOPMENT NOTE: Token logged at Warning for local testing only.
-            // This log line must be removed or guarded by env check before production use.
-            // Never log tokens at Information level (they appear in aggregated log services).
-            // _logger.LogWarning("Password reset token generated for {Email} (dev only)", user.Email);
+            if (_emailService != null)
+            {
+                var frontendUrl = _configuration["Frontend:BaseUrl"] ?? "http://localhost:3000";
+                var resetLink = $"{frontendUrl.TrimEnd('/')}/auth/reset-password?email={Uri.EscapeDataString(user.Email ?? string.Empty)}&token={Uri.EscapeDataString(token)}";
+                await _emailService.SendPasswordResetEmailAsync(user.Email!, user.FullName, resetLink);
+            }
 
             return "If the email is registered, a password reset link will be sent.";
         }

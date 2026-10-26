@@ -8,6 +8,7 @@ namespace VDCBD.API.Interfaces
     public interface IUserService
     {
         Task<IEnumerable<UserDetailDto>> GetAllUsersAsync();
+        Task<VDCBD.API.Common.PagedResult<UserDetailDto>> GetPagedUsersAsync(VDCBD.API.Common.PaginationParams pagination);
         Task<UserDetailDto> GetUserProfileAsync(string userId);
         Task<string> UploadProfilePictureAsync(string userId, Microsoft.AspNetCore.Http.IFormFile file);
         Task<bool> DeleteProfilePictureAsync(string userId);

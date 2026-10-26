@@ -18,8 +18,18 @@ namespace VDCBD.API.Controllers
         }
 
         [HttpGet]
-        public async Task<ActionResult<ApiResponse<IEnumerable<ProjectResponseDto>>>> GetAllProjects([FromQuery] bool publishedOnly = false)
+        public async Task<IActionResult> GetAllProjects(
+            [FromQuery] bool publishedOnly = false,
+            [FromQuery] int? page = null,
+            [FromQuery] int? pageSize = null)
         {
+            if (page.HasValue)
+            {
+                var pagination = new PaginationParams { PageNumber = page.Value, PageSize = pageSize ?? 20 };
+                var paged = await _projectService.GetPagedProjectsAsync(pagination, publishedOnly);
+                return Ok(ApiResponse<PagedResult<ProjectResponseDto>>.SuccessResponse(paged));
+            }
+
             var result = await _projectService.GetAllProjectsAsync(publishedOnly);
             return Ok(ApiResponse<IEnumerable<ProjectResponseDto>>.SuccessResponse(result));
         }

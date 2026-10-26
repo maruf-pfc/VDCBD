@@ -109,6 +109,40 @@ namespace VDCBD.API.Services
             });
         }
 
+        public async Task<VDCBD.API.Common.PagedResult<BlogPostResponseDto>> GetPagedPostsAsync(VDCBD.API.Common.PaginationParams pagination, bool publishedOnly = false)
+        {
+            var query = _context.BlogPosts
+                .AsNoTracking()
+                .Include(b => b.Author)
+                .AsQueryable();
+
+            if (publishedOnly)
+                query = query.Where(b => b.IsPublished);
+
+            var totalCount = await query.CountAsync();
+            var posts = await query
+                .OrderByDescending(b => b.CreatedAt)
+                .Skip((pagination.PageNumber - 1) * pagination.PageSize)
+                .Take(pagination.PageSize)
+                .Select(p => new BlogPostResponseDto
+                {
+                    Id = p.Id,
+                    Title = p.Title,
+                    Slug = p.Slug,
+                    Content = p.Content,
+                    Summary = p.Summary,
+                    ImageUrl = p.ImageUrl,
+                    IsPublished = p.IsPublished,
+                    CreatedAt = p.CreatedAt,
+                    UpdatedAt = p.UpdatedAt,
+                    AuthorId = p.AuthorId,
+                    AuthorName = p.Author != null ? p.Author.FullName : "Administrator"
+                })
+                .ToListAsync();
+
+            return new VDCBD.API.Common.PagedResult<BlogPostResponseDto>(posts, totalCount, pagination.PageNumber, pagination.PageSize);
+        }
+
         public async Task<BlogPostResponseDto> GetPostByIdAsync(Guid id)
         {
             var post = await _context.BlogPosts
