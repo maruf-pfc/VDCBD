@@ -5,6 +5,7 @@ export interface FileUploadResponseDto {
   url: string;
   publicId: string;
   format?: string;
+  originalFileName?: string;
   resourceType?: string;
   bytes?: number;
   duration?: number;
@@ -103,6 +104,14 @@ export const uploadService = {
 
   getJobStatus: (jobId: string) => {
     return api.get<ApiResponse<BulkUploadResponseDto>>(`/upload/jobs/${encodeURIComponent(jobId)}`).then((r) => r.data);
+  },
+
+  searchAssets: (query = "", resourceType = "video", folder = "videos") => {
+    return api
+      .get<ApiResponse<FileUploadResponseDto[]>>(
+        `/upload/search?query=${encodeURIComponent(query)}&resourceType=${encodeURIComponent(resourceType)}&folder=${encodeURIComponent(folder)}`
+      )
+      .then((r) => r.data);
   },
 
   deleteFile: (publicId: string, isVideo = false) => {

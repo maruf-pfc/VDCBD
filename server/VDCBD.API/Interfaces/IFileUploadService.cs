@@ -8,6 +8,7 @@ namespace VDCBD.API.Interfaces
         Task<FileUploadResponseDto> UploadVideoAsync(IFormFile file, string folder = "videos", CancellationToken cancellationToken = default);
         Task<FileUploadResponseDto> UploadStreamAsync(Stream stream, string fileName, string folder = "general", CancellationToken cancellationToken = default);
         Task<List<FileUploadResponseDto>> UploadBulkAsync(IEnumerable<IFormFile> files, string folder = "general", IProgress<int>? progress = null, CancellationToken cancellationToken = default);
+        Task<List<FileUploadResponseDto>> SearchAssetsAsync(string query, string resourceType = "video", string folder = "videos", CancellationToken cancellationToken = default);
         Task<bool> DeleteFileAsync(string publicId, bool isVideo = false);
         CloudinarySignatureDto GetUploadSignature(string folder = "general");
         string ResolveFolderPath(string? folder);

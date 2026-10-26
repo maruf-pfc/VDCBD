@@ -101,6 +101,7 @@ namespace VDCBD.API.Services
                 Url = uploadResult.SecureUrl?.ToString() ?? uploadResult.Url?.ToString() ?? string.Empty,
                 PublicId = uploadResult.PublicId,
                 Format = uploadResult.Format,
+                OriginalFileName = file.FileName,
                 ResourceType = "image",
                 Bytes = uploadResult.Bytes,
                 Width = uploadResult.Width,
@@ -147,6 +148,7 @@ namespace VDCBD.API.Services
                 Url = secureUrl,
                 PublicId = uploadResult.PublicId,
                 Format = uploadResult.Format,
+                OriginalFileName = file.FileName,
                 ResourceType = "video",
                 Bytes = uploadResult.Bytes,
                 Duration = uploadResult.Duration,
@@ -194,6 +196,7 @@ namespace VDCBD.API.Services
                     Url = uploadResult.SecureUrl?.ToString() ?? uploadResult.Url?.ToString() ?? string.Empty,
                     PublicId = uploadResult.PublicId,
                     Format = uploadResult.Format,
+                    OriginalFileName = fileName,
                     ResourceType = "video",
                     Bytes = uploadResult.Bytes,
                     Duration = uploadResult.Duration,
@@ -224,6 +227,7 @@ namespace VDCBD.API.Services
                     Url = uploadResult.SecureUrl?.ToString() ?? uploadResult.Url?.ToString() ?? string.Empty,
                     PublicId = uploadResult.PublicId,
                     Format = uploadResult.Format,
+                    OriginalFileName = fileName,
                     ResourceType = "image",
                     Bytes = uploadResult.Bytes,
                     Width = uploadResult.Width,
@@ -305,6 +309,57 @@ namespace VDCBD.API.Services
                 CloudName = _cloudinary.Api.Account.Cloud,
                 Folder = targetFolder
             };
+        }
+
+        public async Task<List<FileUploadResponseDto>> SearchAssetsAsync(
+            string query,
+            string resourceType = "video",
+            string folder = "videos",
+            CancellationToken cancellationToken = default)
+        {
+            var targetFolder = ResolveFolderPath(folder);
+            var expression = $"folder:{targetFolder}*";
+            if (!string.IsNullOrWhiteSpace(query))
+            {
+                expression += $" AND (public_id:*{query}* OR filename:*{query}*)";
+            }
+
+            var search = _cloudinary.Search()
+                .Expression(expression)
+                .SortBy("created_at", "desc")
+                .MaxResults(50);
+
+            var result = await search.ExecuteAsync();
+
+            if (result.Error != null)
+                throw new ApiException(result.Error.Message, 500);
+
+            var list = new List<FileUploadResponseDto>();
+            if (result.Resources != null)
+            {
+                foreach (var resource in result.Resources)
+                {
+                    var isVid = resource.ResourceType == ResourceType.Video;
+                    var thumb = isVid
+                        ? _cloudinary.Api.UrlVideoUp.Format("jpg").BuildUrl(resource.PublicId)
+                        : resource.SecureUrl;
+
+                    list.Add(new FileUploadResponseDto
+                    {
+                        Url = resource.SecureUrl,
+                        PublicId = resource.PublicId,
+                        Format = resource.Format,
+                        OriginalFileName = resource.FileName ?? resource.PublicId,
+                        ResourceType = isVid ? "video" : "image",
+                        Bytes = resource.Bytes,
+                        ThumbnailUrl = thumb,
+                        Width = resource.Width,
+                        Height = resource.Height
+                    });
+                }
+            }
+
+            return list;
         }
 
         private static async Task<FileKind> DetectFileKindAsync(IFormFile file)

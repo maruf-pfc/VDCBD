@@ -152,5 +152,16 @@ namespace VDCBD.API.Controllers
             var signature = _fileUploadService.GetUploadSignature(folder);
             return Ok(ApiResponse<CloudinarySignatureDto>.SuccessResponse(signature, "Upload signature generated successfully."));
         }
+
+        [HttpGet("search")]
+        public async Task<ActionResult<ApiResponse<List<FileUploadResponseDto>>>> SearchAssets(
+            [FromQuery] string? query = null,
+            [FromQuery] string resourceType = "video",
+            [FromQuery] string folder = "videos",
+            CancellationToken cancellationToken = default)
+        {
+            var results = await _fileUploadService.SearchAssetsAsync(query ?? string.Empty, resourceType, folder, cancellationToken);
+            return Ok(ApiResponse<List<FileUploadResponseDto>>.SuccessResponse(results, $"{results.Count} assets found."));
+        }
     }
 }
