@@ -10,22 +10,62 @@ namespace VDCBD.API.Services
 {
     public class FileUploadService : IFileUploadService
     {
-        private const long MaxImageBytes = 5 * 1024 * 1024;
-        private const long MaxVideoBytes = 500 * 1024 * 1024;
+        private const long MaxImageBytes = 5 * 1024 * 1024; // 5MB
+        private const long MaxVideoBytes = 500 * 1024 * 1024; // 500MB
+        private const int ChunkSizeBytes = 6 * 1024 * 1024; // 6MB chunking for large video uploads
+        private const int MaxBulkConcurrency = 3;
+
         private readonly Cloudinary _cloudinary;
+        private readonly string _masterFolder;
 
         public FileUploadService(IOptions<CloudinarySettings> config)
         {
-            var acc = new Account(
-                config.Value.CloudName,
-                config.Value.ApiKey,
-                config.Value.ApiSecret
-            );
+            var settings = config.Value;
+            var envUrl = Environment.GetEnvironmentVariable("CLOUDINARY_URL");
 
-            _cloudinary = new Cloudinary(acc);
+            if (!string.IsNullOrWhiteSpace(settings.CloudinaryUrl))
+            {
+                _cloudinary = new Cloudinary(settings.CloudinaryUrl);
+            }
+            else if (!string.IsNullOrWhiteSpace(envUrl))
+            {
+                _cloudinary = new Cloudinary(envUrl);
+            }
+            else
+            {
+                var acc = new Account(
+                    settings.CloudName,
+                    settings.ApiKey,
+                    settings.ApiSecret
+                );
+                _cloudinary = new Cloudinary(acc);
+            }
+
+            _cloudinary.Api.Secure = true;
+            _masterFolder = string.IsNullOrWhiteSpace(settings.Folder) ? "vdcbd" : settings.Folder.Trim('/');
         }
 
-        public async Task<FileUploadResponseDto> UploadFileAsync(IFormFile file, string folder = "victory")
+        public string ResolveFolderPath(string? folder)
+        {
+            if (string.IsNullOrWhiteSpace(folder))
+                return _masterFolder;
+
+            var cleanFolder = folder.Trim().Trim('/');
+
+            // Normalize legacy folder references (e.g. victory/projects -> vdcbd/projects)
+            if (cleanFolder.StartsWith("victory/", StringComparison.OrdinalIgnoreCase))
+                cleanFolder = cleanFolder[8..].Trim('/');
+
+            if (cleanFolder.Equals(_masterFolder, StringComparison.OrdinalIgnoreCase))
+                return _masterFolder;
+
+            if (cleanFolder.StartsWith($"{_masterFolder}/", StringComparison.OrdinalIgnoreCase))
+                return cleanFolder;
+
+            return $"{_masterFolder}/{cleanFolder}";
+        }
+
+        public async Task<FileUploadResponseDto> UploadFileAsync(IFormFile file, string folder = "general", CancellationToken cancellationToken = default)
         {
             if (file == null || file.Length == 0)
                 throw new ApiException("No file provided.", 400);
@@ -34,48 +74,200 @@ namespace VDCBD.API.Services
             if (fileKind == FileKind.Unknown)
                 throw new ApiException("Unsupported file type. Allowed types are JPG, PNG, WEBP, MP4, and WEBM.", 400);
 
-            if (fileKind == FileKind.Image && file.Length > MaxImageBytes)
+            if (fileKind == FileKind.Video)
+                return await UploadVideoAsync(file, folder, cancellationToken);
+
+            if (file.Length > MaxImageBytes)
                 throw new ApiException("Image file size must not exceed 5MB.", 400);
 
-            if (fileKind == FileKind.Video && file.Length > MaxVideoBytes)
-                throw new ApiException("Video file size must not exceed 500MB.", 400);
-
-            var isVideo = fileKind == FileKind.Video;
+            var targetFolder = ResolveFolderPath(folder);
             var safeFileName = SanitizeFileName(file.FileName);
-            var uploadResult = new RawUploadResult();
 
-            using var stream = file.OpenReadStream();
-            
-            if (isVideo)
+            await using var stream = file.OpenReadStream();
+            var uploadParams = new ImageUploadParams
             {
-                var uploadParams = new VideoUploadParams
-                {
-                    File = new FileDescription(safeFileName, stream),
-                    Folder = folder,
-                    Transformation = new Transformation().Quality("auto")
-                };
-                uploadResult = await _cloudinary.UploadAsync(uploadParams);
-            }
-            else
-            {
-                var uploadParams = new ImageUploadParams
-                {
-                    File = new FileDescription(safeFileName, stream),
-                    Folder = folder,
-                    Transformation = new Transformation().Quality("auto").FetchFormat("auto")
-                };
-                uploadResult = await _cloudinary.UploadAsync(uploadParams);
-            }
+                File = new FileDescription(safeFileName, stream),
+                Folder = targetFolder,
+                Transformation = new Transformation().Quality("auto").FetchFormat("auto")
+            };
+
+            var uploadResult = await _cloudinary.UploadAsync(uploadParams, cancellationToken);
 
             if (uploadResult.Error != null)
                 throw new ApiException(uploadResult.Error.Message, 500);
 
             return new FileUploadResponseDto
             {
-                Url = uploadResult.SecureUrl.ToString(),
+                Url = uploadResult.SecureUrl?.ToString() ?? uploadResult.Url?.ToString() ?? string.Empty,
                 PublicId = uploadResult.PublicId,
-                Format = uploadResult.Format
+                Format = uploadResult.Format,
+                ResourceType = "image",
+                Bytes = uploadResult.Bytes,
+                Width = uploadResult.Width,
+                Height = uploadResult.Height
             };
+        }
+
+        public async Task<FileUploadResponseDto> UploadVideoAsync(IFormFile file, string folder = "videos", CancellationToken cancellationToken = default)
+        {
+            if (file == null || file.Length == 0)
+                throw new ApiException("No video file provided.", 400);
+
+            var fileKind = await DetectFileKindAsync(file);
+            if (fileKind != FileKind.Video)
+                throw new ApiException("The uploaded file is not a valid video (MP4 or WEBM).", 400);
+
+            if (file.Length > MaxVideoBytes)
+                throw new ApiException("Video file size must not exceed 500MB.", 400);
+
+            var targetFolder = ResolveFolderPath(string.IsNullOrWhiteSpace(folder) || folder == "general" ? "videos" : folder);
+            var safeFileName = SanitizeFileName(file.FileName);
+
+            await using var stream = file.OpenReadStream();
+            var uploadParams = new VideoUploadParams
+            {
+                File = new FileDescription(safeFileName, stream),
+                Folder = targetFolder,
+                Transformation = new Transformation().Quality("auto")
+            };
+
+            // Use chunked upload for high reliability with large video files
+            var uploadResult = await _cloudinary.UploadLargeAsync(uploadParams, bufferSize: ChunkSizeBytes, cancellationToken: cancellationToken);
+
+            if (uploadResult.Error != null)
+                throw new ApiException(uploadResult.Error.Message, 500);
+
+            var secureUrl = uploadResult.SecureUrl?.ToString() ?? uploadResult.Url?.ToString() ?? string.Empty;
+            var thumbnailUrl = !string.IsNullOrEmpty(uploadResult.PublicId)
+                ? _cloudinary.Api.UrlVideoUp.Format("jpg").BuildUrl(uploadResult.PublicId)
+                : null;
+
+            return new FileUploadResponseDto
+            {
+                Url = secureUrl,
+                PublicId = uploadResult.PublicId,
+                Format = uploadResult.Format,
+                ResourceType = "video",
+                Bytes = uploadResult.Bytes,
+                Duration = uploadResult.Duration,
+                ThumbnailUrl = thumbnailUrl,
+                Width = uploadResult.Width,
+                Height = uploadResult.Height
+            };
+        }
+
+        public async Task<FileUploadResponseDto> UploadStreamAsync(Stream stream, string fileName, string folder = "general", CancellationToken cancellationToken = default)
+        {
+            if (stream == null || stream.Length == 0)
+                throw new ApiException("Empty stream provided.", 400);
+
+            var header = new byte[12];
+            stream.Position = 0;
+            var bytesRead = await stream.ReadAsync(header.AsMemory(0, 12), cancellationToken);
+            stream.Position = 0;
+
+            var fileKind = DetectBytesKind(header, bytesRead);
+            if (fileKind == FileKind.Unknown)
+                throw new ApiException($"Unsupported file type for {fileName}.", 400);
+
+            var safeFileName = SanitizeFileName(fileName);
+
+            if (fileKind == FileKind.Video)
+            {
+                if (stream.Length > MaxVideoBytes)
+                    throw new ApiException($"Video {fileName} exceeds 500MB limit.", 400);
+
+                var targetFolder = ResolveFolderPath(string.IsNullOrWhiteSpace(folder) || folder == "general" ? "videos" : folder);
+                var uploadParams = new VideoUploadParams
+                {
+                    File = new FileDescription(safeFileName, stream),
+                    Folder = targetFolder,
+                    Transformation = new Transformation().Quality("auto")
+                };
+
+                var uploadResult = await _cloudinary.UploadLargeAsync(uploadParams, bufferSize: ChunkSizeBytes, cancellationToken: cancellationToken);
+                if (uploadResult.Error != null)
+                    throw new ApiException(uploadResult.Error.Message, 500);
+
+                return new FileUploadResponseDto
+                {
+                    Url = uploadResult.SecureUrl?.ToString() ?? uploadResult.Url?.ToString() ?? string.Empty,
+                    PublicId = uploadResult.PublicId,
+                    Format = uploadResult.Format,
+                    ResourceType = "video",
+                    Bytes = uploadResult.Bytes,
+                    Duration = uploadResult.Duration,
+                    ThumbnailUrl = _cloudinary.Api.UrlVideoUp.Format("jpg").BuildUrl(uploadResult.PublicId),
+                    Width = uploadResult.Width,
+                    Height = uploadResult.Height
+                };
+            }
+            else
+            {
+                if (stream.Length > MaxImageBytes)
+                    throw new ApiException($"Image {fileName} exceeds 5MB limit.", 400);
+
+                var targetFolder = ResolveFolderPath(folder);
+                var uploadParams = new ImageUploadParams
+                {
+                    File = new FileDescription(safeFileName, stream),
+                    Folder = targetFolder,
+                    Transformation = new Transformation().Quality("auto").FetchFormat("auto")
+                };
+
+                var uploadResult = await _cloudinary.UploadAsync(uploadParams, cancellationToken);
+                if (uploadResult.Error != null)
+                    throw new ApiException(uploadResult.Error.Message, 500);
+
+                return new FileUploadResponseDto
+                {
+                    Url = uploadResult.SecureUrl?.ToString() ?? uploadResult.Url?.ToString() ?? string.Empty,
+                    PublicId = uploadResult.PublicId,
+                    Format = uploadResult.Format,
+                    ResourceType = "image",
+                    Bytes = uploadResult.Bytes,
+                    Width = uploadResult.Width,
+                    Height = uploadResult.Height
+                };
+            }
+        }
+
+        public async Task<List<FileUploadResponseDto>> UploadBulkAsync(
+            IEnumerable<IFormFile> files,
+            string folder = "general",
+            IProgress<int>? progress = null,
+            CancellationToken cancellationToken = default)
+        {
+            var fileList = files?.ToList() ?? new List<IFormFile>();
+            if (fileList.Count == 0)
+                throw new ApiException("No files provided for bulk upload.", 400);
+
+            var results = new List<FileUploadResponseDto>();
+            var semaphore = new SemaphoreSlim(MaxBulkConcurrency, MaxBulkConcurrency);
+            var completedCount = 0;
+            var totalCount = fileList.Count;
+
+            var tasks = fileList.Select(async file =>
+            {
+                await semaphore.WaitAsync(cancellationToken);
+                try
+                {
+                    var result = await UploadFileAsync(file, folder, cancellationToken);
+                    lock (results)
+                    {
+                        results.Add(result);
+                        completedCount++;
+                        progress?.Report((int)((completedCount / (double)totalCount) * 100));
+                    }
+                }
+                finally
+                {
+                    semaphore.Release();
+                }
+            });
+
+            await Task.WhenAll(tasks);
+            return results;
         }
 
         public async Task<bool> DeleteFileAsync(string publicId, bool isVideo = false)
@@ -93,12 +285,13 @@ namespace VDCBD.API.Services
             return result.Result == "ok";
         }
 
-        public CloudinarySignatureDto GetUploadSignature(string folder = "victory")
+        public CloudinarySignatureDto GetUploadSignature(string folder = "general")
         {
+            var targetFolder = ResolveFolderPath(folder);
             var timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
             var parameters = new SortedDictionary<string, object>
             {
-                { "folder", folder },
+                { "folder", targetFolder },
                 { "timestamp", timestamp }
             };
 
@@ -110,7 +303,7 @@ namespace VDCBD.API.Services
                 Timestamp = timestamp,
                 ApiKey = _cloudinary.Api.Account.ApiKey,
                 CloudName = _cloudinary.Api.Account.Cloud,
-                Folder = folder
+                Folder = targetFolder
             };
         }
 
@@ -118,8 +311,12 @@ namespace VDCBD.API.Services
         {
             var header = new byte[12];
             await using var stream = file.OpenReadStream();
-            var bytesRead = await stream.ReadAsync(header);
+            var bytesRead = await stream.ReadAsync(header.AsMemory(0, 12));
+            return DetectBytesKind(header, bytesRead);
+        }
 
+        private static FileKind DetectBytesKind(byte[] header, int bytesRead)
+        {
             if (bytesRead >= 3 && header[0] == 0xFF && header[1] == 0xD8 && header[2] == 0xFF)
                 return FileKind.Image;
 

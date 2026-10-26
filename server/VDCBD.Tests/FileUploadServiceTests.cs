@@ -51,7 +51,31 @@ public class FileUploadServiceTests
         Assert.True(result.Timestamp > 0);
         Assert.Equal("cloud", result.CloudName);
         Assert.Equal("key", result.ApiKey);
-        Assert.Equal("courses", result.Folder);
+        Assert.Equal("vdcbd/courses", result.Folder);
+    }
+
+    [Theory]
+    [InlineData("courses", "vdcbd/courses")]
+    [InlineData("victory/projects", "vdcbd/projects")]
+    [InlineData("vdcbd/videos", "vdcbd/videos")]
+    [InlineData("vdcbd", "vdcbd")]
+    [InlineData(null, "vdcbd")]
+    [InlineData("", "vdcbd")]
+    public void ResolveFolderPath_NormalizesToDedicatedMasterFolder(string? input, string expected)
+    {
+        var resolved = _service.ResolveFolderPath(input);
+        Assert.Equal(expected, resolved);
+    }
+
+    [Fact]
+    public async Task UploadVideoAsync_RejectsNonVideoFiles()
+    {
+        var fakeVideo = CreateFormFile("not-video.mp4", "video/mp4", "fake content"u8.ToArray());
+
+        var exception = await Assert.ThrowsAsync<ApiException>(() => _service.UploadVideoAsync(fakeVideo));
+
+        Assert.Equal(400, exception.StatusCode);
+        Assert.Contains("not a valid video", exception.Message);
     }
 
     private static IFormFile CreateFormFile(string fileName, string contentType, byte[] bytes)
