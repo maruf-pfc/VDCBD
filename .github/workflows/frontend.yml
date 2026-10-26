@@ -1,0 +1,50 @@
+name: Frontend CI
+
+on:
+  push:
+    branches: [ main, master, final-branch ]
+    paths:
+      - 'client/**'
+      - '.github/workflows/frontend.yml'
+  pull_request:
+    branches: [ main, master, final-branch ]
+    paths:
+      - 'client/**'
+      - '.github/workflows/frontend.yml'
+
+concurrency:
+  group: frontend-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Build, Lint & Test (Bun, Vitest & Next.js 16)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: client
+    steps:
+      - name: Checkout Source Code
+        uses: actions/checkout@v4
+
+      - name: Setup Bun Environment
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+
+      - name: Install Frontend Dependencies
+        run: bun install
+
+      - name: Verify TypeScript Type Safety
+        run: bun run typecheck
+
+      - name: Run ESLint Code Quality Checks
+        run: bun run lint
+
+      - name: Execute Vitest Test Suite (13 Tests)
+        run: bun run test
+
+      - name: Compile Next.js Production Build
+        env:
+          NEXT_PUBLIC_API_URL: "http://localhost:5240/api"
+        run: bun run build

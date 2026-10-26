@@ -1,12 +1,13 @@
 # 🏗️ VDCBD (Victory Design & Construction)
 
-[![CI/CD Pipeline](https://github.com/maruf-pfc/VDCBD/actions/workflows/ci-cd.yml/badge.svg)](https://github.com/maruf-pfc/VDCBD/actions/workflows/ci-cd.yml)
+[![Backend CI](https://github.com/maruf-pfc/VDCBD/actions/workflows/backend.yml/badge.svg)](https://github.com/maruf-pfc/VDCBD/actions/workflows/backend.yml)
+[![Frontend CI](https://github.com/maruf-pfc/VDCBD/actions/workflows/frontend.yml/badge.svg)](https://github.com/maruf-pfc/VDCBD/actions/workflows/frontend.yml)
+[![Docker CI](https://github.com/maruf-pfc/VDCBD/actions/workflows/docker.yml/badge.svg)](https://github.com/maruf-pfc/VDCBD/actions/workflows/docker.yml)
+[![Security & SAST](https://github.com/maruf-pfc/VDCBD/actions/workflows/security.yml/badge.svg)](https://github.com/maruf-pfc/VDCBD/actions/workflows/security.yml)
 [![Framework](https://img.shields.io/badge/Next.js-16-black?style=flat-square&logo=next.js)](https://nextjs.org/)
-[![React](https://img.shields.io/badge/React-19-blue?style=flat-square&logo=react)](https://react.dev/)
 [![Backend](https://img.shields.io/badge/.NET-10.0-purple?style=flat-square&logo=dotnet)](https://dotnet.microsoft.com/)
 [![Database](https://img.shields.io/badge/PostgreSQL-16-blue?style=flat-square&logo=postgresql)](https://www.postgresql.org/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.9-blue?style=flat-square&logo=typescript)](https://www.typescriptlang.org/)
-[![Tailwind CSS](https://img.shields.io/badge/Tailwind-4.0-38bdf8?style=flat-square&logo=tailwind-css)](https://tailwindcss.com/)
 
 **VDCBD** is an enterprise-grade civil engineering, structural design, architectural modeling, and technical academy platform engineered to empower civil engineering and design professionals across Bangladesh. It combines interactive video mastercourses, real-time seminar scheduling, automated credential certification, intelligent AI consultation, and a comprehensive administrative suite.
 
@@ -287,10 +288,24 @@ On initial startup, `DbSeeder.cs` provisions default accounts for development an
 
 ---
 
-## ⚙️ CI/CD Pipeline
+## ⚙️ Modular GitHub Actions CI/CD & DevOps Pipeline
 
-The automated [GitHub Actions Pipeline](https://github.com/maruf-pfc/VDCBD/actions/workflows/ci-cd.yml) validates code on every push and pull request to `main`, `master`, and `final-branch`:
+The automated CI/CD pipeline is decomposed into dedicated, high-performance GitHub Actions workflows:
 
-1. **Backend CI**: Restores solution dependencies via `VDCBD.slnx`, builds in Release configuration, and executes all 82 xUnit tests.
-2. **Frontend CI**: Sets up Bun, installs dependencies, verifies TypeScript type safety (`tsc --noEmit`), checks ESLint rules, executes Vitest tests (13 tests), and compiles the Next.js production build.
-3. **Docker Build Check**: Verifies that both frontend and backend multi-stage Dockerfiles compile cleanly without layer caching bugs.
+1. **[Backend CI (`backend.yml`)](https://github.com/maruf-pfc/VDCBD/actions/workflows/backend.yml)**:
+   - Path-filtered on `server/**` and `VDCBD.slnx`.
+   - Restores and compiles the 4-layer Clean Architecture solution in Release configuration with NuGet caching.
+   - Executes the complete xUnit test suite (82 tests) and publishes TRX test result artifacts.
+2. **[Frontend CI (`frontend.yml`)](https://github.com/maruf-pfc/VDCBD/actions/workflows/frontend.yml)**:
+   - Path-filtered on `client/**`.
+   - Installs dependencies using Bun, verifies strict TypeScript types (`tsc --noEmit`), checks ESLint rules.
+   - Runs the complete Vitest test suite (13 tests) and compiles the production Next.js 16 build.
+3. **[Docker & DevOps CI (`docker.yml`)](https://github.com/maruf-pfc/VDCBD/actions/workflows/docker.yml)**:
+   - Validates `docker-compose.yml` configuration syntax.
+   - Executes multi-stage Docker builds for backend and frontend with GitHub Actions layer caching (`type=gha`).
+4. **[Security & SAST Scanning (`security.yml`)](https://github.com/maruf-pfc/VDCBD/actions/workflows/security.yml)**:
+   - **Gitleaks**: Scans git history and commits to prevent credential and secret leaks.
+   - **GitHub CodeQL**: Deep static application security testing (SAST) across C# and TypeScript/JavaScript.
+   - Scheduled weekly scans on Monday 04:00 UTC.
+5. **[Auto PR Labeler (`labeler.yml`)](https://github.com/maruf-pfc/VDCBD/actions/workflows/labeler.yml)**:
+   - Automatically tags pull requests with `backend`, `frontend`, `devops`, `ci-cd`, `documentation`, or `security` based on changed files defined in `.github/labeler.yml`.

@@ -1,0 +1,44 @@
+# Auto-labeling rules for Pull Requests based on files changed
+
+backend:
+  - changed-files:
+      - any-glob-to-any-file:
+          - 'server/**'
+          - 'VDCBD.slnx'
+
+frontend:
+  - changed-files:
+      - any-glob-to-any-file:
+          - 'client/**'
+
+devops:
+  - changed-files:
+      - any-glob-to-any-file:
+          - 'dev.sh'
+          - 'docker-compose.yml'
+          - 'server/Dockerfile'
+          - 'client/Dockerfile'
+          - 'scripts/**'
+
+ci-cd:
+  - changed-files:
+      - any-glob-to-any-file:
+          - '.github/**'
+
+documentation:
+  - changed-files:
+      - any-glob-to-any-file:
+          - 'docs/**'
+          - 'README.md'
+          - 'CHANGELOG.md'
+          - 'CONTRIBUTING.md'
+          - 'AGENTS.md'
+          - '*.md'
+
+security:
+  - changed-files:
+      - any-glob-to-any-file:
+          - '.github/workflows/security.yml'
+          - '.env.example'
+          - 'server/**/Jwt*.cs'
+          - 'server/**/Auth*.cs'
