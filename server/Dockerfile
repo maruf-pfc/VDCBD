@@ -2,11 +2,17 @@
 FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 WORKDIR /src
 
-# Copy CSPROJ and restore dependencies
+# Copy solution and all projects for optimized layer caching
+COPY ["VDCBD.slnx", "./"]
+COPY ["VDCBD.Domain/VDCBD.Domain.csproj", "VDCBD.Domain/"]
+COPY ["VDCBD.Application/VDCBD.Application.csproj", "VDCBD.Application/"]
+COPY ["VDCBD.Infrastructure/VDCBD.Infrastructure.csproj", "VDCBD.Infrastructure/"]
 COPY ["VDCBD.API/VDCBD.API.csproj", "VDCBD.API/"]
-RUN dotnet restore "VDCBD.API/VDCBD.API.csproj"
+COPY ["VDCBD.Tests/VDCBD.Tests.csproj", "VDCBD.Tests/"]
 
-# Copy the entire source tree and build in Release mode
+RUN dotnet restore "VDCBD.slnx"
+
+# Copy full source tree and build in Release mode
 COPY . .
 WORKDIR "/src/VDCBD.API"
 RUN dotnet build "VDCBD.API.csproj" -c Release -o /app/build
@@ -21,8 +27,8 @@ WORKDIR /app
 COPY --from=publish /app/publish .
 
 # Expose port and configure environment URLs
-ENV ASPNETCORE_URLS=http://+:5237
+ENV ASPNETCORE_URLS=http://+:5240
 ENV ASPNETCORE_ENVIRONMENT=Production
-EXPOSE 5237
+EXPOSE 5240
 
 ENTRYPOINT ["dotnet", "VDCBD.API.dll"]

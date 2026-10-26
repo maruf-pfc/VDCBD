@@ -59,6 +59,7 @@ JWT_KEY=VDCBD_Super_Secret_Jwt_Security_Key_2026_With_Minimum_32_Characters
 JWT_ISSUER=VDCBD_Auth_Authority
 JWT_AUDIENCE=VDCBD_Web_Client
 NEXT_PUBLIC_API_URL=http://localhost:5240/api
+CLOUDINARY_URL=cloudinary://your_api_key:your_api_secret@your_cloud_name
 EOT
     echo -e "${GREEN}✓ Created root .env${NC}"
 else
@@ -79,7 +80,7 @@ fi
 echo -e "\n${YELLOW}[3/6] Restoring Server Dependencies & Running Unit Tests...${NC}"
 dotnet restore "$PROJECT_ROOT/VDCBD.slnx"
 dotnet test "$PROJECT_ROOT/VDCBD.slnx" --configuration Release --verbosity normal
-echo -e "${GREEN}✓ Server backend solution built and 46 unit tests passed!${NC}"
+echo -e "${GREEN}✓ Server backend solution built and 82 unit tests passed!${NC}"
 
 echo -e "\n${YELLOW}[4/6] Installing Client Dependencies...${NC}"
 cd "$PROJECT_ROOT/client"

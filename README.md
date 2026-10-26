@@ -35,7 +35,9 @@
 *   **👤 User Profile & Cloudinary Avatar Management**: Secure profile picture upload system (`JPG`, `PNG`, `WEBP` up to 5MB) via Cloudinary storage, interactive drag & drop with live preview, removal control, and instant avatar synchronization across desktop/mobile navigation bars, student dashboard, and admin sidebar.
 *   **🛠️ Comprehensive Admin Control Suite (`/admin`)**: Unified administrative dashboard for Users (role promotion, status toggles), Courses & Curriculum, Blogs, Seminars, Projects, Careers, Payments, FAQs, Services, and AI Chatbot Context.
 *   **🚀 Production Security & SEO Infrastructure**: Google Schema.org JSON-LD structured data, dynamic `sitemap.ts`, `robots.ts`, and strict HTTP security headers (`X-Frame-Options`, `X-Content-Type-Options`, `X-XSS-Protection`).
-*   **⚡ Strict Code Quality**: Fully typed with TypeScript, tested with **xUnit** (Backend - 46 tests) and **Vitest** (Frontend - 8 tests), with zero lint or build errors.
+*   **⚡ Strict Code Quality & Clean Architecture**: Built with 4-Layer Clean Architecture, Repository Pattern, Unit of Work, Serilog, FluentValidation, fully typed with TypeScript, tested with **xUnit** (Backend - 82 tests) and **Vitest** (Frontend - 13 tests), with zero compiler warnings or lint errors.
+*   **🎬 Dedicated Media Library & Video Streaming**: Comprehensive Cloudinary media management (`/admin/media`), chunked video uploads with H.264 transcoding, background workers with live Server-Sent Events (SSE) progress streaming, and instant course lesson assignment by searching filename or title.
+*   **🔑 Resilient JWT Authentication & Refresh**: Short-lived JWT access tokens backed by persistent refresh tokens (`/api/auth/refresh-token`) with seamless client Axios 401 retry interception.
 
 ---
 
@@ -44,12 +46,16 @@
 ```mermaid
 graph TD
     User([🌐 Browser / Client]) <-->|HTTPS / JSON REST API| Next[Next.js 16 Client App]
-    Next <-->|Zustand & React Query| API[.NET 10 Web API Server]
-    API <-->|Entity Framework Core 10| DB[(PostgreSQL Database)]
+    Next <-->|Zustand & React Query| API[VDCBD.API]
+    API --> App[VDCBD.Application]
+    API --> Infra[VDCBD.Infrastructure]
+    Infra --> Domain[VDCBD.Domain]
+    App --> Domain
+    Infra <-->|Entity Framework Core 10| DB[(PostgreSQL Database)]
     Next -->|Direct AI Integration| Gemini[Google Gemini API]
     Next -->|Interactive Booking| Calendly[Calendly Scheduling]
-    API -->|Image & Media Storage| Cloudinary[Cloudinary CDN]
-    API -->|Payment Gateways| Gateways[SSLCommerz / bKash]
+    Infra -->|Streaming Video & CDN| Cloudinary[Cloudinary CDN vdcbd/*]
+    Infra -->|Payment Gateways| Gateways[SSLCommerz / bKash]
 ```
 
 ### Component Architecture
@@ -60,6 +66,7 @@ graph LR
         Seminars[Seminars Section] --> SeminarSvc[Seminar API Service]
         Courses[Courses & Lessons] --> CourseSvc[Course API Service]
         Projects[Projects & Interior] --> ProjectSvc[Project API Service]
+        Media[Media Library] --> UploadSvc[Upload & SSE Stream Service]
         Admin[Admin Dashboard] --> AdminSvcs[Courses / Users / Payments / Careers APIs]
         Chatbot[AI Chatbot] --> GeminiRoute[Next.js /api/chat]
     end
@@ -76,12 +83,13 @@ graph LR
 | **Animations** | GSAP & Lenis | 3.15 / 1.3 | Fluid smooth scroll and micro-interactions |
 | **State Management** | Zustand & React Query | 5.0 / 5.100 | Client state and optimized server cache |
 | **Maps** | Leaflet & React-Leaflet | 1.9.4 | Interactive Bangladesh project geographic visualizer |
-| **Frontend Testing** | Vitest & React Testing Library | 4.1.7 | Unit and integration testing |
-| **Backend Framework** | ASP.NET Core Web API | 10.0 | High-performance C# REST API |
+| **Frontend Testing** | Vitest & React Testing Library | 4.1.7 | Unit and integration testing (13 tests) |
+| **Backend Architecture** | Clean Architecture (.NET 10) | 10.0 | Domain, Application, Infrastructure, API layers |
+| **Patterns & Logging** | Repo Pattern, UnitOfWork, Serilog, FluentValidation | Latest | SOLID clean separation & structured logging |
 | **ORM & Database** | Entity Framework Core & PostgreSQL | 10.0 / 16 | Relational persistence, migrations, and DbSeeder |
-| **Backend Testing** | xUnit & EF Core InMemory | 2.9.3 | Controller and service unit tests (46 tests) |
+| **Backend Testing** | xUnit & EF Core InMemory | 2.9.3 | Unit & characterization test suite (82 tests) |
 | **AI Integration** | Google Gemini API | `@google/genai` | Intelligent chat and customer consultation |
-| **Cloud Storage** | Cloudinary | Latest | Cloud asset management & profile picture uploads |
+| **Cloud Storage** | Cloudinary | Latest | Master folder `vdcbd`, chunked video, SSE progress stream |
 | **Build & Tooling** | Bun & .NET SDK | Bun 1.2+ / .NET 10 | Fast package management and runtime toolchains |
 
 ---
@@ -92,30 +100,28 @@ graph LR
 VDCBD/
 ├── client/                     # Next.js 16 Frontend Application
 │   ├── app/                    # Next.js App Router (Public, Dashboard, Admin, Auth)
-│   │   ├── (admin)/admin/      # Admin Suite (Courses, Blogs, Users, Payments, etc.)
+│   │   ├── (admin)/admin/      # Admin Suite (Courses, Media, Blogs, Users, Payments)
 │   │   ├── (auth)/auth/        # Authentication (Login, Register, Password Reset)
 │   │   ├── (dashboard)/        # Student Dashboard, Course Player, Certificates
 │   │   ├── (public)/           # Public Pages (About, Services, Projects, Career, Contact)
 │   │   └── api/chat/           # Google Gemini AI Chat API Route
-│   ├── components/             # Reusable UI Components (Chatbot, Map, Accordion, etc.)
+│   ├── components/             # Reusable UI (Media Uploader, Video Player, Chatbot, Map)
 │   ├── hooks/                  # Custom React Hooks (useTranslation, useAuth, etc.)
-│   ├── services/               # API Service Layer (Axios instances & typed endpoints)
-│   ├── stores/                 # Zustand Stores (auth, language, theme)
+│   ├── services/               # API Service Layer (Typed Axios & SSE streaming endpoints)
+│   ├── stores/                 # Zustand Stores (auth with refresh token, language, theme)
 │   └── public/                 # Static assets, logos, and icons
-├── server/                     # ASP.NET Core 10 Web API
-│   ├── VDCBD.API/              # Main Web API Application
-│   │   ├── Controllers/        # 16 REST API Controllers
-│   │   ├── Data/               # ApplicationDbContext & DbSeeder
-│   │   ├── Models/             # Entity Framework Core Domain Models
-│   │   ├── Services/           # Business Logic (Auth, Course, Blog, Payment, etc.)
-│   │   └── appsettings.json    # Application configuration & CORS origins
-│   └── VDCBD.Tests/            # xUnit Backend Test Suite (46 unit tests)
+├── server/                     # ASP.NET Core 10 Clean Architecture
+│   ├── VDCBD.Domain/           # Core Entities, PagedResult, ApiResponse, Exceptions
+│   ├── VDCBD.Application/      # DTOs, Service/Repository Interfaces, FluentValidators
+│   ├── VDCBD.Infrastructure/   # EF Core AppDbContext, Repositories, UnitOfWork, Cloudinary
+│   ├── VDCBD.API/              # Controllers, Middlewares, DI Container Composition Root
+│   └── VDCBD.Tests/            # xUnit Test Suite (82 tests, 100% pass)
 ├── scripts/                    # Automation & Orchestration Shell Scripts
 │   ├── setup.sh                # Complete environment setup, build, and test verification
 │   └── deploy.sh               # One-command Docker production deployment
-├── dev.sh                      # Concurrent local development runner (Backend + Frontend)
+├── dev.sh                      # Unified dev orchestrator (run, build, test, check)
 ├── docker-compose.yml          # Production multi-container orchestration
-├── VDCBD.slnx                  # .NET Solution file (API + Tests)
+├── VDCBD.slnx                  # .NET Solution file linking all 5 projects
 └── README.md                   # Comprehensive project documentation
 ```
 
@@ -123,12 +129,27 @@ VDCBD/
 
 ## ⚡ Quick Start & Development
 
-### 1. Concurrent Development Server (Recommended)
-Run both the **ASP.NET Core Web API** and the **Next.js Client** concurrently with a single command from the project root:
+### 1. Unified Development Orchestrator (`./dev.sh`)
+
+Control the entire stack with the enhanced `./dev.sh` CLI:
 
 ```bash
+# Start both Backend (.NET API :5240) and Frontend (Next.js :3000) concurrently
 ./dev.sh
+
+# Run both Backend (82 xUnit tests) and Frontend (13 Vitest tests) test suites
+./dev.sh test
+
+# Build the .NET Clean Architecture solution and verify TypeScript types
+./dev.sh build
+
+# Full pipeline health check (build + typecheck + ESLint + tests)
+./dev.sh check
 ```
+
+*   **Frontend**: `http://localhost:3000`
+*   **Backend API**: `http://localhost:5240` (Swagger UI: `http://localhost:5240/swagger`)
+*   *Press `Ctrl+C` to gracefully shut down both services.*
 
 *   **Frontend**: `http://localhost:3000`
 *   **Backend API**: `http://localhost:5240` (Swagger UI: `http://localhost:5240/swagger`)
@@ -209,7 +230,7 @@ Launch the full containerized stack (PostgreSQL 16, ASP.NET Core 10 API, Next.js
 ```bash
 cd client
 
-# Run Vitest unit & integration test suite (8 tests)
+# Run Vitest unit & integration test suite (13 tests)
 bun run test
 
 # Run strict TypeScript typecheck
@@ -221,7 +242,7 @@ bun run lint
 
 ### Backend Verification
 ```bash
-# Run the complete xUnit test suite from the repository root (46 tests)
+# Run the complete xUnit test suite from the repository root (82 tests)
 dotnet test VDCBD.slnx
 ```
 
@@ -247,8 +268,8 @@ docker compose ps
 | Service | Host / Local URL | Docker Container Port | Description |
 | :--- | :--- | :--- | :--- |
 | **Frontend Web App** | `http://localhost:3000` | `3000` | Next.js 16 Client Application |
-| **Backend Web API** | `http://localhost:5240` (Host) / `http://localhost:5237` (Docker) | `5237` | ASP.NET Core 10 REST API |
-| **API Documentation** | `http://localhost:5240/swagger` (Host) / `http://localhost:5237/swagger` (Docker) | `5237` | Swagger UI & OpenAPI Specification |
+| **Backend Web API** | `http://localhost:5240` | `5240` | ASP.NET Core 10 Clean Architecture API |
+| **API Documentation** | `http://localhost:5240/swagger` | `5240` | Swagger UI & OpenAPI Specification |
 | **PostgreSQL Database** | `localhost:5432` | `5432` | PostgreSQL 15/16 Alpine Container |
 
 ---
@@ -270,6 +291,6 @@ On initial startup, `DbSeeder.cs` provisions default accounts for development an
 
 The automated [GitHub Actions Pipeline](https://github.com/maruf-pfc/VDCBD/actions/workflows/ci-cd.yml) validates code on every push and pull request to `main`, `master`, and `final-branch`:
 
-1. **Backend CI**: Restores solution dependencies via `VDCBD.slnx`, builds in Release configuration, and executes all 46 xUnit tests.
-2. **Frontend CI**: Sets up Bun, installs dependencies, verifies TypeScript type safety (`tsc --noEmit`), checks ESLint rules, executes Vitest tests, and compiles the Next.js production build.
+1. **Backend CI**: Restores solution dependencies via `VDCBD.slnx`, builds in Release configuration, and executes all 82 xUnit tests.
+2. **Frontend CI**: Sets up Bun, installs dependencies, verifies TypeScript type safety (`tsc --noEmit`), checks ESLint rules, executes Vitest tests (13 tests), and compiles the Next.js production build.
 3. **Docker Build Check**: Verifies that both frontend and backend multi-stage Dockerfiles compile cleanly without layer caching bugs.

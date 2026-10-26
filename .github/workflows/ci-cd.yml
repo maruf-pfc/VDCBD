@@ -6,6 +6,10 @@ on:
   pull_request:
     branches: [ main, master, final-branch ]
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   # Backend Build & Test
   backend:
