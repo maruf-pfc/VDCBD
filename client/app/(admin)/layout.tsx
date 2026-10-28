@@ -5,6 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState, useRef } from "react";
 import { useAuth } from "@/hooks/use-auth";
 import { useTranslation } from "@/hooks/useTranslation";
+import { useTheme } from "next-themes";
 import {
   RiMenuLine,
   RiDashboardLine,
@@ -28,6 +29,8 @@ import {
   RiNotification3Line,
   RiArrowLeftRightLine,
   RiUser3Line,
+  RiSunLine,
+  RiMoonLine,
 } from "react-icons/ri";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
@@ -60,6 +63,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   const router = useRouter();
   const { isAuthenticated, user, logout, mounted } = useAuth();
   const { language } = useTranslation();
+  const { theme, setTheme, resolvedTheme } = useTheme();
   const adminNavItems = getAdminNavItems(language);
 
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -112,19 +116,21 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
 
   const adminName = user?.fullName || "Admin";
   const adminRole = user?.role === "Admin" ? "Administrator" : user?.role || "Administrator";
-  const avatarInitial = adminName.charAt(0).toUpperCase() || "A";
+  const adminAvatar = user?.profilePictureUrl || "/partners/Md. Maruf Sarker.png";
+
+  const isDark = resolvedTheme === "dark";
 
   return (
-    <div className="min-h-screen bg-[#F3F6FA] dark:bg-[#090F17] text-foreground font-sans">
-      {/* ── Desktop Sidebar ── */}
+    <div className="min-h-screen bg-[#F0F4F8] dark:bg-[#0A121D] text-[#0F172A] dark:text-slate-100 font-sans">
+      {/* ── Desktop Sidebar (Reference Dark Teal Styling) ── */}
       <aside
         className={cn(
-          "hidden md:flex flex-col fixed inset-y-0 left-0 bg-[#0B1A28] border-r border-[#152B3C] text-slate-300 z-40 transition-all duration-300 ease-in-out select-none",
+          "hidden md:flex flex-col fixed inset-y-0 left-0 bg-[#0C1B29] border-r border-[#14283A] text-slate-300 z-40 transition-all duration-300 ease-in-out select-none",
           sidebarCollapsed ? "w-20" : "w-64"
         )}
       >
         {/* Brand Header */}
-        <div className="h-16 flex items-center px-5 shrink-0 border-b border-[#152B3C]/80">
+        <div className="h-16 flex items-center px-6 shrink-0 border-b border-[#14283A]/80">
           <Link href="/admin" className="flex items-center gap-3 min-w-0">
             <img
               src="/logo-transparent.png"
@@ -156,8 +162,8 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                 className={cn(
                   "group flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-heading font-medium transition-all duration-150 active:scale-[0.99]",
                   isActive
-                    ? "bg-[#135C7C] text-white font-semibold shadow-sm shadow-[#135C7C]/30"
-                    : "text-slate-300 hover:text-white hover:bg-white/[0.05]"
+                    ? "bg-[#135C7C] text-white font-bold shadow-xs shadow-[#135C7C]/40"
+                    : "text-slate-300 hover:text-white hover:bg-white/[0.06]"
                 )}
               >
                 <div
@@ -177,11 +183,11 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         </nav>
 
         {/* Bottom Actions */}
-        <div className="p-3 border-t border-[#152B3C]/80 space-y-1 shrink-0">
+        <div className="p-3 border-t border-[#14283A]/80 space-y-1 shrink-0">
           <Link
             href="/"
             title={sidebarCollapsed ? (language === "en" ? "Back to Site" : "মূল সাইট") : undefined}
-            className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-heading font-medium text-slate-300 hover:text-white hover:bg-white/[0.05] transition-all"
+            className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-heading font-medium text-slate-300 hover:text-white hover:bg-white/[0.06] transition-all"
           >
             <RiArrowLeftRightLine className="text-base text-slate-400 shrink-0" />
             {!sidebarCollapsed && <span>{language === "en" ? "Back to Site" : "মূল সাইট"}</span>}
@@ -209,8 +215,8 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
           sidebarCollapsed ? "md:pl-20" : "md:pl-64"
         )}
       >
-        {/* ── Top Navigation Bar ── */}
-        <header className="sticky top-0 z-30 h-16 bg-white dark:bg-[#0D1622] border-b border-slate-200/80 dark:border-slate-800/80 px-4 sm:px-6 lg:px-8 flex items-center justify-between shadow-[0_1px_3px_rgba(0,0,0,0.02)]">
+        {/* ── Top Navigation Bar (Crisp White Matching Reference) ── */}
+        <header className="sticky top-0 z-30 h-16 bg-white dark:bg-[#0E1A27] border-b border-slate-200 dark:border-slate-800 px-4 sm:px-6 lg:px-8 flex items-center justify-between shadow-[0_1px_3px_rgba(0,0,0,0.02)]">
           {/* Left: Sidebar Toggle & Search Input */}
           <div className="flex items-center gap-3 sm:gap-4 flex-1 max-w-xl">
             {/* Desktop Collapse Toggle */}
@@ -236,7 +242,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
 
             {/* Search Input with Quick Navigation */}
             <div ref={searchRef} className="relative flex-1 max-w-md">
-              <div className="flex items-center w-full rounded-xl sm:rounded-full bg-[#F4F6F9] dark:bg-slate-800/60 border border-transparent focus-within:border-[#135C7C]/40 focus-within:bg-white dark:focus-within:bg-slate-800 focus-within:ring-2 focus-within:ring-[#135C7C]/10 px-3.5 py-1.5 sm:py-2 transition-all">
+              <div className="flex items-center w-full rounded-full bg-[#F4F6F9] dark:bg-slate-800/80 border border-transparent focus-within:border-[#135C7C]/40 focus-within:bg-white dark:focus-within:bg-slate-800 focus-within:ring-2 focus-within:ring-[#135C7C]/10 px-4 py-2 transition-all">
                 <RiSearchLine className="text-slate-400 text-base shrink-0 mr-2.5" />
                 <input
                   type="text"
@@ -299,18 +305,29 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
             </div>
           </div>
 
-          {/* Right: Notifications & User Profile */}
-          <div className="flex items-center gap-3 sm:gap-4 shrink-0">
+          {/* Right: Theme Toggle, Notifications & User Profile */}
+          <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+            {/* Theme Toggle (Light / Dark) */}
+            <button
+              type="button"
+              onClick={() => setTheme(isDark ? "light" : "dark")}
+              className="p-2 rounded-full text-slate-600 hover:text-[#0F172A] hover:bg-slate-100 dark:text-slate-400 dark:hover:text-white dark:hover:bg-slate-800 transition-colors cursor-pointer"
+              title={isDark ? "Switch to Light Theme" : "Switch to Dark Theme"}
+              aria-label="Toggle Theme"
+            >
+              {isDark ? <RiSunLine className="text-lg text-amber-400" /> : <RiMoonLine className="text-lg text-slate-600" />}
+            </button>
+
             {/* Notification Bell */}
             <div ref={notifRef} className="relative">
               <button
                 type="button"
                 onClick={() => setNotificationsOpen(!notificationsOpen)}
-                className="relative p-2.5 rounded-full text-slate-600 hover:text-[#0F172A] hover:bg-slate-100 dark:text-slate-400 dark:hover:text-white dark:hover:bg-slate-800 transition-colors cursor-pointer"
+                className="relative p-2 rounded-full text-slate-600 hover:text-[#0F172A] hover:bg-slate-100 dark:text-slate-400 dark:hover:text-white dark:hover:bg-slate-800 transition-colors cursor-pointer"
                 aria-label="View notifications"
               >
                 <RiNotification3Line className="text-xl" />
-                <span className="absolute top-2 right-2 w-2 h-2 rounded-full bg-rose-500 ring-2 ring-white dark:ring-slate-900" />
+                <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-rose-500 ring-2 ring-white dark:ring-slate-900" />
               </button>
 
               {notificationsOpen && (
@@ -330,24 +347,18 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
               )}
             </div>
 
-            {/* User Profile */}
-            <div ref={profileRef} className="relative">
+            {/* User Profile Badge */}
+            <div ref={profileRef} className="relative pl-1">
               <button
                 type="button"
                 onClick={() => setProfileMenuOpen(!profileMenuOpen)}
-                className="flex items-center gap-3 p-1 rounded-xl hover:bg-slate-100/70 dark:hover:bg-slate-800/60 transition-colors cursor-pointer"
+                className="flex items-center gap-3 p-1 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800/60 transition-colors cursor-pointer"
               >
-                {user?.profilePictureUrl ? (
-                  <img
-                    src={user.profilePictureUrl}
-                    alt={adminName}
-                    className="w-9 h-9 rounded-full object-cover shrink-0 border border-slate-200 dark:border-slate-700"
-                  />
-                ) : (
-                  <div className="w-9 h-9 rounded-full bg-[#135C7C] text-white font-bold text-sm flex items-center justify-center shrink-0 shadow-xs">
-                    {avatarInitial}
-                  </div>
-                )}
+                <img
+                  src={adminAvatar}
+                  alt={adminName}
+                  className="w-9 h-9 rounded-full object-cover shrink-0 border border-slate-200 dark:border-slate-700 shadow-xs"
+                />
                 <div className="hidden sm:flex flex-col text-left">
                   <span className="text-xs sm:text-sm font-bold text-[#0F172A] dark:text-white leading-tight">
                     {adminName}
@@ -402,7 +413,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         </header>
 
         {/* ── Main Page Content ── */}
-        <main className="flex-1 bg-[#F3F6FA] dark:bg-[#090F17]">
+        <main className="flex-1">
           {children}
         </main>
       </div>
@@ -417,11 +428,11 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
 
       <aside
         className={cn(
-          "fixed inset-y-0 left-0 w-72 bg-[#0B1A28] border-r border-[#152B3C] text-slate-300 z-[60] flex flex-col transition-transform duration-300 ease-out md:hidden overflow-hidden",
+          "fixed inset-y-0 left-0 w-72 bg-[#0C1B29] border-r border-[#14283A] text-slate-300 z-[60] flex flex-col transition-transform duration-300 ease-out md:hidden overflow-hidden",
           mobileMenuOpen ? "translate-x-0" : "-translate-x-full"
         )}
       >
-        <div className="h-16 flex items-center justify-between px-5 border-b border-[#152B3C]/80 shrink-0">
+        <div className="h-16 flex items-center justify-between px-5 border-b border-[#14283A]/80 shrink-0">
           <Link href="/admin" className="flex items-center gap-3" onClick={() => setMobileMenuOpen(false)}>
             <img src="/logo-transparent.png" alt="Logo" className="w-8 h-8 object-contain" />
             <span className="font-heading font-extrabold text-base tracking-tight text-white">
@@ -448,8 +459,8 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                 className={cn(
                   "flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-heading font-medium transition-all duration-150",
                   isActive
-                    ? "bg-[#135C7C] text-white font-semibold shadow-sm"
-                    : "text-slate-300 hover:text-white hover:bg-white/[0.05]"
+                    ? "bg-[#135C7C] text-white font-bold shadow-sm"
+                    : "text-slate-300 hover:text-white hover:bg-white/[0.06]"
                 )}
               >
                 <Icon className="text-lg shrink-0" />
@@ -459,11 +470,11 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
           })}
         </nav>
 
-        <div className="p-3 border-t border-[#152B3C]/80 space-y-1 shrink-0">
+        <div className="p-3 border-t border-[#14283A]/80 space-y-1 shrink-0">
           <Link
             href="/"
             onClick={() => setMobileMenuOpen(false)}
-            className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-heading font-medium text-slate-300 hover:text-white hover:bg-white/[0.05] transition-all"
+            className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-heading font-medium text-slate-300 hover:text-white hover:bg-white/[0.06] transition-all"
           >
             <RiArrowLeftRightLine className="text-base text-slate-400 shrink-0" />
             <span>{language === "en" ? "Back to Site" : "মূল সাইট"}</span>

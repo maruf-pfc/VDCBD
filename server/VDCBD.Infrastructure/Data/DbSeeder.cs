@@ -109,6 +109,7 @@ namespace VDCBD.API.Data
             await SeedProjectsAsync(dbContext, logger);
             await SeedFaqsAsync(dbContext, logger);
             await SeedPartnersAsync(dbContext, logger);
+            await SeedDashboardDataAsync(dbContext, userManager, logger);
         }
 
         private static async Task SeedServicesAsync(AppDbContext context, Microsoft.Extensions.Logging.ILogger logger)
@@ -634,6 +635,189 @@ namespace VDCBD.API.Data
             await context.Partners.AddRangeAsync(partners);
             await context.SaveChangesAsync();
             logger.LogInformation("Seeded {Count} partners successfully.", partners.Count);
+        }
+
+        private static async Task SeedDashboardDataAsync(
+            AppDbContext context,
+            UserManager<ApplicationUser> userManager,
+            Microsoft.Extensions.Logging.ILogger logger)
+        {
+            var now = DateTime.UtcNow;
+
+            // 1. Ensure Admin Profile Picture is set
+            var adminUser = await userManager.FindByEmailAsync("admin@vdcbd.com") 
+                ?? await context.Users.FirstOrDefaultAsync(u => u.Role == "Admin");
+            if (adminUser != null && string.IsNullOrEmpty(adminUser.ProfilePictureUrl))
+            {
+                adminUser.ProfilePictureUrl = "/partners/Md. Maruf Sarker.png";
+                await userManager.UpdateAsync(adminUser);
+                logger.LogInformation("Updated admin profile picture with official partner asset.");
+            }
+
+            // 2. Seed Team Member Student Users with real profile pictures
+            var studentDefs = new[]
+            {
+                ("shahriar@vdcbd.com", "Shahriar Rahman", "/partners/Md. Maruf Sarker.png"),
+                ("farzana@vdcbd.com", "Farzana Nawar", "/partners/Female.png"),
+                ("mehedi@vdcbd.com", "Mehedi Khan", "/partners/MD. TANVIR AHMED RATUL.jpeg"),
+                ("tanzila@vdcbd.com", "Tanzila Akter", "/partners/Female.png"),
+                ("asif@vdcbd.com", "Asif Rahman", "/partners/Engr. Zahidul Islam.png")
+            };
+
+            var studentUsers = new Dictionary<string, ApplicationUser>();
+            foreach (var (email, name, pic) in studentDefs)
+            {
+                var user = await userManager.FindByEmailAsync(email);
+                if (user == null)
+                {
+                    user = new ApplicationUser
+                    {
+                        UserName = email,
+                        Email = email,
+                        FullName = name,
+                        ProfilePictureUrl = pic,
+                        Role = "Student",
+                        IsActive = true,
+                        EmailConfirmed = true,
+                        CreatedAt = now.AddDays(-2)
+                    };
+                    var res = await userManager.CreateAsync(user, "Student@12345");
+                    if (res.Succeeded)
+                    {
+                        await userManager.AddToRoleAsync(user, "Student");
+                    }
+                }
+                else if (string.IsNullOrEmpty(user.ProfilePictureUrl))
+                {
+                    user.ProfilePictureUrl = pic;
+                    await userManager.UpdateAsync(user);
+                }
+                studentUsers[email] = user;
+            }
+
+            // 3. Seed Courses if none exist
+            var courseTitles = new[]
+            {
+                ("AutoCAD for Civil Engineers", 3500m),
+                ("Interior Design Fundamentals", 2800m),
+                ("Project Management in Construction", 4200m),
+                ("Revit Architecture complete course", 3000m),
+                ("Structural Design Basics", 2500m)
+            };
+
+            var courses = new Dictionary<string, Course>();
+            foreach (var (title, price) in courseTitles)
+            {
+                var course = await context.Courses.FirstOrDefaultAsync(c => c.Title == title);
+                if (course == null)
+                {
+                    course = new Course
+                    {
+                        Title = title,
+                        Description = $"{title} practical industry masterclass designed by VDCBD engineers.",
+                        Price = price,
+                        InstructorName = "Engr. Zahidul Islam",
+                        IsPublished = true,
+                        CreatedAt = DateTimeOffset.UtcNow.AddDays(-15)
+                    };
+                    context.Courses.Add(course);
+                }
+                courses[title] = course;
+            }
+            await context.SaveChangesAsync();
+
+            // 4. Seed Enrollments matching reference timestamps
+            if (!await context.Enrollments.AnyAsync())
+            {
+                var enrList = new List<Enrollment>
+                {
+                    new() { UserId = studentUsers["shahriar@vdcbd.com"].Id, CourseId = courses["AutoCAD for Civil Engineers"].Id, EnrolledAt = now.AddHours(-2), IsActive = true },
+                    new() { UserId = studentUsers["farzana@vdcbd.com"].Id, CourseId = courses["Interior Design Fundamentals"].Id, EnrolledAt = now.AddHours(-5), IsActive = true },
+                    new() { UserId = studentUsers["mehedi@vdcbd.com"].Id, CourseId = courses["Project Management in Construction"].Id, EnrolledAt = now.AddDays(-1), IsActive = true },
+                    new() { UserId = studentUsers["tanzila@vdcbd.com"].Id, CourseId = courses["Revit Architecture complete course"].Id, EnrolledAt = now.AddDays(-1), IsActive = true },
+                    new() { UserId = studentUsers["asif@vdcbd.com"].Id, CourseId = courses["Structural Design Basics"].Id, EnrolledAt = now.AddDays(-2), IsActive = true },
+                };
+                await context.Enrollments.AddRangeAsync(enrList);
+            }
+
+            // 5. Seed Payments matching reference amounts, statuses, and timestamps
+            if (!await context.Payments.AnyAsync())
+            {
+                var payList = new List<PaymentRecord>
+                {
+                    new() { UserId = studentUsers["shahriar@vdcbd.com"].Id, CourseId = courses["AutoCAD for Civil Engineers"].Id, Amount = 3500, Status = "Verified", PaymentMethod = "bKash", TransactionId = "TXN_7849201", CreatedAt = now.AddHours(-2) },
+                    new() { UserId = studentUsers["farzana@vdcbd.com"].Id, CourseId = courses["Interior Design Fundamentals"].Id, Amount = 2800, Status = "Verified", PaymentMethod = "Nagad", TransactionId = "TXN_6839202", CreatedAt = now.AddHours(-5) },
+                    new() { UserId = studentUsers["mehedi@vdcbd.com"].Id, CourseId = courses["Project Management in Construction"].Id, Amount = 4200, Status = "Pending", PaymentMethod = "Bank", TransactionId = "TXN_5829103", CreatedAt = now.AddDays(-1) },
+                    new() { UserId = studentUsers["tanzila@vdcbd.com"].Id, CourseId = courses["Revit Architecture complete course"].Id, Amount = 3000, Status = "Verified", PaymentMethod = "bKash", TransactionId = "TXN_4819004", CreatedAt = now.AddDays(-1) },
+                    new() { UserId = studentUsers["asif@vdcbd.com"].Id, CourseId = courses["Structural Design Basics"].Id, Amount = 2500, Status = "Verified", PaymentMethod = "SSLCommerz", TransactionId = "TXN_3809905", CreatedAt = now.AddDays(-2) },
+                };
+                await context.Payments.AddRangeAsync(payList);
+            }
+
+            // 6. Seed Upcoming Seminars matching reference dates, times, and locations
+            if (!await context.Seminars.AnyAsync())
+            {
+                var seminars = new List<Seminar>
+                {
+                    new()
+                    {
+                        Title = "Modern Construction Techniques",
+                        DateText = "24 April 2026",
+                        TimeText = "10:00 AM - 12:00 PM",
+                        ScheduledAt = now.AddDays(5),
+                        Location = "Online (Zoom)",
+                        IsFree = true,
+                        FormUrl = "https://vdcbd.com/seminars/modern-construction",
+                        StatusText = "42 registered",
+                        IsActive = true,
+                        DisplayOrder = 1,
+                        CreatedAt = now.AddDays(-5)
+                    },
+                    new()
+                    {
+                        Title = "Sustainable Building Design",
+                        DateText = "28 April 2026",
+                        TimeText = "02:00 PM - 04:00 PM",
+                        ScheduledAt = now.AddDays(9),
+                        Location = "VDCBD Office",
+                        IsFree = true,
+                        FormUrl = "https://vdcbd.com/seminars/sustainable-design",
+                        StatusText = "28 registered",
+                        IsActive = true,
+                        DisplayOrder = 2,
+                        CreatedAt = now.AddDays(-4)
+                    },
+                    new()
+                    {
+                        Title = "Career Opportunities in Civil Engineering",
+                        DateText = "05 May 2026",
+                        TimeText = "11:00 AM - 01:00 PM",
+                        ScheduledAt = now.AddDays(16),
+                        Location = "Online (Zoom)",
+                        IsFree = true,
+                        FormUrl = "https://vdcbd.com/seminars/career-opportunities",
+                        StatusText = "65 registered",
+                        IsActive = true,
+                        DisplayOrder = 3,
+                        CreatedAt = now.AddDays(-3)
+                    }
+                };
+                await context.Seminars.AddRangeAsync(seminars);
+            }
+
+            // 7. Seed representative Blog Posts if empty
+            if (!await context.BlogPosts.AnyAsync())
+            {
+                var blogs = new List<BlogPost>
+                {
+                    new() { Title = "BIM Integration in Modern High-Rise Construction", Slug = "bim-integration-high-rise", Summary = "A practical overview of BIM Execution Plans and CDE workflows in Dhaka.", Content = "Detailed guide on BIM execution in Bangladesh.", IsPublished = true, CreatedAt = now.AddDays(-10) },
+                    new() { Title = "BNBC 2020 Seismic Code Compliance Demystified", Slug = "bnbc-2020-seismic-code", Summary = "Essential earthquake load considerations for RC frame design.", Content = "Complete structural walkthrough for civil engineers.", IsPublished = true, CreatedAt = now.AddDays(-8) }
+                };
+                await context.BlogPosts.AddRangeAsync(blogs);
+            }
+
+            await context.SaveChangesAsync();
+            logger.LogInformation("Dashboard reference seed data applied successfully.");
         }
     }
 }
