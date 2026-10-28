@@ -12,9 +12,11 @@ export interface VisitorAnalyticsStatus {
 }
 
 export const dashboardService = {
-  getSummary: () =>
+  getSummary: (refresh = false) =>
     api
-      .get<ApiResponse<AdminDashboardSummaryDto>>("/admin/dashboard/summary")
+      .get<ApiResponse<AdminDashboardSummaryDto>>(
+        `/admin/dashboard/summary${refresh ? "?refresh=true" : ""}`
+      )
       .then((r) => r.data),
 
   getRegistrationAnalytics: (days = 30) =>

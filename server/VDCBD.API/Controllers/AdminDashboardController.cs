@@ -21,8 +21,12 @@ namespace VDCBD.API.Controllers
         }
 
         [HttpGet("summary")]
-        public async Task<ActionResult<ApiResponse<AdminDashboardSummaryDto>>> GetSummary()
+        public async Task<ActionResult<ApiResponse<AdminDashboardSummaryDto>>> GetSummary([FromQuery] bool refresh = false)
         {
+            if (refresh)
+            {
+                _dashboardService.InvalidateSummaryCache();
+            }
             var summary = await _dashboardService.GetSummaryAsync();
             return Ok(ApiResponse<AdminDashboardSummaryDto>.SuccessResponse(summary, "Dashboard summary retrieved successfully."));
         }

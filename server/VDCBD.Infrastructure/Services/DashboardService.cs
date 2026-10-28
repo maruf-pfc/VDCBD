@@ -4,6 +4,7 @@ using System.Globalization;
 using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Caching.Memory;
 using VDCBD.API.Configs;
 using VDCBD.API.DTOs.Dashboard;
 using VDCBD.API.Interfaces;
@@ -13,81 +14,109 @@ namespace VDCBD.API.Services
     public class DashboardService : IDashboardService
     {
         private readonly AppDbContext _context;
+        private readonly IMemoryCache? _cache;
+        private const string SummaryCacheKey = "admin_dashboard_summary";
 
-        public DashboardService(AppDbContext context)
+        public DashboardService(AppDbContext context, IMemoryCache? cache = null)
         {
             _context = context;
+            _cache = cache;
+        }
+
+        public void InvalidateSummaryCache()
+        {
+            _cache?.Remove(SummaryCacheKey);
+            _cache?.Remove("admin_dashboard_registrations_7");
+            _cache?.Remove("admin_dashboard_registrations_30");
+            _cache?.Remove("admin_dashboard_registrations_90");
+            _cache?.Remove("admin_dashboard_enrollments_7");
+            _cache?.Remove("admin_dashboard_enrollments_30");
+            _cache?.Remove("admin_dashboard_enrollments_90");
         }
 
         public async Task<AdminDashboardSummaryDto> GetSummaryAsync()
         {
+            if (_cache != null && _cache.TryGetValue(SummaryCacheKey, out AdminDashboardSummaryDto? cachedSummary) && cachedSummary != null)
+            {
+                return cachedSummary;
+            }
+
             var now = DateTime.UtcNow;
             var past30Days = now.AddDays(-30);
             var prev60Days = now.AddDays(-60);
             var past30DaysOffset = DateTimeOffset.UtcNow.AddDays(-30);
             var prev60DaysOffset = DateTimeOffset.UtcNow.AddDays(-60);
-
-            // 1. Total Users
-            var totalUsers = await _context.Users.CountAsync();
-            var usersThisMonth = await _context.Users.CountAsync(u => u.CreatedAt >= past30Days);
-            var usersPrevMonth = await _context.Users.CountAsync(u => u.CreatedAt >= prev60Days && u.CreatedAt < past30Days);
-            double? userGrowth = CalculateGrowth(usersThisMonth, usersPrevMonth);
-
-            // 2. Total Courses
-            var totalCourses = await _context.Courses.CountAsync();
-            var coursesThisMonth = await _context.Courses.CountAsync(c => c.CreatedAt >= past30DaysOffset);
-            var coursesPrevMonth = await _context.Courses.CountAsync(c => c.CreatedAt >= prev60DaysOffset && c.CreatedAt < past30DaysOffset);
-            double? courseGrowth = CalculateGrowth(coursesThisMonth, coursesPrevMonth);
-
-            // 3. Total Enrollments
-            var totalEnrollments = await _context.Enrollments.CountAsync();
-            var enrollmentsThisMonth = await _context.Enrollments.CountAsync(e => e.EnrolledAt >= past30Days);
-            var enrollmentsPrevMonth = await _context.Enrollments.CountAsync(e => e.EnrolledAt >= prev60Days && e.EnrolledAt < past30Days);
-            double? enrollmentGrowth = CalculateGrowth(enrollmentsThisMonth, enrollmentsPrevMonth);
-
-            // 4. Upcoming Seminars
-            var upcomingSeminarsCount = await _context.Seminars
-                .CountAsync(s => s.IsActive && (s.ScheduledAt == null || s.ScheduledAt >= now));
-            var seminarsThisMonth = await _context.Seminars.CountAsync(s => s.CreatedAt >= past30Days);
-            var seminarsPrevMonth = await _context.Seminars.CountAsync(s => s.CreatedAt >= prev60Days && s.CreatedAt < past30Days);
-            double? seminarGrowth = CalculateGrowth(seminarsThisMonth, seminarsPrevMonth);
-
-            // 5. Total Blog Posts
-            var totalBlogPosts = await _context.BlogPosts.CountAsync();
-            var blogsThisMonth = await _context.BlogPosts.CountAsync(b => b.CreatedAt >= past30Days);
-            var blogsPrevMonth = await _context.BlogPosts.CountAsync(b => b.CreatedAt >= prev60Days && b.CreatedAt < past30Days);
-            double? blogGrowth = CalculateGrowth(blogsThisMonth, blogsPrevMonth);
-
-            // 7-day sparklines (safely queried with strict UTC)
             var startDate = DateTime.SpecifyKind(now.Date.AddDays(-6), DateTimeKind.Utc);
             var startDateOffset = new DateTimeOffset(startDate, TimeSpan.Zero);
 
-            var userTimestamps = await _context.Users
-                .Where(u => u.CreatedAt >= startDate)
+            // 1. Users (Total lifetime + 60-day timestamps for growth & sparkline)
+            var totalUsers = await _context.Users.CountAsync();
+            var userDates = await _context.Users
+                .AsNoTracking()
+                .Where(u => u.CreatedAt >= prev60Days)
                 .Select(u => u.CreatedAt)
                 .ToListAsync();
 
-            var courseTimestamps = (await _context.Courses
-                .Where(c => c.CreatedAt >= startDateOffset)
+            var usersThisMonth = userDates.Count(d => d >= past30Days);
+            var usersPrevMonth = userDates.Count(d => d >= prev60Days && d < past30Days);
+            var userGrowth = CalculateGrowth(usersThisMonth, usersPrevMonth);
+            var userTimestamps = userDates.Where(d => d >= startDate).ToList();
+
+            // 2. Courses
+            var totalCourses = await _context.Courses.CountAsync();
+            var courseDates = await _context.Courses
+                .AsNoTracking()
+                .Where(c => c.CreatedAt >= prev60DaysOffset)
                 .Select(c => c.CreatedAt)
-                .ToListAsync())
+                .ToListAsync();
+
+            var coursesThisMonth = courseDates.Count(d => d >= past30DaysOffset);
+            var coursesPrevMonth = courseDates.Count(d => d >= prev60DaysOffset && d < past30DaysOffset);
+            var courseGrowth = CalculateGrowth(coursesThisMonth, coursesPrevMonth);
+            var courseTimestamps = courseDates
+                .Where(d => d >= startDateOffset)
                 .Select(dto => dto.UtcDateTime)
                 .ToList();
 
-            var enrollmentTimestamps = await _context.Enrollments
-                .Where(e => e.EnrolledAt >= startDate)
+            // 3. Enrollments
+            var totalEnrollments = await _context.Enrollments.CountAsync();
+            var enrollmentDates = await _context.Enrollments
+                .AsNoTracking()
+                .Where(e => e.EnrolledAt >= prev60Days)
                 .Select(e => e.EnrolledAt)
                 .ToListAsync();
 
-            var seminarTimestamps = await _context.Seminars
-                .Where(s => s.CreatedAt >= startDate)
+            var enrollmentsThisMonth = enrollmentDates.Count(d => d >= past30Days);
+            var enrollmentsPrevMonth = enrollmentDates.Count(d => d >= prev60Days && d < past30Days);
+            var enrollmentGrowth = CalculateGrowth(enrollmentsThisMonth, enrollmentsPrevMonth);
+            var enrollmentTimestamps = enrollmentDates.Where(d => d >= startDate).ToList();
+
+            // 4. Seminars
+            var upcomingSeminarsCount = await _context.Seminars
+                .CountAsync(s => s.IsActive && (s.ScheduledAt == null || s.ScheduledAt >= now));
+            var seminarDates = await _context.Seminars
+                .AsNoTracking()
+                .Where(s => s.CreatedAt >= prev60Days)
                 .Select(s => s.CreatedAt)
                 .ToListAsync();
 
-            var blogTimestamps = await _context.BlogPosts
-                .Where(b => b.CreatedAt >= startDate)
+            var seminarsThisMonth = seminarDates.Count(d => d >= past30Days);
+            var seminarsPrevMonth = seminarDates.Count(d => d >= prev60Days && d < past30Days);
+            var seminarGrowth = CalculateGrowth(seminarsThisMonth, seminarsPrevMonth);
+            var seminarTimestamps = seminarDates.Where(d => d >= startDate).ToList();
+
+            // 5. Blog Posts
+            var totalBlogPosts = await _context.BlogPosts.CountAsync();
+            var blogDates = await _context.BlogPosts
+                .AsNoTracking()
+                .Where(b => b.CreatedAt >= prev60Days)
                 .Select(b => b.CreatedAt)
                 .ToListAsync();
+
+            var blogsThisMonth = blogDates.Count(d => d >= past30Days);
+            var blogsPrevMonth = blogDates.Count(d => d >= prev60Days && d < past30Days);
+            var blogGrowth = CalculateGrowth(blogsThisMonth, blogsPrevMonth);
+            var blogTimestamps = blogDates.Where(d => d >= startDate).ToList();
 
             var userSparkline = BuildSparkline(userTimestamps, startDate, now);
             var courseSparkline = BuildSparkline(courseTimestamps, startDate, now);
@@ -179,7 +208,7 @@ namespace VDCBD.API.Services
                     .ToListAsync();
             }
 
-            return new AdminDashboardSummaryDto
+            var summary = new AdminDashboardSummaryDto
             {
                 TotalUsers = totalUsers,
                 UserGrowthRate = userGrowth,
@@ -205,11 +234,21 @@ namespace VDCBD.API.Services
                 RecentPayments = recentPayments,
                 UpcomingSeminars = upcomingSeminars
             };
+
+            _cache?.Set(SummaryCacheKey, summary, TimeSpan.FromSeconds(60));
+
+            return summary;
         }
 
         public async Task<List<RegistrationAnalyticsDto>> GetRegistrationAnalyticsAsync(int days = 30)
         {
             var clampedDays = Math.Clamp(days, 7, 90);
+            var cacheKey = $"admin_dashboard_registrations_{clampedDays}";
+            if (_cache != null && _cache.TryGetValue(cacheKey, out List<RegistrationAnalyticsDto>? cached) && cached != null)
+            {
+                return cached;
+            }
+
             var now = DateTime.SpecifyKind(DateTime.UtcNow.Date, DateTimeKind.Utc);
             var startDate = now.AddDays(-clampedDays + 1);
 
@@ -237,12 +276,20 @@ namespace VDCBD.API.Services
                 });
             }
 
+            _cache?.Set(cacheKey, result, TimeSpan.FromSeconds(60));
+
             return result;
         }
 
         public async Task<List<RegistrationAnalyticsDto>> GetEnrollmentAnalyticsAsync(int days = 30)
         {
             var clampedDays = Math.Clamp(days, 7, 90);
+            var cacheKey = $"admin_dashboard_enrollments_{clampedDays}";
+            if (_cache != null && _cache.TryGetValue(cacheKey, out List<RegistrationAnalyticsDto>? cached) && cached != null)
+            {
+                return cached;
+            }
+
             var now = DateTime.SpecifyKind(DateTime.UtcNow.Date, DateTimeKind.Utc);
             var startDate = now.AddDays(-clampedDays + 1);
 
@@ -269,6 +316,8 @@ namespace VDCBD.API.Services
                     Count = count
                 });
             }
+
+            _cache?.Set(cacheKey, result, TimeSpan.FromSeconds(60));
 
             return result;
         }

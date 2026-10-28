@@ -9,5 +9,6 @@ namespace VDCBD.API.Interfaces
         Task<AdminDashboardSummaryDto> GetSummaryAsync();
         Task<List<RegistrationAnalyticsDto>> GetRegistrationAnalyticsAsync(int days = 30);
         Task<List<RegistrationAnalyticsDto>> GetEnrollmentAnalyticsAsync(int days = 30);
+        void InvalidateSummaryCache();
     }
 }

@@ -3,7 +3,7 @@
 import * as React from "react";
 import { useState, useMemo } from "react";
 import Link from "next/link";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "@/hooks/use-auth";
 import { dashboardService } from "@/services/dashboard.service";
 import {
@@ -20,6 +20,7 @@ import {
   RiComputerLine,
   RiVidiconLine,
   RiMapPinLine,
+  RiRefreshLine,
 } from "react-icons/ri";
 import {
   ResponsiveContainer,
@@ -102,6 +103,8 @@ function parseSeminarDate(dateText?: string, scheduledAt?: string | null) {
 
 export default function AdminDashboardPage() {
   const { user } = useAuth();
+  const queryClient = useQueryClient();
+  const [isRefreshing, setIsRefreshing] = useState(false);
   const [enrollmentDays, setEnrollmentDays] = useState(30);
   const [registrationDays, setRegistrationDays] = useState(30);
 
@@ -117,6 +120,20 @@ export default function AdminDashboardPage() {
   }, []);
 
   const adminName = user?.fullName ? user.fullName.split(" ")[0] : "Admin";
+
+  const handleRefresh = async () => {
+    try {
+      setIsRefreshing(true);
+      await dashboardService.getSummary(true);
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ["admin-dashboard-summary"] }),
+        queryClient.invalidateQueries({ queryKey: ["admin-dashboard-enrollments"] }),
+        queryClient.invalidateQueries({ queryKey: ["admin-dashboard-registrations"] }),
+      ]);
+    } finally {
+      setIsRefreshing(false);
+    }
+  };
 
   // Queries
   const { data: summaryRes } = useQuery({
@@ -198,33 +215,44 @@ export default function AdminDashboardPage() {
           </p>
         </div>
 
-        {/* Date Display Badge matching reference */}
-        <div className="flex items-center gap-3 bg-white dark:bg-[#0E1A27] border border-slate-200 dark:border-slate-800 rounded-2xl px-4 py-2.5 shadow-xs shrink-0 self-start sm:self-auto">
-          <div className="w-9 h-9 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 flex items-center justify-center shrink-0">
-            <RiCalendarEventLine className="text-lg" />
+        {/* Date Display Badge & Refresh Button matching reference */}
+        <div className="flex items-center gap-2 shrink-0 self-start sm:self-auto">
+          <div className="flex items-center gap-3 bg-white dark:bg-[#0E1A27] border border-slate-200 dark:border-slate-800 rounded-2xl px-4 py-2.5 shadow-xs">
+            <div className="w-9 h-9 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 flex items-center justify-center shrink-0">
+              <RiCalendarEventLine className="text-lg" />
+            </div>
+            <div className="flex flex-col">
+              <span className="text-xs sm:text-sm font-bold text-[#0F172A] dark:text-white leading-tight">
+                {formattedToday}
+              </span>
+              <span className="text-[11px] text-slate-400 font-medium leading-tight mt-0.5">
+                Have a productive day!
+              </span>
+            </div>
           </div>
-          <div className="flex flex-col">
-            <span className="text-xs sm:text-sm font-bold text-[#0F172A] dark:text-white leading-tight">
-              {formattedToday}
-            </span>
-            <span className="text-[11px] text-slate-400 font-medium leading-tight mt-0.5">
-              Have a productive day!
-            </span>
-          </div>
+
+          <button
+            onClick={handleRefresh}
+            disabled={isRefreshing}
+            title="Refresh dashboard metrics"
+            className="w-11 h-11 rounded-2xl bg-white dark:bg-[#0E1A27] border border-slate-200 dark:border-slate-800 text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white flex items-center justify-center shadow-xs hover:border-sky-400 dark:hover:border-sky-500 transition-all cursor-pointer disabled:opacity-50"
+          >
+            <RiRefreshLine className={`text-lg transition-transform ${isRefreshing ? "animate-spin text-sky-600 dark:text-sky-400" : ""}`} />
+          </button>
         </div>
       </div>
 
       {/* ── 2. Hero Architectural Banner (Full-Width Matching Reference Image) ── */}
-      <div className="w-full relative rounded-2xl sm:rounded-3xl border border-sky-100 dark:border-slate-800 bg-[#E1F0F7] dark:bg-[#0B1E2E] overflow-hidden shadow-xs">
-        {/* Right side: Modern Architectural Glass Facade under Blue Sky */}
-        <div className="absolute inset-y-0 right-0 w-full sm:w-[50%] md:w-[48%] pointer-events-none overflow-hidden">
+      <div className="w-full relative rounded-2xl sm:rounded-3xl border border-sky-200/60 dark:border-slate-800 bg-[#E1F0F7] dark:bg-[#0B1E2E] overflow-hidden shadow-xs">
+        {/* Full-Width Architectural Background Image */}
+        <div className="absolute inset-0 w-full h-full pointer-events-none select-none">
           <img
-            src="https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?q=80&w=1400&auto=format&fit=crop"
-            alt="VDCBD Modern Architectural Glass Facade"
-            className="w-full h-full object-cover object-left md:object-center"
+            src="/admin-hero-banner-bg.png"
+            alt="Building a better tomorrow"
+            className="w-full h-full object-cover object-right"
           />
-          {/* Subtle gradient blend on left edge of photo matching background */}
-          <div className="absolute inset-y-0 left-0 w-28 bg-gradient-to-r from-[#E1F0F7] dark:from-[#0B1E2E] to-transparent" />
+          {/* Subtle dark mode wash for accessibility */}
+          <div className="absolute inset-0 bg-transparent dark:bg-slate-950/70" />
         </div>
 
         {/* Left side content */}

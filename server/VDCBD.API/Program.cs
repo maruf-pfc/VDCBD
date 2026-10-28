@@ -199,6 +199,7 @@ builder.Services.Configure<CloudinarySettings>(builder.Configuration.GetSection(
 
 // Register Dependencies
 builder.Services.AddHttpClient();
+builder.Services.AddMemoryCache();
 builder.Services.AddScoped<JwtHelper>();
 builder.Services.AddScoped<IEmailService, EmailService>();
 builder.Services.AddScoped<IAuthService, AuthService>();
