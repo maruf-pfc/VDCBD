@@ -199,12 +199,13 @@ builder.Services.Configure<CloudinarySettings>(builder.Configuration.GetSection(
 
 // Register Dependencies
 builder.Services.AddHttpClient();
+builder.Services.AddMemoryCache();
 builder.Services.AddScoped<JwtHelper>();
 builder.Services.AddScoped<IEmailService, EmailService>();
 builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddScoped<ICourseService, CourseService>();
 builder.Services.AddScoped<IProjectService, ProjectService>();
-builder.Services.AddScoped<IFileUploadService, FileUploadService>();
+builder.Services.AddSingleton<IFileUploadService, FileUploadService>();
 builder.Services.AddSingleton<IUploadJobService, UploadJobService>();
 builder.Services.AddScoped<IPaymentService, PaymentService>();
 builder.Services.AddScoped<ICmsService, CmsService>();
@@ -218,6 +219,7 @@ builder.Services.AddScoped<IFaqService, FaqService>();
 builder.Services.AddScoped<IBlogService, BlogService>();
 builder.Services.AddScoped<ISeminarService, SeminarService>();
 builder.Services.AddScoped<IPartnerService, PartnerService>();
+builder.Services.AddScoped<IDashboardService, DashboardService>();
 
 // Register Repositories and Unit of Work (Repository Pattern)
 builder.Services.AddScoped(typeof(IGenericRepository<>), typeof(GenericRepository<>));

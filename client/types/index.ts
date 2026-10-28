@@ -229,6 +229,7 @@ export interface ServiceResponseDto {
   imageUrl?: string;
   isPublished: boolean;
   displayOrder: number;
+  completedProjects?: string;
   createdAt: string;
   updatedAt?: string;
 }
@@ -373,3 +374,75 @@ export interface UpdateSeminarDto {
   isActive: boolean;
   displayOrder: number;
 }
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Admin Dashboard
+// ─────────────────────────────────────────────────────────────────────────────
+export interface DashboardEnrollmentDto {
+  id: string;
+  studentId: string;
+  studentName: string;
+  studentAvatar?: string | null;
+  courseId: string;
+  courseTitle: string;
+  enrolledAt: string;
+  isActive: boolean;
+}
+
+export interface DashboardPaymentDto {
+  id: string;
+  customerName: string;
+  courseTitle: string;
+  amount: number;
+  currency: string;
+  status: string;
+  paymentMethod?: string | null;
+  transactionId?: string | null;
+  createdAt: string;
+}
+
+export interface DashboardSeminarDto {
+  id: string;
+  title: string;
+  dateText: string;
+  timeText: string;
+  scheduledAt?: string | null;
+  location: string;
+  imageUrl?: string | null;
+  isFree: boolean;
+  formUrl: string;
+  registeredCount?: number | null;
+}
+
+export interface AdminDashboardSummaryDto {
+  totalUsers: number;
+  userGrowthRate?: number | null;
+  userSparkline: number[];
+
+  totalCourses: number;
+  courseGrowthRate?: number | null;
+  courseSparkline: number[];
+
+  totalEnrollments: number;
+  enrollmentGrowthRate?: number | null;
+  enrollmentSparkline: number[];
+
+  upcomingSeminarsCount: number;
+  seminarGrowthRate?: number | null;
+  seminarSparkline: number[];
+
+  totalBlogPosts: number;
+  blogGrowthRate?: number | null;
+  blogSparkline: number[];
+
+  recentEnrollments: DashboardEnrollmentDto[];
+  recentPayments: DashboardPaymentDto[];
+  upcomingSeminars: DashboardSeminarDto[];
+}
+
+export interface RegistrationAnalyticsDto {
+  date: string;
+  dateIso: string;
+  count: number;
+}
+

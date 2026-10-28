@@ -11,7 +11,8 @@ function ThemeProvider({
     <NextThemesProvider
       attribute="class"
       defaultTheme="light"
-      enableSystem={true}
+      enableSystem={false}
+      storageKey="vdcbd_theme_mode"
       disableTransitionOnChange
       {...props}
     >

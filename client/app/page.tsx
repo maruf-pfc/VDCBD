@@ -1243,7 +1243,7 @@ export default function HomePage() {
                           <span className="text-2xl sm:text-[28px] font-bold font-mono text-[#0E7490] dark:text-primary leading-none tabular-nums mb-1">
                             {language === "bn"
                               ? toBengaliNumerals(getServiceCompletedCount(service))
-                              : getServiceCompletedCount(service).replace("+", "")}
+                              : getServiceCompletedCount(service)}
                           </span>
                           <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-[#64748B] dark:text-muted-foreground leading-none">
                             {language === "bn" ? "প্রজেক্ট" : "Projects"}

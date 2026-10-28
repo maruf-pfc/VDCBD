@@ -38,6 +38,9 @@ namespace VDCBD.API.Models
 
         public int DisplayOrder { get; set; } = 0;
 
+        /// <summary>Number or string of completed projects (e.g. "45+" or "25") displayed in capability badge</summary>
+        public string? CompletedProjects { get; set; }
+
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
         public DateTime? UpdatedAt { get; set; }
     }

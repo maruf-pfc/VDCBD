@@ -30,6 +30,7 @@ const schema = z.object({
   features: z.string().optional(),
   workflowSteps: z.string().optional(),
   displayOrder: z.coerce.number(),
+  completedProjects: z.string().optional(),
   isPublished: z.boolean(),
 });
 
@@ -74,6 +75,7 @@ export default function AdminServicesPage() {
       workflowSteps: "",
       isPublished: false,
       displayOrder: 0,
+      completedProjects: "",
     },
   });
 
@@ -142,6 +144,7 @@ export default function AdminServicesPage() {
     setValue("features", svc.features.join(" | "));
     setValue("workflowSteps", svc.workflowSteps.join(" | "));
     setValue("displayOrder", svc.displayOrder);
+    setValue("completedProjects", svc.completedProjects ?? "");
     setValue("isPublished", svc.isPublished);
   };
 
@@ -302,6 +305,20 @@ export default function AdminServicesPage() {
                   type="number"
                   min={0}
                   {...register("displayOrder")}
+                  className="w-full px-3 py-2 rounded-xl border border-border bg-background text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all"
+                />
+              </div>
+
+              {/* Completed Projects Count */}
+              <div className="space-y-1.5">
+                <label className="text-xs font-semibold text-muted-foreground">
+                  Completed Projects <span className="font-normal text-muted-foreground/70">(e.g. 45+, 38+, 25+)</span>
+                </label>
+                <input
+                  id="service-completed-projects"
+                  type="text"
+                  placeholder="e.g. 45+"
+                  {...register("completedProjects")}
                   className="w-full px-3 py-2 rounded-xl border border-border bg-background text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all"
                 />
               </div>
@@ -477,6 +494,11 @@ export default function AdminServicesPage() {
                       >
                         {svc.isPublished ? "Published" : "Draft"}
                       </span>
+                      {svc.completedProjects && (
+                        <span className="inline-block px-2 py-0.5 rounded text-[10px] font-bold border font-mono bg-sky-500/10 border-sky-500/25 text-sky-600 dark:text-sky-400 shrink-0">
+                          {svc.completedProjects} Projects
+                        </span>
+                      )}
                     </div>
                     <p className="text-xs text-muted-foreground mt-0.5">{svc.subtitle}</p>
                     {svc.features.length > 0 && (

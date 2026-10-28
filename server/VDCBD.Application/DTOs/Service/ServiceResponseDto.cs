@@ -14,6 +14,7 @@ namespace VDCBD.API.DTOs.Service
         public string? ImageUrl { get; set; }
         public bool IsPublished { get; set; }
         public int DisplayOrder { get; set; }
+        public string? CompletedProjects { get; set; }
         public DateTime CreatedAt { get; set; }
         public DateTime? UpdatedAt { get; set; }
     }

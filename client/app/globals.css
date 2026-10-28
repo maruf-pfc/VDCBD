@@ -2,6 +2,7 @@
 @import "tw-animate-css";
 @import "leaflet/dist/leaflet.css";
 
+@custom-variant dark (&:where(.dark, .dark *));
 
 @theme inline {
     --text-2xs: 0.725rem;
