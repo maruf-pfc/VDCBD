@@ -654,18 +654,25 @@ namespace VDCBD.API.Data
                 logger.LogInformation("Updated admin profile picture with official partner asset.");
             }
 
-            // 2. Seed Team Member Student Users with real profile pictures
+            // 2. Seed Team Member Student Users and realistic student accounts with real profile pictures
             var studentDefs = new[]
             {
-                ("shahriar@vdcbd.com", "Shahriar Rahman", "/partners/Md. Maruf Sarker.png"),
-                ("farzana@vdcbd.com", "Farzana Nawar", "/partners/Female.png"),
-                ("mehedi@vdcbd.com", "Mehedi Khan", "/partners/MD. TANVIR AHMED RATUL.jpeg"),
-                ("tanzila@vdcbd.com", "Tanzila Akter", "/partners/Female.png"),
-                ("asif@vdcbd.com", "Asif Rahman", "/partners/Engr. Zahidul Islam.png")
+                ("shahriar@vdcbd.com", "Shahriar Rahman", "/partners/Md. Maruf Sarker.png", -2),
+                ("farzana@vdcbd.com", "Farzana Nawar", "/partners/Female.png", -5),
+                ("mehedi@vdcbd.com", "Mehedi Khan", "/partners/MD. TANVIR AHMED RATUL.jpeg", -10),
+                ("tanzila@vdcbd.com", "Tanzila Akter", "/partners/Female.png", -16),
+                ("asif@vdcbd.com", "Asif Rahman", "/partners/Engr. Zahidul Islam.png", -22),
+                ("hasan@vdcbd.com", "Hasan Mahmud", "/partners/Md. Maruf Sarker.png", -25),
+                ("nusrat@vdcbd.com", "Nusrat Jahan", "/partners/Female.png", -20),
+                ("arif@vdcbd.com", "Ariful Islam", "/partners/MD. TANVIR AHMED RATUL.jpeg", -18),
+                ("tasnim@vdcbd.com", "Tasnim Zubaida", "/partners/Female.png", -13),
+                ("raihan@vdcbd.com", "Raihan Kabir", "/partners/Engr. Zahidul Islam.png", -8),
+                ("fariha@vdcbd.com", "Fariha Tabassum", "/partners/Female.png", -4),
+                ("shakil@vdcbd.com", "Shakil Ahmed", "/partners/MD. TANVIR AHMED RATUL.jpeg", -1),
             };
 
             var studentUsers = new Dictionary<string, ApplicationUser>();
-            foreach (var (email, name, pic) in studentDefs)
+            foreach (var (email, name, pic, daysAgo) in studentDefs)
             {
                 var user = await userManager.FindByEmailAsync(email);
                 if (user == null)
@@ -679,7 +686,7 @@ namespace VDCBD.API.Data
                         Role = "Student",
                         IsActive = true,
                         EmailConfirmed = true,
-                        CreatedAt = now.AddDays(-2)
+                        CreatedAt = DateTime.SpecifyKind(now.AddDays(daysAgo), DateTimeKind.Utc)
                     };
                     var res = await userManager.CreateAsync(user, "Student@12345");
                     if (res.Succeeded)
@@ -687,10 +694,18 @@ namespace VDCBD.API.Data
                         await userManager.AddToRoleAsync(user, "Student");
                     }
                 }
-                else if (string.IsNullOrEmpty(user.ProfilePictureUrl))
+                else
                 {
-                    user.ProfilePictureUrl = pic;
-                    await userManager.UpdateAsync(user);
+                    var updated = false;
+                    if (string.IsNullOrEmpty(user.ProfilePictureUrl))
+                    {
+                        user.ProfilePictureUrl = pic;
+                        updated = true;
+                    }
+                    if (updated)
+                    {
+                        await userManager.UpdateAsync(user);
+                    }
                 }
                 studentUsers[email] = user;
             }

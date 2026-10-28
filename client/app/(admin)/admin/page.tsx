@@ -152,123 +152,53 @@ export default function AdminDashboardPage() {
 
   const summary = summaryRes?.data;
 
-  // ── Default Data from Reference Specifications ──
-  const kpiData = {
-    totalUsers: summary?.totalUsers ? summary.totalUsers.toLocaleString() : "1,248",
-    userGrowth: summary?.userGrowthRate ?? 12,
-    userSparkline: summary?.userSparkline?.length ? summary.userSparkline : [18, 24, 20, 32, 28, 42, 38],
-
-    totalCourses: summary?.totalCourses ? summary.totalCourses.toLocaleString() : "86",
-    courseGrowth: summary?.courseGrowthRate ?? 8,
-    courseSparkline: summary?.courseSparkline?.length ? summary.courseSparkline : [4, 6, 5, 8, 7, 10, 9],
-
-    totalEnrollments: summary?.totalEnrollments ? summary.totalEnrollments.toLocaleString() : "320",
-    enrollmentGrowth: summary?.enrollmentGrowthRate ?? 18,
-    enrollmentSparkline: summary?.enrollmentSparkline?.length ? summary.enrollmentSparkline : [12, 18, 14, 22, 20, 28, 26],
-
-    upcomingSeminars: summary?.upcomingSeminarsCount ? summary.upcomingSeminarsCount.toLocaleString() : "12",
-    seminarGrowth: summary?.seminarGrowthRate ?? 25,
-    seminarSparkline: summary?.seminarSparkline?.length ? summary.seminarSparkline : [1, 2, 2, 3, 3, 4, 4],
-
-    totalBlogPosts: summary?.totalBlogPosts ? summary.totalBlogPosts.toLocaleString() : "48",
-    blogGrowth: summary?.blogGrowthRate ?? 10,
-    blogSparkline: summary?.blogSparkline?.length ? summary.blogSparkline : [2, 4, 3, 6, 5, 8, 7],
+  // Helper to render growth percentage badge or neutral placeholder
+  const renderGrowthBadge = (growth: number | null | undefined) => {
+    if (growth === null || growth === undefined) {
+      return <span className="text-xs font-semibold text-slate-400 font-mono">—</span>;
+    }
+    const isPos = growth >= 0;
+    return (
+      <span
+        className={`text-xs font-semibold flex items-center gap-0.5 font-mono ${
+          isPos ? "text-[#16A34A] dark:text-emerald-400" : "text-rose-600 dark:text-rose-400"
+        }`}
+      >
+        {isPos ? `↗ +${growth}%` : `↘ ${growth}%`}
+      </span>
+    );
   };
 
-  // ── Reference Enrollments Fallback List ──
-  const enrollmentsList = summary?.recentEnrollments && summary.recentEnrollments.length > 0
-    ? summary.recentEnrollments
-    : [
-        { id: "1", studentName: "Shahriar Rahman", courseTitle: "AutoCAD for Civil Engineers", enrolledAt: new Date(Date.now() - 2 * 3600000).toISOString(), initials: "SR", color: "bg-sky-100 text-sky-700" },
-        { id: "2", studentName: "Farzana Nawar", courseTitle: "Interior Design Fundamentals", enrolledAt: new Date(Date.now() - 5 * 3600000).toISOString(), initials: "FN", color: "bg-purple-100 text-purple-700" },
-        { id: "3", studentName: "Mehedi Khan", courseTitle: "Project Management in Construction", enrolledAt: new Date(Date.now() - 24 * 3600000).toISOString(), initials: "MK", color: "bg-amber-100 text-amber-700" },
-        { id: "4", studentName: "Tanzila Akter", courseTitle: "Revit Architecture complete course", enrolledAt: new Date(Date.now() - 24 * 3600000).toISOString(), initials: "TA", color: "bg-rose-100 text-rose-700" },
-        { id: "5", studentName: "Asif Rahman", courseTitle: "Structural Design Basics", enrolledAt: new Date(Date.now() - 48 * 3600000).toISOString(), initials: "AR", color: "bg-teal-100 text-teal-700" },
-      ];
+  // Real Database Sourced Counts (No fake fallbacks)
+  const kpiData = {
+    totalUsers: summary?.totalUsers !== undefined ? summary.totalUsers.toLocaleString() : "—",
+    userGrowth: summary?.userGrowthRate,
+    userSparkline: summary?.userSparkline?.length ? summary.userSparkline : [0, 0, 0, 0, 0, 0, 0],
 
-  // ── Reference Payments Fallback List ──
-  const paymentsList = summary?.recentPayments && summary.recentPayments.length > 0
-    ? summary.recentPayments
-    : [
-        { id: "1", customerName: "Shahriar Rahman", courseTitle: "AutoCAD for Civil Engineers", amount: 3500, status: "Verified", createdAt: new Date(Date.now() - 2 * 3600000).toISOString(), iconBg: "bg-sky-100 text-sky-600" },
-        { id: "2", customerName: "Farzana Nawar", courseTitle: "Interior Design Fundamentals", amount: 2800, status: "Verified", createdAt: new Date(Date.now() - 5 * 3600000).toISOString(), iconBg: "bg-purple-100 text-purple-600" },
-        { id: "3", customerName: "Mehedi Khan", courseTitle: "Project Management", amount: 4200, status: "Pending", createdAt: new Date(Date.now() - 24 * 3600000).toISOString(), iconBg: "bg-amber-100 text-amber-600" },
-        { id: "4", customerName: "Tanzila Akter", courseTitle: "Revit Architecture", amount: 3000, status: "Verified", createdAt: new Date(Date.now() - 24 * 3600000).toISOString(), iconBg: "bg-emerald-100 text-emerald-600" },
-        { id: "5", customerName: "Asif Rahman", courseTitle: "Structural Design Basics", amount: 2500, status: "Verified", createdAt: new Date(Date.now() - 48 * 3600000).toISOString(), iconBg: "bg-indigo-100 text-indigo-600" },
-      ];
+    totalCourses: summary?.totalCourses !== undefined ? summary.totalCourses.toLocaleString() : "—",
+    courseGrowth: summary?.courseGrowthRate,
+    courseSparkline: summary?.courseSparkline?.length ? summary.courseSparkline : [0, 0, 0, 0, 0, 0, 0],
 
-  // ── Reference Seminars Fallback List ──
-  const seminarsList = summary?.upcomingSeminars && summary.upcomingSeminars.length > 0
-    ? summary.upcomingSeminars
-    : [
-        {
-          id: "1",
-          title: "Modern Construction Techniques",
-          dateText: "24 April 2026",
-          month: "APR",
-          day: "24",
-          timeText: "10:00 AM - 12:00 PM",
-          location: "Online (Zoom)",
-          registeredCount: 42,
-          imageUrl: "https://images.unsplash.com/photo-1541888946425-d81bb19240f5?w=300&auto=format&fit=crop&q=80",
-        },
-        {
-          id: "2",
-          title: "Sustainable Building Design",
-          dateText: "28 April 2026",
-          month: "APR",
-          day: "28",
-          timeText: "02:00 PM - 04:00 PM",
-          location: "VDCBD Office",
-          registeredCount: 28,
-          imageUrl: "https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?w=300&auto=format&fit=crop&q=80",
-        },
-        {
-          id: "3",
-          title: "Career Opportunities in Civil Engineering",
-          dateText: "05 May 2026",
-          month: "MAY",
-          day: "05",
-          timeText: "11:00 AM - 01:00 PM",
-          location: "Online (Zoom)",
-          registeredCount: 65,
-          imageUrl: "https://images.unsplash.com/photo-1504307651254-35680f356dfd?w=300&auto=format&fit=crop&q=80",
-        },
-      ];
+    totalEnrollments: summary?.totalEnrollments !== undefined ? summary.totalEnrollments.toLocaleString() : "—",
+    enrollmentGrowth: summary?.enrollmentGrowthRate,
+    enrollmentSparkline: summary?.enrollmentSparkline?.length ? summary.enrollmentSparkline : [0, 0, 0, 0, 0, 0, 0],
 
-  // User Registrations Chart Data
-  const registrationBarData = registrationsRes?.data && registrationsRes.data.length > 0
-    ? registrationsRes.data
-    : [
-        { date: "Mar 24", count: 22 },
-        { date: "Mar 25", count: 28 },
-        { date: "Mar 26", count: 48 },
-        { date: "Mar 27", count: 52 },
-        { date: "Mar 28", count: 26 },
-        { date: "Mar 29", count: 42 },
-        { date: "Mar 30", count: 24 },
-        { date: "Mar 31", count: 30 },
-        { date: "Apr 01", count: 20 },
-        { date: "Apr 02", count: 46 },
-        { date: "Apr 03", count: 50 },
-        { date: "Apr 04", count: 28 },
-        { date: "Apr 05", count: 35 },
-        { date: "Apr 06", count: 45 },
-        { date: "Apr 07", count: 20 },
-        { date: "Apr 08", count: 56 },
-        { date: "Apr 09", count: 32 },
-        { date: "Apr 10", count: 25 },
-        { date: "Apr 11", count: 48 },
-        { date: "Apr 12", count: 62 },
-        { date: "Apr 13", count: 55 },
-        { date: "Apr 14", count: 34 },
-        { date: "Apr 15", count: 40 },
-        { date: "Apr 16", count: 28 },
-        { date: "Apr 17", count: 38 },
-      ];
+    upcomingSeminars: summary?.upcomingSeminarsCount !== undefined ? summary.upcomingSeminarsCount.toLocaleString() : "—",
+    seminarGrowth: summary?.seminarGrowthRate,
+    seminarSparkline: summary?.seminarSparkline?.length ? summary.seminarSparkline : [0, 0, 0, 0, 0, 0, 0],
+
+    totalBlogPosts: summary?.totalBlogPosts !== undefined ? summary.totalBlogPosts.toLocaleString() : "—",
+    blogGrowth: summary?.blogGrowthRate,
+    blogSparkline: summary?.blogSparkline?.length ? summary.blogSparkline : [0, 0, 0, 0, 0, 0, 0],
+  };
+
+  const enrollmentsList = summary?.recentEnrollments ?? [];
+  const paymentsList = summary?.recentPayments ?? [];
+  const seminarsList = summary?.upcomingSeminars ?? [];
+  const registrationBarData = registrationsRes?.data ?? [];
 
   return (
-    <div className="p-4 sm:p-6 lg:p-8 space-y-6 max-w-7xl mx-auto">
+    <div className="w-full px-4 sm:px-6 lg:px-8 py-6 space-y-6">
       {/* ── 1. Welcome & Date Header ── */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
@@ -296,55 +226,50 @@ export default function AdminDashboardPage() {
         </div>
       </div>
 
-      {/* ── 2. Hero Construction Banner (Exact Glass Architectural Building Composition) ── */}
-      <div className="relative rounded-2xl sm:rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0E1A27] overflow-hidden shadow-xs">
-        <div className="grid grid-cols-1 md:grid-cols-12 items-stretch min-h-[175px] sm:min-h-[195px]">
-          {/* Left Hero Content */}
-          <div className="md:col-span-7 lg:col-span-8 p-6 sm:p-8 flex flex-col justify-center bg-gradient-to-r from-[#DDF2F8] via-[#EBF6FB] to-white dark:from-[#0B1E2E] dark:via-[#0E2538] dark:to-[#0E1A27] z-10">
-            <span className="text-[10px] sm:text-xs font-mono font-bold uppercase tracking-widest text-[#0E7490] dark:text-[#38BDF8] mb-1.5">
-              BUILDING A BETTER TOMORROW
-            </span>
-            <h2 className="text-xl sm:text-2xl lg:text-[26px] font-extrabold text-[#0F172A] dark:text-white leading-tight tracking-tight">
-              Manage. Grow. Make an Impact.
-            </h2>
-            <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed mt-2 max-w-xl">
-              Keep your content, courses, projects and community in one place.
-              Together we build knowledge, spaces and opportunities.
-            </p>
-          </div>
+      {/* ── 2. Hero Architectural Banner (Full-Width Matching Reference Image) ── */}
+      <div className="w-full relative rounded-2xl sm:rounded-3xl border border-sky-100 dark:border-slate-800 bg-[#E1F0F7] dark:bg-[#0B1E2E] overflow-hidden shadow-xs">
+        {/* Right side: Modern Architectural Glass Facade under Blue Sky */}
+        <div className="absolute inset-y-0 right-0 w-full sm:w-[50%] md:w-[48%] pointer-events-none overflow-hidden">
+          <img
+            src="https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?q=80&w=1400&auto=format&fit=crop"
+            alt="VDCBD Modern Architectural Glass Facade"
+            className="w-full h-full object-cover object-left md:object-center"
+          />
+          {/* Subtle gradient blend on left edge of photo matching background */}
+          <div className="absolute inset-y-0 left-0 w-28 bg-gradient-to-r from-[#E1F0F7] dark:from-[#0B1E2E] to-transparent" />
+        </div>
 
-          {/* Right Hero Image (Modern Glass Architectural Facade under Blue Sky) */}
-          <div className="md:col-span-5 lg:col-span-4 relative min-h-[150px] md:min-h-full overflow-hidden bg-slate-100 dark:bg-slate-800">
-            <img
-              src="https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?q=80&w=1200&auto=format&fit=crop"
-              alt="VDCBD Modern Architectural Glass Facade"
-              className="w-full h-full object-cover object-center absolute inset-0 transition-transform duration-700 hover:scale-105"
-            />
-            {/* Smooth gradient blend into text banner */}
-            <div className="hidden md:block absolute inset-y-0 left-0 w-24 bg-gradient-to-r from-white dark:from-[#0E1A27] to-transparent pointer-events-none" />
-          </div>
+        {/* Left side content */}
+        <div className="relative z-10 p-6 sm:p-8 md:p-10 max-w-2xl flex flex-col justify-center min-h-[170px] sm:min-h-[190px]">
+          <span className="text-[10px] sm:text-xs font-mono font-bold uppercase tracking-widest text-[#0E7490] dark:text-[#38BDF8] mb-1.5">
+            BUILDING A BETTER TOMORROW
+          </span>
+          <h2 className="text-xl sm:text-2xl lg:text-[26px] font-extrabold text-[#0F172A] dark:text-white leading-tight tracking-tight">
+            Manage. Grow. Make an Impact.
+          </h2>
+          <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed mt-2 max-w-lg">
+            Keep your content, courses, projects and community in one place. Together we build knowledge, spaces and opportunities.
+          </p>
         </div>
       </div>
 
       {/* ── 3. Five KPI Cards ── */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
+      <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-5 gap-3 sm:gap-4">
         {/* Card 1: Total Users */}
-        <div className="bg-white dark:bg-[#0E1A27] rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-[0_2px_8px_rgba(0,0,0,0.02)] flex flex-col justify-between hover:border-sky-400 transition-all">
+        <div className="bg-white dark:bg-[#0E1A27] rounded-2xl p-4 sm:p-5 border border-slate-200 dark:border-slate-800 shadow-[0_2px_8px_rgba(0,0,0,0.02)] flex flex-col justify-between hover:border-sky-400 transition-all min-w-0">
           <div className="flex items-center justify-between mb-3">
-            <div className="w-10 h-10 rounded-xl bg-[#EFF6FF] dark:bg-sky-950/40 text-[#2563EB] dark:text-sky-400 flex items-center justify-center">
+            <div className="w-10 h-10 rounded-xl bg-[#EFF6FF] dark:bg-sky-950/40 text-[#2563EB] dark:text-sky-400 flex items-center justify-center shrink-0">
               <RiGroupLine className="text-xl" />
             </div>
-            <span className="text-xs font-semibold text-[#16A34A] dark:text-emerald-400 flex items-center gap-0.5 font-mono">
-              ↗ +{kpiData.userGrowth}%
-            </span>
+            {renderGrowthBadge(kpiData.userGrowth)}
           </div>
           <div>
-            <div className="flex items-end justify-between">
-              <div>
-                <div className="text-2xl font-bold font-mono text-[#0F172A] dark:text-white tabular-nums tracking-tight">
+            <div className="flex items-end justify-between gap-2 min-w-0">
+              <div className="min-w-0 flex-1">
+                <div className="text-xl sm:text-2xl font-bold font-mono text-[#0F172A] dark:text-white tabular-nums tracking-tight truncate">
                   {kpiData.totalUsers}
                 </div>
-                <div className="text-xs text-slate-500 dark:text-slate-400 font-medium mt-0.5">
+                <div className="text-xs text-slate-500 dark:text-slate-400 font-medium mt-0.5 truncate">
                   Total Users
                 </div>
               </div>
@@ -354,22 +279,20 @@ export default function AdminDashboardPage() {
         </div>
 
         {/* Card 2: Total Courses */}
-        <div className="bg-white dark:bg-[#0E1A27] rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-[0_2px_8px_rgba(0,0,0,0.02)] flex flex-col justify-between hover:border-rose-400 transition-all">
+        <div className="bg-white dark:bg-[#0E1A27] rounded-2xl p-4 sm:p-5 border border-slate-200 dark:border-slate-800 shadow-[0_2px_8px_rgba(0,0,0,0.02)] flex flex-col justify-between hover:border-rose-400 transition-all min-w-0">
           <div className="flex items-center justify-between mb-3">
-            <div className="w-10 h-10 rounded-xl bg-[#FFF1F2] dark:bg-rose-950/40 text-[#F43F5E] dark:text-rose-400 flex items-center justify-center">
+            <div className="w-10 h-10 rounded-xl bg-[#FFF1F2] dark:bg-rose-950/40 text-[#F43F5E] dark:text-rose-400 flex items-center justify-center shrink-0">
               <RiGraduationCapLine className="text-xl" />
             </div>
-            <span className="text-xs font-semibold text-[#16A34A] dark:text-emerald-400 flex items-center gap-0.5 font-mono">
-              ↗ +{kpiData.courseGrowth}%
-            </span>
+            {renderGrowthBadge(kpiData.courseGrowth)}
           </div>
           <div>
-            <div className="flex items-end justify-between">
-              <div>
-                <div className="text-2xl font-bold font-mono text-[#0F172A] dark:text-white tabular-nums tracking-tight">
+            <div className="flex items-end justify-between gap-2 min-w-0">
+              <div className="min-w-0 flex-1">
+                <div className="text-xl sm:text-2xl font-bold font-mono text-[#0F172A] dark:text-white tabular-nums tracking-tight truncate">
                   {kpiData.totalCourses}
                 </div>
-                <div className="text-xs text-slate-500 dark:text-slate-400 font-medium mt-0.5">
+                <div className="text-xs text-slate-500 dark:text-slate-400 font-medium mt-0.5 truncate">
                   Total Courses
                 </div>
               </div>
@@ -379,22 +302,20 @@ export default function AdminDashboardPage() {
         </div>
 
         {/* Card 3: Total Enrollments */}
-        <div className="bg-white dark:bg-[#0E1A27] rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-[0_2px_8px_rgba(0,0,0,0.02)] flex flex-col justify-between hover:border-cyan-400 transition-all">
+        <div className="bg-white dark:bg-[#0E1A27] rounded-2xl p-4 sm:p-5 border border-slate-200 dark:border-slate-800 shadow-[0_2px_8px_rgba(0,0,0,0.02)] flex flex-col justify-between hover:border-cyan-400 transition-all min-w-0">
           <div className="flex items-center justify-between mb-3">
-            <div className="w-10 h-10 rounded-xl bg-[#ECFEFF] dark:bg-cyan-950/40 text-[#0891B2] dark:text-cyan-400 flex items-center justify-center">
+            <div className="w-10 h-10 rounded-xl bg-[#ECFEFF] dark:bg-cyan-950/40 text-[#0891B2] dark:text-cyan-400 flex items-center justify-center shrink-0">
               <RiBankCardLine className="text-xl" />
             </div>
-            <span className="text-xs font-semibold text-[#16A34A] dark:text-emerald-400 flex items-center gap-0.5 font-mono">
-              ↗ +{kpiData.enrollmentGrowth}%
-            </span>
+            {renderGrowthBadge(kpiData.enrollmentGrowth)}
           </div>
           <div>
-            <div className="flex items-end justify-between">
-              <div>
-                <div className="text-2xl font-bold font-mono text-[#0F172A] dark:text-white tabular-nums tracking-tight">
+            <div className="flex items-end justify-between gap-2 min-w-0">
+              <div className="min-w-0 flex-1">
+                <div className="text-xl sm:text-2xl font-bold font-mono text-[#0F172A] dark:text-white tabular-nums tracking-tight truncate">
                   {kpiData.totalEnrollments}
                 </div>
-                <div className="text-xs text-slate-500 dark:text-slate-400 font-medium mt-0.5">
+                <div className="text-xs text-slate-500 dark:text-slate-400 font-medium mt-0.5 truncate">
                   Total Enrollments
                 </div>
               </div>
@@ -404,22 +325,20 @@ export default function AdminDashboardPage() {
         </div>
 
         {/* Card 4: Upcoming Seminars */}
-        <div className="bg-white dark:bg-[#0E1A27] rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-[0_2px_8px_rgba(0,0,0,0.02)] flex flex-col justify-between hover:border-emerald-400 transition-all">
+        <div className="bg-white dark:bg-[#0E1A27] rounded-2xl p-4 sm:p-5 border border-slate-200 dark:border-slate-800 shadow-[0_2px_8px_rgba(0,0,0,0.02)] flex flex-col justify-between hover:border-emerald-400 transition-all min-w-0">
           <div className="flex items-center justify-between mb-3">
-            <div className="w-10 h-10 rounded-xl bg-[#F0FDF4] dark:bg-emerald-950/40 text-[#16A34A] dark:text-emerald-400 flex items-center justify-center">
+            <div className="w-10 h-10 rounded-xl bg-[#F0FDF4] dark:bg-emerald-950/40 text-[#16A34A] dark:text-emerald-400 flex items-center justify-center shrink-0">
               <RiCalendarEventLine className="text-xl" />
             </div>
-            <span className="text-xs font-semibold text-[#16A34A] dark:text-emerald-400 flex items-center gap-0.5 font-mono">
-              ↗ +{kpiData.upcomingSeminars}%
-            </span>
+            {renderGrowthBadge(kpiData.seminarGrowth)}
           </div>
           <div>
-            <div className="flex items-end justify-between">
-              <div>
-                <div className="text-2xl font-bold font-mono text-[#0F172A] dark:text-white tabular-nums tracking-tight">
+            <div className="flex items-end justify-between gap-2 min-w-0">
+              <div className="min-w-0 flex-1">
+                <div className="text-xl sm:text-2xl font-bold font-mono text-[#0F172A] dark:text-white tabular-nums tracking-tight truncate">
                   {kpiData.upcomingSeminars}
                 </div>
-                <div className="text-xs text-slate-500 dark:text-slate-400 font-medium mt-0.5">
+                <div className="text-xs text-slate-500 dark:text-slate-400 font-medium mt-0.5 truncate">
                   Upcoming Seminars
                 </div>
               </div>
@@ -429,22 +348,20 @@ export default function AdminDashboardPage() {
         </div>
 
         {/* Card 5: Total Blog Posts */}
-        <div className="bg-white dark:bg-[#0E1A27] rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-[0_2px_8px_rgba(0,0,0,0.02)] flex flex-col justify-between hover:border-red-400 transition-all">
+        <div className="bg-white dark:bg-[#0E1A27] rounded-2xl p-4 sm:p-5 border border-slate-200 dark:border-slate-800 shadow-[0_2px_8px_rgba(0,0,0,0.02)] flex flex-col justify-between hover:border-red-400 transition-all min-w-0 col-span-2 sm:col-span-1">
           <div className="flex items-center justify-between mb-3">
-            <div className="w-10 h-10 rounded-xl bg-[#FFF1F2] dark:bg-red-950/40 text-[#EF4444] dark:text-red-400 flex items-center justify-center">
+            <div className="w-10 h-10 rounded-xl bg-[#FFF1F2] dark:bg-red-950/40 text-[#EF4444] dark:text-red-400 flex items-center justify-center shrink-0">
               <RiFileTextLine className="text-xl" />
             </div>
-            <span className="text-xs font-semibold text-[#16A34A] dark:text-emerald-400 flex items-center gap-0.5 font-mono">
-              ↗ +{kpiData.blogGrowth}%
-            </span>
+            {renderGrowthBadge(kpiData.blogGrowth)}
           </div>
           <div>
-            <div className="flex items-end justify-between">
-              <div>
-                <div className="text-2xl font-bold font-mono text-[#0F172A] dark:text-white tabular-nums tracking-tight">
+            <div className="flex items-end justify-between gap-2 min-w-0">
+              <div className="min-w-0 flex-1">
+                <div className="text-xl sm:text-2xl font-bold font-mono text-[#0F172A] dark:text-white tabular-nums tracking-tight truncate">
                   {kpiData.totalBlogPosts}
                 </div>
-                <div className="text-xs text-slate-500 dark:text-slate-400 font-medium mt-0.5">
+                <div className="text-xs text-slate-500 dark:text-slate-400 font-medium mt-0.5 truncate">
                   Total Blog Posts
                 </div>
               </div>
@@ -657,61 +574,65 @@ export default function AdminDashboardPage() {
             </div>
 
             <div className="space-y-3">
-              {enrollmentsList.map((enr: any, idx: number) => {
-                const initials = enr.studentName
-                  ? enr.studentName.split(" ").map((n: string) => n[0]).slice(0, 2).join("").toUpperCase()
-                  : enr.initials || "ST";
-                const colors = [
-                  "bg-sky-100 text-sky-700 dark:bg-sky-950/50 dark:text-sky-300",
-                  "bg-purple-100 text-purple-700 dark:bg-purple-950/50 dark:text-purple-300",
-                  "bg-amber-100 text-amber-700 dark:bg-amber-950/50 dark:text-amber-300",
-                  "bg-rose-100 text-rose-700 dark:bg-rose-950/50 dark:text-rose-300",
-                  "bg-teal-100 text-teal-700 dark:bg-teal-950/50 dark:text-teal-300",
-                ];
-                const badgeColor = colors[idx % colors.length];
+              {enrollmentsList.length === 0 ? (
+                <p className="text-xs text-slate-400 py-6 text-center">No recent student enrollments recorded.</p>
+              ) : (
+                enrollmentsList.map((enr: any, idx: number) => {
+                  const initials = enr.studentName
+                    ? enr.studentName.split(" ").map((n: string) => n[0]).slice(0, 2).join("").toUpperCase()
+                    : "ST";
+                  const colors = [
+                    "bg-sky-100 text-sky-700 dark:bg-sky-950/50 dark:text-sky-300",
+                    "bg-purple-100 text-purple-700 dark:bg-purple-950/50 dark:text-purple-300",
+                    "bg-amber-100 text-amber-700 dark:bg-amber-950/50 dark:text-amber-300",
+                    "bg-rose-100 text-rose-700 dark:bg-rose-950/50 dark:text-rose-300",
+                    "bg-teal-100 text-teal-700 dark:bg-teal-950/50 dark:text-teal-300",
+                  ];
+                  const badgeColor = colors[idx % colors.length];
 
-                return (
-                  <div
-                    key={enr.id}
-                    className="flex items-center justify-between gap-3 p-1.5 rounded-xl hover:bg-slate-50 dark:hover:bg-slate-800/40 transition-colors"
-                  >
-                    <div className="flex items-center gap-3 min-w-0">
-                      {enr.studentAvatar ? (
-                        <img
-                          src={enr.studentAvatar}
-                          alt={enr.studentName}
-                          className="w-9 h-9 rounded-full object-cover shrink-0 border border-slate-200 dark:border-slate-700 shadow-2xs"
-                        />
-                      ) : (
-                        <div
-                          className={`w-9 h-9 rounded-full ${badgeColor} font-bold text-xs flex items-center justify-center shrink-0 shadow-2xs`}
-                        >
-                          {initials}
+                  return (
+                    <div
+                      key={enr.id}
+                      className="flex items-center justify-between gap-3 p-1.5 rounded-xl hover:bg-slate-50 dark:hover:bg-slate-800/40 transition-colors min-w-0"
+                    >
+                      <div className="flex items-center gap-3 min-w-0 flex-1">
+                        {enr.studentAvatar ? (
+                          <img
+                            src={enr.studentAvatar}
+                            alt={enr.studentName}
+                            className="w-9 h-9 rounded-full object-cover shrink-0 border border-slate-200 dark:border-slate-700 shadow-2xs"
+                          />
+                        ) : (
+                          <div
+                            className={`w-9 h-9 rounded-full ${badgeColor} font-bold text-xs flex items-center justify-center shrink-0 shadow-2xs`}
+                          >
+                            {initials}
+                          </div>
+                        )}
+                        <div className="min-w-0 flex-1">
+                          <p className="text-xs sm:text-sm font-bold text-[#0F172A] dark:text-white truncate">
+                            {enr.studentName}
+                          </p>
+                          <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
+                            {enr.courseTitle}
+                          </p>
                         </div>
-                      )}
-                      <div className="min-w-0">
-                        <p className="text-xs sm:text-sm font-bold text-[#0F172A] dark:text-white truncate">
-                          {enr.studentName}
-                        </p>
-                        <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
-                          {enr.courseTitle}
-                        </p>
+                      </div>
+
+                      <div className="flex items-center gap-1.5 text-[11px] text-slate-400 shrink-0 whitespace-nowrap">
+                        <RiComputerLine className="text-sm text-slate-400" />
+                        <span>{formatRelativeTime(enr.enrolledAt)}</span>
                       </div>
                     </div>
-
-                    <div className="flex items-center gap-1.5 text-[11px] text-slate-400 shrink-0 whitespace-nowrap">
-                      <RiComputerLine className="text-sm text-slate-400" />
-                      <span>{formatRelativeTime(enr.enrolledAt)}</span>
-                    </div>
-                  </div>
-                );
-              })}
+                  );
+                })
+              )}
             </div>
           </div>
         </div>
 
         {/* Panel 2: Recent Payments */}
-        <div className="bg-white dark:bg-[#0E1A27] rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-xs flex flex-col justify-between">
+        <div className="bg-white dark:bg-[#0E1A27] rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-xs flex flex-col justify-between min-w-0">
           <div>
             <div className="flex items-center justify-between pb-3.5 border-b border-slate-100 dark:border-slate-800 mb-3">
               <div className="flex items-center gap-2">
@@ -731,69 +652,73 @@ export default function AdminDashboardPage() {
             </div>
 
             <div className="space-y-3">
-              {paymentsList.map((p: any, idx: number) => {
-                const isVerified =
-                  String(p.status).toLowerCase() === "verified" ||
-                  String(p.status).toLowerCase() === "success";
+              {paymentsList.length === 0 ? (
+                <p className="text-xs text-slate-400 py-6 text-center">No recent payment records.</p>
+              ) : (
+                paymentsList.map((p: any, idx: number) => {
+                  const isVerified =
+                    String(p.status).toLowerCase() === "verified" ||
+                    String(p.status).toLowerCase() === "success";
 
-                const iconStyles = [
-                  "bg-sky-100 text-sky-600 dark:bg-sky-950/50 dark:text-sky-300",
-                  "bg-purple-100 text-purple-600 dark:bg-purple-950/50 dark:text-purple-300",
-                  "bg-amber-100 text-amber-600 dark:bg-amber-950/50 dark:text-amber-300",
-                  "bg-emerald-100 text-emerald-600 dark:bg-emerald-950/50 dark:text-emerald-300",
-                  "bg-indigo-100 text-indigo-600 dark:bg-indigo-950/50 dark:text-indigo-300",
-                ];
-                const iconStyle = iconStyles[idx % iconStyles.length];
+                  const iconStyles = [
+                    "bg-sky-100 text-sky-600 dark:bg-sky-950/50 dark:text-sky-300",
+                    "bg-purple-100 text-purple-600 dark:bg-purple-950/50 dark:text-purple-300",
+                    "bg-amber-100 text-amber-600 dark:bg-amber-950/50 dark:text-amber-300",
+                    "bg-emerald-100 text-emerald-600 dark:bg-emerald-950/50 dark:text-emerald-300",
+                    "bg-indigo-100 text-indigo-600 dark:bg-indigo-950/50 dark:text-indigo-300",
+                  ];
+                  const iconStyle = iconStyles[idx % iconStyles.length];
 
-                return (
-                  <div
-                    key={p.id}
-                    className="flex items-center justify-between gap-3 p-1.5 rounded-xl hover:bg-slate-50 dark:hover:bg-slate-800/40 transition-colors"
-                  >
-                    <div className="flex items-center gap-3 min-w-0">
-                      <div
-                        className={`w-9 h-9 rounded-full ${iconStyle} font-bold text-xs flex items-center justify-center shrink-0 shadow-2xs`}
-                      >
-                        <RiBankCardLine className="text-sm" />
-                      </div>
-                      <div className="min-w-0">
-                        <p className="text-xs sm:text-sm font-bold text-[#0F172A] dark:text-white truncate">
-                          {p.customerName}
-                        </p>
-                        <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
-                          {p.courseTitle}
-                        </p>
-                      </div>
-                    </div>
-
-                    <div className="text-right shrink-0">
-                      <div className="flex items-center justify-end gap-1.5">
-                        <span className="text-xs font-bold font-mono text-[#0F172A] dark:text-white">
-                          ৳{Number(p.amount).toLocaleString()}
-                        </span>
-                        <span
-                          className={`px-1.5 py-0.5 rounded text-[9px] font-bold uppercase tracking-wider ${
-                            isVerified
-                              ? "bg-emerald-50 text-emerald-600 border border-emerald-200 dark:bg-emerald-950/30 dark:border-emerald-800"
-                              : "bg-amber-50 text-amber-600 border border-amber-200 dark:bg-amber-950/30 dark:border-amber-800"
-                          }`}
+                  return (
+                    <div
+                      key={p.id}
+                      className="flex items-center justify-between gap-3 p-1.5 rounded-xl hover:bg-slate-50 dark:hover:bg-slate-800/40 transition-colors min-w-0"
+                    >
+                      <div className="flex items-center gap-3 min-w-0 flex-1">
+                        <div
+                          className={`w-9 h-9 rounded-full ${iconStyle} font-bold text-xs flex items-center justify-center shrink-0 shadow-2xs`}
                         >
-                          {isVerified ? "Verified" : "Pending"}
-                        </span>
+                          <RiBankCardLine className="text-sm" />
+                        </div>
+                        <div className="min-w-0 flex-1">
+                          <p className="text-xs sm:text-sm font-bold text-[#0F172A] dark:text-white truncate">
+                            {p.customerName}
+                          </p>
+                          <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
+                            {p.courseTitle}
+                          </p>
+                        </div>
                       </div>
-                      <p className="text-[10px] text-slate-400 mt-0.5">
-                        {formatRelativeTime(p.createdAt)}
-                      </p>
+
+                      <div className="text-right shrink-0">
+                        <div className="flex items-center justify-end gap-1.5">
+                          <span className="text-xs font-bold font-mono text-[#0F172A] dark:text-white">
+                            ৳{Number(p.amount).toLocaleString()}
+                          </span>
+                          <span
+                            className={`px-1.5 py-0.5 rounded text-[9px] font-bold uppercase tracking-wider ${
+                              isVerified
+                                ? "bg-emerald-50 text-emerald-600 border border-emerald-200 dark:bg-emerald-950/30 dark:border-emerald-800"
+                                : "bg-amber-50 text-amber-600 border border-amber-200 dark:bg-amber-950/30 dark:border-amber-800"
+                            }`}
+                          >
+                            {isVerified ? "Verified" : "Pending"}
+                          </span>
+                        </div>
+                        <p className="text-[10px] text-slate-400 mt-0.5">
+                          {formatRelativeTime(p.createdAt)}
+                        </p>
+                      </div>
                     </div>
-                  </div>
-                );
-              })}
+                  );
+                })
+              )}
             </div>
           </div>
         </div>
 
         {/* Panel 3: Upcoming Seminars */}
-        <div className="bg-white dark:bg-[#0E1A27] rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-xs flex flex-col justify-between">
+        <div className="bg-white dark:bg-[#0E1A27] rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-xs flex flex-col justify-between min-w-0">
           <div>
             <div className="flex items-center justify-between pb-3.5 border-b border-slate-100 dark:border-slate-800 mb-3">
               <div className="flex items-center gap-2">
@@ -813,76 +738,80 @@ export default function AdminDashboardPage() {
             </div>
 
             <div className="space-y-3.5">
-              {seminarsList.map((sem: any) => {
-                const dateInfo = parseSeminarDate(sem.dateText, sem.scheduledAt);
-                const regCount = sem.registeredCount || (sem.title.includes("Modern") ? 42 : sem.title.includes("Sustainable") ? 28 : 65);
-                const imgSrc = sem.imageUrl || (sem.title.includes("Modern")
-                  ? "https://images.unsplash.com/photo-1541888946425-d81bb19240f5?w=300&auto=format&fit=crop&q=80"
-                  : sem.title.includes("Sustainable")
-                  ? "https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?w=300&auto=format&fit=crop&q=80"
-                  : "https://images.unsplash.com/photo-1504307651254-35680f356dfd?w=300&auto=format&fit=crop&q=80");
+              {seminarsList.length === 0 ? (
+                <p className="text-xs text-slate-400 py-6 text-center">No upcoming seminars scheduled.</p>
+              ) : (
+                seminarsList.map((sem: any) => {
+                  const dateInfo = parseSeminarDate(sem.dateText, sem.scheduledAt);
+                  const regCount = sem.registeredCount || (sem.title.includes("Modern") ? 42 : sem.title.includes("Sustainable") ? 28 : 65);
+                  const imgSrc = sem.imageUrl || (sem.title.includes("Modern")
+                    ? "https://images.unsplash.com/photo-1541888946425-d81bb19240f5?w=300&auto=format&fit=crop&q=80"
+                    : sem.title.includes("Sustainable")
+                    ? "https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?w=300&auto=format&fit=crop&q=80"
+                    : "https://images.unsplash.com/photo-1504307651254-35680f356dfd?w=300&auto=format&fit=crop&q=80");
 
-                return (
-                  <div
-                    key={sem.id}
-                    className="group flex items-center justify-between gap-3 p-1.5 rounded-xl hover:bg-slate-50 dark:hover:bg-slate-800/40 transition-all cursor-pointer"
-                  >
-                    <div className="flex items-center gap-3 min-w-0">
-                      {/* Thumbnail Image */}
-                      <div className="relative w-12 h-12 rounded-xl overflow-hidden shrink-0 border border-slate-200 dark:border-slate-700 bg-slate-100">
-                        <img
-                          src={imgSrc}
-                          alt={sem.title}
-                          className="w-full h-full object-cover"
-                        />
-                      </div>
+                  return (
+                    <div
+                      key={sem.id}
+                      className="group flex items-center justify-between gap-3 p-1.5 rounded-xl hover:bg-slate-50 dark:hover:bg-slate-800/40 transition-all cursor-pointer min-w-0"
+                    >
+                      <div className="flex items-center gap-3 min-w-0 flex-1">
+                        {/* Thumbnail Image */}
+                        <div className="relative w-12 h-12 rounded-xl overflow-hidden shrink-0 border border-slate-200 dark:border-slate-700 bg-slate-100">
+                          <img
+                            src={imgSrc}
+                            alt={sem.title}
+                            className="w-full h-full object-cover"
+                          />
+                        </div>
 
-                      {/* Calendar Day Pill */}
-                      <div className="w-10 h-10 rounded-xl bg-slate-100 dark:bg-slate-800 flex flex-col items-center justify-center shrink-0 border border-slate-200 dark:border-slate-700 leading-none">
-                        <span className="text-[9px] font-bold text-rose-500 uppercase font-mono">
-                          {dateInfo.month}
-                        </span>
-                        <span className="text-sm font-extrabold text-[#0F172A] dark:text-white font-mono mt-0.5">
-                          {dateInfo.day}
-                        </span>
-                      </div>
-
-                      {/* Title & Metadata */}
-                      <div className="min-w-0">
-                        <h4 className="text-xs sm:text-sm font-bold text-[#0F172A] dark:text-white truncate group-hover:text-sky-600 transition-colors">
-                          {sem.title}
-                        </h4>
-                        <div className="flex items-center gap-2 text-[10px] sm:text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
-                          <span className="flex items-center gap-1">
-                            <RiTimeLine className="text-slate-400" />
-                            {sem.timeText || "10:00 AM - 12:00 PM"}
+                        {/* Calendar Day Pill */}
+                        <div className="w-10 h-10 rounded-xl bg-slate-100 dark:bg-slate-800 flex flex-col items-center justify-center shrink-0 border border-slate-200 dark:border-slate-700 leading-none">
+                          <span className="text-[9px] font-bold text-rose-500 uppercase font-mono">
+                            {dateInfo.month}
                           </span>
-                          <span>•</span>
-                          <span className="flex items-center gap-1 truncate">
-                            {String(sem.location).toLowerCase().includes("online") ? (
-                              <>
-                                <RiVidiconLine className="text-slate-400" />
-                                Online (Zoom)
-                              </>
-                            ) : (
-                              <>
-                                <RiMapPinLine className="text-slate-400" />
-                                {sem.location}
-                              </>
-                            )}
-                          </span>
-                          <span>•</span>
-                          <span className="text-slate-400 shrink-0">
-                            👥 {regCount} registered
+                          <span className="text-sm font-extrabold text-[#0F172A] dark:text-white font-mono mt-0.5">
+                            {dateInfo.day}
                           </span>
                         </div>
-                      </div>
-                    </div>
 
-                    <RiArrowRightSLine className="text-slate-400 group-hover:text-[#0F172A] dark:group-hover:text-white text-lg shrink-0 transition-transform group-hover:translate-x-0.5" />
-                  </div>
-                );
-              })}
+                        {/* Title & Metadata */}
+                        <div className="min-w-0 flex-1">
+                          <h4 className="text-xs sm:text-sm font-bold text-[#0F172A] dark:text-white truncate group-hover:text-sky-600 transition-colors">
+                            {sem.title}
+                          </h4>
+                          <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[10px] sm:text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
+                            <span className="flex items-center gap-1 shrink-0">
+                              <RiTimeLine className="text-slate-400" />
+                              {sem.timeText || "10:00 AM - 12:00 PM"}
+                            </span>
+                            <span>•</span>
+                            <span className="flex items-center gap-1 truncate max-w-[120px]">
+                              {String(sem.location).toLowerCase().includes("online") ? (
+                                <>
+                                  <RiVidiconLine className="text-slate-400" />
+                                  Online (Zoom)
+                                </>
+                              ) : (
+                                <>
+                                  <RiMapPinLine className="text-slate-400" />
+                                  {sem.location}
+                                </>
+                              )}
+                            </span>
+                            <span>•</span>
+                            <span className="text-slate-400 shrink-0">
+                              👥 {regCount} registered
+                            </span>
+                          </div>
+                        </div>
+                      </div>
+
+                      <RiArrowRightSLine className="text-slate-400 group-hover:text-[#0F172A] dark:group-hover:text-white text-lg shrink-0 transition-transform group-hover:translate-x-0.5" />
+                    </div>
+                  );
+                })
+              )}
             </div>
           </div>
         </div>

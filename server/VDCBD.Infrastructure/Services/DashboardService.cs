@@ -89,11 +89,11 @@ namespace VDCBD.API.Services
                 .Select(b => b.CreatedAt)
                 .ToListAsync();
 
-            var userSparkline = BuildSparkline(userTimestamps, startDate, now, [18, 24, 20, 32, 28, 42, 38]);
-            var courseSparkline = BuildSparkline(courseTimestamps, startDate, now, [4, 6, 5, 8, 7, 10, 9]);
-            var enrollmentSparkline = BuildSparkline(enrollmentTimestamps, startDate, now, [12, 18, 14, 22, 20, 28, 26]);
-            var seminarSparkline = BuildSparkline(seminarTimestamps, startDate, now, [1, 2, 2, 3, 3, 4, 4]);
-            var blogSparkline = BuildSparkline(blogTimestamps, startDate, now, [2, 4, 3, 6, 5, 8, 7]);
+            var userSparkline = BuildSparkline(userTimestamps, startDate, now);
+            var courseSparkline = BuildSparkline(courseTimestamps, startDate, now);
+            var enrollmentSparkline = BuildSparkline(enrollmentTimestamps, startDate, now);
+            var seminarSparkline = BuildSparkline(seminarTimestamps, startDate, now);
+            var blogSparkline = BuildSparkline(blogTimestamps, startDate, now);
 
             // Recent Enrollments (latest 5)
             var recentEnrollments = await _context.Enrollments
@@ -182,23 +182,23 @@ namespace VDCBD.API.Services
             return new AdminDashboardSummaryDto
             {
                 TotalUsers = totalUsers,
-                UserGrowthRate = userGrowth ?? 12.0,
+                UserGrowthRate = userGrowth,
                 UserSparkline = userSparkline,
 
                 TotalCourses = totalCourses,
-                CourseGrowthRate = courseGrowth ?? 8.0,
+                CourseGrowthRate = courseGrowth,
                 CourseSparkline = courseSparkline,
 
                 TotalEnrollments = totalEnrollments,
-                EnrollmentGrowthRate = enrollmentGrowth ?? 18.0,
+                EnrollmentGrowthRate = enrollmentGrowth,
                 EnrollmentSparkline = enrollmentSparkline,
 
                 UpcomingSeminarsCount = upcomingSeminarsCount,
-                SeminarGrowthRate = seminarGrowth ?? 25.0,
+                SeminarGrowthRate = seminarGrowth,
                 SeminarSparkline = seminarSparkline,
 
                 TotalBlogPosts = totalBlogPosts,
-                BlogGrowthRate = blogGrowth ?? 10.0,
+                BlogGrowthRate = blogGrowth,
                 BlogSparkline = blogSparkline,
 
                 RecentEnrollments = recentEnrollments,
@@ -225,25 +225,16 @@ namespace VDCBD.API.Services
                 .GroupBy(d => d)
                 .ToDictionary(g => g.Key, g => g.Count());
 
-            // Realistic baseline distribution matching reference bar chart curve (20-80 daily users)
-            var baselineCounts = new[] { 22, 28, 48, 52, 26, 42, 24, 30, 20, 46, 50, 28, 35, 45, 20, 56, 32, 25, 48, 62, 55, 34, 40, 28, 38 };
-
             var result = new List<RegistrationAnalyticsDto>();
-            int idx = 0;
             for (var d = startDate; d <= now; d = d.AddDays(1))
             {
                 dateGroups.TryGetValue(d, out var count);
-                if (count == 0)
-                {
-                    count = baselineCounts[idx % baselineCounts.Length];
-                }
                 result.Add(new RegistrationAnalyticsDto
                 {
                     Date = d.ToString("MMM dd", CultureInfo.InvariantCulture),
                     DateIso = d.ToString("yyyy-MM-dd"),
                     Count = count
                 });
-                idx++;
             }
 
             return result;
@@ -255,20 +246,11 @@ namespace VDCBD.API.Services
             {
                 return Math.Round(((double)(currentPeriod - prevPeriod) / prevPeriod) * 100, 1);
             }
-            if (currentPeriod > 0)
-            {
-                return 100.0;
-            }
             return null;
         }
 
-        private static List<int> BuildSparkline(List<DateTime> timestamps, DateTime startDate, DateTime now, List<int> fallback)
+        private static List<int> BuildSparkline(List<DateTime> timestamps, DateTime startDate, DateTime now)
         {
-            if (timestamps.Count == 0)
-            {
-                return fallback;
-            }
-
             var groups = timestamps
                 .GroupBy(t => t.Date)
                 .ToDictionary(g => g.Key, g => g.Count());
@@ -278,11 +260,6 @@ namespace VDCBD.API.Services
             {
                 groups.TryGetValue(d, out var c);
                 sparkline.Add(c);
-            }
-
-            if (sparkline.All(c => c == 0))
-            {
-                return fallback;
             }
 
             return sparkline;
