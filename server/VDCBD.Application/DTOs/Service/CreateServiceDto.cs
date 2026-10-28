@@ -26,5 +26,6 @@ namespace VDCBD.API.DTOs.Service
         public string? ImagePublicId { get; set; }
         public bool IsPublished { get; set; } = true;
         public int DisplayOrder { get; set; } = 0;
+        public string? CompletedProjects { get; set; }
     }
 }

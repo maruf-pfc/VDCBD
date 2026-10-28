@@ -32,10 +32,11 @@ namespace VDCBD.API.Services
             Category      = s.Category,
             LearnMoreUrl  = s.LearnMoreUrl,
             ImageUrl      = s.ImageUrl,
-            IsPublished   = s.IsPublished,
-            DisplayOrder  = s.DisplayOrder,
-            CreatedAt     = s.CreatedAt,
-            UpdatedAt     = s.UpdatedAt
+            IsPublished       = s.IsPublished,
+            DisplayOrder      = s.DisplayOrder,
+            CompletedProjects = s.CompletedProjects,
+            CreatedAt         = s.CreatedAt,
+            UpdatedAt         = s.UpdatedAt
         };
 
         public async Task<IEnumerable<ServiceResponseDto>> GetAllAsync(bool publishedOnly = false)
@@ -74,9 +75,10 @@ namespace VDCBD.API.Services
                 LearnMoreUrl  = request.LearnMoreUrl,
                 ImageUrl      = request.ImageUrl,
                 ImagePublicId = request.ImagePublicId,
-                IsPublished   = request.IsPublished,
-                DisplayOrder  = request.DisplayOrder,
-                CreatedAt     = DateTime.UtcNow
+                IsPublished       = request.IsPublished,
+                DisplayOrder      = request.DisplayOrder,
+                CompletedProjects = request.CompletedProjects,
+                CreatedAt         = DateTime.UtcNow
             };
 
             _context.Services.Add(svc);
@@ -99,8 +101,9 @@ namespace VDCBD.API.Services
             if (request.LearnMoreUrl  != null) svc.LearnMoreUrl  = request.LearnMoreUrl;
             if (request.ImageUrl      != null) svc.ImageUrl      = request.ImageUrl;
             if (request.ImagePublicId != null) svc.ImagePublicId = request.ImagePublicId;
-            if (request.IsPublished.HasValue)  svc.IsPublished   = request.IsPublished.Value;
-            if (request.DisplayOrder.HasValue) svc.DisplayOrder  = request.DisplayOrder.Value;
+            if (request.IsPublished.HasValue)      svc.IsPublished       = request.IsPublished.Value;
+            if (request.DisplayOrder.HasValue)     svc.DisplayOrder      = request.DisplayOrder.Value;
+            if (request.CompletedProjects != null) svc.CompletedProjects = request.CompletedProjects;
 
             svc.UpdatedAt = DateTime.UtcNow;
             _context.Services.Update(svc);

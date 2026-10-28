@@ -229,6 +229,7 @@ export interface ServiceResponseDto {
   imageUrl?: string;
   isPublished: boolean;
   displayOrder: number;
+  completedProjects?: string;
   createdAt: string;
   updatedAt?: string;
 }
