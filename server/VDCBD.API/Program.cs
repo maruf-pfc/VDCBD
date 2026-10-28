@@ -218,6 +218,7 @@ builder.Services.AddScoped<IFaqService, FaqService>();
 builder.Services.AddScoped<IBlogService, BlogService>();
 builder.Services.AddScoped<ISeminarService, SeminarService>();
 builder.Services.AddScoped<IPartnerService, PartnerService>();
+builder.Services.AddScoped<IDashboardService, DashboardService>();
 
 // Register Repositories and Unit of Work (Repository Pattern)
 builder.Services.AddScoped(typeof(IGenericRepository<>), typeof(GenericRepository<>));
