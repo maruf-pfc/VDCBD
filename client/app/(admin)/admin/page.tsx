@@ -32,25 +32,6 @@ import {
   Tooltip,
 } from "recharts";
 
-// ── Reference Sample Visitor Data (Cloudflare Web Analytics Traffic Curve) ──
-const VISITOR_SERIES_30D = [
-  { date: "Mar 24", visitors: 1150 },
-  { date: "Mar 26", visitors: 2050 },
-  { date: "Mar 28", visitors: 1320 },
-  { date: "Mar 30", visitors: 1780 },
-  { date: "Apr 01", visitors: 1240 },
-  { date: "Apr 03", visitors: 1450 },
-  { date: "Apr 05", visitors: 1890 },
-  { date: "Apr 07", visitors: 1540 },
-  { date: "Apr 09", visitors: 2150 },
-  { date: "Apr 11", visitors: 2280 },
-  { date: "Apr 13", visitors: 2842 }, // Reference highlight point
-  { date: "Apr 15", visitors: 2450 },
-  { date: "Apr 17", visitors: 3020 },
-  { date: "Apr 19", visitors: 2750 },
-  { date: "Apr 21", visitors: 3180 },
-];
-
 // ── Native Sparkline Component ──
 function Sparkline({ data, color }: { data: number[]; color: string }) {
   const points = data && data.length >= 2 ? data : [14, 20, 18, 28, 25, 36, 32];
@@ -121,7 +102,7 @@ function parseSeminarDate(dateText?: string, scheduledAt?: string | null) {
 
 export default function AdminDashboardPage() {
   const { user } = useAuth();
-  const [visitorDays, setVisitorDays] = useState(30);
+  const [enrollmentDays, setEnrollmentDays] = useState(30);
   const [registrationDays, setRegistrationDays] = useState(30);
 
   // Formatted date matching reference: "Tuesday, 22 April 2025" or localized current date
@@ -141,6 +122,12 @@ export default function AdminDashboardPage() {
   const { data: summaryRes } = useQuery({
     queryKey: ["admin-dashboard-summary"],
     queryFn: () => dashboardService.getSummary(),
+    staleTime: 30000,
+  });
+
+  const { data: enrollmentsRes } = useQuery({
+    queryKey: ["admin-dashboard-enrollments", enrollmentDays],
+    queryFn: () => dashboardService.getEnrollmentAnalytics(enrollmentDays),
     staleTime: 30000,
   });
 
@@ -196,6 +183,7 @@ export default function AdminDashboardPage() {
   const paymentsList = summary?.recentPayments ?? [];
   const seminarsList = summary?.upcomingSeminars ?? [];
   const registrationBarData = registrationsRes?.data ?? [];
+  const enrollmentChartData = enrollmentsRes?.data ?? [];
 
   return (
     <div className="w-full px-4 sm:px-6 lg:px-8 py-6 space-y-6">
@@ -373,7 +361,7 @@ export default function AdminDashboardPage() {
 
       {/* ── 4. Middle Row: Two Analytics Panels ── */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-        {/* Panel A: Website Visitors (7 cols) */}
+        {/* Panel A: Course Enrollments Trend (7 cols) */}
         <div className="lg:col-span-7 bg-white dark:bg-[#0E1A27] rounded-2xl border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-xs flex flex-col justify-between">
           <div className="flex items-center justify-between mb-2">
             <div className="flex items-center gap-3">
@@ -382,17 +370,17 @@ export default function AdminDashboardPage() {
               </div>
               <div>
                 <h3 className="font-heading text-sm sm:text-base font-bold text-[#0F172A] dark:text-white">
-                  Website Visitors
+                  Course Enrollments
                 </h3>
                 <p className="text-xs text-slate-400 font-normal">
-                  Last 30 days overview
+                  Last {enrollmentDays} days overview
                 </p>
               </div>
             </div>
 
             <select
-              value={visitorDays}
-              onChange={(e) => setVisitorDays(Number(e.target.value))}
+              value={enrollmentDays}
+              onChange={(e) => setEnrollmentDays(Number(e.target.value))}
               className="text-xs font-semibold bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 rounded-xl px-3 py-1.5 focus:outline-none focus:ring-1 focus:ring-[#135C7C]"
             >
               <option value={30}>Last 30 days</option>
@@ -401,14 +389,14 @@ export default function AdminDashboardPage() {
             </select>
           </div>
 
-          {/* Smooth Visitor Line Chart (with Cloudflare Web Analytics indicator) */}
+          {/* Smooth Enrollment Area Line Chart */}
           <div className="h-[230px] w-full mt-2 relative">
             <ResponsiveContainer width="100%" height="100%">
-              <AreaChart data={VISITOR_SERIES_30D} margin={{ top: 20, right: 10, left: -15, bottom: 0 }}>
+              <AreaChart data={enrollmentChartData} margin={{ top: 20, right: 10, left: -15, bottom: 0 }}>
                 <defs>
-                  <linearGradient id="visitorGradient" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#38BDF8" stopOpacity={0.35} />
-                    <stop offset="95%" stopColor="#38BDF8" stopOpacity={0.0} />
+                  <linearGradient id="enrollmentGradient" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="5%" stopColor="#0284C7" stopOpacity={0.35} />
+                    <stop offset="95%" stopColor="#0284C7" stopOpacity={0.0} />
                   </linearGradient>
                 </defs>
                 <XAxis
@@ -416,14 +404,13 @@ export default function AdminDashboardPage() {
                   axisLine={false}
                   tickLine={false}
                   tick={{ fontSize: 10, fill: "#94A3B8" }}
-                  interval={2}
+                  interval={Math.max(1, Math.floor(enrollmentChartData.length / 8))}
                 />
                 <YAxis
                   axisLine={false}
                   tickLine={false}
+                  allowDecimals={false}
                   tick={{ fontSize: 10, fill: "#94A3B8" }}
-                  ticks={[0, 1000, 2000, 3000, 4000]}
-                  tickFormatter={(val) => (val === 0 ? "0" : `${val / 1000}K`)}
                 />
                 <Tooltip
                   content={({ active, payload }) => {
@@ -431,10 +418,10 @@ export default function AdminDashboardPage() {
                       return (
                         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-1.5 shadow-lg text-center">
                           <p className="text-xs font-bold text-[#0F172A] dark:text-white font-mono">
-                            {Number(payload[0].value).toLocaleString()}
+                            {Number(payload[0].value).toLocaleString()} {Number(payload[0].value) === 1 ? "Enrollment" : "Enrollments"}
                           </p>
                           <p className="text-[10px] text-slate-400">
-                            {payload[0].payload.date}, 2025
+                            {payload[0].payload.date}
                           </p>
                         </div>
                       );
@@ -444,33 +431,20 @@ export default function AdminDashboardPage() {
                 />
                 <Area
                   type="monotone"
-                  dataKey="visitors"
+                  dataKey="count"
                   stroke="#0284C7"
                   strokeWidth={2.6}
                   fillOpacity={1}
-                  fill="url(#visitorGradient)"
+                  fill="url(#enrollmentGradient)"
                 />
               </AreaChart>
             </ResponsiveContainer>
-
-            {/* Reference Floating Tooltip Marker at Apr 13 */}
-            <div className="hidden sm:flex flex-col items-center absolute top-[30px] left-[68%] pointer-events-none">
-              <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg px-2.5 py-1 shadow-md text-center">
-                <span className="text-xs font-bold font-mono text-[#0F172A] dark:text-white block leading-tight">
-                  2,842
-                </span>
-                <span className="text-[9px] text-slate-400 block leading-tight">
-                  Apr 13, 2025
-                </span>
-              </div>
-              <div className="w-2.5 h-2.5 rounded-full bg-[#0284C7] ring-4 ring-white dark:ring-slate-900 mt-1 shadow-xs" />
-            </div>
           </div>
 
           <div className="pt-2 flex items-center justify-between text-[11px] text-slate-400 border-t border-slate-100 dark:border-slate-800 mt-2">
-            <span>Aggregated traffic trend</span>
+            <span>Aggregated enrollment trend</span>
             <span className="font-medium text-[#0284C7] dark:text-sky-400">
-              Cloudflare Web Analytics
+              Verified Academy Database
             </span>
           </div>
         </div>
@@ -743,7 +717,11 @@ export default function AdminDashboardPage() {
               ) : (
                 seminarsList.map((sem: any) => {
                   const dateInfo = parseSeminarDate(sem.dateText, sem.scheduledAt);
-                  const regCount = sem.registeredCount || (sem.title.includes("Modern") ? 42 : sem.title.includes("Sustainable") ? 28 : 65);
+                  const statusLabel = sem.statusText && !sem.statusText.includes("registered")
+                    ? sem.statusText
+                    : sem.isFree
+                    ? "Free Seminar"
+                    : "Registration Open";
                   const imgSrc = sem.imageUrl || (sem.title.includes("Modern")
                     ? "https://images.unsplash.com/photo-1541888946425-d81bb19240f5?w=300&auto=format&fit=crop&q=80"
                     : sem.title.includes("Sustainable")
@@ -800,8 +778,14 @@ export default function AdminDashboardPage() {
                               )}
                             </span>
                             <span>•</span>
-                            <span className="text-slate-400 shrink-0">
-                              👥 {regCount} registered
+                            <span
+                              className={`font-semibold shrink-0 ${
+                                sem.isFree
+                                  ? "text-emerald-600 dark:text-emerald-400"
+                                  : "text-sky-600 dark:text-sky-400"
+                              }`}
+                            >
+                              {statusLabel}
                             </span>
                           </div>
                         </div>

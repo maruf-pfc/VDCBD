@@ -24,6 +24,13 @@ export const dashboardService = {
       )
       .then((r) => r.data),
 
+  getEnrollmentAnalytics: (days = 30) =>
+    api
+      .get<ApiResponse<RegistrationAnalyticsDto[]>>(
+        `/admin/dashboard/analytics/enrollments?days=${days}`
+      )
+      .then((r) => r.data),
+
   getVisitorAnalytics: (days = 30) =>
     api
       .get<ApiResponse<VisitorAnalyticsStatus>>(

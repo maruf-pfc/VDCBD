@@ -240,6 +240,39 @@ namespace VDCBD.API.Services
             return result;
         }
 
+        public async Task<List<RegistrationAnalyticsDto>> GetEnrollmentAnalyticsAsync(int days = 30)
+        {
+            var clampedDays = Math.Clamp(days, 7, 90);
+            var now = DateTime.SpecifyKind(DateTime.UtcNow.Date, DateTimeKind.Utc);
+            var startDate = now.AddDays(-clampedDays + 1);
+
+            var enrollmentDates = (await _context.Enrollments
+                .AsNoTracking()
+                .Where(e => e.EnrolledAt >= startDate)
+                .Select(e => e.EnrolledAt)
+                .ToListAsync())
+                .Select(dt => dt.Date)
+                .ToList();
+
+            var dateGroups = enrollmentDates
+                .GroupBy(d => d)
+                .ToDictionary(g => g.Key, g => g.Count());
+
+            var result = new List<RegistrationAnalyticsDto>();
+            for (var d = startDate; d <= now; d = d.AddDays(1))
+            {
+                dateGroups.TryGetValue(d, out var count);
+                result.Add(new RegistrationAnalyticsDto
+                {
+                    Date = d.ToString("MMM dd", CultureInfo.InvariantCulture),
+                    DateIso = d.ToString("yyyy-MM-dd"),
+                    Count = count
+                });
+            }
+
+            return result;
+        }
+
         private static double? CalculateGrowth(int currentPeriod, int prevPeriod)
         {
             if (prevPeriod > 0)

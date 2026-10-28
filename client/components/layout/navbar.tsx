@@ -31,8 +31,15 @@ export function Navbar() {
     setMounted(true);
   }, []);
 
+  const isDark = mounted ? (resolvedTheme === "dark" || theme === "dark") : false;
+
   const toggleTheme = () => {
-    setTheme(resolvedTheme === "dark" ? "light" : "dark");
+    const nextTheme = isDark ? "light" : "dark";
+    setTheme(nextTheme);
+    if (typeof document !== "undefined") {
+      document.documentElement.classList.remove(isDark ? "dark" : "light");
+      document.documentElement.classList.add(nextTheme);
+    }
   };
 
   const dynamicNavLinks = [

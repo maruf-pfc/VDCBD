@@ -34,6 +34,13 @@ namespace VDCBD.API.Controllers
             return Ok(ApiResponse<List<RegistrationAnalyticsDto>>.SuccessResponse(analytics, "Registration analytics retrieved successfully."));
         }
 
+        [HttpGet("analytics/enrollments")]
+        public async Task<ActionResult<ApiResponse<List<RegistrationAnalyticsDto>>>> GetEnrollmentAnalytics([FromQuery] int days = 30)
+        {
+            var analytics = await _dashboardService.GetEnrollmentAnalyticsAsync(days);
+            return Ok(ApiResponse<List<RegistrationAnalyticsDto>>.SuccessResponse(analytics, "Enrollment analytics retrieved successfully."));
+        }
+
         [HttpGet("analytics/visitors")]
         public ActionResult<ApiResponse<object>> GetVisitorAnalytics([FromQuery] int days = 30)
         {

@@ -93,5 +93,31 @@ namespace VDCBD.Tests
             Assert.Equal(7, analytics.Count);
             Assert.Equal(2, analytics[^1].Count); // today's count
         }
+
+        [Fact]
+        public async Task GetEnrollmentAnalyticsAsync_ShouldAggregateByDateWindow()
+        {
+            // Arrange
+            using var context = GetInMemoryDbContext();
+            var now = DateTime.UtcNow;
+
+            var course = new Course { Id = Guid.NewGuid(), Title = "AutoCAD", Description = "Desc", Price = 3000 };
+            context.Courses.Add(course);
+
+            context.Enrollments.Add(new Enrollment { Id = Guid.NewGuid(), UserId = "u1", CourseId = course.Id, EnrolledAt = now });
+            context.Enrollments.Add(new Enrollment { Id = Guid.NewGuid(), UserId = "u2", CourseId = course.Id, EnrolledAt = now.AddDays(-1) });
+            context.Enrollments.Add(new Enrollment { Id = Guid.NewGuid(), UserId = "u3", CourseId = course.Id, EnrolledAt = now.AddDays(-1) });
+            await context.SaveChangesAsync();
+
+            var service = new DashboardService(context);
+
+            // Act
+            var analytics = await service.GetEnrollmentAnalyticsAsync(7);
+
+            // Assert
+            Assert.Equal(7, analytics.Count);
+            Assert.Equal(1, analytics[^1].Count); // today
+            Assert.Equal(2, analytics[^2].Count); // yesterday
+        }
     }
 }

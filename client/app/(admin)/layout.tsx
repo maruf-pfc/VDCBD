@@ -118,7 +118,16 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   const adminRole = user?.role === "Admin" ? "Administrator" : user?.role || "Administrator";
   const adminAvatar = user?.profilePictureUrl || "/partners/Md. Maruf Sarker.png";
 
-  const isDark = resolvedTheme === "dark";
+  const isDark = mounted ? (resolvedTheme === "dark" || theme === "dark") : false;
+
+  const toggleTheme = () => {
+    const nextTheme = isDark ? "light" : "dark";
+    setTheme(nextTheme);
+    if (typeof document !== "undefined") {
+      document.documentElement.classList.remove(isDark ? "dark" : "light");
+      document.documentElement.classList.add(nextTheme);
+    }
+  };
 
   return (
     <div className="min-h-screen bg-[#F0F4F8] dark:bg-[#0A121D] text-[#0F172A] dark:text-slate-100 font-sans">
@@ -310,7 +319,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
             {/* Theme Toggle (Light / Dark) */}
             <button
               type="button"
-              onClick={() => setTheme(isDark ? "light" : "dark")}
+              onClick={toggleTheme}
               className="p-2 rounded-full text-slate-600 hover:text-[#0F172A] hover:bg-slate-100 dark:text-slate-400 dark:hover:text-white dark:hover:bg-slate-800 transition-colors cursor-pointer"
               title={isDark ? "Switch to Light Theme" : "Switch to Dark Theme"}
               aria-label="Toggle Theme"

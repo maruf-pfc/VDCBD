@@ -783,7 +783,7 @@ namespace VDCBD.API.Data
                         Location = "Online (Zoom)",
                         IsFree = true,
                         FormUrl = "https://vdcbd.com/seminars/modern-construction",
-                        StatusText = "42 registered",
+                        StatusText = "Registration Open",
                         IsActive = true,
                         DisplayOrder = 1,
                         CreatedAt = now.AddDays(-5)
@@ -797,7 +797,7 @@ namespace VDCBD.API.Data
                         Location = "VDCBD Office",
                         IsFree = true,
                         FormUrl = "https://vdcbd.com/seminars/sustainable-design",
-                        StatusText = "28 registered",
+                        StatusText = "Registration Open",
                         IsActive = true,
                         DisplayOrder = 2,
                         CreatedAt = now.AddDays(-4)
@@ -811,13 +811,28 @@ namespace VDCBD.API.Data
                         Location = "Online (Zoom)",
                         IsFree = true,
                         FormUrl = "https://vdcbd.com/seminars/career-opportunities",
-                        StatusText = "65 registered",
+                        StatusText = "Registration Open",
                         IsActive = true,
                         DisplayOrder = 3,
                         CreatedAt = now.AddDays(-3)
                     }
                 };
                 await context.Seminars.AddRangeAsync(seminars);
+            }
+            else
+            {
+                // Sanitize any existing seminars that had hardcoded fake registration numbers
+                var fakeRegSeminars = await context.Seminars
+                    .Where(s => s.StatusText != null && s.StatusText.Contains("registered"))
+                    .ToListAsync();
+                foreach (var s in fakeRegSeminars)
+                {
+                    s.StatusText = "Registration Open";
+                }
+                if (fakeRegSeminars.Count > 0)
+                {
+                    await context.SaveChangesAsync();
+                }
             }
 
             // 7. Seed representative Blog Posts if empty
