@@ -756,17 +756,70 @@ namespace VDCBD.API.Data
             }
 
             // 5. Seed Payments matching reference amounts, statuses, and timestamps
-            if (!await context.Payments.AnyAsync())
+            var existingPaymentsCount = await context.Payments.CountAsync();
+            if (existingPaymentsCount < 10)
             {
-                var payList = new List<PaymentRecord>
+                var payDefs = new List<(string email, string courseTitle, decimal amount, string status, string method, string txnId, int hoursAgo, string phone)>
                 {
-                    new() { UserId = studentUsers["shahriar@vdcbd.com"].Id, CourseId = courses["AutoCAD for Civil Engineers"].Id, Amount = 3500, Status = "Verified", PaymentMethod = "bKash", TransactionId = "TXN_7849201", CreatedAt = now.AddHours(-2) },
-                    new() { UserId = studentUsers["farzana@vdcbd.com"].Id, CourseId = courses["Interior Design Fundamentals"].Id, Amount = 2800, Status = "Verified", PaymentMethod = "Nagad", TransactionId = "TXN_6839202", CreatedAt = now.AddHours(-5) },
-                    new() { UserId = studentUsers["mehedi@vdcbd.com"].Id, CourseId = courses["Project Management in Construction"].Id, Amount = 4200, Status = "Pending", PaymentMethod = "Bank", TransactionId = "TXN_5829103", CreatedAt = now.AddDays(-1) },
-                    new() { UserId = studentUsers["tanzila@vdcbd.com"].Id, CourseId = courses["Revit Architecture complete course"].Id, Amount = 3000, Status = "Verified", PaymentMethod = "bKash", TransactionId = "TXN_4819004", CreatedAt = now.AddDays(-1) },
-                    new() { UserId = studentUsers["asif@vdcbd.com"].Id, CourseId = courses["Structural Design Basics"].Id, Amount = 2500, Status = "Verified", PaymentMethod = "SSLCommerz", TransactionId = "TXN_3809905", CreatedAt = now.AddDays(-2) },
+                    ("shahriar@vdcbd.com", "AutoCAD for Civil Engineers", 3500m, "Pending", "bKash", "TXN-20250413-001234", -2, "+8801712345678"),
+                    ("farzana@vdcbd.com", "Interior Design Fundamentals", 2800m, "Success", "SSLCommerz", "TXN-20250412-001234", -5, "+8801812345679"),
+                    ("mehedi@vdcbd.com", "Project Management in Construction", 4200m, "Pending", "bKash", "TXN-20250411-001234", -26, "+8801912345680"),
+                    ("tanzila@vdcbd.com", "Revit Architecture complete course", 3000m, "Success", "SSLCommerz", "TXN-20250410-001234", -30, "+8801612345681"),
+                    ("asif@vdcbd.com", "Structural Design Basics", 2500m, "Failed", "bKash", "TXN-20250409-001234", -50, "+8801712345682"),
+                    ("nusrat@vdcbd.com", "AutoCAD for Civil Engineers", 3200m, "Success", "SSLCommerz", "TXN-20250408-001234", -74, "+8801812345683"),
+                    ("shakil@vdcbd.com", "Project Management in Construction", 2000m, "Pending", "bKash", "TXN-20250407-001234", -98, "+8801912345684"),
+                    ("fariha@vdcbd.com", "Structural Design Basics", 3500m, "Refunded", "SSLCommerz", "TXN-20250406-001234", -122, "+8801612345685"),
+                    ("raihan@vdcbd.com", "Revit Architecture complete course", 3000m, "Success", "bKash", "TXN-20250405-001234", -146, "+8801712345686"),
+                    ("hasan@vdcbd.com", "Interior Design Fundamentals", 2800m, "Pending", "Nagad", "TXN-20250404-001234", -170, "+8801812345687"),
+                    ("arif@vdcbd.com", "AutoCAD for Civil Engineers", 3500m, "Success", "Bank Transfer", "TXN-20250403-001234", -194, "+8801912345688"),
+                    ("tasnim@vdcbd.com", "Structural Design Basics", 2500m, "Refunded", "SSLCommerz", "TXN-20250402-001234", -218, "+8801612345689"),
                 };
-                await context.Payments.AddRangeAsync(payList);
+
+                var newPayments = new List<PaymentRecord>();
+                foreach (var def in payDefs)
+                {
+                    if (studentUsers.TryGetValue(def.email, out var user) && courses.TryGetValue(def.courseTitle, out var course))
+                    {
+                        var exists = await context.Payments.AnyAsync(p => p.TransactionId == def.txnId);
+                        if (!exists)
+                        {
+                            newPayments.Add(new PaymentRecord
+                            {
+                                UserId = user.Id,
+                                CourseId = course.Id,
+                                Amount = def.amount,
+                                Currency = "BDT",
+                                Status = def.status,
+                                PaymentMethod = def.method,
+                                TransactionId = def.txnId,
+                                PhoneNumber = def.phone,
+                                CreatedAt = DateTime.SpecifyKind(now.AddHours(def.hoursAgo), DateTimeKind.Utc)
+                            });
+
+                            // If Success/Approved, ensure Enrollment exists
+                            if (def.status == "Success" || def.status == "Verified" || def.status == "Approved")
+                            {
+                                var enrExists = await context.Enrollments.AnyAsync(e => e.UserId == user.Id && e.CourseId == course.Id);
+                                if (!enrExists)
+                                {
+                                    context.Enrollments.Add(new Enrollment
+                                    {
+                                        UserId = user.Id,
+                                        CourseId = course.Id,
+                                        EnrolledAt = DateTime.SpecifyKind(now.AddHours(def.hoursAgo), DateTimeKind.Utc),
+                                        IsActive = true
+                                    });
+                                }
+                            }
+                        }
+                    }
+                }
+
+                if (newPayments.Any())
+                {
+                    await context.Payments.AddRangeAsync(newPayments);
+                    await context.SaveChangesAsync();
+                }
             }
 
             // 6. Seed Upcoming Seminars matching reference dates, times, and locations
