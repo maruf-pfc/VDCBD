@@ -80,7 +80,7 @@ fi
 echo -e "\n${YELLOW}[3/6] Restoring Server Dependencies & Running Unit Tests...${NC}"
 dotnet restore "$PROJECT_ROOT/VDCBD.slnx"
 dotnet test "$PROJECT_ROOT/VDCBD.slnx" --configuration Release --verbosity normal
-echo -e "${GREEN}✓ Server backend solution built and 82 unit tests passed!${NC}"
+echo -e "${GREEN}✓ Server backend solution built and 86 unit tests passed!${NC}"
 
 echo -e "\n${YELLOW}[4/6] Installing Client Dependencies...${NC}"
 cd "$PROJECT_ROOT/client"

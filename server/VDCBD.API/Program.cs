@@ -16,7 +16,6 @@ using Npgsql;
 using Serilog;
 using FluentValidation;
 using VDCBD.API.Repositories;
-using VDCBD.API.Validators;
 using Microsoft.AspNetCore.HttpOverrides;
 
 // Load environment variables from .env and .env.local across potential paths (.env first, then .env.local overrides)
