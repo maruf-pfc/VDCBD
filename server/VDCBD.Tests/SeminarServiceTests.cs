@@ -175,5 +175,105 @@ namespace VDCBD.Tests
             var remaining = await service.GetAllAsync(activeOnly: false);
             Assert.Empty(remaining);
         }
+
+        [Fact]
+        public async Task GetSummaryAsync_ShouldCalculateAccurateStatusCounts()
+        {
+            // Arrange
+            using var context = GetInMemoryDbContext();
+            var service = new SeminarService(context);
+
+            await service.CreateAsync(new CreateSeminarDto
+            {
+                Title = "Upcoming Seminar",
+                DateText = "Apr 24, 2025",
+                TimeText = "10:00 AM",
+                FormUrl = "https://vdcbd.com/s1",
+                Status = "Upcoming"
+            });
+            await service.CreateAsync(new CreateSeminarDto
+            {
+                Title = "Completed Seminar",
+                DateText = "Jan 18, 2025",
+                TimeText = "02:00 PM",
+                FormUrl = "https://vdcbd.com/s2",
+                Status = "Completed"
+            });
+            await service.CreateAsync(new CreateSeminarDto
+            {
+                Title = "Cancelled Seminar",
+                DateText = "Dec 12, 2024",
+                TimeText = "03:00 PM",
+                FormUrl = "https://vdcbd.com/s3",
+                Status = "Cancelled"
+            });
+
+            // Act
+            var summary = await service.GetSummaryAsync();
+
+            // Assert
+            Assert.NotNull(summary);
+            Assert.Equal(3, summary.TotalSeminars);
+            Assert.Equal(1, summary.UpcomingCount);
+            Assert.Equal(1, summary.CompletedCount);
+            Assert.Equal(1, summary.CancelledCount);
+            Assert.NotEmpty(summary.TotalSparkline);
+        }
+
+        [Fact]
+        public async Task GetFilteredAsync_ShouldApplyStatusAndSearchFiltersWithPagination()
+        {
+            // Arrange
+            using var context = GetInMemoryDbContext();
+            var service = new SeminarService(context);
+
+            await service.CreateAsync(new CreateSeminarDto
+            {
+                Title = "BIM for Infrastructure",
+                Description = "Practical application and case studies",
+                DateText = "May 05, 2025",
+                TimeText = "11:00 AM",
+                Location = "Online (Zoom)",
+                SeminarType = "Online",
+                Status = "Upcoming",
+                FormUrl = "https://vdcbd.com/s1"
+            });
+            await service.CreateAsync(new CreateSeminarDto
+            {
+                Title = "Sustainable Building Design",
+                Description = "Green solutions",
+                DateText = "Apr 28, 2025",
+                TimeText = "02:00 PM",
+                Location = "VDCBD Office",
+                SeminarType = "Hybrid",
+                Status = "Upcoming",
+                FormUrl = "https://vdcbd.com/s2"
+            });
+            await service.CreateAsync(new CreateSeminarDto
+            {
+                Title = "Structural Design Basics",
+                Description = "Fundamentals and real-world examples",
+                DateText = "Jan 05, 2025",
+                TimeText = "11:00 AM",
+                Location = "Online (Zoom)",
+                SeminarType = "Online",
+                Status = "Completed",
+                FormUrl = "https://vdcbd.com/s3"
+            });
+
+            // Act 1: Filter by status 'Upcoming'
+            var upcomingOnly = await service.GetFilteredAsync(new SeminarFilterParams { Status = "Upcoming", PageSize = 10 });
+            // Act 2: Filter by search 'BIM'
+            var bimSearch = await service.GetFilteredAsync(new SeminarFilterParams { Search = "BIM", PageSize = 10 });
+            // Act 3: Filter by type 'Hybrid'
+            var hybridType = await service.GetFilteredAsync(new SeminarFilterParams { Type = "Hybrid", PageSize = 10 });
+
+            // Assert
+            Assert.Equal(2, upcomingOnly.TotalCount);
+            Assert.Equal(1, bimSearch.TotalCount);
+            Assert.Equal("BIM for Infrastructure", bimSearch.Items.First().Title);
+            Assert.Equal(1, hybridType.TotalCount);
+            Assert.Equal("Sustainable Building Design", hybridType.Items.First().Title);
+        }
     }
 }

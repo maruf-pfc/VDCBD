@@ -856,70 +856,608 @@ namespace VDCBD.API.Data
                 }
             }
 
-            // 6. Seed Upcoming Seminars matching reference dates, times, and locations
-            if (!await context.Seminars.AnyAsync())
+            // 6. Seed Manage Seminars reference dataset (24 total: 8 upcoming, 14 completed, 2 cancelled)
+            if (await context.Seminars.CountAsync() < 24)
             {
+                var existingSeminars = await context.Seminars.ToListAsync();
+                if (existingSeminars.Any())
+                {
+                    context.Seminars.RemoveRange(existingSeminars);
+                    await context.SaveChangesAsync();
+                }
+
+                var defaultSpeakers = "[{\"name\":\"Engr. Rahat Islam\",\"role\":\"BIM Specialist\",\"company\":\"VDCBD\",\"avatarUrl\":\"https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=200&auto=format&fit=crop&q=80\",\"linkedinUrl\":\"https://linkedin.com\"},{\"name\":\"Arifa Khan\",\"role\":\"Project Manager\",\"company\":\"VDCBD\",\"avatarUrl\":\"https://images.unsplash.com/photo-1580489944761-15a19d654956?w=200&auto=format&fit=crop&q=80\",\"linkedinUrl\":\"https://linkedin.com\"}]";
+
                 var seminars = new List<Seminar>
                 {
+                    // 1. Modern Construction Techniques (Upcoming)
                     new()
                     {
                         Title = "Modern Construction Techniques",
-                        DateText = "24 April 2026",
-                        TimeText = "10:00 AM - 12:00 PM",
-                        ScheduledAt = now.AddDays(5),
+                        Description = "Industry experts sharing latest methods",
+                        FullDescription = "Join industry experts as they share the latest construction techniques, modern tools, and real-world case studies to improve project efficiency and quality.",
+                        DateText = "Apr 24, 2025",
+                        TimeText = "10:00 AM - 12:00 PM (BDT)",
+                        ScheduledAt = DateTime.SpecifyKind(new DateTime(2025, 4, 24, 10, 0, 0), DateTimeKind.Utc),
+                        EndAt = DateTime.SpecifyKind(new DateTime(2025, 4, 24, 12, 0, 0), DateTimeKind.Utc),
                         Location = "Online (Zoom)",
+                        JoinUrl = "https://zoom.us/j/9876543210",
+                        SeminarType = "Online",
+                        Status = "Upcoming",
+                        Capacity = 100,
+                        RegisteredCount = 42,
+                        ImageUrl = "https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?w=800&auto=format&fit=crop&q=80",
+                        SpeakersJson = defaultSpeakers,
                         IsFree = true,
                         FormUrl = "https://vdcbd.com/seminars/modern-construction",
-                        StatusText = "Registration Open",
+                        StatusText = "Upcoming",
                         IsActive = true,
                         DisplayOrder = 1,
-                        CreatedAt = now.AddDays(-5)
+                        CreatedAt = now.AddDays(-10)
                     },
+                    // 2. Sustainable Building Design (Upcoming)
                     new()
                     {
                         Title = "Sustainable Building Design",
-                        DateText = "28 April 2026",
-                        TimeText = "02:00 PM - 04:00 PM",
-                        ScheduledAt = now.AddDays(9),
+                        Description = "Green solutions for a better future",
+                        FullDescription = "Explore energy-efficient architecture, LEED certification guidelines, and sustainable materials transforming commercial and residential construction.",
+                        DateText = "Apr 28, 2025",
+                        TimeText = "02:00 PM - 04:00 PM (BDT)",
+                        ScheduledAt = DateTime.SpecifyKind(new DateTime(2025, 4, 28, 14, 0, 0), DateTimeKind.Utc),
+                        EndAt = DateTime.SpecifyKind(new DateTime(2025, 4, 28, 16, 0, 0), DateTimeKind.Utc),
                         Location = "VDCBD Office",
+                        SeminarType = "Hybrid",
+                        Status = "Upcoming",
+                        Capacity = 80,
+                        RegisteredCount = 28,
+                        ImageUrl = "https://images.unsplash.com/photo-1512917774080-9991f1c4c750?w=800&auto=format&fit=crop&q=80",
+                        SpeakersJson = "[{\"name\":\"Tanvir Ahmed\",\"role\":\"LEED Accredited Architect\",\"company\":\"VDCBD\",\"avatarUrl\":\"https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=200&auto=format&fit=crop&q=80\",\"linkedinUrl\":\"https://linkedin.com\"}]",
                         IsFree = true,
                         FormUrl = "https://vdcbd.com/seminars/sustainable-design",
-                        StatusText = "Registration Open",
+                        StatusText = "Upcoming",
                         IsActive = true,
                         DisplayOrder = 2,
-                        CreatedAt = now.AddDays(-4)
+                        CreatedAt = now.AddDays(-8)
                     },
+                    // 3. BIM for Infrastructure (Upcoming)
                     new()
                     {
-                        Title = "Career Opportunities in Civil Engineering",
-                        DateText = "05 May 2026",
-                        TimeText = "11:00 AM - 01:00 PM",
-                        ScheduledAt = now.AddDays(16),
+                        Title = "BIM for Infrastructure",
+                        Description = "Practical application and case studies",
+                        FullDescription = "Hands-on masterclass focusing on Civil 3D and Revit workflows for bridges, flyovers, and large-scale highway infrastructure projects.",
+                        DateText = "May 05, 2025",
+                        TimeText = "11:00 AM - 01:00 PM (BDT)",
+                        ScheduledAt = DateTime.SpecifyKind(new DateTime(2025, 5, 5, 11, 0, 0), DateTimeKind.Utc),
+                        EndAt = DateTime.SpecifyKind(new DateTime(2025, 5, 5, 13, 0, 0), DateTimeKind.Utc),
                         Location = "Online (Zoom)",
+                        JoinUrl = "https://zoom.us/j/9876543211",
+                        SeminarType = "Online",
+                        Status = "Upcoming",
+                        Capacity = 120,
+                        RegisteredCount = 65,
+                        ImageUrl = "https://images.unsplash.com/photo-1503387762-592deb58ef4e?w=800&auto=format&fit=crop&q=80",
+                        SpeakersJson = "[{\"name\":\"Engr. Mahmudul Hasan\",\"role\":\"Infrastructure Lead\",\"company\":\"BUET Alumni\",\"avatarUrl\":\"https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=200&auto=format&fit=crop&q=80\",\"linkedinUrl\":\"https://linkedin.com\"}]",
                         IsFree = true,
-                        FormUrl = "https://vdcbd.com/seminars/career-opportunities",
-                        StatusText = "Registration Open",
+                        FormUrl = "https://vdcbd.com/seminars/bim-infrastructure",
+                        StatusText = "Upcoming",
                         IsActive = true,
                         DisplayOrder = 3,
+                        CreatedAt = now.AddDays(-6)
+                    },
+                    // 4. Career Opportunities in Civil Eng. (Completed)
+                    new()
+                    {
+                        Title = "Career Opportunities in Civil Eng.",
+                        Description = "Insights from industry professionals",
+                        FullDescription = "Career roadmap seminar covering domestic and international job markets, licensing requirements, and skill prerequisites for structural and project engineers.",
+                        DateText = "Mar 15, 2025",
+                        TimeText = "03:00 PM - 05:00 PM (BDT)",
+                        ScheduledAt = DateTime.SpecifyKind(new DateTime(2025, 3, 15, 15, 0, 0), DateTimeKind.Utc),
+                        EndAt = DateTime.SpecifyKind(new DateTime(2025, 3, 15, 17, 0, 0), DateTimeKind.Utc),
+                        Location = "BUET Auditorium",
+                        SeminarType = "In-Person",
+                        Status = "Completed",
+                        Capacity = 150,
+                        RegisteredCount = 120,
+                        ImageUrl = "https://images.unsplash.com/photo-1522071820081-009f0129c71c?w=800&auto=format&fit=crop&q=80",
+                        SpeakersJson = "[{\"name\":\"Prof. Dr. Shamsul Haque\",\"role\":\"Senior Consultant\",\"company\":\"BUET\",\"avatarUrl\":\"https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=200&auto=format&fit=crop&q=80\",\"linkedinUrl\":\"https://linkedin.com\"}]",
+                        IsFree = true,
+                        FormUrl = "https://vdcbd.com/seminars/career-opportunities",
+                        StatusText = "Completed",
+                        IsActive = true,
+                        DisplayOrder = 4,
+                        CreatedAt = now.AddDays(-45)
+                    },
+                    // 5. Interior Design with BIM (Completed)
+                    new()
+                    {
+                        Title = "Interior Design with BIM",
+                        Description = "Design workflows and visualization",
+                        FullDescription = "Step-by-step interior modeling and rendering techniques in Revit and Enscape, optimizing residential layout space planning.",
+                        DateText = "Feb 20, 2025",
+                        TimeText = "10:00 AM - 12:00 PM (BDT)",
+                        ScheduledAt = DateTime.SpecifyKind(new DateTime(2025, 2, 20, 10, 0, 0), DateTimeKind.Utc),
+                        EndAt = DateTime.SpecifyKind(new DateTime(2025, 2, 20, 12, 0, 0), DateTimeKind.Utc),
+                        Location = "Online (Zoom)",
+                        JoinUrl = "https://zoom.us/j/9876543212",
+                        SeminarType = "Online",
+                        Status = "Completed",
+                        Capacity = 100,
+                        RegisteredCount = 85,
+                        ImageUrl = "https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?w=800&auto=format&fit=crop&q=80",
+                        SpeakersJson = "[{\"name\":\"Nusrat Jahan\",\"role\":\"Lead Interior Architect\",\"company\":\"VDCBD Studio\",\"avatarUrl\":\"https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=200&auto=format&fit=crop&q=80\",\"linkedinUrl\":\"https://linkedin.com\"}]",
+                        IsFree = true,
+                        FormUrl = "https://vdcbd.com/seminars/interior-bim",
+                        StatusText = "Completed",
+                        IsActive = true,
+                        DisplayOrder = 5,
+                        CreatedAt = now.AddDays(-70)
+                    },
+                    // 6. Construction Cost Estimation (Completed)
+                    new()
+                    {
+                        Title = "Construction Cost Estimation",
+                        Description = "Learn practical estimation techniques",
+                        FullDescription = "Comprehensive rate analysis, material quantity takeoff, and tender preparation using current PWD and LGED schedule rates.",
+                        DateText = "Jan 18, 2025",
+                        TimeText = "02:00 PM - 04:00 PM (BDT)",
+                        ScheduledAt = DateTime.SpecifyKind(new DateTime(2025, 1, 18, 14, 0, 0), DateTimeKind.Utc),
+                        EndAt = DateTime.SpecifyKind(new DateTime(2025, 1, 18, 16, 0, 0), DateTimeKind.Utc),
+                        Location = "VDCBD Office",
+                        SeminarType = "In-Person",
+                        Status = "Completed",
+                        Capacity = 80,
+                        RegisteredCount = 60,
+                        ImageUrl = "https://images.unsplash.com/photo-1581092160607-ee22621dd758?w=800&auto=format&fit=crop&q=80",
+                        SpeakersJson = "[{\"name\":\"Engr. Kamal Hossain\",\"role\":\"Cost Estimator & QS\",\"company\":\"VDCBD\",\"avatarUrl\":\"https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?w=200&auto=format&fit=crop&q=80\",\"linkedinUrl\":\"https://linkedin.com\"}]",
+                        IsFree = true,
+                        FormUrl = "https://vdcbd.com/seminars/cost-estimation",
+                        StatusText = "Completed",
+                        IsActive = true,
+                        DisplayOrder = 6,
+                        CreatedAt = now.AddDays(-100)
+                    },
+                    // 7. Structural Design Basics (Completed)
+                    new()
+                    {
+                        Title = "Structural Design Basics",
+                        Description = "Fundamentals and real-world examples",
+                        FullDescription = "Load combinations, footing sizing, beam-column design considerations, and BNBC 2020 code review for residential structures.",
+                        DateText = "Jan 05, 2025",
+                        TimeText = "11:00 AM - 01:00 PM (BDT)",
+                        ScheduledAt = DateTime.SpecifyKind(new DateTime(2025, 1, 5, 11, 0, 0), DateTimeKind.Utc),
+                        EndAt = DateTime.SpecifyKind(new DateTime(2025, 1, 5, 13, 0, 0), DateTimeKind.Utc),
+                        Location = "Online (Zoom)",
+                        JoinUrl = "https://zoom.us/j/9876543213",
+                        SeminarType = "Online",
+                        Status = "Completed",
+                        Capacity = 100,
+                        RegisteredCount = 48,
+                        ImageUrl = "https://images.unsplash.com/photo-1504307651254-35680f356dfd?w=800&auto=format&fit=crop&q=80",
+                        SpeakersJson = "[{\"name\":\"Engr. Saiful Islam\",\"role\":\"Principal Structural Engineer\",\"company\":\"VDCBD\",\"avatarUrl\":\"https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=200&auto=format&fit=crop&q=80\",\"linkedinUrl\":\"https://linkedin.com\"}]",
+                        IsFree = true,
+                        FormUrl = "https://vdcbd.com/seminars/structural-basics",
+                        StatusText = "Completed",
+                        IsActive = true,
+                        DisplayOrder = 7,
+                        CreatedAt = now.AddDays(-115)
+                    },
+                    // 8. Project Management in Construction (Cancelled)
+                    new()
+                    {
+                        Title = "Project Management in Construction",
+                        Description = "Plan, execute and deliver successfully",
+                        FullDescription = "Critical path method (CPM), project milestone management, subcontractor oversight, and site safety compliance protocols.",
+                        DateText = "Dec 12, 2024",
+                        TimeText = "03:00 PM - 05:00 PM (BDT)",
+                        ScheduledAt = DateTime.SpecifyKind(new DateTime(2024, 12, 12, 15, 0, 0), DateTimeKind.Utc),
+                        EndAt = DateTime.SpecifyKind(new DateTime(2024, 12, 12, 17, 0, 0), DateTimeKind.Utc),
+                        Location = "VDCBD Office",
+                        SeminarType = "Hybrid",
+                        Status = "Cancelled",
+                        Capacity = 100,
+                        RegisteredCount = 75,
+                        ImageUrl = "https://images.unsplash.com/photo-1531834685032-c34bf0d84c77?w=800&auto=format&fit=crop&q=80",
+                        SpeakersJson = "[{\"name\":\"Engr. Zahid Hasan\",\"role\":\"Operations Director\",\"company\":\"VDCBD\",\"avatarUrl\":\"https://images.unsplash.com/photo-1522075469751-3a6694fb2f61?w=200&auto=format&fit=crop&q=80\",\"linkedinUrl\":\"https://linkedin.com\"}]",
+                        IsFree = true,
+                        FormUrl = "https://vdcbd.com/seminars/pm-construction",
+                        StatusText = "Cancelled",
+                        IsActive = true,
+                        DisplayOrder = 8,
+                        CreatedAt = now.AddDays(-135)
+                    },
+                    // 9. Advanced ETABS Dynamic Analysis (Upcoming 4)
+                    new()
+                    {
+                        Title = "Advanced ETABS Dynamic Analysis",
+                        Description = "Response spectrum and wind load modeling",
+                        FullDescription = "Deep dive into ETABS 21 non-linear response spectrum analysis, P-Delta effects, and diaphragm modeling according to BNBC 2020 wind provisions.",
+                        DateText = "May 12, 2025",
+                        TimeText = "03:00 PM - 05:00 PM (BDT)",
+                        ScheduledAt = DateTime.SpecifyKind(new DateTime(2025, 5, 12, 15, 0, 0), DateTimeKind.Utc),
+                        EndAt = DateTime.SpecifyKind(new DateTime(2025, 5, 12, 17, 0, 0), DateTimeKind.Utc),
+                        Location = "Online (Zoom)",
+                        JoinUrl = "https://zoom.us/j/9876543214",
+                        SeminarType = "Online",
+                        Status = "Upcoming",
+                        Capacity = 90,
+                        RegisteredCount = 38,
+                        ImageUrl = "https://images.unsplash.com/photo-1541888946425-d81bb19240f5?w=800&auto=format&fit=crop&q=80",
+                        SpeakersJson = defaultSpeakers,
+                        IsFree = true,
+                        FormUrl = "https://vdcbd.com/seminars/etabs-dynamic",
+                        StatusText = "Upcoming",
+                        IsActive = true,
+                        DisplayOrder = 9,
+                        CreatedAt = now.AddDays(-4)
+                    },
+                    // 10. Steel Structure Connections Design (Upcoming 5)
+                    new()
+                    {
+                        Title = "Steel Structure Connections Design",
+                        Description = "AISC and BNBC bolt-weld calculation",
+                        FullDescription = "Step-by-step connection detailing for moments, shears, and bracing baseplates using AISC 360-16 specifications.",
+                        DateText = "May 18, 2025",
+                        TimeText = "02:00 PM - 04:00 PM (BDT)",
+                        ScheduledAt = DateTime.SpecifyKind(new DateTime(2025, 5, 18, 14, 0, 0), DateTimeKind.Utc),
+                        EndAt = DateTime.SpecifyKind(new DateTime(2025, 5, 18, 16, 0, 0), DateTimeKind.Utc),
+                        Location = "VDCBD Office",
+                        SeminarType = "Hybrid",
+                        Status = "Upcoming",
+                        Capacity = 80,
+                        RegisteredCount = 44,
+                        ImageUrl = "https://images.unsplash.com/photo-1503387762-592deb58ef4e?w=800&auto=format&fit=crop&q=80",
+                        SpeakersJson = defaultSpeakers,
+                        IsFree = true,
+                        FormUrl = "https://vdcbd.com/seminars/steel-connections",
+                        StatusText = "Upcoming",
+                        IsActive = true,
+                        DisplayOrder = 10,
                         CreatedAt = now.AddDays(-3)
+                    },
+                    // 11. Bridge Engineering Fundamentals (Upcoming 6)
+                    new()
+                    {
+                        Title = "Bridge Engineering Fundamentals",
+                        Description = "Substructure and pier cap analysis",
+                        FullDescription = "Comprehensive structural analysis of prestressed girder bridges, abutments, and elastomeric bearings under AASHTO LRFD standards.",
+                        DateText = "May 25, 2025",
+                        TimeText = "10:00 AM - 12:00 PM (BDT)",
+                        ScheduledAt = DateTime.SpecifyKind(new DateTime(2025, 5, 25, 10, 0, 0), DateTimeKind.Utc),
+                        EndAt = DateTime.SpecifyKind(new DateTime(2025, 5, 25, 12, 0, 0), DateTimeKind.Utc),
+                        Location = "Online (Zoom)",
+                        JoinUrl = "https://zoom.us/j/9876543215",
+                        SeminarType = "Online",
+                        Status = "Upcoming",
+                        Capacity = 100,
+                        RegisteredCount = 52,
+                        ImageUrl = "https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?w=800&auto=format&fit=crop&q=80",
+                        SpeakersJson = defaultSpeakers,
+                        IsFree = true,
+                        FormUrl = "https://vdcbd.com/seminars/bridge-engineering",
+                        StatusText = "Upcoming",
+                        IsActive = true,
+                        DisplayOrder = 11,
+                        CreatedAt = now.AddDays(-2)
+                    },
+                    // 12. Geotechnical Foundation Solutions (Upcoming 7)
+                    new()
+                    {
+                        Title = "Geotechnical Foundation Solutions",
+                        Description = "Deep pile capacity and mat foundations",
+                        FullDescription = "Soil investigation report interpretation, settlement calculations, and cast-in-situ bored pile capacity assessment.",
+                        DateText = "Jun 02, 2025",
+                        TimeText = "03:00 PM - 05:00 PM (BDT)",
+                        ScheduledAt = DateTime.SpecifyKind(new DateTime(2025, 6, 2, 15, 0, 0), DateTimeKind.Utc),
+                        EndAt = DateTime.SpecifyKind(new DateTime(2025, 6, 2, 17, 0, 0), DateTimeKind.Utc),
+                        Location = "BUET Auditorium",
+                        SeminarType = "In-Person",
+                        Status = "Upcoming",
+                        Capacity = 120,
+                        RegisteredCount = 70,
+                        ImageUrl = "https://images.unsplash.com/photo-1581092160607-ee22621dd758?w=800&auto=format&fit=crop&q=80",
+                        SpeakersJson = defaultSpeakers,
+                        IsFree = true,
+                        FormUrl = "https://vdcbd.com/seminars/geotech-foundations",
+                        StatusText = "Upcoming",
+                        IsActive = true,
+                        DisplayOrder = 12,
+                        CreatedAt = now.AddDays(-1)
+                    },
+                    // 13. Smart City Urban Infrastructure (Upcoming 8)
+                    new()
+                    {
+                        Title = "Smart City Urban Infrastructure",
+                        Description = "GIS mapping and stormwater management",
+                        FullDescription = "Urban drainage master planning using EPA SWMM, hydrological basin delineations, and smart city sensor telemetry integration.",
+                        DateText = "Jun 10, 2025",
+                        TimeText = "11:00 AM - 01:00 PM (BDT)",
+                        ScheduledAt = DateTime.SpecifyKind(new DateTime(2025, 6, 10, 11, 0, 0), DateTimeKind.Utc),
+                        EndAt = DateTime.SpecifyKind(new DateTime(2025, 6, 10, 13, 0, 0), DateTimeKind.Utc),
+                        Location = "Online (Zoom)",
+                        JoinUrl = "https://zoom.us/j/9876543216",
+                        SeminarType = "Online",
+                        Status = "Upcoming",
+                        Capacity = 100,
+                        RegisteredCount = 35,
+                        ImageUrl = "https://images.unsplash.com/photo-1512917774080-9991f1c4c750?w=800&auto=format&fit=crop&q=80",
+                        SpeakersJson = defaultSpeakers,
+                        IsFree = true,
+                        FormUrl = "https://vdcbd.com/seminars/smart-city",
+                        StatusText = "Upcoming",
+                        IsActive = true,
+                        DisplayOrder = 13,
+                        CreatedAt = now
+                    },
+                    // 14. AutoCAD Civil 3D for Roads (Completed 5)
+                    new()
+                    {
+                        Title = "AutoCAD Civil 3D for Roads",
+                        Description = "Geometric alignment and cross sections",
+                        FullDescription = "Corridor modeling, superelevation calculations, earthwork mass-haul diagrams, and plan production for RHD highways.",
+                        DateText = "Dec 20, 2024",
+                        TimeText = "10:00 AM - 12:00 PM (BDT)",
+                        ScheduledAt = DateTime.SpecifyKind(new DateTime(2024, 12, 20, 10, 0, 0), DateTimeKind.Utc),
+                        EndAt = DateTime.SpecifyKind(new DateTime(2024, 12, 20, 12, 0, 0), DateTimeKind.Utc),
+                        Location = "Online (Zoom)",
+                        SeminarType = "Online",
+                        Status = "Completed",
+                        Capacity = 100,
+                        RegisteredCount = 92,
+                        ImageUrl = "https://images.unsplash.com/photo-1541888946425-d81bb19240f5?w=800&auto=format&fit=crop&q=80",
+                        SpeakersJson = defaultSpeakers,
+                        IsFree = true,
+                        FormUrl = "https://vdcbd.com/seminars/civil3d-roads",
+                        StatusText = "Completed",
+                        IsActive = true,
+                        DisplayOrder = 14,
+                        CreatedAt = now.AddDays(-140)
+                    },
+                    // 15. Revit Architecture Workshop (Completed 6)
+                    new()
+                    {
+                        Title = "Revit Architecture Workshop",
+                        Description = "Parametric family modeling and schedules",
+                        FullDescription = "Advanced family creation, material takeoffs, curtain system subdivisions, and BIM execution standards for architects.",
+                        DateText = "Nov 28, 2024",
+                        TimeText = "02:00 PM - 04:00 PM (BDT)",
+                        ScheduledAt = DateTime.SpecifyKind(new DateTime(2024, 11, 28, 14, 0, 0), DateTimeKind.Utc),
+                        EndAt = DateTime.SpecifyKind(new DateTime(2024, 11, 28, 16, 0, 0), DateTimeKind.Utc),
+                        Location = "VDCBD Office",
+                        SeminarType = "Hybrid",
+                        Status = "Completed",
+                        Capacity = 80,
+                        RegisteredCount = 72,
+                        ImageUrl = "https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?w=800&auto=format&fit=crop&q=80",
+                        SpeakersJson = defaultSpeakers,
+                        IsFree = true,
+                        FormUrl = "https://vdcbd.com/seminars/revit-workshop",
+                        StatusText = "Completed",
+                        IsActive = true,
+                        DisplayOrder = 15,
+                        CreatedAt = now.AddDays(-160)
+                    },
+                    // 16. Seismic Retrofitting of RC Buildings (Completed 7)
+                    new()
+                    {
+                        Title = "Seismic Retrofitting of RC Buildings",
+                        Description = "Jacketing and FRP composite solutions",
+                        FullDescription = "Post-earthquake structural damage diagnosis, concrete column jacketing, and carbon fiber polymer (CFRP) wrapping techniques.",
+                        DateText = "Nov 15, 2024",
+                        TimeText = "03:00 PM - 05:00 PM (BDT)",
+                        ScheduledAt = DateTime.SpecifyKind(new DateTime(2024, 11, 15, 15, 0, 0), DateTimeKind.Utc),
+                        EndAt = DateTime.SpecifyKind(new DateTime(2024, 11, 15, 17, 0, 0), DateTimeKind.Utc),
+                        Location = "BUET Auditorium",
+                        SeminarType = "In-Person",
+                        Status = "Completed",
+                        Capacity = 150,
+                        RegisteredCount = 130,
+                        ImageUrl = "https://images.unsplash.com/photo-1522071820081-009f0129c71c?w=800&auto=format&fit=crop&q=80",
+                        SpeakersJson = defaultSpeakers,
+                        IsFree = true,
+                        FormUrl = "https://vdcbd.com/seminars/seismic-retrofitting",
+                        StatusText = "Completed",
+                        IsActive = true,
+                        DisplayOrder = 16,
+                        CreatedAt = now.AddDays(-175)
+                    },
+                    // 17. Concrete Mix Design Standards (Completed 8)
+                    new()
+                    {
+                        Title = "Concrete Mix Design Standards",
+                        Description = "High performance concrete testing",
+                        FullDescription = "ACI 211.1 mix proportioning, water-cement ratio optimization, superplasticizer compatibility, and compressive cylinder testing.",
+                        DateText = "Oct 22, 2024",
+                        TimeText = "11:00 AM - 01:00 PM (BDT)",
+                        ScheduledAt = DateTime.SpecifyKind(new DateTime(2024, 10, 22, 11, 0, 0), DateTimeKind.Utc),
+                        EndAt = DateTime.SpecifyKind(new DateTime(2024, 10, 22, 13, 0, 0), DateTimeKind.Utc),
+                        Location = "Online (Zoom)",
+                        SeminarType = "Online",
+                        Status = "Completed",
+                        Capacity = 100,
+                        RegisteredCount = 78,
+                        ImageUrl = "https://images.unsplash.com/photo-1504307651254-35680f356dfd?w=800&auto=format&fit=crop&q=80",
+                        SpeakersJson = defaultSpeakers,
+                        IsFree = true,
+                        FormUrl = "https://vdcbd.com/seminars/concrete-standards",
+                        StatusText = "Completed",
+                        IsActive = true,
+                        DisplayOrder = 17,
+                        CreatedAt = now.AddDays(-195)
+                    },
+                    // 18. Site Safety & OSHA Compliance (Completed 9)
+                    new()
+                    {
+                        Title = "Site Safety & OSHA Compliance",
+                        Description = "Hazards prevention and safety protocols",
+                        FullDescription = "Fall protection standards, scaffolding stability, personal protective equipment (PPE) enforcement, and emergency response.",
+                        DateText = "Oct 10, 2024",
+                        TimeText = "02:00 PM - 04:00 PM (BDT)",
+                        ScheduledAt = DateTime.SpecifyKind(new DateTime(2024, 10, 10, 14, 0, 0), DateTimeKind.Utc),
+                        EndAt = DateTime.SpecifyKind(new DateTime(2024, 10, 10, 16, 0, 0), DateTimeKind.Utc),
+                        Location = "VDCBD Office",
+                        SeminarType = "In-Person",
+                        Status = "Completed",
+                        Capacity = 80,
+                        RegisteredCount = 65,
+                        ImageUrl = "https://images.unsplash.com/photo-1581092160607-ee22621dd758?w=800&auto=format&fit=crop&q=80",
+                        SpeakersJson = defaultSpeakers,
+                        IsFree = true,
+                        FormUrl = "https://vdcbd.com/seminars/site-safety",
+                        StatusText = "Completed",
+                        IsActive = true,
+                        DisplayOrder = 18,
+                        CreatedAt = now.AddDays(-210)
+                    },
+                    // 19. MEP Coordination in High-Rise (Completed 10)
+                    new()
+                    {
+                        Title = "MEP Coordination in High-Rise",
+                        Description = "Clash detection with Navisworks",
+                        FullDescription = "HVAC duct routing, electrical conduit raceways, plumbing risers coordination, and resolving hard/soft clashes in Navisworks Manage.",
+                        DateText = "Sep 25, 2024",
+                        TimeText = "10:00 AM - 12:00 PM (BDT)",
+                        ScheduledAt = DateTime.SpecifyKind(new DateTime(2024, 9, 25, 10, 0, 0), DateTimeKind.Utc),
+                        EndAt = DateTime.SpecifyKind(new DateTime(2024, 9, 25, 12, 0, 0), DateTimeKind.Utc),
+                        Location = "Online (Zoom)",
+                        SeminarType = "Online",
+                        Status = "Completed",
+                        Capacity = 100,
+                        RegisteredCount = 88,
+                        ImageUrl = "https://images.unsplash.com/photo-1503387762-592deb58ef4e?w=800&auto=format&fit=crop&q=80",
+                        SpeakersJson = defaultSpeakers,
+                        IsFree = true,
+                        FormUrl = "https://vdcbd.com/seminars/mep-coordination",
+                        StatusText = "Completed",
+                        IsActive = true,
+                        DisplayOrder = 19,
+                        CreatedAt = now.AddDays(-225)
+                    },
+                    // 20. Project Scheduling with Primavera P6 (Completed 11)
+                    new()
+                    {
+                        Title = "Project Scheduling with Primavera P6",
+                        Description = "WBS and resource allocation",
+                        FullDescription = "Activity sequencing, critical path methodology, earned value management (EVM), and baseline schedule variance tracking.",
+                        DateText = "Sep 10, 2024",
+                        TimeText = "03:00 PM - 05:00 PM (BDT)",
+                        ScheduledAt = DateTime.SpecifyKind(new DateTime(2024, 9, 10, 15, 0, 0), DateTimeKind.Utc),
+                        EndAt = DateTime.SpecifyKind(new DateTime(2024, 9, 10, 17, 0, 0), DateTimeKind.Utc),
+                        Location = "Online (Zoom)",
+                        SeminarType = "Online",
+                        Status = "Completed",
+                        Capacity = 100,
+                        RegisteredCount = 95,
+                        ImageUrl = "https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?w=800&auto=format&fit=crop&q=80",
+                        SpeakersJson = defaultSpeakers,
+                        IsFree = true,
+                        FormUrl = "https://vdcbd.com/seminars/primavera-p6",
+                        StatusText = "Completed",
+                        IsActive = true,
+                        DisplayOrder = 20,
+                        CreatedAt = now.AddDays(-240)
+                    },
+                    // 21. Soil Mechanics & Lab Testing (Completed 12)
+                    new()
+                    {
+                        Title = "Soil Mechanics & Lab Testing",
+                        Description = "Atterberg limits and triaxial shear",
+                        FullDescription = "Laboratory testing protocols for grain size distribution, unconfined compression test, consolidation parameters, and bearing capacity determination.",
+                        DateText = "Aug 20, 2024",
+                        TimeText = "02:00 PM - 04:00 PM (BDT)",
+                        ScheduledAt = DateTime.SpecifyKind(new DateTime(2024, 8, 20, 14, 0, 0), DateTimeKind.Utc),
+                        EndAt = DateTime.SpecifyKind(new DateTime(2024, 8, 20, 16, 0, 0), DateTimeKind.Utc),
+                        Location = "BUET Auditorium",
+                        SeminarType = "In-Person",
+                        Status = "Completed",
+                        Capacity = 120,
+                        RegisteredCount = 115,
+                        ImageUrl = "https://images.unsplash.com/photo-1522071820081-009f0129c71c?w=800&auto=format&fit=crop&q=80",
+                        SpeakersJson = defaultSpeakers,
+                        IsFree = true,
+                        FormUrl = "https://vdcbd.com/seminars/soil-mechanics",
+                        StatusText = "Completed",
+                        IsActive = true,
+                        DisplayOrder = 21,
+                        CreatedAt = now.AddDays(-260)
+                    },
+                    // 22. Facade Engineering Systems (Completed 13)
+                    new()
+                    {
+                        Title = "Facade Engineering Systems",
+                        Description = "Curtain walls and thermal insulation",
+                        FullDescription = "Structural silicone glazing, unitized curtain wall erection, acoustic performance, and wind pressure resistance criteria.",
+                        DateText = "Aug 05, 2024",
+                        TimeText = "11:00 AM - 01:00 PM (BDT)",
+                        ScheduledAt = DateTime.SpecifyKind(new DateTime(2024, 8, 5, 11, 0, 0), DateTimeKind.Utc),
+                        EndAt = DateTime.SpecifyKind(new DateTime(2024, 8, 5, 13, 0, 0), DateTimeKind.Utc),
+                        Location = "VDCBD Office",
+                        SeminarType = "Hybrid",
+                        Status = "Completed",
+                        Capacity = 80,
+                        RegisteredCount = 55,
+                        ImageUrl = "https://images.unsplash.com/photo-1512917774080-9991f1c4c750?w=800&auto=format&fit=crop&q=80",
+                        SpeakersJson = defaultSpeakers,
+                        IsFree = true,
+                        FormUrl = "https://vdcbd.com/seminars/facade-systems",
+                        StatusText = "Completed",
+                        IsActive = true,
+                        DisplayOrder = 22,
+                        CreatedAt = now.AddDays(-275)
+                    },
+                    // 23. Drainage Master Plan Modeling (Completed 14)
+                    new()
+                    {
+                        Title = "Drainage Master Plan Modeling",
+                        Description = "SWMM hydrology and flood mitigation",
+                        FullDescription = "Catchment runoff hydrographs, culvert hydraulics, underground storm network dimensioning, and flood risk mapping.",
+                        DateText = "Jul 18, 2024",
+                        TimeText = "10:00 AM - 12:00 PM (BDT)",
+                        ScheduledAt = DateTime.SpecifyKind(new DateTime(2024, 7, 18, 10, 0, 0), DateTimeKind.Utc),
+                        EndAt = DateTime.SpecifyKind(new DateTime(2024, 7, 18, 12, 0, 0), DateTimeKind.Utc),
+                        Location = "Online (Zoom)",
+                        SeminarType = "Online",
+                        Status = "Completed",
+                        Capacity = 100,
+                        RegisteredCount = 80,
+                        ImageUrl = "https://images.unsplash.com/photo-1503387762-592deb58ef4e?w=800&auto=format&fit=crop&q=80",
+                        SpeakersJson = defaultSpeakers,
+                        IsFree = true,
+                        FormUrl = "https://vdcbd.com/seminars/drainage-swmm",
+                        StatusText = "Completed",
+                        IsActive = true,
+                        DisplayOrder = 23,
+                        CreatedAt = now.AddDays(-290)
+                    },
+                    // 24. Prestressed Concrete Girder Design (Cancelled 2)
+                    new()
+                    {
+                        Title = "Prestressed Concrete Girder Design",
+                        Description = "Tendon profiling and anchorage zones",
+                        FullDescription = "Pre-tensioned and post-tensioned bridge girder stress limits, losses calculation, and bursting zone reinforcement detailing.",
+                        DateText = "Nov 02, 2024",
+                        TimeText = "11:00 AM - 01:00 PM (BDT)",
+                        ScheduledAt = DateTime.SpecifyKind(new DateTime(2024, 11, 2, 11, 0, 0), DateTimeKind.Utc),
+                        EndAt = DateTime.SpecifyKind(new DateTime(2024, 11, 2, 13, 0, 0), DateTimeKind.Utc),
+                        Location = "Online (Zoom)",
+                        SeminarType = "Online",
+                        Status = "Cancelled",
+                        Capacity = 80,
+                        RegisteredCount = 40,
+                        ImageUrl = "https://images.unsplash.com/photo-1541888946425-d81bb19240f5?w=800&auto=format&fit=crop&q=80",
+                        SpeakersJson = defaultSpeakers,
+                        IsFree = true,
+                        FormUrl = "https://vdcbd.com/seminars/prestressed-girder",
+                        StatusText = "Cancelled",
+                        IsActive = true,
+                        DisplayOrder = 24,
+                        CreatedAt = now.AddDays(-180)
                     }
                 };
+
                 await context.Seminars.AddRangeAsync(seminars);
-            }
-            else
-            {
-                // Sanitize any existing seminars that had hardcoded fake registration numbers
-                var fakeRegSeminars = await context.Seminars
-                    .Where(s => s.StatusText != null && s.StatusText.Contains("registered"))
-                    .ToListAsync();
-                foreach (var s in fakeRegSeminars)
-                {
-                    s.StatusText = "Registration Open";
-                }
-                if (fakeRegSeminars.Count > 0)
-                {
-                    await context.SaveChangesAsync();
-                }
+                await context.SaveChangesAsync();
+                logger.LogInformation("Seeded 24 reference seminars (8 upcoming, 14 completed, 2 cancelled).");
             }
 
             // 7. Seed representative Blog Posts if empty

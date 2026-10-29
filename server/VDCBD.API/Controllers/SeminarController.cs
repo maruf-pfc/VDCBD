@@ -26,6 +26,23 @@ namespace VDCBD.API.Controllers
             return Ok(ApiResponse<IEnumerable<SeminarResponseDto>>.SuccessResponse(result));
         }
 
+        /// <summary>GET /api/seminar/filter [Admin & Filtered]</summary>
+        [HttpGet("filter")]
+        public async Task<ActionResult<ApiResponse<PagedResult<SeminarResponseDto>>>> GetFiltered(
+            [FromQuery] SeminarFilterParams parameters)
+        {
+            var result = await _seminarService.GetFilteredAsync(parameters);
+            return Ok(ApiResponse<PagedResult<SeminarResponseDto>>.SuccessResponse(result));
+        }
+
+        /// <summary>GET /api/seminar/summary [Admin]</summary>
+        [HttpGet("summary")]
+        public async Task<ActionResult<ApiResponse<SeminarSummaryDto>>> GetSummary()
+        {
+            var result = await _seminarService.GetSummaryAsync();
+            return Ok(ApiResponse<SeminarSummaryDto>.SuccessResponse(result));
+        }
+
         /// <summary>GET /api/seminar/{id}</summary>
         [HttpGet("{id}")]
         public async Task<ActionResult<ApiResponse<SeminarResponseDto>>> GetById(Guid id)

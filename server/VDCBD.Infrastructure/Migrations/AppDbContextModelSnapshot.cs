@@ -947,6 +947,9 @@ namespace VDCBD.API.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
+                    b.Property<int?>("Capacity")
+                        .HasColumnType("integer");
+
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
 
@@ -957,11 +960,26 @@ namespace VDCBD.API.Migrations
                     b.Property<string>("DateTextBn")
                         .HasColumnType("text");
 
+                    b.Property<string>("Description")
+                        .HasColumnType("text");
+
                     b.Property<int>("DisplayOrder")
                         .HasColumnType("integer");
 
+                    b.Property<DateTime?>("EndAt")
+                        .HasColumnType("timestamp with time zone");
+
                     b.Property<string>("FormUrl")
                         .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("FullDescription")
+                        .HasColumnType("text");
+
+                    b.Property<string>("ImagePublicId")
+                        .HasColumnType("text");
+
+                    b.Property<string>("ImageUrl")
                         .HasColumnType("text");
 
                     b.Property<bool>("IsActive")
@@ -970,6 +988,9 @@ namespace VDCBD.API.Migrations
                     b.Property<bool>("IsFree")
                         .HasColumnType("boolean");
 
+                    b.Property<string>("JoinUrl")
+                        .HasColumnType("text");
+
                     b.Property<string>("Location")
                         .IsRequired()
                         .HasColumnType("text");
@@ -977,8 +998,22 @@ namespace VDCBD.API.Migrations
                     b.Property<string>("LocationBn")
                         .HasColumnType("text");
 
+                    b.Property<int>("RegisteredCount")
+                        .HasColumnType("integer");
+
                     b.Property<DateTime?>("ScheduledAt")
                         .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("SeminarType")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("SpeakersJson")
+                        .HasColumnType("text");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasColumnType("text");
 
                     b.Property<string>("StatusText")
                         .HasColumnType("text");
@@ -1006,6 +1041,8 @@ namespace VDCBD.API.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("IsActive", "ScheduledAt");
+
+                    b.HasIndex("Status", "ScheduledAt");
 
                     b.ToTable("Seminars");
                 });
