@@ -112,6 +112,36 @@ public class PaymentAndProgressCharacterizationTests : IDisposable
     }
 
     [Fact]
+    public async Task RequestEnrollmentAsync_UserAlreadyHasActivePayment_ThrowsApiException()
+    {
+        var course = await SeedCourseAsync(price: 1500m);
+
+        // First purchase request succeeds
+        await _paymentService.RequestEnrollmentAsync(UserId, new InitiatePaymentDto
+        {
+            CourseId = course.Id,
+            Amount = 1500m,
+            PaymentMethod = "bKash",
+            TransactionId = "TXN-FIRST",
+            PhoneNumber = "01700000000"
+        });
+
+        // Duplicate purchase attempt by the same student for the same course must throw
+        var ex = await Assert.ThrowsAsync<VDCBD.API.Common.Exceptions.ApiException>(() =>
+            _paymentService.RequestEnrollmentAsync(UserId, new InitiatePaymentDto
+            {
+                CourseId = course.Id,
+                Amount = 1500m,
+                PaymentMethod = "bKash",
+                TransactionId = "TXN-SECOND",
+                PhoneNumber = "01700000000"
+            }));
+
+        Assert.Equal(400, ex.StatusCode);
+        Assert.Contains("pending payment verification", ex.Message);
+    }
+
+    [Fact]
     public async Task ApprovePaymentAsync_CreatesEnrollmentAndCancelsSiblingPendingPayments()
     {
         var course = await SeedCourseAsync(price: 2000m);

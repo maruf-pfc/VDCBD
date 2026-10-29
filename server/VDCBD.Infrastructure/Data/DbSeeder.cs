@@ -761,9 +761,37 @@ namespace VDCBD.API.Data
                 await context.Enrollments.AddRangeAsync(enrList);
             }
 
-            // 5. Seed Payments matching reference amounts, statuses, and timestamps
-            var existingPaymentsCount = await context.Payments.CountAsync();
-            if (existingPaymentsCount < 10)
+            // 5. Clean up any historical duplicate payment records for the same student & course
+            var legacyDuplicates = await context.Payments
+                .Where(p => p.TransactionId != null && p.TransactionId.StartsWith("TXN_"))
+                .ToListAsync();
+            if (legacyDuplicates.Count > 0)
+            {
+                context.Payments.RemoveRange(legacyDuplicates);
+                await context.SaveChangesAsync();
+                logger.LogInformation("Removed {Count} legacy duplicate payments.", legacyDuplicates.Count);
+            }
+
+            var allPayments = await context.Payments.ToListAsync();
+            var duplicateGroups = allPayments
+                .GroupBy(p => new { p.UserId, p.CourseId })
+                .Where(g => g.Count() > 1)
+                .ToList();
+
+            foreach (var grp in duplicateGroups)
+            {
+                var extras = grp.OrderByDescending(p => p.CreatedAt).Skip(1).ToList();
+                context.Payments.RemoveRange(extras);
+            }
+            if (duplicateGroups.Count > 0)
+            {
+                await context.SaveChangesAsync();
+                logger.LogInformation("Deduplicated payment records so each student has at most one payment per course.");
+            }
+
+            // Seed reference realistic non-duplicate payments if needed
+            var currentPaymentCount = await context.Payments.CountAsync();
+            if (currentPaymentCount < 10)
             {
                 var payDefs = new List<(string email, string courseTitle, decimal amount, string status, string method, string txnId, int hoursAgo, string phone)>
                 {
@@ -786,7 +814,7 @@ namespace VDCBD.API.Data
                 {
                     if (studentUsers.TryGetValue(def.email, out var user) && courses.TryGetValue(def.courseTitle, out var course))
                     {
-                        var exists = await context.Payments.AnyAsync(p => p.TransactionId == def.txnId);
+                        var exists = await context.Payments.AnyAsync(p => (p.UserId == user.Id && p.CourseId == course.Id) || p.TransactionId == def.txnId);
                         if (!exists)
                         {
                             newPayments.Add(new PaymentRecord

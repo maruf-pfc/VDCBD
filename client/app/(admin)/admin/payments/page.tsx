@@ -409,49 +409,43 @@ export default function AdminPaymentsPage() {
   };
 
   return (
-    <div className="flex flex-col gap-5 sm:gap-6 pb-12 animate-fade-in relative">
-      {/* ── 1. Breadcrumb & Top Page Header ── */}
-      <div className="flex flex-col gap-2">
-        <nav className="flex items-center gap-1.5 text-xs text-slate-500 font-medium">
-          <Link href="/admin" className="hover:text-primary transition-colors">
-            Admin
-          </Link>
-          <RiArrowRightSLine className="text-sm text-slate-400" />
-          <span className="text-[#0F172A] dark:text-slate-200 font-semibold">
-            Payment & Enrollment Management
-          </span>
-        </nav>
+    <div className="w-full px-4 sm:px-6 lg:px-8 py-6 flex flex-col gap-5 sm:gap-6 pb-12 animate-fade-in relative">
+      {/* ── 1. Breadcrumb ── */}
+      <nav className="flex items-center gap-1.5 text-xs text-slate-500 font-medium">
+        <Link href="/admin" className="hover:text-primary transition-colors">
+          Admin
+        </Link>
+        <RiArrowRightSLine className="text-sm text-slate-400" />
+        <span className="text-[#0F172A] dark:text-slate-200 font-semibold">
+          Payment & Enrollment Management
+        </span>
+      </nav>
 
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-          <div>
-            <h1 className="text-2xl sm:text-[28px] font-bold text-[#0F172A] dark:text-white tracking-tight leading-snug">
-              Payment & Enrollment Management
+      {/* ── 2. Hero Architectural Banner (Dedicated Payments Engineering Design) ── */}
+      <div className="w-full relative rounded-2xl sm:rounded-3xl border border-sky-200/60 dark:border-slate-800 bg-[#E1F0F7] dark:bg-[#0B1E2E] overflow-hidden shadow-xs">
+        {/* Full-Width Architectural Background Image */}
+        <div className="absolute inset-0 w-full h-full pointer-events-none select-none">
+          <img
+            src="/admin-payments-banner-bg.png"
+            alt="Payment and Enrollment Management"
+            className="w-full h-full object-cover object-right"
+          />
+          {/* Subtle dark mode wash for accessibility */}
+          <div className="absolute inset-0 bg-transparent dark:bg-slate-950/60 pointer-events-none" />
+        </div>
+
+        {/* Content inside Full-Width Banner */}
+        <div className="relative z-10 p-5 sm:p-7 md:p-8 flex flex-col lg:flex-row lg:items-center justify-between gap-4 min-h-[140px] sm:min-h-[155px] md:min-h-[165px]">
+          <div className="max-w-xl">
+            <span className="text-[11px] sm:text-xs font-bold uppercase tracking-wider text-[#0E7490] dark:text-[#38BDF8] mb-1.5 block">
+              FINANCIAL OPERATIONS &amp; ENROLLMENTS
+            </span>
+            <h1 className="text-xl sm:text-2xl lg:text-[26px] font-extrabold text-[#0F172A] dark:text-white leading-tight tracking-tight">
+              Payment &amp; Enrollment Management
             </h1>
-            <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1 max-w-2xl">
-              Review transactions, verify payment statuses, and manage course enrollment access.
+            <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed mt-1.5 max-w-lg">
+              Review transactions, verify payment statuses, and manage course enrollment access with real-time audit control.
             </p>
-          </div>
-
-          {/* Mini Architectural Top Card matching reference image */}
-          <div className="hidden md:flex items-center justify-between rounded-2xl border border-sky-200/80 dark:border-slate-800 bg-[#E1F0F7] dark:bg-[#0B1E2E] overflow-hidden shadow-xs px-4 py-2.5 max-w-sm shrink-0">
-            <div className="flex flex-col justify-center pr-3">
-              <span className="text-[11px] font-bold text-[#0F172A] dark:text-white leading-tight">
-                Secure Payments
-              </span>
-              <span className="text-[11px] text-[#0284C7] dark:text-[#38BDF8] font-semibold leading-tight mt-0.5">
-                Enable Learning
-              </span>
-              <span className="text-[10px] text-slate-500 dark:text-slate-400 leading-tight mt-0.5">
-                Build Brighter Careers
-              </span>
-            </div>
-            <div className="w-20 h-12 rounded-xl overflow-hidden shrink-0 border border-sky-300/40">
-              <img
-                src="/admin-hero-banner-bg.png"
-                alt="Architecture"
-                className="w-full h-full object-cover object-right"
-              />
-            </div>
           </div>
         </div>
       </div>
@@ -1084,8 +1078,8 @@ export default function AdminPaymentsPage() {
         </div>
 
         {/* ── 6. Pagination Controls ── */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 border-t border-slate-200 dark:border-slate-800 text-xs text-slate-500">
-          <div>
+        <div className="relative flex flex-col sm:flex-row items-center justify-center gap-4 p-4 border-t border-slate-200 dark:border-slate-800 text-xs text-slate-500 min-h-[58px]">
+          <div className="sm:absolute sm:left-4 text-center sm:text-left">
             Showing{" "}
             <span className="font-bold text-slate-800 dark:text-white">
               {totalCount > 0 ? (page - 1) * pageSize + 1 : 0}
@@ -1098,7 +1092,7 @@ export default function AdminPaymentsPage() {
             <span className="font-bold text-slate-800 dark:text-white">{totalCount}</span> results
           </div>
 
-          <div className="flex items-center gap-1.5 self-center sm:self-auto">
+          <div className="flex items-center justify-center gap-1.5">
             <button
               onClick={() => setPage((p) => Math.max(1, p - 1))}
               disabled={page <= 1}

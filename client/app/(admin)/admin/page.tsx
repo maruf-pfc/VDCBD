@@ -252,18 +252,18 @@ export default function AdminDashboardPage() {
             className="w-full h-full object-cover object-right"
           />
           {/* Subtle dark mode wash for accessibility */}
-          <div className="absolute inset-0 bg-transparent dark:bg-slate-950/70" />
+          <div className="absolute inset-0 bg-transparent dark:bg-slate-950/60 pointer-events-none" />
         </div>
 
         {/* Left side content */}
-        <div className="relative z-10 p-6 sm:p-8 md:p-10 max-w-2xl flex flex-col justify-center min-h-[170px] sm:min-h-[190px]">
-          <span className="text-[10px] sm:text-xs font-mono font-bold uppercase tracking-widest text-[#0E7490] dark:text-[#38BDF8] mb-1.5">
+        <div className="relative z-10 p-5 sm:p-7 md:p-8 max-w-2xl flex flex-col justify-center min-h-[140px] sm:min-h-[155px] md:min-h-[165px]">
+          <span className="text-[11px] sm:text-xs font-bold uppercase tracking-wider text-[#0E7490] dark:text-[#38BDF8] mb-1.5">
             BUILDING A BETTER TOMORROW
           </span>
-          <h2 className="text-xl sm:text-2xl lg:text-[26px] font-extrabold text-[#0F172A] dark:text-white leading-tight tracking-tight">
+          <h2 className="text-xl sm:text-2xl font-extrabold text-[#0F172A] dark:text-white leading-tight tracking-tight">
             Manage. Grow. Make an Impact.
           </h2>
-          <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed mt-2 max-w-lg">
+          <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed mt-1.5 max-w-md sm:max-w-lg">
             Keep your content, courses, projects and community in one place. Together we build knowledge, spaces and opportunities.
           </p>
         </div>

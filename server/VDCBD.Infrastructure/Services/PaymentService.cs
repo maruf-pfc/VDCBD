@@ -94,6 +94,17 @@ namespace VDCBD.API.Services
                 };
             }
 
+            // Check if user already purchased or has a pending payment for this course
+            var existingUserPayment = await _context.Payments
+                .FirstOrDefaultAsync(p => p.UserId == userId && p.CourseId == request.CourseId && (p.Status == "Success" || p.Status == "Pending"));
+            if (existingUserPayment != null)
+            {
+                if (existingUserPayment.Status == "Success")
+                    throw new ApiException("You have already purchased this course.", 400);
+                else
+                    throw new ApiException("You already have a pending payment verification for this course.", 400);
+            }
+
             // Check if there is an active pending/success payment with this transaction ID
             var existingPayment = await _context.Payments
                 .FirstOrDefaultAsync(p => p.TransactionId == request.TransactionId);
