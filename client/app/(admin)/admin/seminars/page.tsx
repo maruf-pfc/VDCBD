@@ -31,6 +31,7 @@ import {
   RiArrowLeftSLine,
 } from "react-icons/ri";
 import { seminarService } from "@/services/seminar.service";
+import { uploadService } from "@/services/upload.service";
 import type {
   SeminarResponseDto,
   SeminarFilterParams,
@@ -90,6 +91,55 @@ function parseDateCard(dateStr?: string | null): { month: string; day: string; y
   return { month: "APR", day: "24", year: "2025" };
 }
 
+function toHtmlDate(dateStr?: string | null): string {
+  if (!dateStr) return "";
+  const d = new Date(dateStr);
+  if (isNaN(d.getTime())) return "";
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, "0");
+  const day = String(d.getDate()).padStart(2, "0");
+  return `${y}-${m}-${day}`;
+}
+
+function fromHtmlDate(isoDate: string): string {
+  if (!isoDate) return "";
+  const parts = isoDate.split("-");
+  if (parts.length !== 3) return isoDate;
+  const [y, m, d] = parts;
+  const dateObj = new Date(parseInt(y, 10), parseInt(m, 10) - 1, parseInt(d, 10));
+  if (isNaN(dateObj.getTime())) return isoDate;
+  return dateObj.toLocaleDateString("en-US", { month: "short", day: "2-digit", year: "numeric" });
+}
+
+function formatTime12(time24: string): string {
+  if (!time24) return "";
+  const [hStr, mStr] = time24.split(":");
+  let h = parseInt(hStr, 10);
+  const m = mStr || "00";
+  const ampm = h >= 12 ? "PM" : "AM";
+  h = h % 12;
+  if (h === 0) h = 12;
+  const hPadded = h < 10 ? `0${h}` : `${h}`;
+  return `${hPadded}:${m} ${ampm}`;
+}
+
+function parseTimeRangeTo24(timeRange?: string | null): { start: string; end: string } {
+  if (!timeRange) return { start: "10:00", end: "12:00" };
+  const matches = [...timeRange.matchAll(/(\d{1,2}):(\d{2})\s*(AM|PM)?/gi)];
+  if (matches.length >= 2) {
+    const parse = (match: RegExpMatchArray) => {
+      let h = parseInt(match[1], 10);
+      const m = match[2];
+      const ampm = match[3]?.toUpperCase();
+      if (ampm === "PM" && h < 12) h += 12;
+      if (ampm === "AM" && h === 12) h = 0;
+      return `${String(h).padStart(2, "0")}:${m}`;
+    };
+    return { start: parse(matches[0]), end: parse(matches[1]) };
+  }
+  return { start: "10:00", end: "12:00" };
+}
+
 // ── Zod Schema for Seminar Create / Edit ──
 const seminarSchema = z.object({
   title: z.string().min(3, "Title must be at least 3 characters"),
@@ -131,7 +181,7 @@ export default function ManageSeminarsPage() {
   const [typeFilter, setTypeFilter] = useState("all");
   const [dateRangeFilter, setDateRangeFilter] = useState("");
   const [page, setPage] = useState(1);
-  const [pageSize, setPageSize] = useState(8);
+  const [pageSize, setPageSize] = useState(12);
 
   // Selected Rows (Checkboxes)
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
@@ -222,6 +272,7 @@ export default function ManageSeminarsPage() {
     handleSubmit,
     reset,
     setValue,
+    watch,
     formState: { errors, isSubmitting },
   } = useForm<SeminarFormData>({
     resolver: zodResolver(seminarSchema) as any,
@@ -246,6 +297,76 @@ export default function ManageSeminarsPage() {
     },
   });
 
+  // Dedicated HTML Date & Time states
+  const [htmlDate, setHtmlDate] = useState("2025-05-15");
+  const [startTime, setStartTime] = useState("10:00");
+  const [endTime, setEndTime] = useState("12:00");
+
+  // Cover image uploading state
+  const [isUploadingCover, setIsUploadingCover] = useState(false);
+
+  // Speakers list state for create/edit form (1 or 2 speakers)
+  const [formSpeakers, setFormSpeakers] = useState<SeminarSpeaker[]>([
+    {
+      name: "Engr. Rahat Islam",
+      role: "BIM Specialist • VDCBD",
+      company: "VDCBD",
+      avatarUrl: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=200&auto=format&fit=crop&q=80",
+      linkedinUrl: "https://linkedin.com/in/rahat-islam",
+    },
+  ]);
+  const [uploadingSpeakerIndex, setUploadingSpeakerIndex] = useState<number | null>(null);
+
+  const handleDateChange = (val: string) => {
+    setHtmlDate(val);
+    const formatted = fromHtmlDate(val);
+    setValue("dateText", formatted, { shouldValidate: true });
+  };
+
+  const handleTimeChange = (newStart: string, newEnd: string) => {
+    setStartTime(newStart);
+    setEndTime(newEnd);
+    const formatted = `${formatTime12(newStart)} - ${formatTime12(newEnd)} (BDT)`;
+    setValue("timeText", formatted, { shouldValidate: true });
+  };
+
+  const handleCoverImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setIsUploadingCover(true);
+    try {
+      const res = await uploadService.uploadFile(file, "seminars");
+      if (res?.data?.url) {
+        setValue("imageUrl", res.data.url, { shouldValidate: true });
+        toast.success("Cover image uploaded successfully!");
+      }
+    } catch (err: any) {
+      toast.error(err?.message || "Failed to upload cover image.");
+    } finally {
+      setIsUploadingCover(false);
+    }
+  };
+
+  const handleSpeakerPhotoUpload = async (index: number, file: File) => {
+    setUploadingSpeakerIndex(index);
+    try {
+      const res = await uploadService.uploadFile(file, "seminars");
+      if (res?.data?.url) {
+        const uploadedUrl = res.data.url;
+        setFormSpeakers((prev) => {
+          const next = [...prev];
+          next[index] = { ...next[index], avatarUrl: uploadedUrl };
+          return next;
+        });
+        toast.success(`Speaker ${index + 1} photo uploaded!`);
+      }
+    } catch (err: any) {
+      toast.error(err?.message || "Failed to upload speaker photo.");
+    } finally {
+      setUploadingSpeakerIndex(null);
+    }
+  };
+
   const openCreateForm = () => {
     setEditingSeminar(null);
     reset({
@@ -267,6 +388,18 @@ export default function ManageSeminarsPage() {
       displayOrder: 0,
       isActive: true,
     });
+    setHtmlDate("2025-05-15");
+    setStartTime("10:00");
+    setEndTime("12:00");
+    setFormSpeakers([
+      {
+        name: "Engr. Saiful Islam",
+        role: "Principal Structural Engineer • VDCBD",
+        company: "VDCBD",
+        avatarUrl: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=200&auto=format&fit=crop&q=80",
+        linkedinUrl: "https://linkedin.com/in/saiful-islam",
+      },
+    ]);
     setIsFormOpen(true);
   };
 
@@ -291,6 +424,39 @@ export default function ManageSeminarsPage() {
       displayOrder: seminar.displayOrder,
       isActive: seminar.isActive,
     });
+    const parsedDate = toHtmlDate(seminar.scheduledAt || seminar.dateText);
+    setHtmlDate(parsedDate || "2025-05-15");
+    const { start, end } = parseTimeRangeTo24(seminar.timeText);
+    setStartTime(start);
+    setEndTime(end);
+
+    try {
+      const parsedSpeakers = seminar.speakersJson ? JSON.parse(seminar.speakersJson) : [];
+      if (Array.isArray(parsedSpeakers) && parsedSpeakers.length > 0) {
+        setFormSpeakers(parsedSpeakers);
+      } else {
+        setFormSpeakers([
+          {
+            name: "Engr. Saiful Islam",
+            role: "Principal Structural Engineer • VDCBD",
+            company: "VDCBD",
+            avatarUrl: "",
+            linkedinUrl: "",
+          },
+        ]);
+      }
+    } catch {
+      setFormSpeakers([
+        {
+          name: "Engr. Saiful Islam",
+          role: "Principal Structural Engineer • VDCBD",
+          company: "VDCBD",
+          avatarUrl: "",
+          linkedinUrl: "",
+        },
+      ]);
+    }
+
     setIsFormOpen(true);
   };
 
@@ -299,7 +465,7 @@ export default function ManageSeminarsPage() {
     mutationFn: (data: SeminarFormData) =>
       seminarService.create({
         ...data,
-        speakersJson: selectedSeminar?.speakersJson || "[]",
+        speakersJson: JSON.stringify(formSpeakers),
       }),
     onSuccess: (res) => {
       toast.success("Seminar created successfully!");
@@ -319,7 +485,7 @@ export default function ManageSeminarsPage() {
     mutationFn: ({ id, data }: { id: string; data: SeminarFormData }) =>
       seminarService.update(id, {
         ...data,
-        speakersJson: editingSeminar?.speakersJson || "[]",
+        speakersJson: JSON.stringify(formSpeakers),
       }),
     onSuccess: (res) => {
       toast.success("Seminar updated successfully!");
@@ -1493,33 +1659,54 @@ export default function ManageSeminarsPage() {
                 />
               </div>
 
-              {/* Date Text & Time Text */}
+              {/* Date & Time: HTML Date and Time Pickers */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">
-                    Date String *
+                    Seminar Date (HTML Date Picker) *
                   </label>
                   <input
-                    {...register("dateText")}
-                    placeholder="e.g. Apr 24, 2025"
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-[#F8FAFC] dark:bg-slate-900 focus:outline-none focus:border-[#135C7C]"
+                    type="date"
+                    value={htmlDate}
+                    onChange={(e) => handleDateChange(e.target.value)}
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-[#F8FAFC] dark:bg-slate-900 focus:outline-none focus:border-[#135C7C] text-xs sm:text-sm font-medium"
                   />
+                  <div className="text-[11px] text-slate-500 font-mono mt-1">
+                    Formatted: <span className="font-bold text-slate-700 dark:text-slate-300">{watch("dateText") || "Not set"}</span>
+                  </div>
                   {errors.dateText && (
-                    <span className="text-rose-500 text-[11px] mt-1 block">{errors.dateText.message}</span>
+                    <span className="text-rose-500 text-[11px] mt-0.5 block">{errors.dateText.message}</span>
                   )}
                 </div>
 
                 <div>
                   <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">
-                    Time String *
+                    Seminar Time (Start & End Time) *
                   </label>
-                  <input
-                    {...register("timeText")}
-                    placeholder="e.g. 10:00 AM - 12:00 PM (BDT)"
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-[#F8FAFC] dark:bg-slate-900 focus:outline-none focus:border-[#135C7C]"
-                  />
+                  <div className="flex items-center gap-2">
+                    <div className="flex-1">
+                      <input
+                        type="time"
+                        value={startTime}
+                        onChange={(e) => handleTimeChange(e.target.value, endTime)}
+                        className="w-full px-2.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-[#F8FAFC] dark:bg-slate-900 focus:outline-none focus:border-[#135C7C] text-xs font-mono"
+                      />
+                    </div>
+                    <span className="text-xs font-bold text-slate-400">to</span>
+                    <div className="flex-1">
+                      <input
+                        type="time"
+                        value={endTime}
+                        onChange={(e) => handleTimeChange(startTime, e.target.value)}
+                        className="w-full px-2.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-[#F8FAFC] dark:bg-slate-900 focus:outline-none focus:border-[#135C7C] text-xs font-mono"
+                      />
+                    </div>
+                  </div>
+                  <div className="text-[11px] text-slate-500 font-mono mt-1">
+                    Formatted: <span className="font-bold text-slate-700 dark:text-slate-300">{watch("timeText") || "Not set"}</span>
+                  </div>
                   {errors.timeText && (
-                    <span className="text-rose-500 text-[11px] mt-1 block">{errors.timeText.message}</span>
+                    <span className="text-rose-500 text-[11px] mt-0.5 block">{errors.timeText.message}</span>
                   )}
                 </div>
               </div>
@@ -1535,6 +1722,9 @@ export default function ManageSeminarsPage() {
                     placeholder="e.g. Online (Zoom) or VDCBD Office"
                     className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-[#F8FAFC] dark:bg-slate-900 focus:outline-none focus:border-[#135C7C]"
                   />
+                  {errors.location && (
+                    <span className="text-rose-500 text-[11px] mt-1 block">{errors.location.message}</span>
+                  )}
                 </div>
 
                 <div>
@@ -1617,16 +1807,222 @@ export default function ManageSeminarsPage() {
                 </div>
               </div>
 
-              {/* Image URL */}
+              {/* Featured Cover Image: Image Upload Option */}
               <div>
                 <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">
-                  Featured Cover Image URL
+                  Featured Cover Image (Upload)
                 </label>
-                <input
-                  {...register("imageUrl")}
-                  placeholder="https://images.unsplash.com/... or Cloudinary URL"
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-[#F8FAFC] dark:bg-slate-900 focus:outline-none focus:border-[#135C7C]"
-                />
+                <div className="border-2 border-dashed border-slate-200 dark:border-slate-700 rounded-2xl p-4 bg-[#F8FAFC] dark:bg-slate-900/60 transition-all">
+                  {watch("imageUrl") ? (
+                    <div className="flex flex-col sm:flex-row items-center gap-4">
+                      <div className="w-full sm:w-44 h-24 rounded-xl overflow-hidden border border-slate-200 dark:border-slate-700 shrink-0 relative bg-slate-100">
+                        <img
+                          src={watch("imageUrl")}
+                          alt="Seminar Cover"
+                          className="w-full h-full object-cover"
+                        />
+                      </div>
+                      <div className="flex-1 space-y-2 text-center sm:text-left">
+                        <p className="text-xs font-medium text-slate-600 dark:text-slate-400 truncate max-w-xs">
+                          {watch("imageUrl")}
+                        </p>
+                        <div className="flex items-center justify-center sm:justify-start gap-2">
+                          <label className="cursor-pointer px-3 py-1.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-50 flex items-center gap-1.5 shadow-2xs">
+                            <RiUploadCloud2Line />
+                            <span>{isUploadingCover ? "Uploading..." : "Replace Image"}</span>
+                            <input
+                              type="file"
+                              accept="image/*"
+                              disabled={isUploadingCover}
+                              className="hidden"
+                              onChange={handleCoverImageUpload}
+                            />
+                          </label>
+                          <button
+                            type="button"
+                            onClick={() => setValue("imageUrl", "")}
+                            className="px-3 py-1.5 rounded-xl border border-rose-200 text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/30 text-xs font-bold flex items-center gap-1"
+                          >
+                            <RiCloseLine /> Remove
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  ) : (
+                    <label className="flex flex-col items-center justify-center py-6 cursor-pointer hover:bg-slate-100/50 dark:hover:bg-slate-800/50 rounded-xl transition-all">
+                      <div className="w-10 h-10 rounded-full bg-[#135C7C]/10 text-[#135C7C] flex items-center justify-center mb-2">
+                        <RiUploadCloud2Line className="text-xl" />
+                      </div>
+                      <span className="text-xs font-bold text-slate-700 dark:text-slate-200">
+                        {isUploadingCover ? "Uploading image to server..." : "Click to upload seminar cover photo"}
+                      </span>
+                      <span className="text-[11px] text-slate-400 mt-0.5">
+                        PNG, JPG, WebP up to 10MB
+                      </span>
+                      <input
+                        type="file"
+                        accept="image/*"
+                        disabled={isUploadingCover}
+                        className="hidden"
+                        onChange={handleCoverImageUpload}
+                      />
+                    </label>
+                  )}
+                </div>
+              </div>
+
+              {/* ── Speakers Section (1 or 2 speakers with photo upload) ── */}
+              <div className="pt-2 border-t border-slate-200 dark:border-slate-800 space-y-3">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <h4 className="text-xs font-bold text-slate-800 dark:text-slate-200">
+                      Seminar Speakers ({formSpeakers.length}/2)
+                    </h4>
+                    <p className="text-[11px] text-slate-500">
+                      Provide details and profile photo for 1 or 2 industry experts.
+                    </p>
+                  </div>
+                  {formSpeakers.length < 2 && (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setFormSpeakers([
+                          ...formSpeakers,
+                          {
+                            name: "",
+                            role: "Project Manager • VDCBD",
+                            company: "VDCBD",
+                            avatarUrl: "",
+                            linkedinUrl: "",
+                          },
+                        ])
+                      }
+                      className="text-xs font-bold text-[#135C7C] hover:underline flex items-center gap-1"
+                    >
+                      <RiAddLine /> Add Second Speaker
+                    </button>
+                  )}
+                </div>
+
+                <div className="space-y-3">
+                  {formSpeakers.map((spk, idx) => (
+                    <div
+                      key={idx}
+                      className="p-3 bg-slate-50 dark:bg-slate-900/60 rounded-xl border border-slate-200 dark:border-slate-800 space-y-2.5"
+                    >
+                      <div className="flex items-center justify-between">
+                        <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">
+                          Speaker {idx + 1}
+                        </span>
+                        {formSpeakers.length > 1 && (
+                          <button
+                            type="button"
+                            onClick={() => setFormSpeakers(formSpeakers.filter((_, i) => i !== idx))}
+                            className="text-rose-500 text-xs font-bold hover:underline"
+                          >
+                            Remove
+                          </button>
+                        )}
+                      </div>
+
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                          <label className="block text-[11px] font-bold text-slate-600 dark:text-slate-400 mb-1">
+                            Speaker Name *
+                          </label>
+                          <input
+                            value={spk.name}
+                            onChange={(e) => {
+                              const updated = [...formSpeakers];
+                              updated[idx].name = e.target.value;
+                              setFormSpeakers(updated);
+                            }}
+                            placeholder="e.g. Engr. Saiful Islam"
+                            className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs focus:outline-none focus:border-[#135C7C]"
+                          />
+                        </div>
+
+                        <div>
+                          <label className="block text-[11px] font-bold text-slate-600 dark:text-slate-400 mb-1">
+                            Designation / Role *
+                          </label>
+                          <input
+                            value={spk.role}
+                            onChange={(e) => {
+                              const updated = [...formSpeakers];
+                              updated[idx].role = e.target.value;
+                              setFormSpeakers(updated);
+                            }}
+                            placeholder="e.g. Principal Structural Engineer • VDCBD"
+                            className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs focus:outline-none focus:border-[#135C7C]"
+                          />
+                        </div>
+                      </div>
+
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                          <label className="block text-[11px] font-bold text-slate-600 dark:text-slate-400 mb-1">
+                            LinkedIn Profile URL
+                          </label>
+                          <input
+                            value={spk.linkedinUrl || ""}
+                            onChange={(e) => {
+                              const updated = [...formSpeakers];
+                              updated[idx].linkedinUrl = e.target.value;
+                              setFormSpeakers(updated);
+                            }}
+                            placeholder="https://linkedin.com/in/..."
+                            className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs focus:outline-none focus:border-[#135C7C]"
+                          />
+                        </div>
+
+                        <div>
+                          <label className="block text-[11px] font-bold text-slate-600 dark:text-slate-400 mb-1">
+                            Profile Photo
+                          </label>
+                          <div className="flex items-center gap-2">
+                            {spk.avatarUrl ? (
+                              <div className="relative w-8 h-8 rounded-full overflow-hidden shrink-0 border border-slate-300">
+                                <img src={spk.avatarUrl} alt={spk.name || "Speaker"} className="w-full h-full object-cover" />
+                              </div>
+                            ) : (
+                              <div className="w-8 h-8 rounded-full bg-slate-200 dark:bg-slate-800 flex items-center justify-center shrink-0 text-slate-400">
+                                <RiUserLine className="text-sm" />
+                              </div>
+                            )}
+                            <label className="cursor-pointer px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-xs font-bold text-slate-700 dark:text-slate-200 flex items-center gap-1 transition-colors">
+                              <RiUploadCloud2Line />
+                              <span>{uploadingSpeakerIndex === idx ? "Uploading..." : spk.avatarUrl ? "Change" : "Upload"}</span>
+                              <input
+                                type="file"
+                                accept="image/*"
+                                disabled={uploadingSpeakerIndex === idx}
+                                className="hidden"
+                                onChange={(e) => {
+                                  const file = e.target.files?.[0];
+                                  if (file) handleSpeakerPhotoUpload(idx, file);
+                                }}
+                              />
+                            </label>
+                            {spk.avatarUrl && (
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  const updated = [...formSpeakers];
+                                  updated[idx].avatarUrl = "";
+                                  setFormSpeakers(updated);
+                                }}
+                                className="text-slate-400 hover:text-rose-500 text-xs p-1"
+                              >
+                                <RiCloseLine className="text-sm" />
+                              </button>
+                            )}
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
               </div>
 
               {/* Toggles: Active & Free */}
