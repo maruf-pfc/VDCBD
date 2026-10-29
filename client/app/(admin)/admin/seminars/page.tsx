@@ -1580,15 +1580,15 @@ export default function ManageSeminarsPage() {
 
       {/* ── 10. Add / Edit Seminar Drawer / Modal ── */}
       {isFormOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-6">
           <div
-            className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs transition-opacity"
+            className="fixed inset-0 -z-10"
             onClick={() => setIsFormOpen(false)}
           />
 
-          <div className="relative w-full max-w-2xl bg-white dark:bg-[#0E1A27] rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-800 max-h-[90vh] flex flex-col overflow-hidden animate-in fade-in zoom-in-95">
+          <div className="relative w-full max-w-2xl bg-white dark:bg-[#0E1A27] rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-800 max-h-[88vh] h-[88vh] sm:h-auto flex flex-col min-h-0 overflow-hidden my-auto animate-in fade-in zoom-in-95">
             {/* Modal Header */}
-            <div className="p-5 px-6 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
+            <div className="p-5 px-6 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between shrink-0 bg-white dark:bg-[#0E1A27]">
               <div>
                 <h3 className="text-base font-extrabold text-[#0F172A] dark:text-white">
                   {editingSeminar ? "Edit Seminar" : "Add New Seminar"}
@@ -1598,6 +1598,7 @@ export default function ManageSeminarsPage() {
                 </p>
               </div>
               <button
+                type="button"
                 onClick={() => setIsFormOpen(false)}
                 className="w-8 h-8 flex items-center justify-center rounded-xl text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
               >
@@ -1605,8 +1606,12 @@ export default function ManageSeminarsPage() {
               </button>
             </div>
 
-            {/* Modal Body: Form */}
-            <form onSubmit={handleSubmit(onFormSubmit)} className="flex-1 overflow-y-auto p-6 space-y-4 text-xs sm:text-sm">
+            {/* Modal Body: Form (Scrollable with mouse wheel) */}
+            <form
+              id="seminar-admin-form"
+              onSubmit={handleSubmit(onFormSubmit)}
+              className="flex-1 min-h-0 overflow-y-auto overscroll-contain p-6 space-y-4 text-xs sm:text-sm"
+            >
               {/* Title (En & Bn) */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
@@ -2045,25 +2050,26 @@ export default function ManageSeminarsPage() {
                   <span>Active &amp; Published</span>
                 </label>
               </div>
-
-              {/* Modal Footer Actions */}
-              <div className="pt-4 border-t border-slate-100 dark:border-slate-800 flex items-center justify-end gap-3">
-                <button
-                  type="button"
-                  onClick={() => setIsFormOpen(false)}
-                  className="px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 font-bold hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  disabled={isSubmitting}
-                  className="px-5 py-2.5 rounded-xl bg-[#135C7C] hover:bg-[#0E465E] active:scale-[0.98] text-white font-bold transition-all shadow-sm flex items-center gap-2 disabled:opacity-50"
-                >
-                  <span>{editingSeminar ? "Save Changes" : "Create Seminar"}</span>
-                </button>
-              </div>
             </form>
+
+            {/* Modal Footer Actions (Fixed at bottom) */}
+            <div className="p-4 px-6 border-t border-slate-100 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-900/80 backdrop-blur-xs shrink-0 flex items-center justify-end gap-3 rounded-b-3xl">
+              <button
+                type="button"
+                onClick={() => setIsFormOpen(false)}
+                className="px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 font-bold hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                form="seminar-admin-form"
+                disabled={isSubmitting}
+                className="px-5 py-2.5 rounded-xl bg-[#135C7C] hover:bg-[#0E465E] active:scale-[0.98] text-white font-bold transition-all shadow-sm flex items-center gap-2 disabled:opacity-50"
+              >
+                <span>{editingSeminar ? "Save Changes" : "Create Seminar"}</span>
+              </button>
+            </div>
           </div>
         </div>
       )}
