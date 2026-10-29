@@ -11,6 +11,7 @@ namespace VDCBD.API.DTOs.Course
         string? InstructorName,
         bool IsPublished,
         DateTimeOffset CreatedAt,
-        DateTimeOffset? UpdatedAt
+        DateTimeOffset? UpdatedAt,
+        string? ThumbnailUrl = null
     );
 }

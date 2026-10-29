@@ -12,24 +12,5 @@ export const progressService = {
     api.get<ApiResponse<CertificateResponseDto>>(`/progress/certificate/${courseId}`).then((r) => r.data),
 };
 
-export const paymentService = {
-  requestEnrollment: (data: {
-    courseId: string;
-    paymentMethod: string;
-    transactionId: string;
-    phoneNumber: string;
-    amount: number;
-  }) => api.post<ApiResponse<Record<string, unknown>>>("/payment/enroll-request", data).then((r) => r.data),
 
-  initiateSSLCommerz: (courseId: string) =>
-    api.post<ApiResponse<{ gatewayPageURL: string; transactionId: string }>>("/payment/sslcommerz/initiate", { courseId }).then((r) => r.data),
-
-  getAllPayments: () =>
-    api.get<ApiResponse<Record<string, unknown>[]>>("/payment").then((r) => r.data),
-
-  approvePayment: (paymentId: string) =>
-    api.post<ApiResponse<boolean>>(`/payment/approve/${paymentId}`).then((r) => r.data),
-
-  refundPayment: (paymentId: string) =>
-    api.post<ApiResponse<boolean>>(`/payment/refund/${paymentId}`).then((r) => r.data),
-};
+export { paymentService } from "./payment.service";

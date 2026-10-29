@@ -17,6 +17,7 @@ using Serilog;
 using FluentValidation;
 using VDCBD.API.Repositories;
 using VDCBD.API.Validators;
+using Microsoft.AspNetCore.HttpOverrides;
 
 // Load environment variables from .env and .env.local across potential paths (.env first, then .env.local overrides)
 var searchDirs = new[]
@@ -82,6 +83,44 @@ builder.Host.UseSerilog();
 
 // Configure lowercase routes
 builder.Services.AddRouting(options => options.LowercaseUrls = true);
+
+// Configure CORS
+var configuredOrigins = builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>()
+    ?? ["http://localhost:3000", "http://localhost:3001", "https://vdcbd.vercel.app", "https://vdcbd.com", "https://www.vdcbd.com"];
+
+builder.Services.AddCors(options =>
+{
+    options.AddDefaultPolicy(policy =>
+    {
+        policy.SetIsOriginAllowed(origin =>
+        {
+            if (string.IsNullOrWhiteSpace(origin)) return false;
+
+            if (configuredOrigins.Any(o => o.TrimEnd('/').Equals(origin.TrimEnd('/'), StringComparison.OrdinalIgnoreCase)))
+                return true;
+
+            if (Uri.TryCreate(origin, UriKind.Absolute, out var uri))
+            {
+                if (uri.Host.Equals("localhost", StringComparison.OrdinalIgnoreCase) || uri.Host.Equals("127.0.0.1", StringComparison.OrdinalIgnoreCase))
+                    return true;
+
+                if (uri.Host.EndsWith(".vercel.app", StringComparison.OrdinalIgnoreCase) || uri.Host.Equals("vercel.app", StringComparison.OrdinalIgnoreCase))
+                    return true;
+
+                if (uri.Host.Equals("vdcbd.com", StringComparison.OrdinalIgnoreCase) ||
+                    uri.Host.EndsWith(".vdcbd.com", StringComparison.OrdinalIgnoreCase) ||
+                    uri.Host.Equals("itsniloy.eu.org", StringComparison.OrdinalIgnoreCase) ||
+                    uri.Host.EndsWith(".itsniloy.eu.org", StringComparison.OrdinalIgnoreCase))
+                    return true;
+            }
+
+            return false;
+        })
+        .AllowAnyHeader()
+        .AllowAnyMethod()
+        .AllowCredentials();
+    });
+});
 
 // Configure FluentValidation
 builder.Services.AddValidatorsFromAssemblyContaining<Program>();
@@ -243,10 +282,22 @@ using (var scope = app.Services.CreateScope())
     }
 }
 
+// Forwarded headers for reverse proxies and Cloudflare TLS termination
+var forwardedOptions = new ForwardedHeadersOptions
+{
+    ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto
+};
+forwardedOptions.KnownIPNetworks.Clear();
+forwardedOptions.KnownProxies.Clear();
+app.UseForwardedHeaders(forwardedOptions);
+
+// Enable CORS at the top of the HTTP pipeline before redirects or auth
+app.UseCors();
+
 // Serilog HTTP Request Logging
 app.UseSerilogRequestLogging();
 
-// Configure the HTTP request pipeline.
+// Global Exception Handler
 app.UseMiddleware<ExceptionMiddleware>();
 
 if (app.Environment.IsDevelopment())
@@ -256,44 +307,6 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
-
-// Enable CORS — origins are configured per environment in Cors:AllowedOrigins with dynamic preview URL matching
-var configuredOrigins = builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>()
-    ?? ["http://localhost:3000", "http://localhost:3001", "https://vdcbd.vercel.app", "https://vdcbd.com", "https://www.vdcbd.com"];
-
-app.UseCors(options =>
-{
-    options.SetIsOriginAllowed(origin =>
-    {
-        if (string.IsNullOrWhiteSpace(origin)) return false;
-
-        // Exact match against configured origins
-        if (configuredOrigins.Any(o => o.TrimEnd('/').Equals(origin.TrimEnd('/'), StringComparison.OrdinalIgnoreCase)))
-            return true;
-
-        if (Uri.TryCreate(origin, UriKind.Absolute, out var uri))
-        {
-            // Allow localhost on any port
-            if (uri.Host.Equals("localhost", StringComparison.OrdinalIgnoreCase) || uri.Host.Equals("127.0.0.1", StringComparison.OrdinalIgnoreCase))
-                return true;
-
-            // Allow all Vercel deployments (*.vercel.app)
-            if (uri.Host.EndsWith(".vercel.app", StringComparison.OrdinalIgnoreCase) || uri.Host.Equals("vercel.app", StringComparison.OrdinalIgnoreCase))
-                return true;
-
-            // Allow custom production domains (vdcbd.com, www.vdcbd.com, and subdomains)
-            if (uri.Host.Equals("vdcbd.com", StringComparison.OrdinalIgnoreCase) ||
-                uri.Host.EndsWith(".vdcbd.com", StringComparison.OrdinalIgnoreCase) ||
-                uri.Host.Equals("itsniloy.eu.org", StringComparison.OrdinalIgnoreCase) ||
-                uri.Host.EndsWith(".itsniloy.eu.org", StringComparison.OrdinalIgnoreCase))
-                return true;
-        }
-
-        return false;
-    })
-    .AllowAnyHeader()
-    .AllowAnyMethod();
-});
 
 // Security Headers Middleware
 app.Use(async (context, next) =>

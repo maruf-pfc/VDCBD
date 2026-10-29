@@ -27,12 +27,30 @@ import { useTranslation } from "@/hooks/useTranslation";
 import VideoLessonModal from "@/components/admin/video-lesson-modal";
 import BulkVideoModal from "@/components/admin/bulk-video-modal";
 
+function getCourseImage(title: string): string {
+  const t = title.toLowerCase();
+  if (t.includes("autocad")) {
+    return "https://images.unsplash.com/photo-1581092160607-ee22621dd758?w=800&auto=format&fit=crop&q=80";
+  }
+  if (t.includes("revit")) {
+    return "https://images.unsplash.com/photo-1512917774080-9991f1c4c750?w=800&auto=format&fit=crop&q=80";
+  }
+  if (t.includes("interior")) {
+    return "https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?w=800&auto=format&fit=crop&q=80";
+  }
+  if (t.includes("structural") || t.includes("etabs")) {
+    return "https://images.unsplash.com/photo-1503387762-592deb58ef4e?w=800&auto=format&fit=crop&q=80";
+  }
+  return "https://images.unsplash.com/photo-1541888946425-d81bb19240f5?w=800&auto=format&fit=crop&q=80";
+}
+
 // Validation schema for basic course details
 const courseSchema = z.object({
   title: z.string().min(3, "Title must be at least 3 characters"),
   description: z.string().min(5, "Description must be at least 5 characters"),
   price: z.number().min(0, "Price cannot be negative"),
   instructorName: z.string().min(2, "Instructor name must be at least 2 characters"),
+  thumbnailUrl: z.string().optional(),
   isPublished: z.boolean(),
 });
 
@@ -122,6 +140,7 @@ export default function AdminCoursesPage() {
     setValue("description", course.description || "");
     setValue("price", course.price);
     setValue("instructorName", course.instructorName || "");
+    setValue("thumbnailUrl", course.thumbnailUrl || "");
     setValue("isPublished", course.isPublished);
   };
 
@@ -206,7 +225,20 @@ export default function AdminCoursesPage() {
                 {errors.price && <p className="text-xs text-destructive">{errors.price.message}</p>}
               </div>
 
-              <div className="flex items-center gap-2 pt-6">
+              <div className="space-y-1.5 md:col-span-2">
+                <label className="text-xs font-semibold text-muted-foreground flex items-center justify-between">
+                  <span>Cover Photo / Thumbnail URL</span>
+                  <span className="text-[10px] text-muted-foreground font-normal">Direct image link for cards & social OG preview</span>
+                </label>
+                <input
+                  type="url"
+                  placeholder="https://images.unsplash.com/..."
+                  {...register("thumbnailUrl")}
+                  className="w-full px-3 py-2 rounded-xl border border-border bg-background text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all text-foreground"
+                />
+              </div>
+
+              <div className="flex items-center gap-2 pt-2 md:col-span-2">
                 <input
                   id="isPublishedAdd"
                   type="checkbox"
@@ -331,7 +363,20 @@ export default function AdminCoursesPage() {
                       {errors.price && <p className="text-xs text-destructive">{errors.price.message}</p>}
                     </div>
 
-                    <div className="flex items-center gap-2 pt-6">
+                    <div className="space-y-1.5 md:col-span-2">
+                      <label className="text-xs font-semibold text-muted-foreground flex items-center justify-between">
+                        <span>Cover Photo / Thumbnail URL</span>
+                        <span className="text-[10px] text-muted-foreground font-normal">Used in course catalog & OpenGraph link preview</span>
+                      </label>
+                      <input
+                        type="url"
+                        placeholder="https://images.unsplash.com/..."
+                        {...register("thumbnailUrl")}
+                        className="w-full px-3 py-2 rounded-xl border border-border bg-background text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all text-foreground"
+                      />
+                    </div>
+
+                    <div className="flex items-center gap-2 pt-2 md:col-span-2">
                       <input
                         id="isPublishedEdit"
                         type="checkbox"
@@ -741,8 +786,15 @@ export default function AdminCoursesPage() {
               className="rounded-2xl border border-border bg-background p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 hover:border-primary/30 transition-all"
             >
               <div className="flex gap-4 items-center min-w-0">
-                <div className={`w-12 h-12 rounded-xl flex items-center justify-center shrink-0 border ${course.isPublished ? "bg-emerald-700 border-emerald-800 text-white shadow-2xs" : "bg-muted/80 border-border text-muted-foreground/50"}`}>
-                  {course.isPublished ? <RiCheckDoubleLine className="text-xl" /> : <RiErrorWarningLine className="text-lg" />}
+                <div className="relative w-16 h-16 sm:w-20 sm:h-20 rounded-xl overflow-hidden shrink-0 border border-border shadow-xs bg-muted">
+                  <img
+                    src={course.thumbnailUrl || getCourseImage(course.title)}
+                    alt={course.title}
+                    className="w-full h-full object-cover"
+                  />
+                  <span className={`absolute top-1 right-1 px-1.5 py-0.5 rounded text-[9px] font-bold uppercase tracking-wider text-white shadow-xs ${course.isPublished ? "bg-emerald-600" : "bg-amber-600"}`}>
+                    {course.isPublished ? "Live" : "Draft"}
+                  </span>
                 </div>
                 <div className="min-w-0">
                   <div className="flex items-center gap-2 flex-wrap">

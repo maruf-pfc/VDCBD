@@ -54,6 +54,7 @@ export interface CourseResponseDto {
   price: number;
   videoUrl?: string;
   instructorName?: string;
+  thumbnailUrl?: string;
   isPublished: boolean;
   createdAt: string;
   updatedAt?: string;
@@ -194,6 +195,68 @@ export interface PaymentResponseDto {
   status: string;
   message: string;
   isEnrolled: boolean;
+  gatewayPageURL?: string;
+}
+
+export interface PaymentRecordDetailDto {
+  id: string;
+  userId: string;
+  userEmail: string;
+  userFullName: string;
+  userAvatar?: string | null;
+  courseId: string;
+  courseTitle: string;
+  courseDescription?: string | null;
+  coursePrice: number;
+  courseThumbnail?: string | null;
+  amount: number;
+  currency: string;
+  status: string;
+  transactionId?: string | null;
+  paymentMethod?: string | null;
+  phoneNumber?: string | null;
+  createdAt: string;
+  isEnrolled: boolean;
+  enrolledAt?: string | null;
+  enrollmentIsActive?: boolean | null;
+}
+
+export interface PaymentSummaryStatsDto {
+  totalPayments: number;
+  totalGrowthRate: number | null;
+  totalSparkline: number[];
+  pendingPayments: number;
+  pendingGrowthRate: number | null;
+  pendingSparkline: number[];
+  approvedPayments: number;
+  approvedGrowthRate: number | null;
+  approvedSparkline: number[];
+  refundedPayments: number;
+  refundedGrowthRate: number | null;
+  refundedSparkline: number[];
+}
+
+export interface PaymentFilterParams {
+  search?: string;
+  status?: string;
+  paymentMethod?: string;
+  courseId?: string;
+  fromDate?: string;
+  toDate?: string;
+  sortBy?: string;
+  pageNumber?: number;
+  pageSize?: number;
+  refresh?: boolean;
+}
+
+export interface PagedResult<T> {
+  items: T[];
+  totalCount: number;
+  pageNumber: number;
+  pageSize: number;
+  totalPages: number;
+  hasPreviousPage: boolean;
+  hasNextPage: boolean;
 }
 
 // ─────────────────────────────────────────────────────────────────────────────

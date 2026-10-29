@@ -69,19 +69,20 @@ namespace VDCBD.API.Controllers
             return Ok();
         }
 
+        [HttpGet("summary")]
+        [Authorize(Roles = "Admin")]
+        public async Task<ActionResult<ApiResponse<PaymentSummaryStatsDto>>> GetSummary([FromQuery] bool refresh = false)
+        {
+            var summary = await _paymentService.GetPaymentSummaryStatsAsync(refresh);
+            return Ok(ApiResponse<PaymentSummaryStatsDto>.SuccessResponse(summary, "Payment summary statistics retrieved successfully."));
+        }
+
         [HttpGet]
         [Authorize(Roles = "Admin")]
-        public async Task<IActionResult> GetAllPayments([FromQuery] int? page = null, [FromQuery] int? pageSize = null)
+        public async Task<IActionResult> GetAllPayments([FromQuery] PaymentFilterParams filter)
         {
-            if (page.HasValue)
-            {
-                var pagination = new PaginationParams { PageNumber = page.Value, PageSize = pageSize ?? 20 };
-                var paged = await _paymentService.GetPagedPaymentsAsync(pagination);
-                return Ok(ApiResponse<PagedResult<PaymentRecordDetailDto>>.SuccessResponse(paged, "Payments retrieved."));
-            }
-
-            var result = await _paymentService.GetAllPaymentsAsync();
-            return Ok(ApiResponse<List<PaymentRecordDetailDto>>.SuccessResponse(result, "Payments retrieved."));
+            var paged = await _paymentService.GetFilteredPaymentsAsync(filter);
+            return Ok(ApiResponse<PagedResult<PaymentRecordDetailDto>>.SuccessResponse(paged, "Payments retrieved successfully."));
         }
 
         [HttpPost("approve/{paymentId}")]

@@ -39,7 +39,8 @@ namespace VDCBD.API.Services
                 c.InstructorName,
                 c.IsPublished,
                 c.CreatedAt,
-                c.UpdatedAt
+                c.UpdatedAt,
+                c.ThumbnailUrl
             )).ToListAsync(cancellationToken);
 
             return courses;
@@ -68,7 +69,8 @@ namespace VDCBD.API.Services
                     c.InstructorName,
                     c.IsPublished,
                     c.CreatedAt,
-                    c.UpdatedAt
+                    c.UpdatedAt,
+                    c.ThumbnailUrl
                 )).ToListAsync(cancellationToken);
 
             return new VDCBD.API.Common.PagedResult<CourseResponseDto>(items, totalCount, pagination.PageNumber, pagination.PageSize);
@@ -99,7 +101,8 @@ namespace VDCBD.API.Services
                     c.InstructorName,
                     c.IsPublished,
                     c.CreatedAt,
-                    c.UpdatedAt
+                    c.UpdatedAt,
+                    c.ThumbnailUrl
                 )).ToListAsync(cancellationToken);
         }
 
@@ -121,7 +124,8 @@ namespace VDCBD.API.Services
                 course.InstructorName,
                 course.IsPublished,
                 course.CreatedAt,
-                course.UpdatedAt
+                course.UpdatedAt,
+                course.ThumbnailUrl
             );
         }
 
@@ -135,6 +139,7 @@ namespace VDCBD.API.Services
                 VideoUrl = request.VideoUrl,
                 VideoPublicId = request.VideoPublicId,
                 InstructorName = request.InstructorName,
+                ThumbnailUrl = request.ThumbnailUrl,
                 IsPublished = request.IsPublished,
                 CreatedAt = DateTimeOffset.UtcNow
             };
@@ -151,7 +156,8 @@ namespace VDCBD.API.Services
                 course.InstructorName,
                 course.IsPublished,
                 course.CreatedAt,
-                course.UpdatedAt
+                course.UpdatedAt,
+                course.ThumbnailUrl
             );
         }
 
@@ -169,6 +175,7 @@ namespace VDCBD.API.Services
             if (request.VideoUrl != null) course.VideoUrl = request.VideoUrl;
             if (request.VideoPublicId != null) course.VideoPublicId = request.VideoPublicId;
             if (request.InstructorName != null) course.InstructorName = request.InstructorName;
+            if (request.ThumbnailUrl != null) course.ThumbnailUrl = request.ThumbnailUrl;
             if (request.IsPublished.HasValue) course.IsPublished = request.IsPublished.Value;
 
             course.UpdatedAt = DateTimeOffset.UtcNow;
@@ -185,7 +192,8 @@ namespace VDCBD.API.Services
                 course.InstructorName,
                 course.IsPublished,
                 course.CreatedAt,
-                course.UpdatedAt
+                course.UpdatedAt,
+                course.ThumbnailUrl
             );
         }
 

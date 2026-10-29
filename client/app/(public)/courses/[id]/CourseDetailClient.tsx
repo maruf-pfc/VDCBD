@@ -32,7 +32,7 @@ import { useTranslation } from "@/hooks/useTranslation";
 
 // Helper to generate schema based on current language
 const getEnrollmentSchema = (lang: string) => zod.object({
-  paymentMethod: zod.enum(["bKash", "Nagad", "Bank Transfer", "SSLCommerz"]),
+  paymentMethod: zod.enum(["bKash", "Nagad", "Rocket", "Bank Transfer", "SSLCommerz"]),
   phoneNumber: zod.string().optional(),
   transactionId: zod.string().optional()
 }).refine((data) => {
@@ -54,7 +54,7 @@ const getEnrollmentSchema = (lang: string) => zod.object({
 });
 
 type EnrollmentFormData = {
-  paymentMethod: "bKash" | "Nagad" | "Bank Transfer" | "SSLCommerz";
+  paymentMethod: "bKash" | "Nagad" | "Rocket" | "Bank Transfer" | "SSLCommerz";
   phoneNumber?: string;
   transactionId?: string;
 };
@@ -602,22 +602,39 @@ export default function CourseDetailClient({ id, initialCourse }: { id: string; 
                 <>
                   {/* Payment Method Selector */}
                   <div>
-                    <label className="block text-[10px] font-mono font-bold text-muted-foreground uppercase tracking-wider mb-1">
+                    <label className="block text-[10px] font-mono font-bold text-muted-foreground uppercase tracking-wider mb-1.5">
                       {language === "en" ? "Select Payment Method" : "পেমেন্ট মাধ্যম নির্বাচন করুন"}
                     </label>
-                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                      {["SSLCommerz", "bKash", "Nagad", "Bank Transfer"].map((method) => (
+                    <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
+                      {[
+                        { id: "SSLCommerz", label: language === "en" ? "Online" : "অনলাইন", logo: "/payments/sslcommerz.png", isBanner: true },
+                        { id: "bKash", label: "bKash", logo: "/payments/bkash.png" },
+                        { id: "Nagad", label: "Nagad", logo: "/payments/nagad.png" },
+                        { id: "Rocket", label: "Rocket", logo: "/payments/rocket.png" },
+                        { id: "Bank Transfer", label: language === "en" ? "Bank" : "ব্যাংক", icon: true }
+                      ].map((item) => (
                         <button
                           type="button"
-                          key={method}
-                          onClick={() => setValue("paymentMethod", method as any)}
-                          className={`py-2.5 px-2 rounded border text-center font-heading font-bold text-[11px] transition-all leading-tight cursor-pointer ${
-                            selectedPaymentMethod === method
-                              ? "border-primary bg-primary/10 text-primary"
+                          key={item.id}
+                          onClick={() => setValue("paymentMethod", item.id as any)}
+                          className={`py-2 px-1.5 rounded-lg border text-center font-heading font-bold text-[11px] transition-all flex flex-col items-center justify-center gap-1 cursor-pointer min-h-[58px] ${
+                            selectedPaymentMethod === item.id
+                              ? "border-primary bg-primary/10 text-primary shadow-xs"
                               : "border-border text-muted-foreground hover:text-foreground hover:bg-muted"
                           }`}
                         >
-                          {method === "SSLCommerz" ? (language === "en" ? "Online Pay" : "অনলাইন পেমেন্ট") : method}
+                          {item.logo ? (
+                            <img
+                              src={item.logo}
+                              alt={item.id}
+                              className={item.isBanner ? "h-4 w-auto object-contain" : "w-5 h-5 object-contain"}
+                            />
+                          ) : (
+                            <svg viewBox="0 0 24 24" className="w-5 h-5 text-current" fill="currentColor">
+                              <path d="M12 2L2 7v2h20V7L12 2zm-8 8v8h2v-8H4zm5 0v8h2v-8H9zm5 0v8h2v-8h-2zm5 0v8h2v-8h-2zM2 20v2h20v-2H2z" />
+                            </svg>
+                          )}
+                          <span className="text-[10px] leading-none">{item.label}</span>
                         </button>
                       ))}
                     </div>

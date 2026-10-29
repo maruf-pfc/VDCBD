@@ -8,6 +8,8 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Configuration;
 using System.Globalization;
 
+using Microsoft.Extensions.Caching.Memory;
+
 namespace VDCBD.API.Services
 {
     public class PaymentService : IPaymentService
@@ -16,17 +18,26 @@ namespace VDCBD.API.Services
         private readonly UserManager<ApplicationUser> _userManager;
         private readonly IConfiguration _configuration;
         private readonly IHttpClientFactory _httpClientFactory;
+        private readonly IMemoryCache? _cache;
+        private const string SummaryStatsCacheKey = "admin_payment_summary_stats";
 
         public PaymentService(
             AppDbContext context, 
             UserManager<ApplicationUser> userManager,
             IConfiguration configuration,
-            IHttpClientFactory httpClientFactory)
+            IHttpClientFactory httpClientFactory,
+            IMemoryCache? cache = null)
         {
             _context = context;
             _userManager = userManager;
             _configuration = configuration;
             _httpClientFactory = httpClientFactory;
+            _cache = cache;
+        }
+
+        public void InvalidatePaymentCache()
+        {
+            _cache?.Remove(SummaryStatsCacheKey);
         }
 
         public async Task<PaymentResponseDto> RequestEnrollmentAsync(string userId, InitiatePaymentDto request)
@@ -81,6 +92,17 @@ namespace VDCBD.API.Services
                     Message = "You have successfully enrolled in this free training!",
                     IsEnrolled = true
                 };
+            }
+
+            // Check if user already purchased or has a pending payment for this course
+            var existingUserPayment = await _context.Payments
+                .FirstOrDefaultAsync(p => p.UserId == userId && p.CourseId == request.CourseId && (p.Status == "Success" || p.Status == "Pending"));
+            if (existingUserPayment != null)
+            {
+                if (existingUserPayment.Status == "Success")
+                    throw new ApiException("You have already purchased this course.", 400);
+                else
+                    throw new ApiException("You already have a pending payment verification for this course.", 400);
             }
 
             // Check if there is an active pending/success payment with this transaction ID
@@ -172,6 +194,235 @@ namespace VDCBD.API.Services
             return new VDCBD.API.Common.PagedResult<PaymentRecordDetailDto>(items, totalCount, pagination.PageNumber, pagination.PageSize);
         }
 
+        public async Task<VDCBD.API.Common.PagedResult<PaymentRecordDetailDto>> GetFilteredPaymentsAsync(PaymentFilterParams filter)
+        {
+            var query = _context.Payments
+                .AsNoTracking()
+                .Include(p => p.User)
+                .Include(p => p.Course)
+                .AsQueryable();
+
+            // Status filter (normalize Approved, Success, Verified)
+            if (!string.IsNullOrWhiteSpace(filter.Status) && !string.Equals(filter.Status, "all", StringComparison.OrdinalIgnoreCase))
+            {
+                var s = filter.Status.Trim().ToLower();
+                if (s == "approved" || s == "success")
+                {
+                    query = query.Where(p => p.Status == "Success" || p.Status == "Verified" || p.Status == "Approved");
+                }
+                else if (s == "pending")
+                {
+                    query = query.Where(p => p.Status == "Pending");
+                }
+                else if (s == "refunded")
+                {
+                    query = query.Where(p => p.Status == "Refunded");
+                }
+                else if (s == "failed")
+                {
+                    query = query.Where(p => p.Status == "Failed");
+                }
+                else
+                {
+                    query = query.Where(p => p.Status.ToLower() == s);
+                }
+            }
+
+            // Payment Method filter
+            if (!string.IsNullOrWhiteSpace(filter.PaymentMethod) && !string.Equals(filter.PaymentMethod, "all", StringComparison.OrdinalIgnoreCase))
+            {
+                var method = filter.PaymentMethod.Trim().ToLower();
+                query = query.Where(p => p.PaymentMethod != null && p.PaymentMethod.ToLower() == method);
+            }
+
+            // Course filter
+            if (filter.CourseId.HasValue && filter.CourseId != Guid.Empty)
+            {
+                query = query.Where(p => p.CourseId == filter.CourseId.Value);
+            }
+
+            // Date Range
+            if (filter.FromDate.HasValue)
+            {
+                var fromUtc = DateTime.SpecifyKind(filter.FromDate.Value.Date, DateTimeKind.Utc);
+                query = query.Where(p => p.CreatedAt >= fromUtc);
+            }
+            if (filter.ToDate.HasValue)
+            {
+                var toUtc = DateTime.SpecifyKind(filter.ToDate.Value.Date.AddDays(1).AddTicks(-1), DateTimeKind.Utc);
+                query = query.Where(p => p.CreatedAt <= toUtc);
+            }
+
+            // Search (student name, email, transaction ID, course title)
+            if (!string.IsNullOrWhiteSpace(filter.Search))
+            {
+                var search = filter.Search.Trim().ToLower();
+                query = query.Where(p => 
+                    (p.User != null && p.User.FullName != null && p.User.FullName.ToLower().Contains(search)) ||
+                    (p.User != null && p.User.Email != null && p.User.Email.ToLower().Contains(search)) ||
+                    (p.TransactionId != null && p.TransactionId.ToLower().Contains(search)) ||
+                    (p.Course != null && p.Course.Title != null && p.Course.Title.ToLower().Contains(search))
+                );
+            }
+
+            // Sorting
+            query = filter.SortBy switch
+            {
+                "date_asc" => query.OrderBy(p => p.CreatedAt),
+                "amount_desc" => query.OrderByDescending(p => p.Amount),
+                "amount_asc" => query.OrderBy(p => p.Amount),
+                _ => query.OrderByDescending(p => p.CreatedAt)
+            };
+
+            var totalCount = await query.CountAsync();
+            var pagedPayments = await query
+                .Skip((filter.PageNumber - 1) * filter.PageSize)
+                .Take(filter.PageSize)
+                .ToListAsync();
+
+            // Batch query for enrollments of these payments
+            var userIds = pagedPayments.Select(p => p.UserId).Distinct().ToList();
+            var courseIds = pagedPayments.Select(p => p.CourseId).Distinct().ToList();
+            var enrollments = await _context.Enrollments
+                .AsNoTracking()
+                .Where(e => userIds.Contains(e.UserId) && courseIds.Contains(e.CourseId))
+                .ToListAsync();
+
+            var enrollmentLookup = enrollments.ToDictionary(e => $"{e.UserId}:::{e.CourseId}");
+
+            var items = pagedPayments.Select(p =>
+            {
+                enrollmentLookup.TryGetValue($"{p.UserId}:::{p.CourseId}", out var enr);
+                return new PaymentRecordDetailDto
+                {
+                    Id = p.Id,
+                    UserId = p.UserId,
+                    UserEmail = p.User != null ? (p.User.Email ?? string.Empty) : string.Empty,
+                    UserFullName = p.User != null ? p.User.FullName : string.Empty,
+                    UserAvatar = p.User?.ProfilePictureUrl,
+                    CourseId = p.CourseId,
+                    CourseTitle = p.Course != null ? p.Course.Title : string.Empty,
+                    CourseDescription = p.Course?.Description,
+                    CoursePrice = p.Course?.Price ?? 0,
+                    CourseThumbnail = p.Course?.ThumbnailUrl,
+                    Amount = p.Amount,
+                    Currency = p.Currency,
+                    Status = (p.Status == "Success" || p.Status == "Verified") ? "Approved" : p.Status,
+                    TransactionId = p.TransactionId,
+                    PaymentMethod = p.PaymentMethod,
+                    PhoneNumber = p.PhoneNumber,
+                    CreatedAt = p.CreatedAt,
+                    IsEnrolled = enr != null && enr.IsActive,
+                    EnrolledAt = enr?.EnrolledAt,
+                    EnrollmentIsActive = enr?.IsActive
+                };
+            }).ToList();
+
+            return new VDCBD.API.Common.PagedResult<PaymentRecordDetailDto>(items, totalCount, filter.PageNumber, filter.PageSize);
+        }
+
+        public async Task<PaymentSummaryStatsDto> GetPaymentSummaryStatsAsync(bool refresh = false)
+        {
+            if (refresh)
+            {
+                InvalidatePaymentCache();
+            }
+
+            if (_cache != null && _cache.TryGetValue(SummaryStatsCacheKey, out PaymentSummaryStatsDto? cached) && cached != null)
+            {
+                return cached;
+            }
+
+            var now = DateTime.SpecifyKind(DateTime.UtcNow, DateTimeKind.Utc);
+            var past30Days = now.AddDays(-30);
+            var prev60Days = now.AddDays(-60);
+            var startDate = DateTime.SpecifyKind(now.Date.AddDays(-6), DateTimeKind.Utc);
+
+            var allPayments = await _context.Payments
+                .AsNoTracking()
+                .Select(p => new { p.Status, p.CreatedAt })
+                .ToListAsync();
+
+            var totalCount = allPayments.Count;
+            var totalThisMonth = allPayments.Count(p => p.CreatedAt >= past30Days);
+            var totalPrevMonth = allPayments.Count(p => p.CreatedAt >= prev60Days && p.CreatedAt < past30Days);
+            var totalGrowth = CalculateGrowth(totalThisMonth, totalPrevMonth);
+            var totalSparkline = BuildSparkline(allPayments.Where(p => p.CreatedAt >= startDate).Select(p => p.CreatedAt).ToList(), startDate, now);
+
+            // Pending
+            var pendingPayments = allPayments.Where(p => string.Equals(p.Status, "Pending", StringComparison.OrdinalIgnoreCase)).ToList();
+            var pendingCount = pendingPayments.Count;
+            var pendingThisMonth = pendingPayments.Count(p => p.CreatedAt >= past30Days);
+            var pendingPrevMonth = pendingPayments.Count(p => p.CreatedAt >= prev60Days && p.CreatedAt < past30Days);
+            var pendingGrowth = CalculateGrowth(pendingThisMonth, pendingPrevMonth);
+            var pendingSparkline = BuildSparkline(pendingPayments.Where(p => p.CreatedAt >= startDate).Select(p => p.CreatedAt).ToList(), startDate, now);
+
+            // Approved (Success, Verified, Approved)
+            var approvedPayments = allPayments.Where(p => 
+                string.Equals(p.Status, "Success", StringComparison.OrdinalIgnoreCase) ||
+                string.Equals(p.Status, "Verified", StringComparison.OrdinalIgnoreCase) ||
+                string.Equals(p.Status, "Approved", StringComparison.OrdinalIgnoreCase)).ToList();
+            var approvedCount = approvedPayments.Count;
+            var approvedThisMonth = approvedPayments.Count(p => p.CreatedAt >= past30Days);
+            var approvedPrevMonth = approvedPayments.Count(p => p.CreatedAt >= prev60Days && p.CreatedAt < past30Days);
+            var approvedGrowth = CalculateGrowth(approvedThisMonth, approvedPrevMonth);
+            var approvedSparkline = BuildSparkline(approvedPayments.Where(p => p.CreatedAt >= startDate).Select(p => p.CreatedAt).ToList(), startDate, now);
+
+            // Refunded
+            var refundedPayments = allPayments.Where(p => string.Equals(p.Status, "Refunded", StringComparison.OrdinalIgnoreCase)).ToList();
+            var refundedCount = refundedPayments.Count;
+            var refundedThisMonth = refundedPayments.Count(p => p.CreatedAt >= past30Days);
+            var refundedPrevMonth = refundedPayments.Count(p => p.CreatedAt >= prev60Days && p.CreatedAt < past30Days);
+            var refundedGrowth = CalculateGrowth(refundedThisMonth, refundedPrevMonth);
+            var refundedSparkline = BuildSparkline(refundedPayments.Where(p => p.CreatedAt >= startDate).Select(p => p.CreatedAt).ToList(), startDate, now);
+
+            var result = new PaymentSummaryStatsDto
+            {
+                TotalPayments = totalCount,
+                TotalGrowthRate = totalGrowth,
+                TotalSparkline = totalSparkline,
+
+                PendingPayments = pendingCount,
+                PendingGrowthRate = pendingGrowth,
+                PendingSparkline = pendingSparkline,
+
+                ApprovedPayments = approvedCount,
+                ApprovedGrowthRate = approvedGrowth,
+                ApprovedSparkline = approvedSparkline,
+
+                RefundedPayments = refundedCount,
+                RefundedGrowthRate = refundedGrowth,
+                RefundedSparkline = refundedSparkline
+            };
+
+            _cache?.Set(SummaryStatsCacheKey, result, TimeSpan.FromSeconds(60));
+            return result;
+        }
+
+        private static double? CalculateGrowth(int currentPeriod, int prevPeriod)
+        {
+            if (prevPeriod > 0)
+            {
+                return Math.Round(((double)(currentPeriod - prevPeriod) / prevPeriod) * 100, 1);
+            }
+            return null;
+        }
+
+        private static List<int> BuildSparkline(List<DateTime> timestamps, DateTime startDate, DateTime now)
+        {
+            var groups = timestamps
+                .GroupBy(t => t.Date)
+                .ToDictionary(g => g.Key, g => g.Count());
+
+            var sparkline = new List<int>();
+            for (var d = startDate; d <= now.Date; d = d.AddDays(1))
+            {
+                groups.TryGetValue(d, out var c);
+                sparkline.Add(c);
+            }
+            return sparkline;
+        }
+
         public async Task<bool> ApprovePaymentAsync(Guid paymentId)
         {
             var payment = await _context.Payments
@@ -181,7 +432,7 @@ namespace VDCBD.API.Services
             if (payment == null)
                 throw new NotFoundException("Payment record not found.");
 
-            if (payment.Status == "Success")
+            if (payment.Status == "Success" || payment.Status == "Verified" || payment.Status == "Approved")
                 throw new ApiException("Payment is already approved.", 400);
 
             // 1. Update Payment Status
@@ -204,6 +455,7 @@ namespace VDCBD.API.Services
                 await UpgradeUserToStudentRoleAsync(user);
 
             await _context.SaveChangesAsync();
+            InvalidatePaymentCache();
             return true;
         }
 
@@ -231,6 +483,7 @@ namespace VDCBD.API.Services
             }
 
             await _context.SaveChangesAsync();
+            InvalidatePaymentCache();
             return true;
         }
 
