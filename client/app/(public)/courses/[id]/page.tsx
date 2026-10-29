@@ -43,7 +43,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   }
 
   // Resolve cover photo: preference course.thumbnailUrl > title-based industry photo
-  let rawCover = course.thumbnailUrl || getFallbackCourseImage(course.title);
+  const rawCover = course.thumbnailUrl || getFallbackCourseImage(course.title);
   const coverImageUrl = rawCover.startsWith("http") ? rawCover : `${siteUrl.replace(/\/$/, "")}${rawCover.startsWith("/") ? "" : "/"}${rawCover}`;
   const courseUrl = `${siteUrl.replace(/\/$/, "")}/courses/${id}`;
   const description = course.description || "Enroll in VDCBD Professional Engineering Training. Industry-standard practical courses in Bangladesh.";
