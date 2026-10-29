@@ -26,9 +26,10 @@ FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS final
 WORKDIR /app
 COPY --from=publish /app/publish .
 
-# Expose port and configure environment URLs
-ENV ASPNETCORE_URLS=http://+:5240
+# Expose port and configure environment URLs (supports both Coolify 8080 and 5240)
+ENV ASPNETCORE_URLS=http://+:8080;http://+:5240
 ENV ASPNETCORE_ENVIRONMENT=Production
+EXPOSE 8080
 EXPOSE 5240
 
 ENTRYPOINT ["dotnet", "VDCBD.API.dll"]
