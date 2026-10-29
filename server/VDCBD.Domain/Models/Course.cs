@@ -19,6 +19,8 @@ namespace VDCBD.API.Models
 
         public string? InstructorName { get; set; }
 
+        public string? ThumbnailUrl { get; set; }
+
         public bool IsPublished { get; set; } = true;
 
         public DateTimeOffset CreatedAt { get; set; } = DateTimeOffset.UtcNow;

@@ -86,10 +86,56 @@ function formatDateTime(dateStr?: string | null): { date: string; time: string }
 // ── Helper: Map Course Thumbnails ──
 function getCourseThumbnail(title?: string): string {
   const t = (title || "").toLowerCase();
-  if (t.includes("autocad")) return "/course_autocad.png";
-  if (t.includes("interior")) return "/course_interior.png";
-  if (t.includes("revit")) return "/course_revit.png";
-  return "/course_autocad.png";
+  if (t.includes("autocad")) return "https://images.unsplash.com/photo-1581092160607-ee22621dd758?w=800&auto=format&fit=crop&q=80";
+  if (t.includes("interior")) return "https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?w=800&auto=format&fit=crop&q=80";
+  if (t.includes("revit")) return "https://images.unsplash.com/photo-1512917774080-9991f1c4c750?w=800&auto=format&fit=crop&q=80";
+  if (t.includes("structural") || t.includes("etabs")) return "https://images.unsplash.com/photo-1503387762-592deb58ef4e?w=800&auto=format&fit=crop&q=80";
+  return "https://images.unsplash.com/photo-1541888946425-d81bb19240f5?w=800&auto=format&fit=crop&q=80";
+}
+
+// ── Payment Method Logo Component ──
+function PaymentMethodBadge({ method }: { method?: string | null }) {
+  const m = (method || "").toLowerCase();
+
+  if (m.includes("bkash")) {
+    return (
+      <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#FFF0F5] dark:bg-pink-950/30 text-[#D12053] dark:text-pink-300 font-bold text-[11px] border border-[#F8BBD0] dark:border-pink-900/40 shadow-2xs">
+        <svg viewBox="0 0 32 32" className="w-3.5 h-3.5 shrink-0" fill="currentColor">
+          <path d="M17.8 2.5L7.2 13.1l6.1 1.8 11.2-11.2-6.7-1.2zm2.8 6.2L9.5 19.8l10.3 7.8 8.8-21.8-8 3.2zm-7.6 14.6l-6.2-1.9 3.5 6.9 2.7-5z" />
+        </svg>
+        <span>bKash</span>
+      </span>
+    );
+  }
+
+  if (m.includes("ssl")) {
+    return (
+      <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-lg bg-[#004A8F] text-white font-bold text-[11px] shadow-2xs border border-[#00386C]">
+        <span className="bg-white/20 px-1 py-0.2 rounded text-[9px] font-black tracking-tight">SSLC</span>
+        <span>SSLCommerz</span>
+      </span>
+    );
+  }
+
+  if (m.includes("nagad")) {
+    return (
+      <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#FEF5E7] dark:bg-amber-950/30 text-[#D35400] dark:text-amber-400 font-bold text-[11px] border border-[#FAD7A0] dark:border-amber-900/40 shadow-2xs">
+        <svg viewBox="0 0 24 24" className="w-3.5 h-3.5 shrink-0" fill="currentColor">
+          <path d="M12 2C8 7 6 10 6 14a6 6 0 0012 0c0-4-2-7-6-12zm0 16a3 3 0 01-3-3c0-2 1-3.5 3-5.5 2 2 3 3.5 3 5.5a3 3 0 01-3 3z" />
+        </svg>
+        <span>Nagad</span>
+      </span>
+    );
+  }
+
+  return (
+    <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-bold text-[11px] border border-slate-200 dark:border-slate-700 shadow-2xs">
+      <svg viewBox="0 0 24 24" className="w-3.5 h-3.5 shrink-0 text-slate-600 dark:text-slate-300" fill="currentColor">
+        <path d="M12 2L2 7v2h20V7L12 2zm-8 8v8h2v-8H4zm5 0v8h2v-8H9zm5 0v8h2v-8h-2zm5 0v8h2v-8h-2zM2 20v2h20v-2H2z" />
+      </svg>
+      <span>{method || "Bank Transfer"}</span>
+    </span>
+  );
 }
 
 // ── Helper: Student Initials ──
@@ -816,14 +862,16 @@ export default function AdminPaymentsPage() {
                       </td>
 
                       {/* Course */}
-                      <td className="py-3.5 px-3 max-w-[200px]">
-                        <div className="flex items-center gap-2">
-                          <img
-                            src={getCourseThumbnail(p.courseTitle)}
-                            alt={p.courseTitle}
-                            className="w-8 h-8 rounded-lg object-cover shrink-0 border border-slate-200 dark:border-slate-800"
-                          />
-                          <span className="font-semibold text-slate-800 dark:text-slate-200 line-clamp-1">
+                      <td className="py-3.5 px-3 max-w-[220px]">
+                        <div className="flex items-center gap-2.5">
+                          <div className="w-9 h-9 rounded-lg overflow-hidden shrink-0 border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-800 shadow-2xs">
+                            <img
+                              src={p.courseThumbnail || getCourseThumbnail(p.courseTitle)}
+                              alt={p.courseTitle}
+                              className="w-full h-full object-cover"
+                            />
+                          </div>
+                          <span className="font-semibold text-slate-800 dark:text-slate-200 line-clamp-1 text-xs">
                             {p.courseTitle}
                           </span>
                         </div>
@@ -868,26 +916,7 @@ export default function AdminPaymentsPage() {
 
                       {/* Payment Method */}
                       <td className="py-3.5 px-3 whitespace-nowrap">
-                        {p.paymentMethod?.toLowerCase().includes("bkash") ? (
-                          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#FFF0F5] dark:bg-pink-950/30 text-[#D12053] dark:text-pink-400 font-bold text-[11px] border border-[#F8BBD0] dark:border-pink-900/40">
-                            <span className="w-1.5 h-1.5 rounded-full bg-[#D12053]" />
-                            bKash
-                          </span>
-                        ) : p.paymentMethod?.toLowerCase().includes("ssl") ? (
-                          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#EBF5FB] dark:bg-sky-950/40 text-[#1B4F72] dark:text-sky-300 font-bold text-[11px] border border-[#AED6F1] dark:border-sky-900/40">
-                            <span className="w-1.5 h-1.5 rounded-full bg-[#1B4F72] dark:bg-sky-400" />
-                            SSLCommerz
-                          </span>
-                        ) : p.paymentMethod?.toLowerCase().includes("nagad") ? (
-                          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#FEF5E7] dark:bg-amber-950/30 text-[#D35400] dark:text-amber-400 font-bold text-[11px] border border-[#FAD7A0] dark:border-amber-900/40">
-                            <span className="w-1.5 h-1.5 rounded-full bg-[#D35400]" />
-                            Nagad
-                          </span>
-                        ) : (
-                          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-bold text-[11px] border border-slate-200 dark:border-slate-700">
-                            {p.paymentMethod || "Direct"}
-                          </span>
-                        )}
+                        <PaymentMethodBadge method={p.paymentMethod} />
                       </td>
 
                       {/* Status Badge */}
@@ -1216,13 +1245,15 @@ export default function AdminPaymentsPage() {
                     Course Information
                   </span>
                   <div className="flex items-start gap-3">
-                    <img
-                      src={getCourseThumbnail(drawerPayment.courseTitle)}
-                      alt={drawerPayment.courseTitle}
-                      className="w-14 h-14 rounded-xl object-cover shrink-0 border border-slate-200 dark:border-slate-700"
-                    />
-                    <div className="flex flex-col">
-                      <span className="font-extrabold text-slate-900 dark:text-white text-sm">
+                    <div className="w-16 h-16 rounded-xl overflow-hidden shrink-0 border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 shadow-xs">
+                      <img
+                        src={drawerPayment.courseThumbnail || getCourseThumbnail(drawerPayment.courseTitle)}
+                        alt={drawerPayment.courseTitle}
+                        className="w-full h-full object-cover"
+                      />
+                    </div>
+                    <div className="flex flex-col min-w-0">
+                      <span className="font-extrabold text-slate-900 dark:text-white text-sm line-clamp-1">
                         {drawerPayment.courseTitle}
                       </span>
                       <p className="text-slate-500 text-[11px] line-clamp-2 mt-0.5 leading-relaxed">
@@ -1282,9 +1313,7 @@ export default function AdminPaymentsPage() {
 
                     <div className="py-2 flex items-center justify-between">
                       <span className="text-slate-500">Payment Method</span>
-                      <span className="font-bold text-slate-800 dark:text-slate-200">
-                        {drawerPayment.paymentMethod || "Direct"}
-                      </span>
+                      <PaymentMethodBadge method={drawerPayment.paymentMethod} />
                     </div>
 
                     <div className="py-2 flex items-center justify-between">

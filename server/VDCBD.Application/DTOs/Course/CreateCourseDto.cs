@@ -16,6 +16,7 @@ namespace VDCBD.API.DTOs.Course
         public string? VideoPublicId { get; init; }
 
         public string? InstructorName { get; init; }
+        public string? ThumbnailUrl { get; init; }
         public bool IsPublished { get; init; } = true;
     }
 }

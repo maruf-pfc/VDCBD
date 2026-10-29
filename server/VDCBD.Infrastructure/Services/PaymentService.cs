@@ -293,7 +293,7 @@ namespace VDCBD.API.Services
                     CourseTitle = p.Course != null ? p.Course.Title : string.Empty,
                     CourseDescription = p.Course?.Description,
                     CoursePrice = p.Course?.Price ?? 0,
-                    CourseThumbnail = null,
+                    CourseThumbnail = p.Course?.ThumbnailUrl,
                     Amount = p.Amount,
                     Currency = p.Currency,
                     Status = (p.Status == "Success" || p.Status == "Verified") ? "Approved" : p.Status,

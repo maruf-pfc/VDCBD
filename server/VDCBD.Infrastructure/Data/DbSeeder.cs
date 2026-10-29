@@ -710,18 +710,18 @@ namespace VDCBD.API.Data
                 studentUsers[email] = user;
             }
 
-            // 3. Seed Courses if none exist
+            // 3. Seed Courses with authentic Cover Photos
             var courseTitles = new[]
             {
-                ("AutoCAD for Civil Engineers", 3500m),
-                ("Interior Design Fundamentals", 2800m),
-                ("Project Management in Construction", 4200m),
-                ("Revit Architecture complete course", 3000m),
-                ("Structural Design Basics", 2500m)
+                ("AutoCAD for Civil Engineers", 3500m, "https://images.unsplash.com/photo-1581092160607-ee22621dd758?w=800&auto=format&fit=crop&q=80"),
+                ("Interior Design Fundamentals", 2800m, "https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?w=800&auto=format&fit=crop&q=80"),
+                ("Project Management in Construction", 4200m, "https://images.unsplash.com/photo-1541888946425-d81bb19240f5?w=800&auto=format&fit=crop&q=80"),
+                ("Revit Architecture complete course", 3000m, "https://images.unsplash.com/photo-1512917774080-9991f1c4c750?w=800&auto=format&fit=crop&q=80"),
+                ("Structural Design Basics", 2500m, "https://images.unsplash.com/photo-1503387762-592deb58ef4e?w=800&auto=format&fit=crop&q=80")
             };
 
             var courses = new Dictionary<string, Course>();
-            foreach (var (title, price) in courseTitles)
+            foreach (var (title, price, coverUrl) in courseTitles)
             {
                 var course = await context.Courses.FirstOrDefaultAsync(c => c.Title == title);
                 if (course == null)
@@ -732,10 +732,16 @@ namespace VDCBD.API.Data
                         Description = $"{title} practical industry masterclass designed by VDCBD engineers.",
                         Price = price,
                         InstructorName = "Engr. Zahidul Islam",
+                        ThumbnailUrl = coverUrl,
                         IsPublished = true,
                         CreatedAt = DateTimeOffset.UtcNow.AddDays(-15)
                     };
                     context.Courses.Add(course);
+                }
+                else if (string.IsNullOrEmpty(course.ThumbnailUrl))
+                {
+                    course.ThumbnailUrl = coverUrl;
+                    context.Courses.Update(course);
                 }
                 courses[title] = course;
             }

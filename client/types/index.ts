@@ -54,6 +54,7 @@ export interface CourseResponseDto {
   price: number;
   videoUrl?: string;
   instructorName?: string;
+  thumbnailUrl?: string;
   isPublished: boolean;
   createdAt: string;
   updatedAt?: string;

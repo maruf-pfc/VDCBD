@@ -14,29 +14,66 @@ async function getCourse(id: string) {
   }
 }
 
+function getFallbackCourseImage(title: string): string {
+  const t = (title || "").toLowerCase();
+  if (t.includes("autocad")) {
+    return "https://images.unsplash.com/photo-1581092160607-ee22621dd758?w=1200&auto=format&fit=crop&q=80";
+  }
+  if (t.includes("revit")) {
+    return "https://images.unsplash.com/photo-1512917774080-9991f1c4c750?w=1200&auto=format&fit=crop&q=80";
+  }
+  if (t.includes("interior")) {
+    return "https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?w=1200&auto=format&fit=crop&q=80";
+  }
+  if (t.includes("structural") || t.includes("etabs")) {
+    return "https://images.unsplash.com/photo-1503387762-592deb58ef4e?w=1200&auto=format&fit=crop&q=80";
+  }
+  return "https://images.unsplash.com/photo-1541888946425-d81bb19240f5?w=1200&auto=format&fit=crop&q=80";
+}
+
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
   const { id } = await params;
   const course = await getCourse(id);
+  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://vdcbd.com";
+
   if (!course) {
     return {
       title: "Course Not Found | Victory Design & Construction",
     };
   }
+
+  // Resolve cover photo: preference course.thumbnailUrl > title-based industry photo
+  let rawCover = course.thumbnailUrl || getFallbackCourseImage(course.title);
+  const coverImageUrl = rawCover.startsWith("http") ? rawCover : `${siteUrl.replace(/\/$/, "")}${rawCover.startsWith("/") ? "" : "/"}${rawCover}`;
+  const courseUrl = `${siteUrl.replace(/\/$/, "")}/courses/${id}`;
+  const description = course.description || "Enroll in VDCBD Professional Engineering Training. Industry-standard practical courses in Bangladesh.";
+
   return {
     title: `${course.title} | Victory Design & Construction`,
-    description: course.description || "Enroll in VDCBD Professional Engineering Training. Industry-standard practical courses in Bangladesh.",
+    description,
+    alternates: {
+      canonical: courseUrl,
+    },
     openGraph: {
       title: `${course.title} | Victory Design & Construction`,
-      description: course.description || "Enroll in VDCBD Professional Engineering Training. Industry-standard practical courses in Bangladesh.",
-      type: "website",
+      description,
+      url: courseUrl,
+      siteName: "Victory Design & Construction (VDCBD)",
+      type: "article",
       images: [
         {
-          url: "https://images.unsplash.com/photo-1504307651254-35680f356dfd?w=800",
+          url: coverImageUrl,
           width: 1200,
           height: 630,
           alt: course.title,
         },
       ],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: `${course.title} | Victory Design & Construction`,
+      description,
+      images: [coverImageUrl],
     },
   };
 }
