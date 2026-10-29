@@ -100,9 +100,11 @@ function PaymentMethodBadge({ method }: { method?: string | null }) {
   if (m.includes("bkash")) {
     return (
       <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#FFF0F5] dark:bg-pink-950/30 text-[#D12053] dark:text-pink-300 font-bold text-[11px] border border-[#F8BBD0] dark:border-pink-900/40 shadow-2xs">
-        <svg viewBox="0 0 32 32" className="w-3.5 h-3.5 shrink-0" fill="currentColor">
-          <path d="M17.8 2.5L7.2 13.1l6.1 1.8 11.2-11.2-6.7-1.2zm2.8 6.2L9.5 19.8l10.3 7.8 8.8-21.8-8 3.2zm-7.6 14.6l-6.2-1.9 3.5 6.9 2.7-5z" />
-        </svg>
+        <img
+          src="/payments/bkash.png"
+          alt="bKash"
+          className="w-4 h-4 object-contain shrink-0"
+        />
         <span>bKash</span>
       </span>
     );
@@ -110,9 +112,12 @@ function PaymentMethodBadge({ method }: { method?: string | null }) {
 
   if (m.includes("ssl")) {
     return (
-      <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-lg bg-[#004A8F] text-white font-bold text-[11px] shadow-2xs border border-[#00386C]">
-        <span className="bg-white/20 px-1 py-0.2 rounded text-[9px] font-black tracking-tight">SSLC</span>
-        <span>SSLCommerz</span>
+      <span className="inline-flex items-center px-2 py-0.5 rounded-lg bg-[#004A8F] shadow-2xs border border-[#00386C]">
+        <img
+          src="/payments/sslcommerz.png"
+          alt="SSLCommerz"
+          className="h-4.5 w-auto max-w-[85px] object-contain shrink-0 brightness-110"
+        />
       </span>
     );
   }
@@ -120,10 +125,25 @@ function PaymentMethodBadge({ method }: { method?: string | null }) {
   if (m.includes("nagad")) {
     return (
       <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#FEF5E7] dark:bg-amber-950/30 text-[#D35400] dark:text-amber-400 font-bold text-[11px] border border-[#FAD7A0] dark:border-amber-900/40 shadow-2xs">
-        <svg viewBox="0 0 24 24" className="w-3.5 h-3.5 shrink-0" fill="currentColor">
-          <path d="M12 2C8 7 6 10 6 14a6 6 0 0012 0c0-4-2-7-6-12zm0 16a3 3 0 01-3-3c0-2 1-3.5 3-5.5 2 2 3 3.5 3 5.5a3 3 0 01-3 3z" />
-        </svg>
+        <img
+          src="/payments/nagad.png"
+          alt="Nagad"
+          className="w-4 h-4 object-contain shrink-0"
+        />
         <span>Nagad</span>
+      </span>
+    );
+  }
+
+  if (m.includes("rocket")) {
+    return (
+      <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#F5EEF8] dark:bg-purple-950/30 text-[#8E44AD] dark:text-purple-300 font-bold text-[11px] border border-[#D7BDE2] dark:border-purple-900/40 shadow-2xs">
+        <img
+          src="/payments/rocket.png"
+          alt="Rocket"
+          className="w-4 h-4 object-contain shrink-0"
+        />
+        <span>Rocket</span>
       </span>
     );
   }
@@ -660,6 +680,7 @@ export default function AdminPaymentsPage() {
           <option value="bKash">bKash</option>
           <option value="SSLCommerz">SSLCommerz</option>
           <option value="Nagad">Nagad</option>
+          <option value="Rocket">Rocket</option>
           <option value="Bank Transfer">Bank Transfer</option>
         </select>
 
