@@ -181,7 +181,7 @@ export default function ManageSeminarsPage() {
   const [typeFilter, setTypeFilter] = useState("all");
   const [dateRangeFilter, setDateRangeFilter] = useState("");
   const [page, setPage] = useState(1);
-  const [pageSize, setPageSize] = useState(12);
+  const [pageSize, setPageSize] = useState(13);
 
   // Selected Rows (Checkboxes)
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
@@ -265,6 +265,17 @@ export default function ManageSeminarsPage() {
     document.addEventListener("mousedown", handleClickOutside);
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
+
+  // Prevent background page scrolling when modal is open
+  useEffect(() => {
+    if (isFormOpen) {
+      const originalOverflow = document.body.style.overflow;
+      document.body.style.overflow = "hidden";
+      return () => {
+        document.body.style.overflow = originalOverflow;
+      };
+    }
+  }, [isFormOpen]);
 
   // Form Management
   const {
@@ -1185,8 +1196,8 @@ export default function ManageSeminarsPage() {
                   }}
                   className="px-2 py-1 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg text-slate-700 dark:text-slate-300 font-bold"
                 >
+                  <option value={13}>13</option>
                   <option value={8}>8</option>
-                  <option value={12}>12</option>
                   <option value={24}>24</option>
                 </select>
               </div>
@@ -1580,13 +1591,13 @@ export default function ManageSeminarsPage() {
 
       {/* ── 10. Add / Edit Seminar Drawer / Modal ── */}
       {isFormOpen && (
-        <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-6">
+        <div className="fixed inset-0 z-50 overflow-hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-6">
           <div
             className="fixed inset-0 -z-10"
             onClick={() => setIsFormOpen(false)}
           />
 
-          <div className="relative w-full max-w-2xl bg-white dark:bg-[#0E1A27] rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-800 max-h-[88vh] h-[88vh] sm:h-auto flex flex-col min-h-0 overflow-hidden my-auto animate-in fade-in zoom-in-95">
+          <div className="relative w-full max-w-2xl bg-white dark:bg-[#0E1A27] rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-800 h-[88vh] max-h-[88vh] flex flex-col min-h-0 overflow-hidden my-auto animate-in fade-in zoom-in-95">
             {/* Modal Header */}
             <div className="p-5 px-6 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between shrink-0 bg-white dark:bg-[#0E1A27]">
               <div>
