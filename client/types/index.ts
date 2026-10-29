@@ -381,17 +381,36 @@ export interface BlogPostResponseDto {
 // ─────────────────────────────────────────────────────────────────────────────
 // Seminars & Free/Paid Sessions
 // ─────────────────────────────────────────────────────────────────────────────
+export interface SeminarSpeaker {
+  name: string;
+  role: string;
+  company?: string;
+  avatarUrl?: string;
+  linkedinUrl?: string;
+}
+
 export interface SeminarResponseDto {
   id: string;
   title: string;
   titleBn?: string;
+  description?: string;
+  fullDescription?: string;
+  imageUrl?: string;
+  imagePublicId?: string;
   dateText: string;
   dateTextBn?: string;
   timeText: string;
   timeTextBn?: string;
   scheduledAt?: string;
+  endAt?: string;
   location: string;
   locationBn?: string;
+  joinUrl?: string;
+  seminarType: string; // Online, Hybrid, In-Person
+  status: string; // Upcoming, Completed, Cancelled
+  capacity?: number;
+  registeredCount: number;
+  speakersJson?: string;
   isFree: boolean;
   formUrl: string;
   statusText?: string;
@@ -405,13 +424,24 @@ export interface SeminarResponseDto {
 export interface CreateSeminarDto {
   title: string;
   titleBn?: string;
+  description?: string;
+  fullDescription?: string;
+  imageUrl?: string;
+  imagePublicId?: string;
   dateText: string;
   dateTextBn?: string;
   timeText: string;
   timeTextBn?: string;
   scheduledAt?: string;
+  endAt?: string;
   location: string;
   locationBn?: string;
+  joinUrl?: string;
+  seminarType: string;
+  status: string;
+  capacity?: number;
+  registeredCount?: number;
+  speakersJson?: string;
   isFree: boolean;
   formUrl: string;
   statusText?: string;
@@ -423,19 +453,52 @@ export interface CreateSeminarDto {
 export interface UpdateSeminarDto {
   title: string;
   titleBn?: string;
+  description?: string;
+  fullDescription?: string;
+  imageUrl?: string;
+  imagePublicId?: string;
   dateText: string;
   dateTextBn?: string;
   timeText: string;
   timeTextBn?: string;
   scheduledAt?: string;
+  endAt?: string;
   location: string;
   locationBn?: string;
+  joinUrl?: string;
+  seminarType: string;
+  status: string;
+  capacity?: number;
+  registeredCount?: number;
+  speakersJson?: string;
   isFree: boolean;
   formUrl: string;
   statusText?: string;
   statusTextBn?: string;
   isActive: boolean;
   displayOrder: number;
+}
+
+export interface SeminarSummaryDto {
+  totalSeminars: number;
+  upcomingCount: number;
+  completedCount: number;
+  cancelledCount: number;
+  totalSparkline?: number[];
+  upcomingSparkline?: number[];
+  completedSparkline?: number[];
+  cancelledSparkline?: number[];
+}
+
+export interface SeminarFilterParams {
+  search?: string;
+  status?: string;
+  location?: string;
+  type?: string;
+  fromDate?: string;
+  toDate?: string;
+  page?: number;
+  pageSize?: number;
 }
 
 // ─────────────────────────────────────────────────────────────────────────────

@@ -3,7 +3,6 @@
 [![Backend CI](https://github.com/maruf-pfc/VDCBD/actions/workflows/backend.yml/badge.svg)](https://github.com/maruf-pfc/VDCBD/actions/workflows/backend.yml)
 [![Frontend CI](https://github.com/maruf-pfc/VDCBD/actions/workflows/frontend.yml/badge.svg)](https://github.com/maruf-pfc/VDCBD/actions/workflows/frontend.yml)
 [![Docker CI](https://github.com/maruf-pfc/VDCBD/actions/workflows/docker.yml/badge.svg)](https://github.com/maruf-pfc/VDCBD/actions/workflows/docker.yml)
-[![Security & SAST](https://github.com/maruf-pfc/VDCBD/actions/workflows/security.yml/badge.svg)](https://github.com/maruf-pfc/VDCBD/actions/workflows/security.yml)
 [![Framework](https://img.shields.io/badge/Next.js-16-black?style=flat-square&logo=next.js)](https://nextjs.org/)
 [![Backend](https://img.shields.io/badge/.NET-10.0-purple?style=flat-square&logo=dotnet)](https://dotnet.microsoft.com/)
 [![Database](https://img.shields.io/badge/PostgreSQL-16-blue?style=flat-square&logo=postgresql)](https://www.postgresql.org/)
@@ -36,7 +35,7 @@
 *   **👤 User Profile & Cloudinary Avatar Management**: Secure profile picture upload system (`JPG`, `PNG`, `WEBP` up to 5MB) via Cloudinary storage, interactive drag & drop with live preview, removal control, and instant avatar synchronization across desktop/mobile navigation bars, student dashboard, and admin sidebar.
 *   **🛠️ Comprehensive Admin Control Suite (`/admin`)**: Unified administrative dashboard for Users (role promotion, status toggles), Courses & Curriculum, Blogs, Seminars, Projects, Careers, Payments, FAQs, Services, and AI Chatbot Context.
 *   **🚀 Production Security & SEO Infrastructure**: Google Schema.org JSON-LD structured data, dynamic `sitemap.ts`, `robots.ts`, and strict HTTP security headers (`X-Frame-Options`, `X-Content-Type-Options`, `X-XSS-Protection`).
-*   **⚡ Strict Code Quality & Clean Architecture**: Built with 4-Layer Clean Architecture, Repository Pattern, Unit of Work, Serilog, FluentValidation, fully typed with TypeScript, tested with **xUnit** (Backend - 82 tests) and **Vitest** (Frontend - 13 tests), with zero compiler warnings or lint errors.
+*   **⚡ Strict Code Quality & Clean Architecture**: Built with 4-Layer Clean Architecture, Repository Pattern, Unit of Work, Serilog, FluentValidation, fully typed with TypeScript, tested with **xUnit** (Backend - 86 tests) and **Vitest** (Frontend - 13 tests), with zero compiler warnings or lint errors.
 *   **🎬 Dedicated Media Library & Video Streaming**: Comprehensive Cloudinary media management (`/admin/media`), chunked video uploads with H.264 transcoding, background workers with live Server-Sent Events (SSE) progress streaming, and instant course lesson assignment by searching filename or title.
 *   **🔑 Resilient JWT Authentication & Refresh**: Short-lived JWT access tokens backed by persistent refresh tokens (`/api/auth/refresh-token`) with seamless client Axios 401 retry interception.
 
@@ -88,7 +87,7 @@ graph LR
 | **Backend Architecture** | Clean Architecture (.NET 10) | 10.0 | Domain, Application, Infrastructure, API layers |
 | **Patterns & Logging** | Repo Pattern, UnitOfWork, Serilog, FluentValidation | Latest | SOLID clean separation & structured logging |
 | **ORM & Database** | Entity Framework Core & PostgreSQL | 10.0 / 16 | Relational persistence, migrations, and DbSeeder |
-| **Backend Testing** | xUnit & EF Core InMemory | 2.9.3 | Unit & characterization test suite (82 tests) |
+| **Backend Testing** | xUnit & EF Core InMemory | 2.9.3 | Unit & characterization test suite (86 tests) |
 | **AI Integration** | Google Gemini API | `@google/genai` | Intelligent chat and customer consultation |
 | **Cloud Storage** | Cloudinary | Latest | Master folder `vdcbd`, chunked video, SSE progress stream |
 | **Build & Tooling** | Bun & .NET SDK | Bun 1.2+ / .NET 10 | Fast package management and runtime toolchains |
@@ -116,7 +115,7 @@ VDCBD/
 │   ├── VDCBD.Application/      # DTOs, Service/Repository Interfaces, FluentValidators
 │   ├── VDCBD.Infrastructure/   # EF Core AppDbContext, Repositories, UnitOfWork, Cloudinary
 │   ├── VDCBD.API/              # Controllers, Middlewares, DI Container Composition Root
-│   └── VDCBD.Tests/            # xUnit Test Suite (82 tests, 100% pass)
+│   └── VDCBD.Tests/            # xUnit Test Suite (86 tests, 100% pass)
 ├── scripts/                    # Automation & Orchestration Shell Scripts
 │   ├── setup.sh                # Complete environment setup, build, and test verification
 │   └── deploy.sh               # One-command Docker production deployment
@@ -138,7 +137,7 @@ Control the entire stack with the enhanced `./dev.sh` CLI:
 # Start both Backend (.NET API :5240) and Frontend (Next.js :3000) concurrently
 ./dev.sh
 
-# Run both Backend (82 xUnit tests) and Frontend (13 Vitest tests) test suites
+# Run both Backend (86 xUnit tests) and Frontend (13 Vitest tests) test suites
 ./dev.sh test
 
 # Build the .NET Clean Architecture solution and verify TypeScript types
@@ -147,10 +146,6 @@ Control the entire stack with the enhanced `./dev.sh` CLI:
 # Full pipeline health check (build + typecheck + ESLint + tests)
 ./dev.sh check
 ```
-
-*   **Frontend**: `http://localhost:3000`
-*   **Backend API**: `http://localhost:5240` (Swagger UI: `http://localhost:5240/swagger`)
-*   *Press `Ctrl+C` to gracefully shut down both services.*
 
 *   **Frontend**: `http://localhost:3000`
 *   **Backend API**: `http://localhost:5240` (Swagger UI: `http://localhost:5240/swagger`)
@@ -165,7 +160,7 @@ Run the complete automated environment check, dependency restoration, typecheck,
 ./scripts/setup.sh
 ```
 
-*This script verifies prerequisites (.NET 10 SDK, Bun/Node, Docker), initializes `.env` configurations, executes all 46 backend xUnit tests, verifies TypeScript types, runs 8 frontend Vitest tests, and verifies the production Next.js build.*
+*This script verifies prerequisites (.NET 10 SDK, Bun/Node, Docker), initializes `.env` configurations, executes all 86 backend xUnit tests, verifies TypeScript types, runs 13 frontend Vitest tests, and verifies the production Next.js build.*
 
 ---
 
@@ -281,7 +276,7 @@ On initial startup, `DbSeeder.cs` provisions default accounts for development an
 
 | Role | Email | Password | Purpose |
 | :--- | :--- | :--- | :--- |
-| **Administrator** | Defined in `Admin__Email` (`admin@vtclbd.com`) | Defined in `Admin__Password` | Full administrative access to `/admin` |
+| **Administrator** | Defined in `Admin__Email` (`.env.local` / Coolify) | Defined in `Admin__Password` | Full administrative access to `/admin` |
 | **Student** | `student@vdcbd.com` | `Student@123` | Testing the learning player, dashboard & certificates |
 
 > ⚠️ **Security Warning**: Always change default passwords and JWT secret keys prior to deploying to a public production environment.
@@ -295,7 +290,7 @@ The automated CI/CD pipeline is decomposed into dedicated, high-performance GitH
 1. **[Backend CI (`backend.yml`)](https://github.com/maruf-pfc/VDCBD/actions/workflows/backend.yml)**:
    - Path-filtered on `server/**` and `VDCBD.slnx`.
    - Restores and compiles the 4-layer Clean Architecture solution in Release configuration with NuGet caching.
-   - Executes the complete xUnit test suite (82 tests) and publishes TRX test result artifacts.
+   - Executes the complete xUnit test suite (86 tests) and publishes TRX test result artifacts.
 2. **[Frontend CI (`frontend.yml`)](https://github.com/maruf-pfc/VDCBD/actions/workflows/frontend.yml)**:
    - Path-filtered on `client/**`.
    - Installs dependencies using Bun, verifies strict TypeScript types (`tsc --noEmit`), checks ESLint rules.
@@ -303,9 +298,5 @@ The automated CI/CD pipeline is decomposed into dedicated, high-performance GitH
 3. **[Docker & DevOps CI (`docker.yml`)](https://github.com/maruf-pfc/VDCBD/actions/workflows/docker.yml)**:
    - Validates `docker-compose.yml` configuration syntax.
    - Executes multi-stage Docker builds for backend and frontend with GitHub Actions layer caching (`type=gha`).
-4. **[Security & SAST Scanning (`security.yml`)](https://github.com/maruf-pfc/VDCBD/actions/workflows/security.yml)**:
-   - **Gitleaks**: Scans git history and commits to prevent credential and secret leaks.
-   - **GitHub CodeQL**: Deep static application security testing (SAST) across C# and TypeScript/JavaScript.
-   - Scheduled weekly scans on Monday 04:00 UTC.
-5. **[Auto PR Labeler (`labeler.yml`)](https://github.com/maruf-pfc/VDCBD/actions/workflows/labeler.yml)**:
+4. **[Auto PR Labeler (`labeler.yml`)](https://github.com/maruf-pfc/VDCBD/actions/workflows/labeler.yml)**:
    - Automatically tags pull requests with `backend`, `frontend`, `devops`, `ci-cd`, `documentation`, or `security` based on changed files defined in `.github/labeler.yml`.

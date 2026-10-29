@@ -31,6 +31,20 @@ namespace VDCBD.API.Models
         public string? StatusText { get; set; } = "Seminar time is coming soon 🚀";
         public string? StatusTextBn { get; set; } = "শুরু হতে বাকি";
 
+        public string? Description { get; set; }
+        public string? FullDescription { get; set; }
+        public string? ImageUrl { get; set; }
+        public string? ImagePublicId { get; set; }
+
+        public string SeminarType { get; set; } = "Online"; // Online, Hybrid, In-Person
+        public string Status { get; set; } = "Upcoming"; // Upcoming, Completed, Cancelled
+
+        public int? Capacity { get; set; } = 100;
+        public int RegisteredCount { get; set; } = 0;
+        public string? JoinUrl { get; set; }
+        public string? SpeakersJson { get; set; }
+        public DateTime? EndAt { get; set; }
+
         public bool IsActive { get; set; } = true;
         public int DisplayOrder { get; set; } = 0;
 

@@ -91,6 +91,9 @@ namespace VDCBD.API.Configs
             builder.Entity<Seminar>()
                 .HasIndex(s => new { s.IsActive, s.ScheduledAt });
 
+            builder.Entity<Seminar>()
+                .HasIndex(s => new { s.Status, s.ScheduledAt });
+
             // Unique slug for BlogPosts
             builder.Entity<BlogPost>()
                 .HasIndex(b => b.Slug)
