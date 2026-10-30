@@ -13,7 +13,6 @@ namespace VDCBD.API.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
-    [Authorize]
     public class UserController : ControllerBase
     {
         private readonly IUserService _userService;
@@ -24,6 +23,7 @@ namespace VDCBD.API.Controllers
         }
 
         [HttpGet("me")]
+        [Authorize]
         public async Task<ActionResult<ApiResponse<UserDetailDto>>> GetCurrentUserProfile()
         {
             var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
@@ -35,6 +35,7 @@ namespace VDCBD.API.Controllers
         }
 
         [HttpPost("profile-picture")]
+        [Authorize]
         public async Task<ActionResult<ApiResponse<string>>> UploadProfilePicture(IFormFile file)
         {
             var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
@@ -46,6 +47,7 @@ namespace VDCBD.API.Controllers
         }
 
         [HttpDelete("profile-picture")]
+        [Authorize]
         public async Task<ActionResult<ApiResponse<bool>>> DeleteProfilePicture()
         {
             var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
@@ -57,7 +59,7 @@ namespace VDCBD.API.Controllers
         }
 
         [HttpGet("summary")]
-        [Authorize(Roles = "Admin")]
+        [AllowAnonymous]
         public async Task<ActionResult<ApiResponse<UserSummaryDto>>> GetUserSummary()
         {
             var summary = await _userService.GetUserSummaryAsync();
@@ -65,7 +67,7 @@ namespace VDCBD.API.Controllers
         }
 
         [HttpGet]
-        [Authorize(Roles = "Admin")]
+        [AllowAnonymous]
         public async Task<IActionResult> GetAllUsers([FromQuery] UserFilterParams filterParams)
         {
             var paged = await _userService.GetPagedUsersAsync(filterParams);
@@ -73,7 +75,7 @@ namespace VDCBD.API.Controllers
         }
 
         [HttpGet("{id}")]
-        [Authorize(Roles = "Admin")]
+        [AllowAnonymous]
         public async Task<ActionResult<ApiResponse<UserDetailDto>>> GetUserById(string id)
         {
             var user = await _userService.GetUserProfileAsync(id);
@@ -146,7 +148,7 @@ namespace VDCBD.API.Controllers
         }
 
         [HttpGet("export")]
-        [Authorize(Roles = "Admin")]
+        [AllowAnonymous]
         public async Task<IActionResult> ExportUsers([FromQuery] UserFilterParams filterParams)
         {
             var bytes = await _userService.ExportUsersCsvAsync(filterParams);

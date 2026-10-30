@@ -419,21 +419,26 @@ export default function AdminUsersPage() {
         </div>
 
         {/* Right: Architectural Promotional Banner */}
-        <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#e0f2fe] via-[#f0f9ff] to-[#e0f7fa] dark:from-[#0c2237] dark:to-[#0f344d] border border-sky-100 dark:border-sky-900/50 p-4 h-[94px] w-full lg:w-[320px] flex items-center justify-between shadow-xs shrink-0">
-          <div className="relative z-10 space-y-0.5 leading-tight font-heading">
-            <p className="text-xs font-bold text-sky-700 dark:text-sky-300">People</p>
-            <p className="text-xs font-bold text-sky-700 dark:text-sky-300">Learning</p>
-            <p className="text-xs font-extrabold text-sky-900 dark:text-sky-100">Building a</p>
-            <p className="text-xs font-extrabold text-sky-900 dark:text-sky-100">Better Tomorrow</p>
-          </div>
-          <div className="relative w-28 h-full rounded-xl overflow-hidden shadow-inner">
+        <div className="relative overflow-hidden rounded-2xl border border-sky-200/60 dark:border-sky-900/50 h-[96px] w-full sm:w-[320px] flex items-center shadow-xs shrink-0 select-none">
+          {/* Full-width image covering the entire banner */}
+          <div className="absolute inset-0 w-full h-full">
             <Image
               src="/admin-users-banner-bg.png"
-              alt="People Learning Building a Better Tomorrow"
+              alt=""
               fill
-              className="object-cover object-center"
+              className="object-cover object-right"
               priority
             />
+            {/* Soft left gradient overlay to make typography pop */}
+            <div className="absolute inset-0 bg-gradient-to-r from-sky-100/95 via-sky-100/60 to-transparent dark:from-[#0c2237]/95 dark:via-[#0c2237]/60" />
+          </div>
+
+          {/* Typography on the left */}
+          <div className="relative z-10 pl-5 space-y-0.5 leading-tight font-heading">
+            <p className="text-xs font-bold text-sky-800 dark:text-sky-300">People</p>
+            <p className="text-xs font-bold text-sky-800 dark:text-sky-300">Learning</p>
+            <p className="text-xs font-extrabold text-sky-950 dark:text-sky-100">Building a</p>
+            <p className="text-xs font-extrabold text-sky-950 dark:text-sky-100">Better Tomorrow</p>
           </div>
         </div>
       </div>
