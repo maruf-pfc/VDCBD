@@ -53,11 +53,47 @@ export interface CourseResponseDto {
   description: string;
   price: number;
   videoUrl?: string;
+  videoPublicId?: string;
   instructorName?: string;
   thumbnailUrl?: string;
   isPublished: boolean;
   createdAt: string;
   updatedAt?: string;
+  moduleCount?: number;
+  lessonCount?: number;
+  enrollmentCount?: number;
+}
+
+export interface CourseSummaryDto {
+  totalCourses: number;
+  publishedCount: number;
+  draftCount: number;
+  totalEnrollments: number;
+}
+
+export interface CourseFilterParams {
+  search?: string;
+  status?: string;
+  instructor?: string;
+  sortBy?: string;
+  pageNumber?: number;
+  pageSize?: number;
+}
+
+export interface ReorderModulesDto {
+  courseId: string;
+  moduleIds: string[];
+}
+
+export interface ReorderLessonsDto {
+  moduleId: string;
+  lessonIds: string[];
+}
+
+export interface UpdateResourceLinkDto {
+  title?: string;
+  url?: string;
+  type?: string;
 }
 
 export interface FeedbackResponseDto {
