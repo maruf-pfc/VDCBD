@@ -74,7 +74,7 @@ namespace VDCBD.API.Controllers
             return Ok(ApiResponse<IEnumerable<CourseResponseDto>>.SuccessResponse(result));
         }
 
-        [HttpGet("{id}")]
+        [HttpGet("{id:guid}")]
         [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(ApiResponse<CourseResponseDto>))]
         [ProducesResponseType(StatusCodes.Status404NotFound, Type = typeof(ApiResponse<object>))]
         public async Task<ActionResult<ApiResponse<CourseResponseDto>>> GetCourseById(
@@ -98,7 +98,7 @@ namespace VDCBD.API.Controllers
         }
 
         [Authorize(Roles = "Admin")]
-        [HttpPut("{id}")]
+        [HttpPut("{id:guid}")]
         [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(ApiResponse<CourseResponseDto>))]
         [ProducesResponseType(StatusCodes.Status404NotFound, Type = typeof(ApiResponse<object>))]
         public async Task<ActionResult<ApiResponse<CourseResponseDto>>> UpdateCourse(
@@ -111,7 +111,7 @@ namespace VDCBD.API.Controllers
         }
 
         [Authorize(Roles = "Admin")]
-        [HttpDelete("{id}")]
+        [HttpDelete("{id:guid}")]
         [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(ApiResponse<bool>))]
         [ProducesResponseType(StatusCodes.Status404NotFound, Type = typeof(ApiResponse<object>))]
         public async Task<ActionResult<ApiResponse<bool>>> DeleteCourse(

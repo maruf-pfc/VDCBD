@@ -710,18 +710,19 @@ namespace VDCBD.API.Data
                 studentUsers[email] = user;
             }
 
-            // 3. Seed Courses with authentic Cover Photos
+            // 3. Seed Courses with authentic Cover Photos & Draft course
             var courseTitles = new[]
             {
-                ("AutoCAD for Civil Engineers", 3500m, "https://images.unsplash.com/photo-1581092160607-ee22621dd758?w=800&auto=format&fit=crop&q=80"),
-                ("Interior Design Fundamentals", 2800m, "https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?w=800&auto=format&fit=crop&q=80"),
-                ("Project Management in Construction", 4200m, "https://images.unsplash.com/photo-1541888946425-d81bb19240f5?w=800&auto=format&fit=crop&q=80"),
-                ("Revit Architecture complete course", 3000m, "https://images.unsplash.com/photo-1512917774080-9991f1c4c750?w=800&auto=format&fit=crop&q=80"),
-                ("Structural Design Basics", 2500m, "https://images.unsplash.com/photo-1503387762-592deb58ef4e?w=800&auto=format&fit=crop&q=80")
+                ("AutoCAD for Civil Engineers", 3500m, "https://images.unsplash.com/photo-1581092160607-ee22621dd758?w=800&auto=format&fit=crop&q=80", "Engr. Zahidul Islam", true),
+                ("Interior Design Fundamentals", 2800m, "https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?w=800&auto=format&fit=crop&q=80", "Engr. Zahidul Islam", true),
+                ("Project Management in Construction", 4200m, "https://images.unsplash.com/photo-1541888946425-d81bb19240f5?w=800&auto=format&fit=crop&q=80", "Engr. Zahidul Islam", true),
+                ("Revit Architecture complete course", 3000m, "https://images.unsplash.com/photo-1512917774080-9991f1c4c750?w=800&auto=format&fit=crop&q=80", "Engr. Zahidul Islam", true),
+                ("Structural Design Basics", 2500m, "https://images.unsplash.com/photo-1503387762-592deb58ef4e?w=800&auto=format&fit=crop&q=80", "Engr. Zahidul Islam", true),
+                ("BIM for Infrastructure", 3500m, "https://images.unsplash.com/photo-1503387762-592deb58ef4e?w=800&auto=format&fit=crop&q=80", "Engr. M. Rahman", false),
             };
 
             var courses = new Dictionary<string, Course>();
-            foreach (var (title, price, coverUrl) in courseTitles)
+            foreach (var (title, price, coverUrl, instructor, isPublished) in courseTitles)
             {
                 var course = await context.Courses.FirstOrDefaultAsync(c => c.Title == title);
                 if (course == null)
@@ -729,23 +730,163 @@ namespace VDCBD.API.Data
                     course = new Course
                     {
                         Title = title,
-                        Description = $"{title} practical industry masterclass designed by VDCBD engineers.",
+                        Description = $"{title} practical industry masterclass designed by VDCBD engineers. Covers 2D drafting, 3D modeling, site planning, and professional standards.",
                         Price = price,
-                        InstructorName = "Engr. Zahidul Islam",
+                        InstructorName = instructor,
                         ThumbnailUrl = coverUrl,
-                        IsPublished = true,
+                        IsPublished = isPublished,
                         CreatedAt = DateTimeOffset.UtcNow.AddDays(-15)
                     };
                     context.Courses.Add(course);
                 }
-                else if (string.IsNullOrEmpty(course.ThumbnailUrl))
+                else
                 {
-                    course.ThumbnailUrl = coverUrl;
+                    if (string.IsNullOrEmpty(course.ThumbnailUrl)) course.ThumbnailUrl = coverUrl;
+                    if (string.IsNullOrEmpty(course.InstructorName)) course.InstructorName = instructor;
                     context.Courses.Update(course);
                 }
                 courses[title] = course;
             }
             await context.SaveChangesAsync();
+
+            // 3.1. Seed Authentic Course Curriculum (Modules, VideoLessons, Resources)
+            if (!await context.CourseModules.AnyAsync())
+            {
+                if (courses.TryGetValue("AutoCAD for Civil Engineers", out var autocad))
+                {
+                    var m1 = new CourseModule
+                    {
+                        CourseId = autocad.Id,
+                        Title = "Module 01 — Introduction to AutoCAD Interface",
+                        Description = "Workspace setup, navigation tools, drawing limits, and standard units.",
+                        Order = 1,
+                        IsPublished = true,
+                        CreatedAt = DateTime.UtcNow.AddDays(-14),
+                        VideoLessons = new List<VideoLesson>
+                        {
+                            new() { Title = "AutoCAD Interface & Navigation", VideoUrl = "https://www.youtube.com/watch?v=cmR9cfWJRUU", DurationInSeconds = 720, Order = 1, IsPublished = true, CreatedAt = DateTime.UtcNow.AddDays(-14) },
+                            new() { Title = "Units, Limits & Coordinate Systems", VideoUrl = "https://www.youtube.com/watch?v=cmR9cfWJRUU", DurationInSeconds = 840, Order = 2, IsPublished = true, CreatedAt = DateTime.UtcNow.AddDays(-14) },
+                            new() { Title = "Basic Drawing Commands (Line, Circle, Arc)", VideoUrl = "https://www.youtube.com/watch?v=cmR9cfWJRUU", DurationInSeconds = 960, Order = 3, IsPublished = true, CreatedAt = DateTime.UtcNow.AddDays(-14) },
+                        },
+                        ResourceLinks = new List<ResourceLink>
+                        {
+                            new() { Title = "AutoCAD Shortcut Guide.pdf", Url = "https://vdcbd.com/resources/autocad-shortcuts.pdf", Type = "PDF", CreatedAt = DateTime.UtcNow.AddDays(-14) },
+                            new() { Title = "Civil Drawing Template.dwg", Url = "https://vdcbd.com/resources/civil-template.dwg", Type = "Other", CreatedAt = DateTime.UtcNow.AddDays(-14) },
+                        }
+                    };
+
+                    var m2 = new CourseModule
+                    {
+                        CourseId = autocad.Id,
+                        Title = "Module 02 — 2D Drawing Fundamentals & Layers",
+                        Description = "Object manipulation, trimming, offsetting, fillet, and professional layer management.",
+                        Order = 2,
+                        IsPublished = true,
+                        CreatedAt = DateTime.UtcNow.AddDays(-13),
+                        VideoLessons = new List<VideoLesson>
+                        {
+                            new() { Title = "Modify Tools (Trim, Extend, Offset, Fillet)", VideoUrl = "https://www.youtube.com/watch?v=cmR9cfWJRUU", DurationInSeconds = 900, Order = 1, IsPublished = true, CreatedAt = DateTime.UtcNow.AddDays(-13) },
+                            new() { Title = "Layers, Line Types & Line Weights", VideoUrl = "https://www.youtube.com/watch?v=cmR9cfWJRUU", DurationInSeconds = 1050, Order = 2, IsPublished = true, CreatedAt = DateTime.UtcNow.AddDays(-13) },
+                            new() { Title = "Dimensioning & Text Annotation Standards", VideoUrl = "https://www.youtube.com/watch?v=cmR9cfWJRUU", DurationInSeconds = 980, Order = 3, IsPublished = true, CreatedAt = DateTime.UtcNow.AddDays(-13) },
+                        },
+                        ResourceLinks = new List<ResourceLink>
+                        {
+                            new() { Title = "Practice Drawing Exercise.pdf", Url = "https://vdcbd.com/resources/autocad-exercise-01.pdf", Type = "PDF", CreatedAt = DateTime.UtcNow.AddDays(-13) },
+                        }
+                    };
+
+                    var m3 = new CourseModule
+                    {
+                        CourseId = autocad.Id,
+                        Title = "Module 03 — Architectural Floor Plans & Sections",
+                        Description = "Complete residential architectural floor plan drafting and section detailing.",
+                        Order = 3,
+                        IsPublished = true,
+                        CreatedAt = DateTime.UtcNow.AddDays(-12),
+                        VideoLessons = new List<VideoLesson>
+                        {
+                            new() { Title = "Drafting Ground Floor Wall Layout", VideoUrl = "https://www.youtube.com/watch?v=cmR9cfWJRUU", DurationInSeconds = 1200, Order = 1, IsPublished = true, CreatedAt = DateTime.UtcNow.AddDays(-12) },
+                            new() { Title = "Placing Doors, Windows & Custom Blocks", VideoUrl = "https://www.youtube.com/watch?v=cmR9cfWJRUU", DurationInSeconds = 1100, Order = 2, IsPublished = true, CreatedAt = DateTime.UtcNow.AddDays(-12) },
+                        },
+                        ResourceLinks = new List<ResourceLink>
+                        {
+                            new() { Title = "Sample Architectural Plans.zip", Url = "https://vdcbd.com/resources/sample-plans.zip", Type = "ZIP", CreatedAt = DateTime.UtcNow.AddDays(-12) },
+                        }
+                    };
+
+                    context.CourseModules.AddRange(m1, m2, m3);
+                }
+
+                if (courses.TryGetValue("Revit Architecture complete course", out var revit))
+                {
+                    var r1 = new CourseModule
+                    {
+                        CourseId = revit.Id,
+                        Title = "Module 01 — BIM Concepts & Revit UI",
+                        Description = "Understanding Building Information Modeling, project setup, levels and grids.",
+                        Order = 1,
+                        IsPublished = true,
+                        CreatedAt = DateTime.UtcNow.AddDays(-10),
+                        VideoLessons = new List<VideoLesson>
+                        {
+                            new() { Title = "Introduction to BIM & Revit Workflow", VideoUrl = "https://www.youtube.com/watch?v=cmR9cfWJRUU", DurationInSeconds = 850, Order = 1, IsPublished = true, CreatedAt = DateTime.UtcNow.AddDays(-10) },
+                            new() { Title = "Setting Up Project Levels and Column Grids", VideoUrl = "https://www.youtube.com/watch?v=cmR9cfWJRUU", DurationInSeconds = 950, Order = 2, IsPublished = true, CreatedAt = DateTime.UtcNow.AddDays(-10) },
+                        },
+                        ResourceLinks = new List<ResourceLink>
+                        {
+                            new() { Title = "Revit BIM Standards Guide.pdf", Url = "https://vdcbd.com/resources/revit-standards.pdf", Type = "PDF", CreatedAt = DateTime.UtcNow.AddDays(-10) },
+                        }
+                    };
+
+                    var r2 = new CourseModule
+                    {
+                        CourseId = revit.Id,
+                        Title = "Module 02 — 3D Building Elements",
+                        Description = "Modeling walls, doors, windows, curtain walls, floors, and roofs.",
+                        Order = 2,
+                        IsPublished = true,
+                        CreatedAt = DateTime.UtcNow.AddDays(-9),
+                        VideoLessons = new List<VideoLesson>
+                        {
+                            new() { Title = "Compound Wall Modeling & Materials", VideoUrl = "https://www.youtube.com/watch?v=cmR9cfWJRUU", DurationInSeconds = 1150, Order = 1, IsPublished = true, CreatedAt = DateTime.UtcNow.AddDays(-9) },
+                            new() { Title = "Doors, Windows & Curtain Wall Systems", VideoUrl = "https://www.youtube.com/watch?v=cmR9cfWJRUU", DurationInSeconds = 1000, Order = 2, IsPublished = true, CreatedAt = DateTime.UtcNow.AddDays(-9) },
+                        },
+                        ResourceLinks = new List<ResourceLink>
+                        {
+                            new() { Title = "Revit Families Pack.zip", Url = "https://vdcbd.com/resources/revit-families.zip", Type = "ZIP", CreatedAt = DateTime.UtcNow.AddDays(-9) },
+                        }
+                    };
+
+                    context.CourseModules.AddRange(r1, r2);
+                }
+
+                if (courses.TryGetValue("Structural Design Basics", out var structCourse))
+                {
+                    var s1 = new CourseModule
+                    {
+                        CourseId = structCourse.Id,
+                        Title = "Module 01 — Structural Analysis & Load Cases",
+                        Description = "Dead loads, live loads, BNBC compliance, and structural load path tracing.",
+                        Order = 1,
+                        IsPublished = true,
+                        CreatedAt = DateTime.UtcNow.AddDays(-8),
+                        VideoLessons = new List<VideoLesson>
+                        {
+                            new() { Title = "Gravity & Lateral Loads according to BNBC", VideoUrl = "https://www.youtube.com/watch?v=cmR9cfWJRUU", DurationInSeconds = 920, Order = 1, IsPublished = true, CreatedAt = DateTime.UtcNow.AddDays(-8) },
+                            new() { Title = "Slab, Beam and Column Load Combinations", VideoUrl = "https://www.youtube.com/watch?v=cmR9cfWJRUU", DurationInSeconds = 1080, Order = 2, IsPublished = true, CreatedAt = DateTime.UtcNow.AddDays(-8) },
+                        },
+                        ResourceLinks = new List<ResourceLink>
+                        {
+                            new() { Title = "BNBC Structural Code Cheatsheet.pdf", Url = "https://vdcbd.com/resources/bnbc-code.pdf", Type = "PDF", CreatedAt = DateTime.UtcNow.AddDays(-8) },
+                        }
+                    };
+
+                    context.CourseModules.Add(s1);
+                }
+
+                await context.SaveChangesAsync();
+                logger.LogInformation("Seeded course curriculum modules, lessons, and resources.");
+            }
 
             // 4. Seed Enrollments matching reference timestamps
             if (!await context.Enrollments.AnyAsync())

@@ -552,7 +552,7 @@ export default function AdminCoursesPage() {
   });
 
   return (
-    <div className="p-4 sm:p-6 lg:p-8 space-y-6 max-w-[1680px] mx-auto min-h-screen bg-[#F4F9FC] dark:bg-[#07131E] text-slate-800 dark:text-slate-100">
+    <div className="w-full p-4 sm:p-6 lg:p-8 space-y-6 min-h-screen bg-[#F4F9FC] dark:bg-[#07131E] text-slate-800 dark:text-slate-100">
       {/* ── 1. Top Breadcrumb & Page Header ── */}
       <div className="flex flex-col gap-1">
         <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-400 dark:text-slate-400">
@@ -596,7 +596,7 @@ export default function AdminCoursesPage() {
         </div>
       </div>
 
-      {/* ── 3. Four Dynamic Summary KPI Cards ── */}
+      {/* ── 3. Four Dynamic Summary KPI Cards (100% Database Driven) ── */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
         {/* Card 1: Total Courses */}
         <div className="bg-white dark:bg-[#0E1A27] rounded-2xl p-4 sm:p-5 border border-slate-200/80 dark:border-slate-800 shadow-[0_2px_8px_rgba(0,0,0,0.02)] flex flex-col justify-between hover:border-sky-400 transition-all">
@@ -608,14 +608,10 @@ export default function AdminCoursesPage() {
           </div>
           <div>
             <div className="text-2xl sm:text-3xl font-extrabold text-[#0F172A] dark:text-white tracking-tight">
-              {summary ? summary.totalCourses.toLocaleString("en-US") : "12"}
+              {summary ? summary.totalCourses.toLocaleString("en-US") : "0"}
             </div>
-            <div className="flex items-center justify-between mt-2">
-              <span className="text-[11px] font-bold text-emerald-600 dark:text-emerald-400 flex items-center gap-0.5">
-                ↗ +20%
-                <span className="text-[10px] text-slate-400 font-normal ml-1">All time courses</span>
-              </span>
-              <Sparkline data={[8, 9, 10, 11, 11, 12, 12]} color="#0284C7" />
+            <div className="mt-2 text-[11px] text-slate-400 font-normal">
+              All courses in catalog
             </div>
           </div>
         </div>
@@ -630,14 +626,10 @@ export default function AdminCoursesPage() {
           </div>
           <div>
             <div className="text-2xl sm:text-3xl font-extrabold text-[#0F172A] dark:text-white tracking-tight">
-              {summary ? summary.publishedCount.toLocaleString("en-US") : "10"}
+              {summary ? summary.publishedCount.toLocaleString("en-US") : "0"}
             </div>
-            <div className="flex items-center justify-between mt-2">
-              <span className="text-[11px] font-bold text-emerald-600 dark:text-emerald-400 flex items-center gap-0.5">
-                ↗ +11%
-                <span className="text-[10px] text-slate-400 font-normal ml-1">Live courses</span>
-              </span>
-              <Sparkline data={[6, 7, 8, 8, 9, 10, 10]} color="#10B981" />
+            <div className="mt-2 text-[11px] text-emerald-600 dark:text-emerald-400 font-medium">
+              Live courses visible to students
             </div>
           </div>
         </div>
@@ -652,14 +644,10 @@ export default function AdminCoursesPage() {
           </div>
           <div>
             <div className="text-2xl sm:text-3xl font-extrabold text-[#0F172A] dark:text-white tracking-tight">
-              {summary ? summary.draftCount.toLocaleString("en-US") : "2"}
+              {summary ? summary.draftCount.toLocaleString("en-US") : "0"}
             </div>
-            <div className="flex items-center justify-between mt-2">
-              <span className="text-[11px] font-bold text-amber-600 dark:text-amber-400 flex items-center gap-0.5">
-                ↘ -33%
-                <span className="text-[10px] text-slate-400 font-normal ml-1">Not published</span>
-              </span>
-              <Sparkline data={[4, 3, 3, 2, 3, 2, 2]} color="#D97706" />
+            <div className="mt-2 text-[11px] text-amber-600 dark:text-amber-400 font-medium">
+              Unpublished draft courses
             </div>
           </div>
         </div>
@@ -674,14 +662,10 @@ export default function AdminCoursesPage() {
           </div>
           <div>
             <div className="text-2xl sm:text-3xl font-extrabold text-[#0F172A] dark:text-white tracking-tight">
-              {summary ? summary.totalEnrollments.toLocaleString("en-US") : "248"}
+              {summary ? summary.totalEnrollments.toLocaleString("en-US") : "0"}
             </div>
-            <div className="flex items-center justify-between mt-2">
-              <span className="text-[11px] font-bold text-emerald-600 dark:text-emerald-400 flex items-center gap-0.5">
-                ↗ +18%
-                <span className="text-[10px] text-slate-400 font-normal ml-1">Across all courses</span>
-              </span>
-              <Sparkline data={[140, 160, 185, 205, 220, 235, 248]} color="#0284C7" />
+            <div className="mt-2 text-[11px] text-[#135C7C] dark:text-[#39C2E3] font-medium">
+              Active student enrollments
             </div>
           </div>
         </div>
