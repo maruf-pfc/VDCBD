@@ -41,6 +41,24 @@ namespace VDCBD.API.Controllers
             return Ok(ApiResponse<IEnumerable<CourseResponseDto>>.SuccessResponse(result));
         }
 
+        [HttpGet("summary")]
+        [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(ApiResponse<CourseSummaryDto>))]
+        public async Task<ActionResult<ApiResponse<CourseSummaryDto>>> GetCourseSummary(CancellationToken cancellationToken = default)
+        {
+            var result = await _courseService.GetSummaryAsync(cancellationToken);
+            return Ok(ApiResponse<CourseSummaryDto>.SuccessResponse(result));
+        }
+
+        [HttpGet("admin")]
+        [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(ApiResponse<PagedResult<CourseResponseDto>>))]
+        public async Task<ActionResult<ApiResponse<PagedResult<CourseResponseDto>>>> GetAdminCourses(
+            [FromQuery] CourseFilterParams filterParams,
+            CancellationToken cancellationToken = default)
+        {
+            var result = await _courseService.GetAdminCoursesAsync(filterParams, cancellationToken);
+            return Ok(ApiResponse<PagedResult<CourseResponseDto>>.SuccessResponse(result));
+        }
+
         [Authorize]
         [HttpGet("enrolled")]
         [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(ApiResponse<IEnumerable<CourseResponseDto>>))]

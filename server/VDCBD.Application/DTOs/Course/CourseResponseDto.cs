@@ -12,6 +12,10 @@ namespace VDCBD.API.DTOs.Course
         bool IsPublished,
         DateTimeOffset CreatedAt,
         DateTimeOffset? UpdatedAt,
-        string? ThumbnailUrl = null
+        string? ThumbnailUrl = null,
+        int ModuleCount = 0,
+        int LessonCount = 0,
+        int EnrollmentCount = 0,
+        string? VideoPublicId = null
     );
 }

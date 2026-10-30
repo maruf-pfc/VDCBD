@@ -166,6 +166,61 @@ namespace VDCBD.API.Services
             return true;
         }
 
+        public async Task<bool> ReorderModulesAsync(ReorderModulesDto request)
+        {
+            var modules = await _context.CourseModules
+                .Where(m => m.CourseId == request.CourseId)
+                .ToListAsync();
+
+            for (int i = 0; i < request.ModuleIds.Count; i++)
+            {
+                var id = request.ModuleIds[i];
+                var module = modules.FirstOrDefault(m => m.Id == id);
+                if (module != null)
+                {
+                    module.Order = i + 1;
+                    module.UpdatedAt = DateTime.UtcNow;
+                }
+            }
+
+            await _context.SaveChangesAsync();
+            return true;
+        }
+
+        public async Task<bool> ReorderLessonsAsync(ReorderLessonsDto request)
+        {
+            var lessons = await _context.VideoLessons
+                .Where(l => l.ModuleId == request.ModuleId)
+                .ToListAsync();
+
+            for (int i = 0; i < request.LessonIds.Count; i++)
+            {
+                var id = request.LessonIds[i];
+                var lesson = lessons.FirstOrDefault(l => l.Id == id);
+                if (lesson != null)
+                {
+                    lesson.Order = i + 1;
+                    lesson.UpdatedAt = DateTime.UtcNow;
+                }
+            }
+
+            await _context.SaveChangesAsync();
+            return true;
+        }
+
+        public async Task<bool> UpdateResourceLinkAsync(Guid id, UpdateResourceLinkDto request)
+        {
+            var resource = await _context.ResourceLinks.FindAsync(id);
+            if (resource == null) throw new NotFoundException("Resource link not found.");
+
+            if (request.Title != null) resource.Title = request.Title;
+            if (request.Url != null) resource.Url = request.Url;
+            if (request.Type != null) resource.Type = request.Type;
+
+            await _context.SaveChangesAsync();
+            return true;
+        }
+
         public async Task<bool> DeleteResourceLinkAsync(Guid id)
         {
             var resource = await _context.ResourceLinks.FindAsync(id);

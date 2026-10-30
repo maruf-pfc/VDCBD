@@ -54,4 +54,25 @@ namespace VDCBD.API.DTOs.Module
         public List<VideoLessonSummaryDto> VideoLessons { get; set; } = new();
         public List<ResourceLinkDto> ResourceLinks { get; set; } = new();
     }
+
+    public class ReorderModulesDto
+    {
+        [Required]
+        public Guid CourseId { get; set; }
+        public List<Guid> ModuleIds { get; set; } = new();
+    }
+
+    public class ReorderLessonsDto
+    {
+        [Required]
+        public Guid ModuleId { get; set; }
+        public List<Guid> LessonIds { get; set; } = new();
+    }
+
+    public class UpdateResourceLinkDto
+    {
+        public string? Title { get; set; }
+        public string? Url { get; set; }
+        public string? Type { get; set; }
+    }
 }
