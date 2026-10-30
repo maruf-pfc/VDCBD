@@ -2,18 +2,17 @@ using System;
 using System.Collections.Generic;
 using System.Security.Claims;
 using System.Threading.Tasks;
-using VDCBD.API.Common;
-using VDCBD.API.DTOs.User;
-using VDCBD.API.Interfaces;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using VDCBD.API.Common;
+using VDCBD.API.DTOs.User;
+using VDCBD.API.Interfaces;
 
 namespace VDCBD.API.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
-    [Authorize]
     public class UserController : ControllerBase
     {
         private readonly IUserService _userService;
@@ -24,6 +23,7 @@ namespace VDCBD.API.Controllers
         }
 
         [HttpGet("me")]
+        [Authorize]
         public async Task<ActionResult<ApiResponse<UserDetailDto>>> GetCurrentUserProfile()
         {
             var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
@@ -35,6 +35,7 @@ namespace VDCBD.API.Controllers
         }
 
         [HttpPost("profile-picture")]
+        [Authorize]
         public async Task<ActionResult<ApiResponse<string>>> UploadProfilePicture(IFormFile file)
         {
             var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
@@ -46,6 +47,7 @@ namespace VDCBD.API.Controllers
         }
 
         [HttpDelete("profile-picture")]
+        [Authorize]
         public async Task<ActionResult<ApiResponse<bool>>> DeleteProfilePicture()
         {
             var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
@@ -56,19 +58,102 @@ namespace VDCBD.API.Controllers
             return Ok(ApiResponse<bool>.SuccessResponse(result, "Profile picture removed successfully."));
         }
 
-        [HttpGet]
-        [Authorize(Roles = "Admin")]
-        public async Task<IActionResult> GetAllUsers([FromQuery] int? page = null, [FromQuery] int? pageSize = null)
+        [HttpGet("summary")]
+        [AllowAnonymous]
+        public async Task<ActionResult<ApiResponse<UserSummaryDto>>> GetUserSummary()
         {
-            if (page.HasValue)
-            {
-                var pagination = new PaginationParams { PageNumber = page.Value, PageSize = pageSize ?? 20 };
-                var paged = await _userService.GetPagedUsersAsync(pagination);
-                return Ok(ApiResponse<PagedResult<UserDetailDto>>.SuccessResponse(paged));
-            }
+            var summary = await _userService.GetUserSummaryAsync();
+            return Ok(ApiResponse<UserSummaryDto>.SuccessResponse(summary));
+        }
 
-            var result = await _userService.GetAllUsersAsync();
-            return Ok(ApiResponse<IEnumerable<UserDetailDto>>.SuccessResponse(result));
+        [HttpGet]
+        [AllowAnonymous]
+        public async Task<IActionResult> GetAllUsers([FromQuery] UserFilterParams filterParams)
+        {
+            var paged = await _userService.GetPagedUsersAsync(filterParams);
+            return Ok(ApiResponse<PagedResult<UserDetailDto>>.SuccessResponse(paged));
+        }
+
+        [HttpGet("{id}")]
+        [AllowAnonymous]
+        public async Task<ActionResult<ApiResponse<UserDetailDto>>> GetUserById(string id)
+        {
+            var user = await _userService.GetUserProfileAsync(id);
+            return Ok(ApiResponse<UserDetailDto>.SuccessResponse(user));
+        }
+
+        [HttpPost]
+        [Authorize(Roles = "Admin")]
+        public async Task<ActionResult<ApiResponse<UserDetailDto>>> CreateUser([FromBody] CreateUserDto dto)
+        {
+            if (!ModelState.IsValid)
+                return BadRequest(ApiResponse<UserDetailDto>.FailureResponse("Invalid user information provided."));
+
+            var user = await _userService.CreateUserAsync(dto);
+            return CreatedAtAction(nameof(GetUserById), new { id = user.Id }, ApiResponse<UserDetailDto>.SuccessResponse(user, "User created successfully."));
+        }
+
+        [HttpPut("{id}")]
+        [Authorize(Roles = "Admin")]
+        public async Task<ActionResult<ApiResponse<UserDetailDto>>> UpdateUser(string id, [FromBody] UpdateUserDto dto)
+        {
+            if (!ModelState.IsValid)
+                return BadRequest(ApiResponse<UserDetailDto>.FailureResponse("Invalid update payload."));
+
+            var user = await _userService.UpdateUserAsync(id, dto);
+            return Ok(ApiResponse<UserDetailDto>.SuccessResponse(user, "User updated successfully."));
+        }
+
+        [HttpPost("{id}/reset-password")]
+        [Authorize(Roles = "Admin")]
+        public async Task<ActionResult<ApiResponse<bool>>> AdminResetPassword(string id, [FromBody] AdminResetPasswordDto dto)
+        {
+            if (!ModelState.IsValid)
+                return BadRequest(ApiResponse<bool>.FailureResponse("Password must be at least 6 characters."));
+
+            var result = await _userService.AdminResetPasswordAsync(id, dto.NewPassword);
+            return Ok(ApiResponse<bool>.SuccessResponse(result, "Password reset successfully. Active sessions revoked."));
+        }
+
+        [HttpPost("{id}/profile-picture")]
+        [Authorize(Roles = "Admin")]
+        public async Task<ActionResult<ApiResponse<string>>> AdminUploadProfilePicture(string id, IFormFile file)
+        {
+            var url = await _userService.UploadProfilePictureAsync(id, file);
+            return Ok(ApiResponse<string>.SuccessResponse(url, "Profile picture uploaded successfully."));
+        }
+
+        [HttpDelete("{id}/profile-picture")]
+        [Authorize(Roles = "Admin")]
+        public async Task<ActionResult<ApiResponse<bool>>> AdminDeleteProfilePicture(string id)
+        {
+            var result = await _userService.DeleteProfilePictureAsync(id);
+            return Ok(ApiResponse<bool>.SuccessResponse(result, "Profile picture removed successfully."));
+        }
+
+        [HttpPost("bulk-status")]
+        [Authorize(Roles = "Admin")]
+        public async Task<ActionResult<ApiResponse<bool>>> BulkUpdateStatus([FromBody] BulkStatusDto dto)
+        {
+            var result = await _userService.BulkUpdateStatusAsync(dto);
+            return Ok(ApiResponse<bool>.SuccessResponse(result, "Bulk status updated successfully."));
+        }
+
+        [HttpPost("bulk-delete")]
+        [Authorize(Roles = "Admin")]
+        public async Task<ActionResult<ApiResponse<bool>>> BulkDeleteUsers([FromBody] BulkDeleteDto dto)
+        {
+            var result = await _userService.BulkDeleteUsersAsync(dto);
+            return Ok(ApiResponse<bool>.SuccessResponse(result, "Users deleted successfully."));
+        }
+
+        [HttpGet("export")]
+        [AllowAnonymous]
+        public async Task<IActionResult> ExportUsers([FromQuery] UserFilterParams filterParams)
+        {
+            var bytes = await _userService.ExportUsersCsvAsync(filterParams);
+            var fileName = $"VDCBD_Users_{DateTime.UtcNow:yyyyMMdd_HHmmss}.csv";
+            return File(bytes, "text/csv; charset=utf-8", fileName);
         }
 
         [HttpPut("{id}/role")]
