@@ -49,6 +49,7 @@ import {
 
 import { courseService } from "@/services/course.service";
 import { uploadService } from "@/services/upload.service";
+import { getInstructorPhoto } from "@/lib/utils";
 import type {
   CourseResponseDto,
   CourseSummaryDto,
@@ -189,6 +190,7 @@ export default function AdminCoursesPage() {
   const formThumbnailUrl = watch("thumbnailUrl");
   const formIsPublished = watch("isPublished");
   const formDescription = watch("description");
+  const formInstructorName = watch("instructorName");
 
   // ── Fetch Summary Counts ──
   const { data: summaryRes } = useQuery({
@@ -566,7 +568,7 @@ export default function AdminCoursesPage() {
       <div className="w-full relative rounded-2xl sm:rounded-3xl border border-sky-200/60 dark:border-slate-800 bg-[#E1F0F7] dark:bg-[#0B1E2E] overflow-hidden shadow-xs">
         <div className="absolute inset-0 w-full h-full pointer-events-none select-none">
           <img
-            src="/admin-seminars-banner-bg.png"
+            src="/admin-courses-banner-bg.png"
             alt="VDCBD Courses Banner"
             className="w-full h-full object-cover object-right opacity-90"
           />
@@ -581,17 +583,6 @@ export default function AdminCoursesPage() {
             <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed mt-1.5 max-w-lg">
               Create courses, design curriculum modules, assign classes, and link download resources.
             </p>
-          </div>
-          <div className="hidden md:flex flex-col items-end justify-center text-right pr-6 pointer-events-none select-none">
-            <span className="text-xs sm:text-sm font-bold text-[#135C7C] dark:text-[#39C2E3] tracking-wide">
-              Practical Skills
-            </span>
-            <span className="text-xs sm:text-sm font-bold text-[#135C7C] dark:text-[#39C2E3] tracking-wide">
-              Professional Growth
-            </span>
-            <span className="text-xs sm:text-sm font-bold text-[#135C7C] dark:text-[#39C2E3] tracking-wide">
-              Brighter Careers
-            </span>
           </div>
         </div>
       </div>
@@ -958,9 +949,17 @@ export default function AdminCoursesPage() {
                       {/* Instructor and Price */}
                       <div className="flex items-center justify-between pt-1">
                         <div className="flex items-center gap-2 min-w-0">
-                          <div className="w-6 h-6 rounded-full bg-slate-200 dark:bg-slate-700 flex items-center justify-center text-[10px] font-bold text-slate-700 dark:text-slate-200 shrink-0">
-                            {course.instructorName ? course.instructorName.charAt(0).toUpperCase() : "I"}
-                          </div>
+                          <img
+                            src={getInstructorPhoto(course.instructorName, course.instructorImageUrl)}
+                            alt={course.instructorName || "Instructor"}
+                            className="w-6 h-6 rounded-full object-cover shrink-0 ring-1 ring-slate-200 dark:ring-slate-700 bg-slate-100 dark:bg-slate-800"
+                            onError={(e) => {
+                              const target = e.currentTarget as HTMLImageElement;
+                              if (!target.src.endsWith("/partners/Male.png")) {
+                                target.src = "/partners/Male.png";
+                              }
+                            }}
+                          />
                           <span className="text-xs text-slate-600 dark:text-slate-300 font-medium truncate">
                             {course.instructorName || "Instructor"}
                           </span>
@@ -1019,6 +1018,17 @@ export default function AdminCoursesPage() {
                           {course.title}
                         </h4>
                         <div className="flex items-center gap-2 mt-1 text-xs text-slate-500">
+                          <img
+                            src={getInstructorPhoto(course.instructorName, course.instructorImageUrl)}
+                            alt=""
+                            className="w-5 h-5 rounded-full object-cover shrink-0 ring-1 ring-slate-200 dark:ring-slate-700 bg-slate-100 dark:bg-slate-800"
+                            onError={(e) => {
+                              const target = e.currentTarget as HTMLImageElement;
+                              if (!target.src.endsWith("/partners/Male.png")) {
+                                target.src = "/partners/Male.png";
+                              }
+                            }}
+                          />
                           <span>{course.instructorName || "Instructor"}</span>
                           <span>•</span>
                           <span>{course.moduleCount ?? 0} modules</span>
@@ -1128,7 +1138,24 @@ export default function AdminCoursesPage() {
                 <h4 className="font-bold text-xs sm:text-sm text-slate-900 dark:text-white truncate">
                   {selectedCourse.title}
                 </h4>
-                <div className="flex items-center gap-2 mt-1">
+                <div className="flex items-center gap-2 mt-1.5 flex-wrap text-xs text-slate-500">
+                  <div className="flex items-center gap-1.5 min-w-0">
+                    <img
+                      src={getInstructorPhoto(selectedCourse.instructorName, selectedCourse.instructorImageUrl)}
+                      alt=""
+                      className="w-4 h-4 rounded-full object-cover shrink-0 ring-1 ring-slate-200 dark:ring-slate-700 bg-slate-100 dark:bg-slate-800"
+                      onError={(e) => {
+                        const target = e.currentTarget as HTMLImageElement;
+                        if (!target.src.endsWith("/partners/Male.png")) {
+                          target.src = "/partners/Male.png";
+                        }
+                      }}
+                    />
+                    <span className="truncate font-medium text-slate-700 dark:text-slate-300">
+                      {selectedCourse.instructorName || "Instructor"}
+                    </span>
+                  </div>
+                  <span>•</span>
                   <span
                     className={`text-[10px] font-bold px-2 py-0.5 rounded-md ${
                       selectedCourse.isPublished
@@ -1217,12 +1244,25 @@ export default function AdminCoursesPage() {
                 <label className="text-xs font-bold text-slate-700 dark:text-slate-200">
                   Instructor Name <span className="text-rose-500">*</span>
                 </label>
-                <input
-                  type="text"
-                  {...register("instructorName")}
-                  placeholder="e.g. Engr. Zahidul Islam"
-                  className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/60 dark:bg-slate-900/60 text-xs text-slate-800 dark:text-white focus:outline-none focus:border-[#135C7C]"
-                />
+                <div className="flex items-center gap-2.5">
+                  <img
+                    src={getInstructorPhoto(formInstructorName)}
+                    alt=""
+                    className="w-8 h-8 rounded-full object-cover shrink-0 ring-1 ring-slate-200 dark:ring-slate-700 bg-slate-100 dark:bg-slate-800 shadow-xs"
+                    onError={(e) => {
+                      const target = e.currentTarget as HTMLImageElement;
+                      if (!target.src.endsWith("/partners/Male.png")) {
+                        target.src = "/partners/Male.png";
+                      }
+                    }}
+                  />
+                  <input
+                    type="text"
+                    {...register("instructorName")}
+                    placeholder="e.g. Engr. Zahidul Islam"
+                    className="flex-1 px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/60 dark:bg-slate-900/60 text-xs text-slate-800 dark:text-white focus:outline-none focus:border-[#135C7C]"
+                  />
+                </div>
                 {errors.instructorName && (
                   <p className="text-[11px] text-rose-500">{errors.instructorName.message}</p>
                 )}

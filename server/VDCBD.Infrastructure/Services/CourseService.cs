@@ -145,7 +145,8 @@ namespace VDCBD.API.Services
                     c.Modules.Count,
                     c.Modules.SelectMany(m => m.VideoLessons).Count(),
                     _context.Enrollments.Count(e => e.CourseId == c.Id && e.IsActive),
-                    c.VideoPublicId
+                    c.VideoPublicId,
+                    _context.Partners.Where(p => p.Name == c.InstructorName).Select(p => p.ImageUrl).FirstOrDefault()
                 )).ToListAsync(cancellationToken);
 
             return new VDCBD.API.Common.PagedResult<CourseResponseDto>(items, totalCount, pageNumber, pageSize);
@@ -197,6 +198,10 @@ namespace VDCBD.API.Services
                 throw new NotFoundException("Course not found.");
 
             var enrollmentCount = await _context.Enrollments.CountAsync(e => e.CourseId == id && e.IsActive, cancellationToken);
+            var instructorImageUrl = await _context.Partners
+                .Where(p => p.Name == course.InstructorName)
+                .Select(p => p.ImageUrl)
+                .FirstOrDefaultAsync(cancellationToken);
 
             return new CourseResponseDto(
                 course.Id,
@@ -212,7 +217,8 @@ namespace VDCBD.API.Services
                 course.Modules.Count,
                 course.Modules.SelectMany(m => m.VideoLessons).Count(),
                 enrollmentCount,
-                course.VideoPublicId
+                course.VideoPublicId,
+                instructorImageUrl
             );
         }
 
@@ -234,6 +240,11 @@ namespace VDCBD.API.Services
             _context.Courses.Add(course);
             await _context.SaveChangesAsync(cancellationToken);
 
+            var instructorImageUrl = await _context.Partners
+                .Where(p => p.Name == course.InstructorName)
+                .Select(p => p.ImageUrl)
+                .FirstOrDefaultAsync(cancellationToken);
+
             return new CourseResponseDto(
                 course.Id,
                 course.Title,
@@ -248,7 +259,8 @@ namespace VDCBD.API.Services
                 0,
                 0,
                 0,
-                course.VideoPublicId
+                course.VideoPublicId,
+                instructorImageUrl
             );
         }
 
@@ -277,6 +289,10 @@ namespace VDCBD.API.Services
             await _context.SaveChangesAsync(cancellationToken);
 
             var enrollmentCount = await _context.Enrollments.CountAsync(e => e.CourseId == id && e.IsActive, cancellationToken);
+            var instructorImageUrl = await _context.Partners
+                .Where(p => p.Name == course.InstructorName)
+                .Select(p => p.ImageUrl)
+                .FirstOrDefaultAsync(cancellationToken);
 
             return new CourseResponseDto(
                 course.Id,
@@ -292,7 +308,8 @@ namespace VDCBD.API.Services
                 course.Modules.Count,
                 course.Modules.SelectMany(m => m.VideoLessons).Count(),
                 enrollmentCount,
-                course.VideoPublicId
+                course.VideoPublicId,
+                instructorImageUrl
             );
         }
 

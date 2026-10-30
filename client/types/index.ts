@@ -62,6 +62,7 @@ export interface CourseResponseDto {
   moduleCount?: number;
   lessonCount?: number;
   enrollmentCount?: number;
+  instructorImageUrl?: string;
 }
 
 export interface CourseSummaryDto {

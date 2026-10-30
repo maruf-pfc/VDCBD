@@ -16,6 +16,7 @@ namespace VDCBD.API.DTOs.Course
         int ModuleCount = 0,
         int LessonCount = 0,
         int EnrollmentCount = 0,
-        string? VideoPublicId = null
+        string? VideoPublicId = null,
+        string? InstructorImageUrl = null
     );
 }
