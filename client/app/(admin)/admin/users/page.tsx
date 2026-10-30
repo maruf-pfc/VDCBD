@@ -398,47 +398,55 @@ export default function AdminUsersPage() {
   };
 
   return (
-    <div className="p-4 sm:p-6 lg:p-7 space-y-6 bg-slate-50/70 dark:bg-background min-h-screen text-slate-800 dark:text-foreground">
-      {/* ── 1. Top Header with Breadcrumb & Architectural Banner ── */}
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-        {/* Left: Breadcrumbs & Title */}
-        <div className="space-y-1">
-          <nav className="flex items-center gap-1.5 text-xs text-slate-500 font-medium">
-            <Link href="/admin" className="hover:text-primary transition-colors">
-              Admin
-            </Link>
-            <span>&gt;</span>
-            <span className="text-primary font-semibold">Manage Users</span>
-          </nav>
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-[#0C2237] dark:text-white tracking-tight">
-            Manage Users
-          </h1>
-          <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 max-w-xl">
-            View, manage and control user accounts, roles and access for the VDCBD platform.
-          </p>
+    <div className="w-full p-4 sm:p-6 lg:p-8 space-y-6 min-h-screen bg-[#F4F9FC] dark:bg-[#07131E] text-slate-800 dark:text-slate-100">
+      {/* ── 1. Top Breadcrumb & Page Header ── */}
+      <div className="flex flex-col gap-1">
+        <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-400 dark:text-slate-400">
+          <Link href="/admin" className="hover:text-primary transition-colors">
+            Admin
+          </Link>
+          <span>›</span>
+          <span className="text-[#135C7C] dark:text-[#39C2E3]">Manage Users</span>
+        </div>
+      </div>
+
+      {/* ── 2. Hero Architectural Promotional Banner (Full Width) ── */}
+      <div className="w-full relative rounded-2xl sm:rounded-3xl border border-sky-200/60 dark:border-slate-800 bg-[#E1F0F7] dark:bg-[#0B1E2E] overflow-hidden shadow-xs">
+        <div className="absolute inset-0 w-full h-full pointer-events-none select-none">
+          <img
+            src="/admin-users-banner-bg.png"
+            alt="Manage Users Banner"
+            className="w-full h-full object-cover object-right opacity-90"
+          />
+          <div className="absolute inset-0 bg-gradient-to-r from-[#E1F0F7] via-[#E1F0F7]/90 to-transparent dark:from-[#0B1E2E] dark:via-[#0B1E2E]/90 dark:to-transparent pointer-events-none" />
         </div>
 
-        {/* Right: Architectural Promotional Banner */}
-        <div className="relative overflow-hidden rounded-2xl border border-sky-200/60 dark:border-sky-900/50 h-[96px] w-full sm:w-[320px] flex items-center shadow-xs shrink-0 select-none">
-          {/* Full-width image covering the entire banner */}
-          <div className="absolute inset-0 w-full h-full">
-            <Image
-              src="/admin-users-banner-bg.png"
-              alt=""
-              fill
-              className="object-cover object-right"
-              priority
-            />
-            {/* Soft left gradient overlay to make typography pop */}
-            <div className="absolute inset-0 bg-gradient-to-r from-sky-100/95 via-sky-100/60 to-transparent dark:from-[#0c2237]/95 dark:via-[#0c2237]/60" />
+        <div className="relative z-10 p-5 sm:p-7 md:p-8 flex flex-col md:flex-row md:items-center justify-between gap-4 min-h-[140px] sm:min-h-[155px]">
+          <div className="max-w-xl">
+            <span className="text-[11px] sm:text-xs font-bold uppercase tracking-wider text-[#0E7490] dark:text-[#38BDF8] mb-1.5 block">
+              People • Learning • Tomorrow
+            </span>
+            <h1 className="text-2xl sm:text-3xl font-extrabold text-[#0B2538] dark:text-white leading-tight tracking-tight">
+              Manage Users
+            </h1>
+            <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed mt-1.5 max-w-lg">
+              View, manage and control user accounts, roles and access for the VDCBD platform.
+            </p>
           </div>
 
-          {/* Typography on the left */}
-          <div className="relative z-10 pl-5 space-y-0.5 leading-tight font-heading">
-            <p className="text-xs font-bold text-sky-800 dark:text-sky-300">People</p>
-            <p className="text-xs font-bold text-sky-800 dark:text-sky-300">Learning</p>
-            <p className="text-xs font-extrabold text-sky-950 dark:text-sky-100">Building a</p>
-            <p className="text-xs font-extrabold text-sky-950 dark:text-sky-100">Better Tomorrow</p>
+          <div className="hidden md:flex flex-col items-end justify-center text-right pr-6 pointer-events-none select-none">
+            <span className="text-xs sm:text-sm font-bold text-[#135C7C] dark:text-[#39C2E3] tracking-wide">
+              People
+            </span>
+            <span className="text-xs sm:text-sm font-bold text-[#135C7C] dark:text-[#39C2E3] tracking-wide">
+              Learning
+            </span>
+            <span className="text-xs sm:text-sm font-bold text-[#0B2538] dark:text-slate-200 tracking-wide">
+              Building a
+            </span>
+            <span className="text-xs sm:text-sm font-extrabold text-[#0B2538] dark:text-white tracking-wide">
+              Better Tomorrow
+            </span>
           </div>
         </div>
       </div>
