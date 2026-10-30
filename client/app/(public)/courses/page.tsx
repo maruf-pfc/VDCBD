@@ -14,6 +14,7 @@ import { courseService } from "@/services/course.service";
 import type { CourseResponseDto } from "@/types";
 import { CmsContent } from "@/components/cms-content";
 import { useTranslation } from "@/hooks/useTranslation";
+import { getInstructorPhoto } from "@/lib/utils";
 
 function formatPrice(price: number) {
   return "৳" + new Intl.NumberFormat("en-BD", {
@@ -160,7 +161,17 @@ export default function CoursesPage() {
                   <div className="p-5 flex flex-col flex-1 justify-between space-y-4">
                     <div className="space-y-2">
                       <div className="flex items-center gap-1.5 text-xs text-muted-foreground font-mono font-semibold uppercase">
-                        <RiUserLine className="text-primary" />
+                        <img
+                          src={getInstructorPhoto(course.instructorName, course.instructorImageUrl)}
+                          alt=""
+                          className="w-4 h-4 rounded-full object-cover shrink-0 ring-1 ring-border"
+                          onError={(e) => {
+                            const target = e.currentTarget as HTMLImageElement;
+                            if (!target.src.endsWith("/partners/Male.png")) {
+                              target.src = "/partners/Male.png";
+                            }
+                          }}
+                        />
                         <span>{course.instructorName ?? (language === "en" ? "Victory Design & Construction Team" : "ভিক্টরি ডিজাইন অ্যান্ড কনস্ট্রাকশন টিম")}</span>
                       </div>
 

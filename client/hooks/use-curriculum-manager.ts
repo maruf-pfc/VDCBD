@@ -91,6 +91,37 @@ export function useCurriculumManager(
     onError: (err: Error) => toast.error(err.message),
   });
 
+  const updateResourceMutation = useMutation({
+    mutationFn: (payload: { id: string; title: string; url: string; type: string }) =>
+      courseService.updateResourceLink(payload.id, { title: payload.title, url: payload.url, type: payload.type }),
+    onSuccess: () => {
+      toast.success("Resource link updated!");
+      refetchModules();
+      setEditingResource(null);
+    },
+    onError: (err: Error) => toast.error(err.message),
+  });
+
+  const reorderModulesMutation = useMutation({
+    mutationFn: (moduleIds: string[]) =>
+      courseService.reorderModules({ courseId: course!.id, moduleIds }),
+    onSuccess: () => {
+      toast.success("Curriculum modules reordered!");
+      refetchModules();
+    },
+    onError: (err: Error) => toast.error(err.message),
+  });
+
+  const reorderLessonsMutation = useMutation({
+    mutationFn: (payload: { moduleId: string; lessonIds: string[] }) =>
+      courseService.reorderLessons(payload),
+    onSuccess: () => {
+      toast.success("Lessons reordered!");
+      refetchModules();
+    },
+    onError: (err: Error) => toast.error(err.message),
+  });
+
   return {
     modules,
     isLoadingModules,
@@ -113,15 +144,24 @@ export function useCurriculumManager(
     
     deleteModule: deleteModuleMutation.mutate,
     isDeletingModule: deleteModuleMutation.isPending,
+
+    reorderModules: reorderModulesMutation.mutate,
+    isReorderingModules: reorderModulesMutation.isPending,
     
     saveLesson: saveLessonMutation.mutate,
     isSavingLesson: saveLessonMutation.isPending,
     
     deleteLesson: deleteLessonMutation.mutate,
     isDeletingLesson: deleteLessonMutation.isPending,
+
+    reorderLessons: reorderLessonsMutation.mutate,
+    isReorderingLessons: reorderLessonsMutation.isPending,
     
     addResource: addResourceMutation.mutate,
     isAddingResource: addResourceMutation.isPending,
+
+    updateResource: updateResourceMutation.mutate,
+    isUpdatingResource: updateResourceMutation.isPending,
     
     deleteResource: deleteResourceMutation.mutate,
     isDeletingResource: deleteResourceMutation.isPending,

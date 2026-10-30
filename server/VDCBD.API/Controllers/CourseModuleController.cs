@@ -60,6 +60,14 @@ namespace VDCBD.API.Controllers
             return Ok(ApiResponse<bool>.SuccessResponse(result, "Module deleted successfully."));
         }
 
+        [Authorize(Roles = "Admin")]
+        [HttpPut("reorder")]
+        public async Task<ActionResult<ApiResponse<bool>>> ReorderModules([FromBody] ReorderModulesDto request)
+        {
+            var result = await _moduleService.ReorderModulesAsync(request);
+            return Ok(ApiResponse<bool>.SuccessResponse(result, "Modules reordered successfully."));
+        }
+
         // ── Lessons ──────────────────────────────────────────────────────────────
 
         [Authorize(Roles = "Admin")]
@@ -86,6 +94,14 @@ namespace VDCBD.API.Controllers
             return Ok(ApiResponse<bool>.SuccessResponse(result, "Lesson deleted successfully."));
         }
 
+        [Authorize(Roles = "Admin")]
+        [HttpPut("lessons/reorder")]
+        public async Task<ActionResult<ApiResponse<bool>>> ReorderLessons([FromBody] ReorderLessonsDto request)
+        {
+            var result = await _moduleService.ReorderLessonsAsync(request);
+            return Ok(ApiResponse<bool>.SuccessResponse(result, "Lessons reordered successfully."));
+        }
+
         // ── Resources ─────────────────────────────────────────────────────────────
 
         [Authorize(Roles = "Admin")]
@@ -94,6 +110,14 @@ namespace VDCBD.API.Controllers
         {
             var result = await _moduleService.AddResourceLinkAsync(request);
             return Ok(ApiResponse<bool>.SuccessResponse(result, "Resource link added successfully."));
+        }
+
+        [Authorize(Roles = "Admin")]
+        [HttpPut("resources/{id}")]
+        public async Task<ActionResult<ApiResponse<bool>>> UpdateResourceLink(Guid id, [FromBody] UpdateResourceLinkDto request)
+        {
+            var result = await _moduleService.UpdateResourceLinkAsync(id, request);
+            return Ok(ApiResponse<bool>.SuccessResponse(result, "Resource link updated successfully."));
         }
 
         [Authorize(Roles = "Admin")]
