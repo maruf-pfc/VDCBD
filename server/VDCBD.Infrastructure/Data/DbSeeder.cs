@@ -17,7 +17,7 @@ namespace VDCBD.API.Data
             var configuration = serviceProvider.GetRequiredService<IConfiguration>();
 
             // Ensure essential roles exist
-            string[] roles = { "Admin", "Student", "User" };
+            string[] roles = { "Admin", "Student", "Instructor", "User" };
             foreach (var role in roles)
             {
                 if (!await roleManager.RoleExistsAsync(role))
@@ -109,7 +109,7 @@ namespace VDCBD.API.Data
             await SeedProjectsAsync(dbContext, logger);
             await SeedFaqsAsync(dbContext, logger);
             await SeedPartnersAsync(dbContext, logger);
-            await SeedDashboardDataAsync(dbContext, userManager, logger);
+            await SeedDashboardDataAsync(dbContext, userManager, roleManager, logger);
         }
 
         private static async Task SeedServicesAsync(AppDbContext context, Microsoft.Extensions.Logging.ILogger logger)
@@ -640,6 +640,7 @@ namespace VDCBD.API.Data
         private static async Task SeedDashboardDataAsync(
             AppDbContext context,
             UserManager<ApplicationUser> userManager,
+            RoleManager<IdentityRole> roleManager,
             Microsoft.Extensions.Logging.ILogger logger)
         {
             var now = DateTime.UtcNow;
@@ -654,25 +655,29 @@ namespace VDCBD.API.Data
                 logger.LogInformation("Updated admin profile picture with official partner asset.");
             }
 
-            // 2. Seed Team Member Student Users and realistic student accounts with real profile pictures
-            var studentDefs = new[]
+            // 2. Seed Team Member & Reference Users with phones, roles, and photos
+            var userSeeds = new[]
             {
-                ("shahriar@vdcbd.com", "Shahriar Rahman", "/partners/Md. Maruf Sarker.png", -2),
-                ("farzana@vdcbd.com", "Farzana Nawar", "/partners/Female.png", -5),
-                ("mehedi@vdcbd.com", "Mehedi Khan", "/partners/MD. TANVIR AHMED RATUL.jpeg", -10),
-                ("tanzila@vdcbd.com", "Tanzila Akter", "/partners/Female.png", -16),
-                ("asif@vdcbd.com", "Asif Rahman", "/partners/Engr. Zahidul Islam.png", -22),
-                ("hasan@vdcbd.com", "Hasan Mahmud", "/partners/Md. Maruf Sarker.png", -25),
-                ("nusrat@vdcbd.com", "Nusrat Jahan", "/partners/Female.png", -20),
-                ("arif@vdcbd.com", "Ariful Islam", "/partners/MD. TANVIR AHMED RATUL.jpeg", -18),
-                ("tasnim@vdcbd.com", "Tasnim Zubaida", "/partners/Female.png", -13),
-                ("raihan@vdcbd.com", "Raihan Kabir", "/partners/Engr. Zahidul Islam.png", -8),
-                ("fariha@vdcbd.com", "Fariha Tabassum", "/partners/Female.png", -4),
-                ("shakil@vdcbd.com", "Shakil Ahmed", "/partners/MD. TANVIR AHMED RATUL.jpeg", -1),
+                ("shahriar@gmail.com", "Shahriar Rahman", "+8801712345678", "Student", true, "/partners/Md. Maruf Sarker.png", -18),
+                ("farzana@gmail.com", "Farzana Nawar", "+8801812345678", "Student", true, "/partners/Female.png", -20),
+                ("mehedi@gmail.com", "Mehedi Khan", null, "Instructor", true, null, -22),
+                ("tanzila@gmail.com", "Tanzila Akter", "+8801678954321", "Student", false, null, -33),
+                ("asif@gmail.com", "Asif Rahman", "+8801722334455", "Admin", true, "/partners/Engr. Zahidul Islam.png", -41),
+                ("nusrat@gmail.com", "Nusrat Jahan", null, "Student", true, null, -43),
+                ("rifat@gmail.com", "Rifat Hasan", "+8801833445566", "Student", true, null, -49),
+                ("lamia@gmail.com", "Lamia Rahman", null, "Instructor", true, "/partners/Female.png", -56),
+                ("shahriar@vdcbd.com", "Shahriar Rahman", "+8801712345678", "Student", true, "/partners/Md. Maruf Sarker.png", -2),
+                ("farzana@vdcbd.com", "Farzana Nawar", "+8801812345678", "Student", true, "/partners/Female.png", -5),
+                ("hasan@vdcbd.com", "Hasan Mahmud", "+8801700112233", "Student", true, "/partners/Md. Maruf Sarker.png", -25),
+                ("arif@vdcbd.com", "Ariful Islam", "+8801811223344", "Student", true, "/partners/MD. TANVIR AHMED RATUL.jpeg", -18),
+                ("tasnim@vdcbd.com", "Tasnim Zubaida", "+8801911223344", "Student", true, "/partners/Female.png", -13),
+                ("raihan@vdcbd.com", "Raihan Kabir", "+8801511223344", "Student", true, "/partners/Engr. Zahidul Islam.png", -8),
+                ("fariha@vdcbd.com", "Fariha Tabassum", "+8801611223344", "Student", true, "/partners/Female.png", -4),
+                ("shakil@vdcbd.com", "Shakil Ahmed", "+8801311223344", "Student", true, "/partners/MD. TANVIR AHMED RATUL.jpeg", -1),
             };
 
             var studentUsers = new Dictionary<string, ApplicationUser>();
-            foreach (var (email, name, pic, daysAgo) in studentDefs)
+            foreach (var (email, name, phone, role, isActive, pic, daysAgo) in userSeeds)
             {
                 var user = await userManager.FindByEmailAsync(email);
                 if (user == null)
@@ -682,24 +687,51 @@ namespace VDCBD.API.Data
                         UserName = email,
                         Email = email,
                         FullName = name,
+                        PhoneNumber = phone,
                         ProfilePictureUrl = pic,
-                        Role = "Student",
-                        IsActive = true,
+                        Role = role,
+                        IsActive = isActive,
                         EmailConfirmed = true,
                         CreatedAt = DateTime.SpecifyKind(now.AddDays(daysAgo), DateTimeKind.Utc)
                     };
-                    var res = await userManager.CreateAsync(user, "Student@12345");
+                    var res = await userManager.CreateAsync(user, "User@12345");
                     if (res.Succeeded)
                     {
-                        await userManager.AddToRoleAsync(user, "Student");
+                        if (!await roleManager.RoleExistsAsync(role))
+                        {
+                            await roleManager.CreateAsync(new IdentityRole(role));
+                        }
+                        await userManager.AddToRoleAsync(user, role);
                     }
                 }
                 else
                 {
                     var updated = false;
-                    if (string.IsNullOrEmpty(user.ProfilePictureUrl))
+                    if (string.IsNullOrEmpty(user.ProfilePictureUrl) && !string.IsNullOrEmpty(pic))
                     {
                         user.ProfilePictureUrl = pic;
+                        updated = true;
+                    }
+                    if (string.IsNullOrEmpty(user.PhoneNumber) && !string.IsNullOrEmpty(phone))
+                    {
+                        user.PhoneNumber = phone;
+                        updated = true;
+                    }
+                    if (user.Role != role)
+                    {
+                        user.Role = role;
+                        updated = true;
+                        var currentRoles = await userManager.GetRolesAsync(user);
+                        await userManager.RemoveFromRolesAsync(user, currentRoles);
+                        if (!await roleManager.RoleExistsAsync(role))
+                        {
+                            await roleManager.CreateAsync(new IdentityRole(role));
+                        }
+                        await userManager.AddToRoleAsync(user, role);
+                    }
+                    if (user.IsActive != isActive)
+                    {
+                        user.IsActive = isActive;
                         updated = true;
                     }
                     if (updated)
@@ -1283,6 +1315,27 @@ namespace VDCBD.API.Data
                 if (newPayments.Any())
                 {
                     await context.Payments.AddRangeAsync(newPayments);
+                    await context.SaveChangesAsync();
+                }
+
+                var shahriarRef = await userManager.FindByEmailAsync("shahriar@gmail.com");
+                if (shahriarRef != null)
+                {
+                    var targetCourseTitles = new[] { "AutoCAD for Civil Engineers", "Interior Design Fundamentals", "Structural Design Basics" };
+                    foreach (var title in targetCourseTitles)
+                    {
+                        var c = await context.Courses.FirstOrDefaultAsync(x => x.Title == title);
+                        if (c != null && !await context.Enrollments.AnyAsync(e => e.UserId == shahriarRef.Id && e.CourseId == c.Id))
+                        {
+                            context.Enrollments.Add(new Enrollment
+                            {
+                                UserId = shahriarRef.Id,
+                                CourseId = c.Id,
+                                EnrolledAt = DateTime.UtcNow.AddDays(-15),
+                                IsActive = true
+                            });
+                        }
+                    }
                     await context.SaveChangesAsync();
                 }
             }

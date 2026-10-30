@@ -609,3 +609,14 @@ export interface RegistrationAnalyticsDto {
   count: number;
 }
 
+export type {
+  UserFilterParams,
+  UserSummaryDto,
+  UserActivityDto,
+  UserEnrollmentDto,
+  UserDetailDto,
+  PagedUsersResult,
+  CreateUserDto,
+  UpdateUserDto,
+} from "@/services/user.service";
+
