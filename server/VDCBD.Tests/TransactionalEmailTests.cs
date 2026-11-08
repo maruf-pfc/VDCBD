@@ -514,6 +514,28 @@ namespace VDCBD.Tests
             });
             Assert.True(success);
 
+            // Token with spaces instead of pluses (URL decoding artifact) is recovered
+            var spaceUser = new ApplicationUser
+            {
+                Id = "usr_verify_space",
+                Email = "space@example.com",
+                UserName = "space@example.com",
+                EmailConfirmed = false
+            };
+            userManagerMock.Setup(m => m.FindByEmailAsync("space@example.com"))
+                .ReturnsAsync(spaceUser);
+            userManagerMock.Setup(m => m.ConfirmEmailAsync(spaceUser, "token with spaces"))
+                .ReturnsAsync(IdentityResult.Failed(new IdentityError { Description = "Invalid token." }));
+            userManagerMock.Setup(m => m.ConfirmEmailAsync(spaceUser, "token+with+spaces"))
+                .ReturnsAsync(IdentityResult.Success);
+
+            var spaceSuccess = await authService.VerifyEmailAsync(new VerifyEmailRequestDto
+            {
+                Email = "space@example.com",
+                Token = "token with spaces"
+            });
+            Assert.True(spaceSuccess);
+
             // Invalid token with an unconfirmed user throws ApiException
             var unconfirmedUser = new ApplicationUser
             {

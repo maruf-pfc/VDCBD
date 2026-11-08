@@ -366,7 +366,13 @@ namespace VDCBD.API.Services
             if (user.EmailConfirmed)
                 return true;
 
-            var result = await _userManager.ConfirmEmailAsync(user, request.Token);
+            var token = request.Token?.Trim() ?? string.Empty;
+            var result = await _userManager.ConfirmEmailAsync(user, token);
+            if (!result.Succeeded && token.Contains(' '))
+            {
+                result = await _userManager.ConfirmEmailAsync(user, token.Replace(' ', '+'));
+            }
+
             if (!result.Succeeded)
             {
                 var errors = string.Join(", ", result.Errors.Select(e => e.Description));
@@ -407,7 +413,12 @@ namespace VDCBD.API.Services
             if (user == null)
                 throw new ApiException("Invalid request.", 400);
 
-            var result = await _userManager.ResetPasswordAsync(user, request.Token, request.NewPassword);
+            var token = request.Token?.Trim() ?? string.Empty;
+            var result = await _userManager.ResetPasswordAsync(user, token, request.NewPassword);
+            if (!result.Succeeded && token.Contains(' '))
+            {
+                result = await _userManager.ResetPasswordAsync(user, token.Replace(' ', '+'), request.NewPassword);
+            }
             if (!result.Succeeded)
             {
                 var errors = string.Join(", ", result.Errors.Select(e => e.Description));

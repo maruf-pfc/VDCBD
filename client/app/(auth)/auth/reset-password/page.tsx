@@ -33,7 +33,8 @@ function ResetPasswordForm() {
   const [showPass, setShowPass] = useState(false);
 
   const initialEmail = searchParams.get("email") || "";
-  const initialToken = searchParams.get("token") || "";
+  const rawToken = searchParams.get("token") || "";
+  const initialToken = rawToken.includes(" ") ? rawToken.replace(/ /g, "+") : rawToken;
 
   const {
     register,
