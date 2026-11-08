@@ -14,5 +14,6 @@ namespace VDCBD.API.Interfaces
         Task<bool> RefundPaymentAsync(Guid paymentId);
         Task<PaymentResponseDto> InitiateSSLCommerzPaymentAsync(string userId, Guid courseId, string backendBaseUrl);
         Task<string> HandleSSLCommerzCallbackAsync(string tranId, string valId, string status);
+        Task<(byte[] PdfBytes, string FileName)> GetInvoicePdfAsync(Guid paymentId, string userId, bool isAdmin);
     }
 }
