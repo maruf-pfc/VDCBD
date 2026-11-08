@@ -2,6 +2,7 @@ using System.Net;
 using System.Net.Mail;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
+using VDCBD.API.DTOs.Email;
 using VDCBD.API.Interfaces;
 
 namespace VDCBD.API.Services
@@ -15,6 +16,19 @@ namespace VDCBD.API.Services
         {
             _configuration = configuration;
             _logger = logger;
+        }
+
+        public async Task<EmailSendResult> SendAsync(EmailMessage message, CancellationToken cancellationToken = default)
+        {
+            try
+            {
+                await SendEmailAsync(message.To, message.Subject, message.HtmlBody);
+                return EmailSendResult.Succeeded(Guid.NewGuid().ToString("N"));
+            }
+            catch (Exception ex)
+            {
+                return EmailSendResult.Failed(ex.Message);
+            }
         }
 
         public async Task SendPasswordResetEmailAsync(string toEmail, string recipientName, string resetLink)

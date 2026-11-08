@@ -21,6 +21,7 @@ namespace VDCBD.API.Services
         private readonly IConfiguration _configuration;
         private readonly AppDbContext? _context;
         private readonly IEmailService? _emailService;
+        private readonly IEmailNotificationService? _emailNotificationService;
 
         public AuthService(
             UserManager<ApplicationUser> userManager,
@@ -29,7 +30,8 @@ namespace VDCBD.API.Services
             IHttpClientFactory httpClientFactory,
             IConfiguration configuration,
             AppDbContext? context = null,
-            IEmailService? emailService = null)
+            IEmailService? emailService = null,
+            IEmailNotificationService? emailNotificationService = null)
         {
             _userManager = userManager;
             _roleManager = roleManager;
@@ -38,6 +40,7 @@ namespace VDCBD.API.Services
             _configuration = configuration;
             _context = context;
             _emailService = emailService;
+            _emailNotificationService = emailNotificationService;
         }
 
         public async Task<AuthResponseDto> RegisterAsync(RegisterRequestDto request)
@@ -70,6 +73,15 @@ namespace VDCBD.API.Services
             var token = _jwtHelper.GenerateToken(user, "User");
             var refreshToken = await GenerateAndSaveRefreshTokenAsync(user.Id);
 
+            if (_emailNotificationService != null)
+            {
+                var frontendUrl = _configuration["Frontend:BaseUrl"] ?? "http://localhost:3000";
+                var verificationToken = await _userManager.GenerateEmailConfirmationTokenAsync(user);
+                await _emailNotificationService.QueueEmailVerificationAsync(user, verificationToken, frontendUrl);
+                await _emailNotificationService.QueueNewAccountConfirmationAsync(user, frontendUrl, verificationToken);
+                if (_context != null) await _context.SaveChangesAsync();
+            }
+
             return new AuthResponseDto
             {
                 Token = token,
@@ -81,7 +93,7 @@ namespace VDCBD.API.Services
             };
         }
 
-        public async Task<AuthResponseDto> LoginAsync(LoginRequestDto request)
+        public async Task<AuthResponseDto> LoginAsync(LoginRequestDto request, string? ipAddress = null, string? userAgent = null)
         {
             var user = await _userManager.FindByEmailAsync(request.Email);
             if (user == null)
@@ -108,6 +120,13 @@ namespace VDCBD.API.Services
             var token = _jwtHelper.GenerateToken(user, role);
             var refreshToken = await GenerateAndSaveRefreshTokenAsync(user.Id);
 
+            if (_emailNotificationService != null)
+            {
+                var frontendUrl = _configuration["Frontend:BaseUrl"] ?? "http://localhost:3000";
+                await _emailNotificationService.QueueLoginNotificationAsync(user, ipAddress, userAgent, frontendUrl);
+                if (_context != null) await _context.SaveChangesAsync();
+            }
+
             return new AuthResponseDto
             {
                 Token = token,
@@ -119,7 +138,7 @@ namespace VDCBD.API.Services
             };
         }
 
-        public async Task<AuthResponseDto> GoogleLoginAsync(GoogleLoginRequestDto request)
+        public async Task<AuthResponseDto> GoogleLoginAsync(GoogleLoginRequestDto request, string? ipAddress = null, string? userAgent = null)
         {
             if (string.IsNullOrWhiteSpace(request.IdToken))
                 throw new ApiException("Invalid Google Authentication token.", 400);
@@ -144,12 +163,15 @@ namespace VDCBD.API.Services
             var verifiedName = string.IsNullOrWhiteSpace(tokenInfo.Name) ? verifiedEmail : tokenInfo.Name;
 
             var user = await _userManager.FindByEmailAsync(verifiedEmail);
+            var isNewUser = false;
             if (user == null)
             {
+                isNewUser = true;
                 user = new ApplicationUser
                 {
                     UserName = verifiedEmail,
                     Email = verifiedEmail,
+                    EmailConfirmed = true,
                     FullName = verifiedName,
                     Role = "User",
                     IsActive = true,
@@ -168,6 +190,12 @@ namespace VDCBD.API.Services
                     await _roleManager.CreateAsync(new IdentityRole("User"));
 
                 await _userManager.AddToRoleAsync(user, "User");
+
+                if (_emailNotificationService != null)
+                {
+                    var frontendUrl = _configuration["Frontend:BaseUrl"] ?? "http://localhost:3000";
+                    await _emailNotificationService.QueueNewAccountConfirmationAsync(user, frontendUrl);
+                }
             }
 
             if (!user.IsActive)
@@ -178,6 +206,13 @@ namespace VDCBD.API.Services
 
             var token = _jwtHelper.GenerateToken(user, role);
             var refreshToken = await GenerateAndSaveRefreshTokenAsync(user.Id);
+
+            if (_emailNotificationService != null && !isNewUser)
+            {
+                var frontendUrl = _configuration["Frontend:BaseUrl"] ?? "http://localhost:3000";
+                await _emailNotificationService.QueueLoginNotificationAsync(user, ipAddress, userAgent, frontendUrl);
+                if (_context != null) await _context.SaveChangesAsync();
+            }
 
             return new AuthResponseDto
             {
@@ -306,15 +341,64 @@ namespace VDCBD.API.Services
                 return "If the email is registered, a password reset link will be sent.";
 
             var token = await _userManager.GeneratePasswordResetTokenAsync(user);
+            var frontendUrl = _configuration["Frontend:BaseUrl"] ?? "http://localhost:3000";
 
-            if (_emailService != null)
+            if (_emailNotificationService != null)
             {
-                var frontendUrl = _configuration["Frontend:BaseUrl"] ?? "http://localhost:3000";
+                await _emailNotificationService.QueuePasswordResetAsync(user, token, frontendUrl);
+                if (_context != null) await _context.SaveChangesAsync();
+            }
+            else if (_emailService != null)
+            {
                 var resetLink = $"{frontendUrl.TrimEnd('/')}/auth/reset-password?email={Uri.EscapeDataString(user.Email ?? string.Empty)}&token={Uri.EscapeDataString(token)}";
                 await _emailService.SendPasswordResetEmailAsync(user.Email!, user.FullName, resetLink);
             }
 
             return "If the email is registered, a password reset link will be sent.";
+        }
+
+        public async Task<bool> VerifyEmailAsync(VerifyEmailRequestDto request)
+        {
+            var user = await _userManager.FindByEmailAsync(request.Email);
+            if (user == null)
+                throw new ApiException("Invalid email or verification token.", 400);
+
+            if (user.EmailConfirmed)
+                return true;
+
+            var result = await _userManager.ConfirmEmailAsync(user, request.Token);
+            if (!result.Succeeded)
+            {
+                var errors = string.Join(", ", result.Errors.Select(e => e.Description));
+                throw new ApiException($"Email verification failed: {errors}", 400);
+            }
+
+            return true;
+        }
+
+        public async Task<string> ResendVerificationEmailAsync(ResendVerificationRequestDto request)
+        {
+            var user = await _userManager.FindByEmailAsync(request.Email);
+            if (user == null)
+            {
+                // Generic response to prevent user enumeration
+                return "If your email is registered and unverified, a verification link has been sent.";
+            }
+
+            if (user.EmailConfirmed)
+            {
+                return "Email is already verified.";
+            }
+
+            var token = await _userManager.GenerateEmailConfirmationTokenAsync(user);
+            if (_emailNotificationService != null)
+            {
+                var frontendUrl = _configuration["Frontend:BaseUrl"] ?? "http://localhost:3000";
+                await _emailNotificationService.QueueEmailVerificationAsync(user, token, frontendUrl);
+                if (_context != null) await _context.SaveChangesAsync();
+            }
+
+            return "If your email is registered and unverified, a verification link has been sent.";
         }
 
         public async Task<string> ResetPasswordAsync(ResetPasswordRequestDto request)

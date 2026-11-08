@@ -19,6 +19,8 @@ namespace VDCBD.API.Services
         private readonly IConfiguration _configuration;
         private readonly IHttpClientFactory _httpClientFactory;
         private readonly IMemoryCache? _cache;
+        private readonly IEmailNotificationService? _emailNotificationService;
+        private readonly IInvoicePdfService? _invoicePdfService;
         private const string SummaryStatsCacheKey = "admin_payment_summary_stats";
 
         public PaymentService(
@@ -26,13 +28,17 @@ namespace VDCBD.API.Services
             UserManager<ApplicationUser> userManager,
             IConfiguration configuration,
             IHttpClientFactory httpClientFactory,
-            IMemoryCache? cache = null)
+            IMemoryCache? cache = null,
+            IEmailNotificationService? emailNotificationService = null,
+            IInvoicePdfService? invoicePdfService = null)
         {
             _context = context;
             _userManager = userManager;
             _configuration = configuration;
             _httpClientFactory = httpClientFactory;
             _cache = cache;
+            _emailNotificationService = emailNotificationService;
+            _invoicePdfService = invoicePdfService;
         }
 
         public void InvalidatePaymentCache()
@@ -84,6 +90,13 @@ namespace VDCBD.API.Services
                     await UpgradeUserToStudentRoleAsync(user);
 
                 await _context.SaveChangesAsync();
+
+                if (_emailNotificationService != null && user != null)
+                {
+                    var frontendUrl = _configuration["Frontend:BaseUrl"] ?? "http://localhost:3000";
+                    await _emailNotificationService.QueueEnrollmentConfirmationAsync(enrollment, course, user, frontendUrl);
+                    await _context.SaveChangesAsync();
+                }
 
                 return new PaymentResponseDto
                 {
@@ -447,14 +460,54 @@ namespace VDCBD.API.Services
                 sibling.Status = "Cancelled";
             }
 
-            await EnsureEnrollmentAsync(payment.UserId, payment.CourseId);
+            var enrollment = await EnsureEnrollmentAsync(payment.UserId, payment.CourseId);
 
             // 3. Upgrade user role to Student if they are currently just a "User"
             var user = payment.User;
             if (user != null)
                 await UpgradeUserToStudentRoleAsync(user);
 
+            // 4. Create Invoice Record if not exists
+            var course = await _context.Courses.FindAsync(payment.CourseId);
+            var invoice = await _context.Invoices.FirstOrDefaultAsync(i => i.PaymentId == payment.Id);
+            if (invoice == null && user != null && course != null)
+            {
+                invoice = new InvoiceRecord
+                {
+                    PaymentId = payment.Id,
+                    UserId = payment.UserId,
+                    CourseId = payment.CourseId,
+                    InvoiceNumber = GenerateInvoiceNumber(payment.Id),
+                    CustomerName = user.FullName,
+                    CustomerEmail = user.Email ?? string.Empty,
+                    CourseTitle = course.Title,
+                    Amount = payment.Amount,
+                    Currency = payment.Currency,
+                    PaymentMethod = payment.PaymentMethod ?? "Direct Verification",
+                    TransactionId = payment.TransactionId ?? payment.Id.ToString("N"),
+                    Status = "Paid",
+                    IssueDate = DateTime.UtcNow,
+                    CreatedAt = DateTime.UtcNow
+                };
+                _context.Invoices.Add(invoice);
+            }
+
             await _context.SaveChangesAsync();
+
+            // 5. Trigger Transactional Notification Emails
+            if (_emailNotificationService != null && user != null && course != null && enrollment != null)
+            {
+                var frontendUrl = _configuration["Frontend:BaseUrl"] ?? "http://localhost:3000";
+                var backendUrl = _configuration["Backend:BaseUrl"] ?? "http://localhost:5237";
+                await _emailNotificationService.QueuePaymentConfirmationAsync(payment, course, user, frontendUrl);
+                if (invoice != null)
+                {
+                    await _emailNotificationService.QueueInvoiceReceiptAsync(invoice, course, user, backendUrl);
+                }
+                await _emailNotificationService.QueueEnrollmentConfirmationAsync(enrollment, course, user, frontendUrl);
+                await _context.SaveChangesAsync();
+            }
+
             InvalidatePaymentCache();
             return true;
         }
@@ -482,7 +535,34 @@ namespace VDCBD.API.Services
                 _context.Enrollments.Remove(enrollment);
             }
 
+            // 3. Create Refund Record
+            var refundTranId = $"REF_{Guid.NewGuid().ToString("N")[..10].ToUpperInvariant()}";
+            var refund = new RefundRecord
+            {
+                PaymentId = payment.Id,
+                UserId = payment.UserId,
+                CourseId = payment.CourseId,
+                RefundTransactionId = refundTranId,
+                Amount = payment.Amount,
+                Currency = payment.Currency,
+                Status = "Completed",
+                Reason = "Administrator processed refund",
+                CreatedAt = DateTime.UtcNow,
+                ProcessedAt = DateTime.UtcNow
+            };
+            _context.Refunds.Add(refund);
+
             await _context.SaveChangesAsync();
+
+            // 4. Trigger Refund Completed Notification
+            var user = payment.User;
+            var course = await _context.Courses.FindAsync(payment.CourseId);
+            if (_emailNotificationService != null && user != null && course != null)
+            {
+                await _emailNotificationService.QueueRefundNotificationAsync(refund, payment, course, user);
+                await _context.SaveChangesAsync();
+            }
+
             InvalidatePaymentCache();
             return true;
         }
@@ -623,6 +703,18 @@ namespace VDCBD.API.Services
             {
                 payment.Status = status == "fail" ? "Failed" : "Cancelled";
                 await _context.SaveChangesAsync();
+
+                if (_emailNotificationService != null && payment.User != null)
+                {
+                    var course = await _context.Courses.FindAsync(payment.CourseId);
+                    if (course != null)
+                    {
+                        var safeReason = status == "cancel" ? "Payment was cancelled." : "Payment transaction failed at gateway.";
+                        await _emailNotificationService.QueuePaymentFailureAsync(payment, course, payment.User, safeReason, frontendUrl);
+                        await _context.SaveChangesAsync();
+                    }
+                }
+
                 var template = status == "cancel" ? cancelTemplate : failTemplate;
                 var reason = status == "cancel" ? "Payment was cancelled." : "Payment was failed by gateway.";
                 return $"{frontendUrl}/{template.Replace("{reason}", Uri.EscapeDataString(reason))}";
@@ -657,6 +749,17 @@ namespace VDCBD.API.Services
             {
                 payment.Status = "Failed";
                 await _context.SaveChangesAsync();
+
+                if (_emailNotificationService != null && payment.User != null)
+                {
+                    var course = await _context.Courses.FindAsync(payment.CourseId);
+                    if (course != null)
+                    {
+                        await _emailNotificationService.QueuePaymentFailureAsync(payment, course, payment.User, "Gateway marked payment transaction as invalid.", frontendUrl);
+                        await _context.SaveChangesAsync();
+                    }
+                }
+
                 return $"{frontendUrl}/{failTemplate.Replace("{reason}", Uri.EscapeDataString("Gateway marked payment as invalid."))}";
             }
 
@@ -667,6 +770,17 @@ namespace VDCBD.API.Services
             {
                 payment.Status = "Failed";
                 await _context.SaveChangesAsync();
+
+                if (_emailNotificationService != null && payment.User != null)
+                {
+                    var course = await _context.Courses.FindAsync(payment.CourseId);
+                    if (course != null)
+                    {
+                        await _emailNotificationService.QueuePaymentFailureAsync(payment, course, payment.User, "Gateway payment details did not match the order.", frontendUrl);
+                        await _context.SaveChangesAsync();
+                    }
+                }
+
                 return $"{frontendUrl}/{failTemplate.Replace("{reason}", Uri.EscapeDataString("Gateway payment details did not match the order."))}";
             }
 
@@ -676,37 +790,134 @@ namespace VDCBD.API.Services
                 payment.Status = "Success";
                 payment.PaymentMethod = "SSLCommerz";
 
-                await EnsureEnrollmentAsync(payment.UserId, payment.CourseId);
+                var enrollment = await EnsureEnrollmentAsync(payment.UserId, payment.CourseId);
 
                 var user = payment.User;
                 if (user != null)
                     await UpgradeUserToStudentRoleAsync(user);
 
+                var course = await _context.Courses.FindAsync(payment.CourseId);
+                var invoice = await _context.Invoices.FirstOrDefaultAsync(i => i.PaymentId == payment.Id);
+                if (invoice == null && user != null && course != null)
+                {
+                    invoice = new InvoiceRecord
+                    {
+                        PaymentId = payment.Id,
+                        UserId = payment.UserId,
+                        CourseId = payment.CourseId,
+                        InvoiceNumber = GenerateInvoiceNumber(payment.Id),
+                        CustomerName = user.FullName,
+                        CustomerEmail = user.Email ?? string.Empty,
+                        CourseTitle = course.Title,
+                        Amount = payment.Amount,
+                        Currency = payment.Currency,
+                        PaymentMethod = "SSLCommerz",
+                        TransactionId = payment.TransactionId ?? tranId,
+                        Status = "Paid",
+                        IssueDate = DateTime.UtcNow,
+                        CreatedAt = DateTime.UtcNow
+                    };
+                    _context.Invoices.Add(invoice);
+                }
+
                 await _context.SaveChangesAsync();
+
+                if (_emailNotificationService != null && user != null && course != null && enrollment != null)
+                {
+                    var backendUrl = _configuration["Backend:BaseUrl"] ?? "http://localhost:5237";
+                    await _emailNotificationService.QueuePaymentConfirmationAsync(payment, course, user, frontendUrl);
+                    if (invoice != null)
+                    {
+                        await _emailNotificationService.QueueInvoiceReceiptAsync(invoice, course, user, backendUrl);
+                    }
+                    await _emailNotificationService.QueueEnrollmentConfirmationAsync(enrollment, course, user, frontendUrl);
+                    await _context.SaveChangesAsync();
+                }
             }
 
             return $"{frontendUrl}/{successTemplate.Replace("{tranId}", Uri.EscapeDataString(tranId))}";
         }
 
-        private async Task EnsureEnrollmentAsync(string userId, Guid courseId)
+        public async Task<(byte[] PdfBytes, string FileName)> GetInvoicePdfAsync(Guid paymentId, string userId, bool isAdmin)
+        {
+            var payment = await _context.Payments
+                .Include(p => p.User)
+                .Include(p => p.Course)
+                .FirstOrDefaultAsync(p => p.Id == paymentId);
+
+            if (payment == null)
+                throw new NotFoundException("Payment record not found.");
+
+            if (!isAdmin && payment.UserId != userId)
+                throw new ApiException("You are not authorized to view this invoice.", 403);
+
+            var user = payment.User ?? await _userManager.FindByIdAsync(payment.UserId);
+            var course = payment.Course ?? await _context.Courses.FindAsync(payment.CourseId);
+
+            if (user == null || course == null)
+                throw new ApiException("Associated user or course data not found.", 404);
+
+            var invoice = await _context.Invoices
+                .FirstOrDefaultAsync(i => i.PaymentId == paymentId);
+
+            if (invoice == null)
+            {
+                invoice = new InvoiceRecord
+                {
+                    PaymentId = payment.Id,
+                    UserId = payment.UserId,
+                    CourseId = payment.CourseId,
+                    InvoiceNumber = GenerateInvoiceNumber(payment.Id),
+                    CustomerName = user.FullName,
+                    CustomerEmail = user.Email ?? string.Empty,
+                    CourseTitle = course.Title,
+                    Amount = payment.Amount,
+                    Currency = payment.Currency,
+                    PaymentMethod = payment.PaymentMethod ?? "Online",
+                    TransactionId = payment.TransactionId ?? payment.Id.ToString("N"),
+                    Status = payment.Status,
+                    IssueDate = payment.CreatedAt,
+                    CreatedAt = DateTime.UtcNow
+                };
+                _context.Invoices.Add(invoice);
+                await _context.SaveChangesAsync();
+            }
+
+            if (_invoicePdfService == null)
+                throw new ApiException("Invoice PDF generator is not available.", 500);
+
+            var pdf = await _invoicePdfService.GenerateInvoicePdfAsync(invoice, course, user);
+            return (pdf, $"receipt-{invoice.InvoiceNumber}.pdf");
+        }
+
+        private static string GenerateInvoiceNumber(Guid paymentId)
+        {
+            var datePart = DateTime.UtcNow.ToString("yyyyMMdd");
+            var idPart = paymentId.ToString("N")[..8].ToUpperInvariant();
+            return $"INV-{datePart}-{idPart}";
+        }
+
+        private async Task<Enrollment> EnsureEnrollmentAsync(string userId, Guid courseId)
         {
             var enrollment = await _context.Enrollments
                 .FirstOrDefaultAsync(e => e.UserId == userId && e.CourseId == courseId);
 
             if (enrollment == null)
             {
-                _context.Enrollments.Add(new Enrollment
+                enrollment = new Enrollment
                 {
                     UserId = userId,
                     CourseId = courseId,
                     EnrolledAt = DateTime.UtcNow,
                     IsActive = true
-                });
-                return;
+                };
+                _context.Enrollments.Add(enrollment);
+                return enrollment;
             }
 
             enrollment.IsActive = true;
             enrollment.EnrolledAt = DateTime.UtcNow;
+            return enrollment;
         }
 
         /// <summary>

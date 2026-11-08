@@ -32,4 +32,10 @@ export const authService = {
 
   revokeToken: (refreshToken: string) =>
     api.post<ApiResponse<boolean>>("/auth/revoke-token", { refreshToken }).then((r) => r.data),
+
+  verifyEmail: (data: { email: string; token: string }) =>
+    api.post<ApiResponse<boolean>>("/auth/verify-email", data).then((r) => r.data),
+
+  resendVerification: (email: string) =>
+    api.post<ApiResponse<string>>("/auth/resend-verification", { email }).then((r) => r.data),
 };

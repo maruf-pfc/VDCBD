@@ -29,6 +29,10 @@ namespace VDCBD.API.Configs
         public DbSet<Seminar> Seminars { get; set; }
         public DbSet<Partner> Partners { get; set; }
         public DbSet<RefreshToken> RefreshTokens { get; set; }
+        public DbSet<EmailOutbox> EmailOutboxes { get; set; }
+        public DbSet<EmailLog> EmailLogs { get; set; }
+        public DbSet<InvoiceRecord> Invoices { get; set; }
+        public DbSet<RefundRecord> Refunds { get; set; }
 
         protected override void OnModelCreating(ModelBuilder builder)
         {
@@ -114,6 +118,41 @@ namespace VDCBD.API.Configs
 
             builder.Entity<CourseFeedback>()
                 .ToTable(t => t.HasCheckConstraint("CK_CourseFeedbacks_Rating_Range", "\"Rating\" >= 1 AND \"Rating\" <= 5"));
+
+            // Email Outbox
+            builder.Entity<EmailOutbox>()
+                .HasIndex(o => new { o.Status, o.NextAttemptAt });
+
+            builder.Entity<EmailOutbox>()
+                .HasIndex(o => o.IdempotencyKey)
+                .IsUnique();
+
+            // Email Log
+            builder.Entity<EmailLog>()
+                .HasIndex(l => l.ResendEmailId);
+
+            builder.Entity<EmailLog>()
+                .HasIndex(l => new { l.RecipientEmail, l.CreatedAt });
+
+            builder.Entity<EmailLog>()
+                .HasIndex(l => new { l.EventType, l.CreatedAt });
+
+            // Invoices
+            builder.Entity<InvoiceRecord>()
+                .HasIndex(i => i.InvoiceNumber)
+                .IsUnique();
+
+            builder.Entity<InvoiceRecord>()
+                .HasIndex(i => i.PaymentId)
+                .IsUnique();
+
+            // Refunds
+            builder.Entity<RefundRecord>()
+                .HasIndex(r => r.RefundTransactionId)
+                .IsUnique();
+
+            builder.Entity<RefundRecord>()
+                .HasIndex(r => r.PaymentId);
         }
     }
 }

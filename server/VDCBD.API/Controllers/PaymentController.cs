@@ -100,5 +100,17 @@ namespace VDCBD.API.Controllers
             var result = await _paymentService.RefundPaymentAsync(paymentId);
             return Ok(ApiResponse<bool>.SuccessResponse(result, "Payment refunded and student enrollment deactivated successfully."));
         }
+
+        [HttpGet("invoice/{paymentId}")]
+        public async Task<IActionResult> DownloadInvoice(Guid paymentId)
+        {
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (string.IsNullOrEmpty(userId))
+                return Unauthorized(ApiResponse<object>.FailureResponse("User ID not found in token."));
+
+            var isAdmin = User.IsInRole("Admin");
+            var (pdfBytes, fileName) = await _paymentService.GetInvoicePdfAsync(paymentId, userId, isAdmin);
+            return File(pdfBytes, "application/pdf", fileName);
+        }
     }
 }
