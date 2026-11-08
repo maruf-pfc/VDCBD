@@ -45,11 +45,15 @@ export default function RegisterPage() {
   const mutation = useMutation({
     mutationFn: (data: FormData) =>
       authService.register({ fullName: data.fullName, email: data.email, password: data.password }),
-    onSuccess: (res) => {
+    onSuccess: (res, variables) => {
       if (!res.data) { toast.error(res.message); return; }
       login(res.data);
-      toast.success(language === "en" ? "Account created successfully! Welcome aboard 🎉" : "অ্যাকাউন্ট সফলভাবে তৈরি হয়েছে! স্বাগতম 🎉");
-      router.push("/dashboard");
+      toast.success(
+        language === "en"
+          ? "Account created successfully! We sent a verification link to your email."
+          : "অ্যাকাউন্ট সফলভাবে তৈরি হয়েছে! আমরা আপনার ইমেইলে একটি ভেরিফিকেশন লিংক পাঠিয়েছি।"
+      );
+      router.push(`/auth/verify-email?email=${encodeURIComponent(variables.email)}`);
     },
     onError: (err: Error) => toast.error(err.message),
   });
