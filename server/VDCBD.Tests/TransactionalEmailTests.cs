@@ -147,6 +147,7 @@ namespace VDCBD.Tests
             });
             Assert.Equal("Verify your VDCBD email address", verify.Subject);
             Assert.Contains("#135C7C", verify.HtmlBody);
+            Assert.Contains("https://vdcbd.com/logo-transparent.png", verify.HtmlBody);
             Assert.Contains("https://vdcbd.com/auth/verify?token=xyz", verify.HtmlBody);
             Assert.DoesNotContain("<script>", verify.HtmlBody); // XSS protected
             Assert.Contains("John Doe &lt;script&gt;", verify.HtmlBody);
