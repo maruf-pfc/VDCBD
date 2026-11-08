@@ -23,7 +23,9 @@ function VerifyEmailContent() {
   const { language } = useTranslation();
 
   const emailParam = searchParams.get("email") || "";
-  const tokenParam = searchParams.get("token") || "";
+  const rawToken = searchParams.get("token") || "";
+  // Next.js URLSearchParams unescapes '+' as ' '; restore '+' for Base64 token payload
+  const tokenParam = rawToken.includes(" ") ? rawToken.replace(/ /g, "+") : rawToken;
 
   const [resendEmail, setResendEmail] = useState(emailParam);
   const [resendSent, setResendSent] = useState(false);

@@ -147,6 +147,7 @@ namespace VDCBD.Tests
             });
             Assert.Equal("Verify your VDCBD email address", verify.Subject);
             Assert.Contains("#135C7C", verify.HtmlBody);
+            Assert.Contains("https://vdcbd.com/logo-transparent.png", verify.HtmlBody);
             Assert.Contains("https://vdcbd.com/auth/verify?token=xyz", verify.HtmlBody);
             Assert.DoesNotContain("<script>", verify.HtmlBody); // XSS protected
             Assert.Contains("John Doe &lt;script&gt;", verify.HtmlBody);
@@ -512,6 +513,28 @@ namespace VDCBD.Tests
                 Token = "valid_token"
             });
             Assert.True(success);
+
+            // Token with spaces instead of pluses (URL decoding artifact) is recovered
+            var spaceUser = new ApplicationUser
+            {
+                Id = "usr_verify_space",
+                Email = "space@example.com",
+                UserName = "space@example.com",
+                EmailConfirmed = false
+            };
+            userManagerMock.Setup(m => m.FindByEmailAsync("space@example.com"))
+                .ReturnsAsync(spaceUser);
+            userManagerMock.Setup(m => m.ConfirmEmailAsync(spaceUser, "token with spaces"))
+                .ReturnsAsync(IdentityResult.Failed(new IdentityError { Description = "Invalid token." }));
+            userManagerMock.Setup(m => m.ConfirmEmailAsync(spaceUser, "token+with+spaces"))
+                .ReturnsAsync(IdentityResult.Success);
+
+            var spaceSuccess = await authService.VerifyEmailAsync(new VerifyEmailRequestDto
+            {
+                Email = "space@example.com",
+                Token = "token with spaces"
+            });
+            Assert.True(spaceSuccess);
 
             // Invalid token with an unconfirmed user throws ApiException
             var unconfirmedUser = new ApplicationUser
