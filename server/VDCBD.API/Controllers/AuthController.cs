@@ -2,6 +2,7 @@ using VDCBD.API.Common;
 using VDCBD.API.DTOs.Auth;
 using VDCBD.API.Interfaces;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 
 namespace VDCBD.API.Controllers
 {
@@ -17,6 +18,7 @@ namespace VDCBD.API.Controllers
         }
 
         [HttpPost("register")]
+        [EnableRateLimiting("auth-email")]
         public async Task<ActionResult<ApiResponse<AuthResponseDto>>> Register([FromBody] RegisterRequestDto request)
         {
             var result = await _authService.RegisterAsync(request);
@@ -26,18 +28,38 @@ namespace VDCBD.API.Controllers
         [HttpPost("login")]
         public async Task<ActionResult<ApiResponse<AuthResponseDto>>> Login([FromBody] LoginRequestDto request)
         {
-            var result = await _authService.LoginAsync(request);
+            var ip = HttpContext.Connection.RemoteIpAddress?.ToString();
+            var userAgent = HttpContext.Request.Headers.UserAgent.ToString();
+            var result = await _authService.LoginAsync(request, ip, userAgent);
             return Ok(ApiResponse<AuthResponseDto>.SuccessResponse(result, "Login successful."));
         }
 
         [HttpPost("google-login")]
         public async Task<ActionResult<ApiResponse<AuthResponseDto>>> GoogleLogin([FromBody] GoogleLoginRequestDto request)
         {
-            var result = await _authService.GoogleLoginAsync(request);
+            var ip = HttpContext.Connection.RemoteIpAddress?.ToString();
+            var userAgent = HttpContext.Request.Headers.UserAgent.ToString();
+            var result = await _authService.GoogleLoginAsync(request, ip, userAgent);
             return Ok(ApiResponse<AuthResponseDto>.SuccessResponse(result, "Google Sign-In successful."));
         }
 
+        [HttpPost("verify-email")]
+        public async Task<ActionResult<ApiResponse<bool>>> VerifyEmail([FromBody] VerifyEmailRequestDto request)
+        {
+            var result = await _authService.VerifyEmailAsync(request);
+            return Ok(ApiResponse<bool>.SuccessResponse(result, "Email verified successfully."));
+        }
+
+        [HttpPost("resend-verification")]
+        [EnableRateLimiting("auth-email")]
+        public async Task<ActionResult<ApiResponse<string>>> ResendVerification([FromBody] ResendVerificationRequestDto request)
+        {
+            var result = await _authService.ResendVerificationEmailAsync(request);
+            return Ok(ApiResponse<string>.SuccessResponse(result));
+        }
+
         [HttpPost("forgot-password")]
+        [EnableRateLimiting("auth-email")]
         public async Task<ActionResult<ApiResponse<string>>> ForgotPassword([FromBody] ForgotPasswordRequestDto request)
         {
             var result = await _authService.ForgotPasswordAsync(request);
