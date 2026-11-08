@@ -15,3 +15,4 @@ namespace VDCBD.API.Interfaces
         Task QueueRefundNotificationAsync(RefundRecord refund, PaymentRecord payment, Course course, ApplicationUser user, CancellationToken cancellationToken = default);
     }
 }
+

@@ -75,3 +75,4 @@ namespace VDCBD.API.Models
         public Guid? RelatedInvoiceId { get; set; }
     }
 }
+

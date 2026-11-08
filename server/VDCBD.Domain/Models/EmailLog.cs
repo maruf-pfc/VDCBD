@@ -61,3 +61,4 @@ namespace VDCBD.API.Models
         public DateTime? UpdatedAt { get; set; }
     }
 }
+

@@ -7,3 +7,4 @@ namespace VDCBD.API.Interfaces
         Task<byte[]> GenerateInvoicePdfAsync(InvoiceRecord invoice, Course course, ApplicationUser user);
     }
 }
+

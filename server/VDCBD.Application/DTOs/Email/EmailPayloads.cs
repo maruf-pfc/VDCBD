@@ -117,3 +117,4 @@ namespace VDCBD.API.DTOs.Email
         public DateTime CreatedAt { get; set; }
     }
 }
+

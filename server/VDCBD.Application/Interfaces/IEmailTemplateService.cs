@@ -26,3 +26,4 @@ namespace VDCBD.API.Interfaces
         RenderedEmail RenderRefundNotification(RefundNotificationPayload payload);
     }
 }
+

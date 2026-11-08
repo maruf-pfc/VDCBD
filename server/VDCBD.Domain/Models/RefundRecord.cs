@@ -50,3 +50,4 @@ namespace VDCBD.API.Models
         public DateTime? ProcessedAt { get; set; } = DateTime.UtcNow;
     }
 }
+

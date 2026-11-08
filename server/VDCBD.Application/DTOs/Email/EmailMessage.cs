@@ -36,3 +36,4 @@ namespace VDCBD.API.DTOs.Email
             new() { Success = false, Error = error, StatusCode = statusCode };
     }
 }
+

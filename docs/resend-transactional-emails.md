@@ -233,3 +233,4 @@ Returns delivery breakdown counts and pending outbox queue depth.
 - [ ] Verify domain status in Resend Dashboard
 - [ ] Configure `RESEND_API_KEY` and `RESEND_WEBHOOK_SECRET` in production environment
 - [ ] Register `https://api.vdcbd.com/api/webhooks/resend` in Resend Dashboard Webhooks
+
