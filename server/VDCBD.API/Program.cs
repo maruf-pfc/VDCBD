@@ -17,6 +17,7 @@ using Serilog;
 using FluentValidation;
 using VDCBD.API.Repositories;
 using Microsoft.AspNetCore.HttpOverrides;
+using VDCBD.API.Email;
 
 // Load environment variables from .env and .env.local across potential paths (.env first, then .env.local overrides)
 var searchDirs = new[]
@@ -176,6 +177,17 @@ builder.Services.AddRateLimiter(options =>
                 QueueLimit = 0,
                 Window = TimeSpan.FromMinutes(1)
             }));
+
+    options.AddPolicy("auth-email", httpContext =>
+        RateLimitPartition.GetFixedWindowLimiter(
+            partitionKey: httpContext.Connection.RemoteIpAddress?.ToString() ?? "auth-ip",
+            factory: _ => new FixedWindowRateLimiterOptions
+            {
+                AutoReplenishment = true,
+                PermitLimit = 15,
+                QueueLimit = 0,
+                Window = TimeSpan.FromMinutes(15)
+            }));
 });
 
 // Configure Database
@@ -235,11 +247,45 @@ builder.Services.AddAuthentication(options =>
 // Configure Cloudinary
 builder.Services.Configure<CloudinarySettings>(builder.Configuration.GetSection("Cloudinary"));
 
+// Configure Resend Transactional Email
+builder.Services.Configure<ResendOptions>(options =>
+{
+    var section = builder.Configuration.GetSection(ResendOptions.SectionName);
+    section.Bind(options);
+
+    var envApiKey = Environment.GetEnvironmentVariable("RESEND_API_KEY");
+    if (!string.IsNullOrWhiteSpace(envApiKey)) options.ApiKey = envApiKey;
+
+    var envBaseUrl = Environment.GetEnvironmentVariable("RESEND_API_BASE_URL");
+    if (!string.IsNullOrWhiteSpace(envBaseUrl)) options.ApiBaseUrl = envBaseUrl;
+
+    var envWebhookSecret = Environment.GetEnvironmentVariable("RESEND_WEBHOOK_SECRET");
+    if (!string.IsNullOrWhiteSpace(envWebhookSecret)) options.WebhookSecret = envWebhookSecret;
+
+    var envFromAuth = Environment.GetEnvironmentVariable("RESEND_FROM_AUTH");
+    if (!string.IsNullOrWhiteSpace(envFromAuth)) options.FromAuth = envFromAuth;
+
+    var envFromNotifications = Environment.GetEnvironmentVariable("RESEND_FROM_NOTIFICATIONS");
+    if (!string.IsNullOrWhiteSpace(envFromNotifications)) options.FromNotifications = envFromNotifications;
+
+    var envFromBilling = Environment.GetEnvironmentVariable("RESEND_FROM_BILLING");
+    if (!string.IsNullOrWhiteSpace(envFromBilling)) options.FromBilling = envFromBilling;
+
+    var envFromSupport = Environment.GetEnvironmentVariable("RESEND_FROM_SUPPORT");
+    if (!string.IsNullOrWhiteSpace(envFromSupport)) options.FromSupport = envFromSupport;
+});
+
 // Register Dependencies
 builder.Services.AddHttpClient();
+builder.Services.AddHttpClient<IResendApiClient, ResendApiClient>();
 builder.Services.AddMemoryCache();
 builder.Services.AddScoped<JwtHelper>();
-builder.Services.AddScoped<IEmailService, EmailService>();
+builder.Services.AddScoped<IEmailTemplateService, EmailTemplateService>();
+builder.Services.AddScoped<IInvoicePdfService, InvoicePdfService>();
+builder.Services.AddScoped<IEmailService, ResendEmailService>();
+builder.Services.AddScoped<IEmailNotificationService, EmailNotificationService>();
+builder.Services.AddScoped<IResendWebhookHandler, ResendWebhookHandler>();
+builder.Services.AddHostedService<EmailOutboxBackgroundService>();
 builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddScoped<ICourseService, CourseService>();
 builder.Services.AddScoped<IProjectService, ProjectService>();
