@@ -1,3 +1,4 @@
+using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
@@ -83,7 +84,26 @@ namespace VDCBD.API.Email
             {
                 try
                 {
-                    var rendered = templateService.RenderEmail(item.TemplateKey, item.PayloadJson);
+                    var payloadJson = item.PayloadJson;
+
+                    // If NewAccountConfirmation, suppress verify prompts if user is already verified
+                    if (item.TemplateKey == "NewAccountConfirmation" && !string.IsNullOrWhiteSpace(item.RelatedUserId))
+                    {
+                        var relatedUser = await dbContext.Users.FindAsync(new object[] { item.RelatedUserId }, cancellationToken);
+                        if (relatedUser != null && relatedUser.EmailConfirmed)
+                        {
+                            var payload = JsonSerializer.Deserialize<NewAccountPayload>(payloadJson, new JsonSerializerOptions { PropertyNameCaseInsensitive = true });
+                            if (payload != null && (!payload.IsEmailVerified || !string.IsNullOrWhiteSpace(payload.VerificationUrl)))
+                            {
+                                payload.IsEmailVerified = true;
+                                payload.VerificationUrl = null;
+                                payloadJson = JsonSerializer.Serialize(payload, new JsonSerializerOptions { PropertyNamingPolicy = JsonNamingPolicy.CamelCase });
+                                item.PayloadJson = payloadJson;
+                            }
+                        }
+                    }
+
+                    var rendered = templateService.RenderEmail(item.TemplateKey, payloadJson);
 
                     var emailMessage = new EmailMessage
                     {

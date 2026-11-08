@@ -234,7 +234,7 @@ Support: {_options.FromSupport} | +88 01779481486";
     </tr>
     <tr>
       <td style=""font-weight: 600; color: #64748b;"">Account Status:</td>
-      <td><span style=""color: #16a34a; font-weight: 600;"">Active</span></td>
+      <td><span style=""color: #16a34a; font-weight: 600;"">{(payload.IsEmailVerified ? "Verified" : "Active")}</span></td>
     </tr>
   </table>
 </div>

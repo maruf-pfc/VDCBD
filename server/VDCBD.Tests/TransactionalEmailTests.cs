@@ -178,7 +178,7 @@ namespace VDCBD.Tests
             Assert.Contains("Mozilla/5.0", login.HtmlBody);
             Assert.NotEmpty(login.TextBody);
 
-            // 4. New Account Confirmation
+            // 4. New Account Confirmation (Unverified vs Verified)
             var welcome = service.RenderNewAccountConfirmation(new NewAccountPayload
             {
                 RecipientName = "Jane Smith",
@@ -191,6 +191,18 @@ namespace VDCBD.Tests
             Assert.Contains("jane@example.com", welcome.HtmlBody);
             Assert.Contains("Verify Email", welcome.HtmlBody);
             Assert.NotEmpty(welcome.TextBody);
+
+            var welcomeVerified = service.RenderNewAccountConfirmation(new NewAccountPayload
+            {
+                RecipientName = "Jane Smith",
+                AccountEmail = "jane@example.com",
+                LoginUrl = "https://vdcbd.com/auth/login",
+                IsEmailVerified = true,
+                VerificationUrl = null
+            });
+            Assert.Contains("Verified", welcomeVerified.HtmlBody);
+            Assert.DoesNotContain("Important: Please verify your email address", welcomeVerified.HtmlBody);
+            Assert.DoesNotContain("Verify Email", welcomeVerified.HtmlBody);
 
             // 5. Payment Confirmation
             var payment = service.RenderPaymentConfirmation(new PaymentConfirmationPayload

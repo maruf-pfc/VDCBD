@@ -75,10 +75,9 @@ namespace VDCBD.API.Services
 
             if (_emailNotificationService != null)
             {
-                var frontendUrl = _configuration["Frontend:BaseUrl"] ?? "http://localhost:3000";
+                var frontendUrl = _configuration["Frontend:BaseUrl"] ?? "https://vdcbd.com";
                 var verificationToken = await _userManager.GenerateEmailConfirmationTokenAsync(user);
                 await _emailNotificationService.QueueEmailVerificationAsync(user, verificationToken, frontendUrl);
-                await _emailNotificationService.QueueNewAccountConfirmationAsync(user, frontendUrl, verificationToken);
                 if (_context != null) await _context.SaveChangesAsync();
             }
 
@@ -377,6 +376,16 @@ namespace VDCBD.API.Services
             {
                 var errors = string.Join(", ", result.Errors.Select(e => e.Description));
                 throw new ApiException($"Email verification failed: {errors}", 400);
+            }
+
+            user.EmailConfirmed = true;
+
+            // Send official Welcome / Account Confirmation email without any verify prompts
+            if (_emailNotificationService != null)
+            {
+                var frontendUrl = _configuration["Frontend:BaseUrl"] ?? "https://vdcbd.com";
+                await _emailNotificationService.QueueNewAccountConfirmationAsync(user, frontendUrl, verificationToken: null);
+                if (_context != null) await _context.SaveChangesAsync();
             }
 
             return true;
