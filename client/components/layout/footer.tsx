@@ -161,16 +161,8 @@ export function Footer() {
         </div>
 
         <div className="mt-10 pt-6 border-t border-border/60 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-muted-foreground font-mono uppercase tracking-wider">
-          <span className="normal-case">
-            {language === "en" ? "Design and Developed by " : "ডিজাইন এবং ডেভেলপ করেছেন "}
-            <a
-              href="https://www.linkedin.com/in/mdmarufsarker/"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="hover:text-primary transition-colors underline font-sans font-semibold"
-            >
-              Md. Maruf Sarker
-            </a>
+          <span>
+            &copy; {new Date().getFullYear()} MH BuildTech. {language === "en" ? "All rights reserved." : "সর্বস্বত্ব সংরক্ষিত।"}
           </span>
           <div className="flex items-center gap-4">
             {legalLinks.map((link) => (
