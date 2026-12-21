@@ -1,3 +1,4 @@
+using System.Security.Claims;
 using VDCBD.API.Common;
 using VDCBD.API.DTOs.Lesson;
 using VDCBD.API.DTOs.Module;
@@ -24,14 +25,14 @@ namespace VDCBD.API.Controllers
         [HttpGet("by-course/{courseId}")]
         public async Task<ActionResult<ApiResponse<IEnumerable<ModuleResponseDto>>>> GetModulesByCourse(Guid courseId)
         {
-            var result = await _moduleService.GetModulesByCourseAsync(courseId);
+            var result = await _moduleService.GetModulesByCourseAsync(courseId, User.FindFirstValue(ClaimTypes.NameIdentifier), User.IsInRole("Admin"));
             return Ok(ApiResponse<IEnumerable<ModuleResponseDto>>.SuccessResponse(result));
         }
 
         [HttpGet("{id}")]
         public async Task<ActionResult<ApiResponse<ModuleResponseDto>>> GetModuleById(Guid id)
         {
-            var result = await _moduleService.GetModuleByIdAsync(id);
+            var result = await _moduleService.GetModuleByIdAsync(id, User.FindFirstValue(ClaimTypes.NameIdentifier), User.IsInRole("Admin"));
             return Ok(ApiResponse<ModuleResponseDto>.SuccessResponse(result));
         }
 
