@@ -22,11 +22,12 @@ namespace VDCBD.API.Services
                 .Include(v => v.Module)
                 .FirstOrDefaultAsync(v => v.Id == request.LessonId);
 
-            if (lesson == null) throw new NotFoundException("Lesson not found.");
+            if (lesson == null || !lesson.IsPublished || lesson.Module?.IsPublished != true)
+                throw new NotFoundException("Lesson not found.");
 
             // Ensure student is enrolled in the course
             var enrolled = await _context.Enrollments
-                .AnyAsync(e => e.UserId == userId && e.CourseId == lesson.Module!.CourseId);
+                .AnyAsync(e => e.UserId == userId && e.CourseId == lesson.Module!.CourseId && e.IsActive);
 
             if (!enrolled)
                 throw new ApiException("You must be enrolled in the course to track progress.", 403);
@@ -79,10 +80,10 @@ namespace VDCBD.API.Services
                 .Select(p => p.LessonId)
                 .ToListAsync();
 
-            var moduleDtos = course.Modules.OrderBy(m => m.Order).Select(m =>
+            var moduleDtos = course.Modules.Where(m => m.IsPublished).OrderBy(m => m.Order).Select(m =>
             {
-                var totalInModule = m.VideoLessons.Count(v => v.IsPublished);
-                var completedInModule = m.VideoLessons.Count(v => completedLessonIds.Contains(v.Id));
+                var totalInModule = m.IsPublished ? m.VideoLessons.Count(v => v.IsPublished) : 0;
+                var completedInModule = m.IsPublished ? m.VideoLessons.Count(v => v.IsPublished && completedLessonIds.Contains(v.Id)) : 0;
                 return new ModuleProgressDto
                 {
                     ModuleId = m.Id,

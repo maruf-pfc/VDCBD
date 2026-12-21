@@ -196,6 +196,52 @@ public class PaymentAndProgressCharacterizationTests : IDisposable
         Assert.StartsWith("CERT-", certificate.CertificateNumber);
     }
 
+    [Fact]
+    public async Task MarkLessonCompleteAsync_InactiveEnrollment_IsRejected()
+    {
+        var course = await SeedCourseWithLessonsAsync(1);
+        var lessonId = await _context.VideoLessons.Select(l => l.Id).SingleAsync();
+        _context.Enrollments.Add(new Enrollment { UserId = UserId, CourseId = course.Id, IsActive = false });
+        await _context.SaveChangesAsync();
+
+        await Assert.ThrowsAsync<VDCBD.API.Common.Exceptions.ApiException>(
+            () => _progressService.MarkLessonCompleteAsync(UserId, new MarkLessonCompleteDto { LessonId = lessonId }));
+        Assert.False(await _context.LessonProgresses.AnyAsync());
+    }
+
+    [Fact]
+    public async Task MarkLessonCompleteAsync_UnpublishedLesson_IsRejected()
+    {
+        var course = await SeedCourseWithLessonsAsync(1);
+        var lesson = await _context.VideoLessons.SingleAsync();
+        lesson.IsPublished = false;
+        _context.Enrollments.Add(new Enrollment { UserId = UserId, CourseId = course.Id, IsActive = true });
+        await _context.SaveChangesAsync();
+
+        await Assert.ThrowsAsync<VDCBD.API.Common.Exceptions.NotFoundException>(
+            () => _progressService.MarkLessonCompleteAsync(UserId, new MarkLessonCompleteDto { LessonId = lesson.Id }));
+        Assert.False(await _context.Certificates.AnyAsync());
+    }
+
+    [Fact]
+    public async Task GetCourseProgressAsync_IgnoresCompletedUnpublishedLessons()
+    {
+        var course = await SeedCourseWithLessonsAsync(2);
+        var lessons = await _context.VideoLessons.OrderBy(l => l.Order).ToListAsync();
+        _context.Enrollments.Add(new Enrollment { UserId = UserId, CourseId = course.Id, IsActive = true });
+        await _context.SaveChangesAsync();
+
+        await _progressService.MarkLessonCompleteAsync(UserId, new MarkLessonCompleteDto { LessonId = lessons[0].Id });
+        lessons[0].IsPublished = false;
+        await _context.SaveChangesAsync();
+
+        var progress = await _progressService.GetCourseProgressAsync(UserId, course.Id);
+        Assert.Equal(1, progress.TotalLessons);
+        Assert.Equal(0, progress.CompletedLessons);
+        Assert.Equal(0, progress.ProgressPercentage);
+        Assert.False(progress.IsCourseCompleted);
+    }
+
     private static Mock<UserManager<ApplicationUser>> CreateUserManagerMock()
     {
         var userStore = new Mock<IUserStore<ApplicationUser>>();
