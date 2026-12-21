@@ -127,9 +127,7 @@ namespace VDCBD.API.Services
                 StudentName = cert.User?.FullName ?? string.Empty,
                 CourseTitle = cert.Course?.Title ?? string.Empty,
                 IssuedAt = cert.IssuedAt,
-                CertificateUrl = !string.IsNullOrEmpty(cert.CertificateUrl) 
-                    ? cert.CertificateUrl 
-                    : $"https://res.cloudinary.com/dniosv5ot/image/upload/v1779370284/certificate_mockup.png"
+                CertificateUrl = cert.CertificateUrl
             };
         }
 
@@ -149,9 +147,7 @@ namespace VDCBD.API.Services
                 StudentName = cert.User?.FullName ?? string.Empty,
                 CourseTitle = cert.Course?.Title ?? string.Empty,
                 IssuedAt = cert.IssuedAt,
-                CertificateUrl = !string.IsNullOrEmpty(cert.CertificateUrl) 
-                    ? cert.CertificateUrl 
-                    : $"https://res.cloudinary.com/dniosv5ot/image/upload/v1779370284/certificate_mockup.png"
+                CertificateUrl = cert.CertificateUrl
             };
         }
 
@@ -169,7 +165,7 @@ namespace VDCBD.API.Services
 
             // Find course completion date (max lesson completion date)
             var courseLessonIds = await _context.VideoLessons
-                .Where(v => v.Module!.CourseId == courseId && v.IsPublished)
+                .Where(v => v.Module!.CourseId == courseId && v.Module.IsPublished && v.IsPublished)
                 .Select(v => v.Id)
                 .ToListAsync();
 
