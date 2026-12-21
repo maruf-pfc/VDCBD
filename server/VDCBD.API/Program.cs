@@ -230,6 +230,32 @@ builder.Services.AddAuthentication(options =>
         ValidAudience = jwtSettings["Audience"],
         IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(key))
     };
+    // Re-check the account and current Identity role so disabled/demoted accounts
+    // cannot continue using formerly privileged access tokens.
+    options.Events = new JwtBearerEvents
+    {
+        OnTokenValidated = async context =>
+        {
+            var principal = context.Principal;
+            var userId = principal?.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
+            var role = principal?.FindFirst(System.Security.Claims.ClaimTypes.Role)?.Value;
+            if (string.IsNullOrEmpty(userId) || string.IsNullOrEmpty(role))
+            {
+                context.Fail("Invalid account claims.");
+                return;
+            }
+            var manager = context.HttpContext.RequestServices.GetRequiredService<UserManager<ApplicationUser>>();
+            var user = await manager.FindByIdAsync(userId);
+            if (user == null || !user.IsActive || !await manager.IsInRoleAsync(user, role))
+            {
+                context.Fail("Account or role is no longer active.");
+                return;
+            }
+            var stamp = principal?.FindFirst("security_stamp")?.Value;
+            if (stamp != null && !string.Equals(stamp, JwtHelper.HashSecurityStamp(user.SecurityStamp), StringComparison.Ordinal))
+                context.Fail("Account credentials have changed.");
+        }
+    };
 });
 
 // Configure Cloudinary
@@ -312,6 +338,7 @@ using (var scope = app.Services.CreateScope())
     {
         var logger = services.GetRequiredService<ILogger<Program>>();
         logger.LogError(ex, "An error occurred while migrating or seeding the database.");
+        throw;
     }
 }
 

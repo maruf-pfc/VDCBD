@@ -29,6 +29,9 @@ namespace VDCBD.API.Helpers
                 new Claim(ClaimTypes.Role, role)
             };
 
+            if (!string.IsNullOrEmpty(user.SecurityStamp))
+                claims.Add(new Claim("security_stamp", HashSecurityStamp(user.SecurityStamp)));
+
             var creds = new SigningCredentials(key, SecurityAlgorithms.HmacSha256);
             var duration = !string.IsNullOrEmpty(jwtSettings["DurationInMinutes"]) 
                 ? Convert.ToDouble(jwtSettings["DurationInMinutes"]) 
@@ -45,6 +48,9 @@ namespace VDCBD.API.Helpers
 
             return new JwtSecurityTokenHandler().WriteToken(token);
         }
+
+        public static string HashSecurityStamp(string? stamp) =>
+            Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(Encoding.UTF8.GetBytes(stamp ?? string.Empty)));
 
         public string GenerateRefreshToken()
         {
