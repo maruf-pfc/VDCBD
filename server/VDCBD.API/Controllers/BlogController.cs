@@ -28,6 +28,7 @@ namespace VDCBD.API.Controllers
             [FromQuery] int? page = null,
             [FromQuery] int? pageSize = null)
         {
+            if (User?.IsInRole("Admin") != true) publishedOnly = true;
             if (page.HasValue)
             {
                 var pagination = new PaginationParams { PageNumber = page.Value, PageSize = pageSize ?? 20 };
@@ -44,6 +45,8 @@ namespace VDCBD.API.Controllers
         public async Task<ActionResult<ApiResponse<BlogPostResponseDto>>> GetById(Guid id)
         {
             var result = await _blogService.GetPostByIdAsync(id);
+            if (!result.IsPublished && User?.IsInRole("Admin") != true)
+                return NotFound();
             return Ok(ApiResponse<BlogPostResponseDto>.SuccessResponse(result));
         }
 
@@ -52,6 +55,8 @@ namespace VDCBD.API.Controllers
         public async Task<ActionResult<ApiResponse<BlogPostResponseDto>>> GetBySlug(string slug)
         {
             var result = await _blogService.GetPostBySlugAsync(slug);
+            if (!result.IsPublished && User?.IsInRole("Admin") != true)
+                return NotFound();
             return Ok(ApiResponse<BlogPostResponseDto>.SuccessResponse(result));
         }
 

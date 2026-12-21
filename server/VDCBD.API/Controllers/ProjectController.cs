@@ -23,6 +23,7 @@ namespace VDCBD.API.Controllers
             [FromQuery] int? page = null,
             [FromQuery] int? pageSize = null)
         {
+            if (User?.IsInRole("Admin") != true) publishedOnly = true;
             if (page.HasValue)
             {
                 var pagination = new PaginationParams { PageNumber = page.Value, PageSize = pageSize ?? 20 };
@@ -38,6 +39,8 @@ namespace VDCBD.API.Controllers
         public async Task<ActionResult<ApiResponse<ProjectResponseDto>>> GetProjectById(Guid id)
         {
             var result = await _projectService.GetProjectByIdAsync(id);
+            if (!result.IsPublished && User?.IsInRole("Admin") != true)
+                return NotFound();
             return Ok(ApiResponse<ProjectResponseDto>.SuccessResponse(result));
         }
 

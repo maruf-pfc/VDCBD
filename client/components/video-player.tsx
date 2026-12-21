@@ -30,7 +30,7 @@ export function VideoPlayer({ videoUrl, title }: VideoPlayerProps) {
   const [isMuted, setIsMuted] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
-  const [srcUrl, setSrcUrl] = useState<string>("");
+  const [hasError, setHasError] = useState(false);
   const [showControls, setShowControls] = useState(true);
   const [isWindowBlurred, setIsWindowBlurred] = useState(false);
   const [watermarkPosIndex, setWatermarkPosIndex] = useState(0);
@@ -64,52 +64,6 @@ export function VideoPlayer({ videoUrl, title }: VideoPlayerProps) {
     return () => clearInterval(watermarkInterval);
   }, []);
 
-  const [domainAllowed] = useState(() => {
-    if (typeof window !== "undefined") {
-      const allowedDomains = ["localhost", "127.0.0.1", "itsniloy.eu.org", "victorydesign", "vdcbd", "vtclbd"];
-      const hostname = window.location.hostname;
-      return allowedDomains.some((domain) => hostname.includes(domain));
-    }
-    return true;
-  });
-
-  // 2. Hide Direct URL using Blob URL loading
-  useEffect(() => {
-    if (!videoUrl || !domainAllowed) return;
-
-    let active = true;
-    let objectUrl = "";
-
-    // Attempt to fetch as blob to hide actual URL from inspect element
-    fetch(videoUrl)
-      .then((res) => {
-        if (!res.ok) throw new Error("Fetch failed");
-        return res.blob();
-      })
-      .then((blob) => {
-        if (active) {
-          objectUrl = URL.createObjectURL(blob);
-          setSrcUrl(objectUrl);
-          setIsLoading(false);
-        }
-      })
-      .catch(() => {
-        // Fallback to direct URL if CORS or fetch fails, protected by overlay/controls
-        if (active) {
-          console.warn("CORS/Fetch blocked Blob URL creation. Falling back to secure direct streaming.");
-          setSrcUrl(videoUrl);
-          setIsLoading(false);
-        }
-      });
-
-    return () => {
-      active = false;
-      if (objectUrl) {
-        URL.revokeObjectURL(objectUrl);
-      }
-    };
-  }, [videoUrl, domainAllowed]);
-
   // Controls visibility timer
   const handleMouseMove = () => {
     setShowControls(true);
@@ -133,7 +87,7 @@ export function VideoPlayer({ videoUrl, title }: VideoPlayerProps) {
     if (isPlaying) {
       videoRef.current.pause();
     } else {
-      videoRef.current.play();
+      void videoRef.current.play().catch(() => setIsPlaying(false));
     }
   };
 
@@ -145,7 +99,8 @@ export function VideoPlayer({ videoUrl, title }: VideoPlayerProps) {
 
   const handleLoadedMetadata = () => {
     if (videoRef.current) {
-      setDuration(videoRef.current.duration);
+      setDuration(Number.isFinite(videoRef.current.duration) ? videoRef.current.duration : 0);
+      setIsLoading(false);
     }
   };
 
@@ -175,15 +130,14 @@ export function VideoPlayer({ videoUrl, title }: VideoPlayerProps) {
   };
 
   const toggleFullscreen = () => {
-    if (!containerRef.current) return;
+    if (!containerRef.current || !document.fullscreenEnabled) return;
     if (!document.fullscreenElement) {
       containerRef.current.requestFullscreen().catch((err) => {
         console.error("Error attempting to enable full-screen:", err);
       });
-      setIsFullscreen(true);
+
     } else {
-      document.exitFullscreen();
-      setIsFullscreen(false);
+      void document.exitFullscreen().catch(() => {});
     }
   };
 
@@ -202,45 +156,24 @@ export function VideoPlayer({ videoUrl, title }: VideoPlayerProps) {
     return `${minutes.toString().padStart(2, "0")}:${seconds.toString().padStart(2, "0")}`;
   };
 
-  // Keyboard Shortcuts
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      // Only trigger if focus is in video container or general body (not input/textarea)
-      if (document.activeElement?.tagName === "INPUT" || document.activeElement?.tagName === "TEXTAREA") {
-        return;
-      }
-      
-      if (e.code === "Space") {
-        e.preventDefault();
-        togglePlay();
-      } else if (e.code === "KeyM") {
-        e.preventDefault();
-        toggleMute();
-      } else if (e.code === "KeyF") {
-        e.preventDefault();
-        toggleFullscreen();
-      }
-    };
-
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [isPlaying, isMuted]);
-
-  if (!domainAllowed) {
-    return (
-      <div className="aspect-video w-full rounded-2xl bg-zinc-950 border border-red-500/30 flex flex-col items-center justify-center p-6 text-center text-red-400">
-        <RiShieldUserLine className="text-4xl mb-3 animate-pulse" />
-        <h4 className="font-bold text-base">Security Domain Restriction</h4>
-        <p className="text-xs text-zinc-500 mt-1 max-w-sm">
-          Playback is restricted on this domain. Streaming is only authorized through official VDCBD learning applications.
-        </p>
-      </div>
-    );
+  if (!videoUrl) {
+    return <div className="aspect-video w-full rounded-2xl bg-zinc-950 flex items-center justify-center text-zinc-300 text-sm">Video not available.</div>;
   }
 
   return (
     <div
       ref={containerRef}
+      role="region"
+      aria-label={title || "Lesson video"}
+      tabIndex={0}
+      onKeyDown={(e) => {
+        if (e.target !== e.currentTarget) return;
+        if (e.code === "Space") { e.preventDefault(); togglePlay(); }
+        else if (e.code === "KeyM") { e.preventDefault(); toggleMute(); }
+        else if (e.code === "KeyF") { e.preventDefault(); toggleFullscreen(); }
+      }}
+      onFocus={() => setShowControls(true)}
+      onTouchStart={() => setShowControls(true)}
       onMouseMove={handleMouseMove}
       onMouseLeave={() => isPlaying && setShowControls(false)}
       className="relative aspect-video w-full rounded-2xl overflow-hidden bg-black border border-zinc-800 shadow-2xl group select-none"
@@ -267,14 +200,14 @@ export function VideoPlayer({ videoUrl, title }: VideoPlayerProps) {
         }`}
       >
         <RiShieldUserLine className="text-cyan-400 text-xs shrink-0" />
-        <span>{authUser?.email || authUser?.fullName || "VDCBD PROTECTED STREAM"}</span>
+        <span>{authUser?.email || authUser?.fullName || "VDCBD ACADEMY"}</span>
       </div>
 
       {/* Focus Loss / Anti-Screen Recording Privacy Shield */}
       {isWindowBlurred && isPlaying && (
         <div className="absolute inset-0 z-20 bg-black/90 backdrop-blur-xl flex flex-col items-center justify-center p-6 text-center text-zinc-300 space-y-2">
           <RiShieldUserLine className="text-4xl text-cyan-400 animate-pulse" />
-          <h5 className="font-bold text-sm text-white">PROTECTED ACADEMY STREAM</h5>
+          <h5 className="font-bold text-sm text-white">PLAYBACK PAUSED</h5>
           <p className="text-[11px] text-zinc-400 max-w-xs font-sans">
             Playback paused automatically while window focus is inactive to protect proprietary class materials.
           </p>
@@ -282,10 +215,14 @@ export function VideoPlayer({ videoUrl, title }: VideoPlayerProps) {
       )}
 
       {/* Cloudinary Stream / HTML5 Secure Tag */}
-      {srcUrl && (
+      {videoUrl && (
         <video
           ref={videoRef}
-          src={srcUrl}
+          src={videoUrl}
+          preload="metadata"
+          playsInline
+          onError={() => { setHasError(true); setIsLoading(false); }}
+          onCanPlay={() => setIsLoading(false)}
           onTimeUpdate={handleTimeUpdate}
           onLoadedMetadata={handleLoadedMetadata}
           onPlay={() => setIsPlaying(true)}
@@ -301,7 +238,8 @@ export function VideoPlayer({ videoUrl, title }: VideoPlayerProps) {
       )}
 
       {/* 4. Loader Overlay */}
-      {isLoading && (
+      {hasError && <div role="alert" className="absolute inset-0 bg-black/90 flex items-center justify-center z-30 text-white text-sm p-4 text-center">Video could not be loaded. Please reload and try again.</div>}
+      {isLoading && !hasError && (
         <div className="absolute inset-0 bg-black/60 flex items-center justify-center z-20">
           <RiLoader4Line className="text-4xl text-cyan-400 animate-spin" />
         </div>
@@ -320,6 +258,7 @@ export function VideoPlayer({ videoUrl, title }: VideoPlayerProps) {
           </span>
           <input
             type="range"
+            aria-label="Seek video"
             min="0"
             max={duration || 100}
             value={currentTime}
@@ -340,6 +279,7 @@ export function VideoPlayer({ videoUrl, title }: VideoPlayerProps) {
             {/* Play/Pause */}
             <button
               onClick={togglePlay}
+              aria-label={isPlaying ? "Pause" : "Play"}
               className="text-white hover:text-cyan-400 transition-colors p-1"
             >
               {isPlaying ? <RiPauseFill className="text-xl" /> : <RiPlayFill className="text-xl" />}
@@ -349,12 +289,14 @@ export function VideoPlayer({ videoUrl, title }: VideoPlayerProps) {
             <div className="flex items-center gap-2 group/volume">
               <button
                 onClick={toggleMute}
+                aria-label={isMuted ? "Unmute" : "Mute"}
                 className="text-white hover:text-cyan-400 transition-colors p-1"
               >
                 {isMuted ? <RiVolumeMuteFill className="text-lg" /> : <RiVolumeUpFill className="text-lg" />}
               </button>
               <input
                 type="range"
+                aria-label="Volume"
                 min="0"
                 max="1"
                 step="0.1"
@@ -375,12 +317,13 @@ export function VideoPlayer({ videoUrl, title }: VideoPlayerProps) {
           <div className="flex items-center gap-4">
             {/* Watermark Logo */}
             <span className="text-[10px] tracking-widest text-zinc-500 font-bold select-none hover:text-cyan-400 transition-colors">
-              VDCBD SECURE STREAM
+              VDCBD ACADEMY
             </span>
 
             {/* Fullscreen */}
             <button
               onClick={toggleFullscreen}
+              aria-label={isFullscreen ? "Exit fullscreen" : "Enter fullscreen"}
               className="text-white hover:text-cyan-400 transition-colors p-1"
             >
               {isFullscreen ? <RiFullscreenExitFill className="text-lg" /> : <RiFullscreenFill className="text-lg" />}

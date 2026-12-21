@@ -234,7 +234,7 @@ namespace VDCBD.API.Services
         public async Task<BlogCommentResponseDto> AddCommentAsync(Guid postId, BlogCommentCreateDto request, string userId)
         {
             // Verify if post exists
-            var postExists = await _context.BlogPosts.AnyAsync(b => b.Id == postId);
+            var postExists = await _context.BlogPosts.AnyAsync(b => b.Id == postId && b.IsPublished);
             if (!postExists)
             {
                 throw new NotFoundException("Blog post not found.");

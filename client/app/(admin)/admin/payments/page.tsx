@@ -258,19 +258,7 @@ export default function AdminPaymentsPage() {
       toast.success("Payment verified and student enrolled successfully!");
       queryClient.invalidateQueries({ queryKey: ["admin-payment-summary"] });
       queryClient.invalidateQueries({ queryKey: ["admin-payments-list"] });
-      if (drawerPayment) {
-        setDrawerPayment((prev) =>
-          prev
-            ? {
-                ...prev,
-                status: "Approved",
-                isEnrolled: true,
-                enrollmentIsActive: true,
-                enrolledAt: new Date().toISOString(),
-              }
-            : null
-        );
-      }
+      setDrawerPayment(null);
     },
     onError: (err: any) => {
       toast.error(err?.response?.data?.message || err?.message || "Failed to verify payment.");
@@ -280,21 +268,10 @@ export default function AdminPaymentsPage() {
   const refundMutation = useMutation({
     mutationFn: (id: string) => paymentService.refundPayment(id),
     onSuccess: () => {
-      toast.success("Payment marked as Refunded and enrollment revoked.");
+      toast.success("Refund recorded. Enrollment updated based on remaining successful payments.");
       queryClient.invalidateQueries({ queryKey: ["admin-payment-summary"] });
       queryClient.invalidateQueries({ queryKey: ["admin-payments-list"] });
-      if (drawerPayment) {
-        setDrawerPayment((prev) =>
-          prev
-            ? {
-                ...prev,
-                status: "Refunded",
-                isEnrolled: false,
-                enrollmentIsActive: false,
-              }
-            : null
-        );
-      }
+      setDrawerPayment(null);
     },
     onError: (err: any) => {
       toast.error(err?.response?.data?.message || err?.message || "Failed to process refund.");
@@ -822,6 +799,7 @@ export default function AdminPaymentsPage() {
                   const { date, time } = formatDateTime(p.createdAt);
                   const isPending =
                     p.status?.toLowerCase() === "pending";
+                  const canVerify = isPending && p.paymentMethod?.toLowerCase() !== "sslcommerz";
                   const isApproved =
                     p.status?.toLowerCase() === "approved" ||
                     p.status?.toLowerCase() === "success" ||
@@ -979,7 +957,7 @@ export default function AdminPaymentsPage() {
                         onClick={(e) => e.stopPropagation()}
                       >
                         <div className="inline-flex items-center gap-1.5 relative">
-                          {isPending ? (
+                          {canVerify ? (
                             <button
                               onClick={() => approveMutation.mutate(p.id)}
                               disabled={approveMutation.isPending}
@@ -1032,7 +1010,7 @@ export default function AdminPaymentsPage() {
                                   Copy Transaction ID
                                 </button>
                               )}
-                              {isPending && (
+                              {canVerify && (
                                 <button
                                   onClick={() => {
                                     approveMutation.mutate(p.id);
@@ -1047,7 +1025,7 @@ export default function AdminPaymentsPage() {
                               {isApproved && (
                                 <button
                                   onClick={() => {
-                                    refundMutation.mutate(p.id);
+                                    if (window.confirm("Confirm that the refund has already been settled. Record it now?")) refundMutation.mutate(p.id);
                                     setActiveKebabId(null);
                                   }}
                                   className="w-full px-3 py-1.5 text-xs text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/30 flex items-center gap-2 font-semibold"
@@ -1197,7 +1175,7 @@ export default function AdminPaymentsPage() {
                     <div>
                       <p className="font-bold">Payment Refunded</p>
                       <p className="text-[11px] text-rose-700 dark:text-rose-400/90 mt-0.5">
-                        This transaction was refunded and student enrollment access has been revoked.
+                        Refund recorded. Course access depends on the student’s remaining successful payments.
                       </p>
                     </div>
                   </div>
@@ -1217,7 +1195,7 @@ export default function AdminPaymentsPage() {
                     <div>
                       <p className="font-bold">Pending Verification</p>
                       <p className="text-[11px] text-amber-700 dark:text-amber-400/90 mt-0.5">
-                        Awaiting administrator verification. Click the button below to approve and grant student access.
+                        {drawerPayment.paymentMethod?.toLowerCase() === "sslcommerz" ? "Awaiting SSLCommerz verification. Reconcile the transaction in the payment gateway." : "Awaiting administrator verification. Confirm receipt before granting course access."}
                       </p>
                     </div>
                   </div>
@@ -1397,7 +1375,7 @@ export default function AdminPaymentsPage() {
 
               {/* Drawer Sticky Footer with Authorized Actions */}
               <div className="p-5 border-t border-slate-200 dark:border-slate-800 bg-white/95 dark:bg-[#0E1A27]/95 backdrop-blur-sm sticky bottom-0 space-y-2">
-                {drawerPayment.status?.toLowerCase() === "pending" && (
+                {drawerPayment.status?.toLowerCase() === "pending" && drawerPayment.paymentMethod?.toLowerCase() !== "sslcommerz" && (
                   <button
                     onClick={() => approveMutation.mutate(drawerPayment.id)}
                     disabled={approveMutation.isPending}
@@ -1414,13 +1392,13 @@ export default function AdminPaymentsPage() {
                   drawerPayment.status?.toLowerCase() === "success" ||
                   drawerPayment.status?.toLowerCase() === "verified") && (
                   <button
-                    onClick={() => refundMutation.mutate(drawerPayment.id)}
+                    onClick={() => { if (window.confirm("Confirm that the refund has already been settled. Record it now?")) refundMutation.mutate(drawerPayment.id); }}
                     disabled={refundMutation.isPending}
                     className="w-full py-2.5 rounded-xl border border-rose-200 dark:border-rose-900/50 bg-rose-50 dark:bg-rose-950/20 text-rose-700 dark:text-rose-400 hover:bg-rose-100 text-xs font-bold transition-all cursor-pointer flex items-center justify-center gap-2 disabled:opacity-50"
                   >
                     <RiArrowGoBackLine className="text-base" />
                     <span>
-                      {refundMutation.isPending ? "Refunding..." : "Refund Payment & Revoke Access"}
+                      {refundMutation.isPending ? "Refunding..." : "Record Refund"}
                     </span>
                   </button>
                 )}

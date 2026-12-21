@@ -20,6 +20,7 @@ namespace VDCBD.API.Controllers
         [HttpGet]
         public async Task<ActionResult<ApiResponse<IEnumerable<ContentBlockResponseDto>>>> GetAll([FromQuery] bool activeOnly = true)
         {
+            if (User?.IsInRole("Admin") != true) activeOnly = true;
             var result = await _cmsService.GetAllContentBlocksAsync(activeOnly);
             return Ok(ApiResponse<IEnumerable<ContentBlockResponseDto>>.SuccessResponse(result));
         }
@@ -30,6 +31,8 @@ namespace VDCBD.API.Controllers
             try
             {
                 var result = await _cmsService.GetContentBlockByIdentifierAsync(identifier);
+                if (!result.IsActive && User?.IsInRole("Admin") != true)
+                    return Ok(ApiResponse<ContentBlockResponseDto?>.SuccessResponse(null));
                 return Ok(ApiResponse<ContentBlockResponseDto>.SuccessResponse(result));
             }
             catch (VDCBD.API.Common.Exceptions.NotFoundException)
