@@ -2,6 +2,9 @@ using Microsoft.EntityFrameworkCore;
 using VDCBD.API.Configs;
 using VDCBD.API.Models;
 using VDCBD.API.Services;
+using VDCBD.API.DTOs.Module;
+using VDCBD.API.DTOs.Lesson;
+using VDCBD.API.Common.Exceptions;
 
 namespace VDCBD.Tests;
 
@@ -38,5 +41,29 @@ public class CourseContentAccessTests
         Assert.Equal(fullAccess ? 1 : 0, modules[1].ResourceLinks.Count);
         var direct = await service.GetModuleByIdAsync(second.Id, userId, admin);
         Assert.Equal(fullAccess ? "paid" : "", direct.VideoLessons.Single(v => v.Title == "Paid").VideoUrl);
+    }
+    [Fact]
+    public async Task Curriculum_RejectsDuplicateReorderIdsAndUnsafeResourceUrls()
+    {
+        using var db = new AppDbContext(new DbContextOptionsBuilder<AppDbContext>()
+            .UseInMemoryDatabase(Guid.NewGuid().ToString()).Options);
+        var course = new Course { Id = Guid.NewGuid(), Title = "Course" };
+        var first = new CourseModule { Id = Guid.NewGuid(), CourseId = course.Id, Title = "First", Order = 1 };
+        var second = new CourseModule { Id = Guid.NewGuid(), CourseId = course.Id, Title = "Second", Order = 2 };
+        db.Courses.Add(course);
+        db.CourseModules.AddRange(first, second);
+        await db.SaveChangesAsync();
+        var service = new CourseModuleService(db);
+        await Assert.ThrowsAsync<ApiException>(() => service.ReorderModulesAsync(new ReorderModulesDto
+        {
+            CourseId = course.Id, ModuleIds = new() { first.Id, first.Id }
+        }));
+        Assert.Equal(1, first.Order);
+        Assert.Equal(2, second.Order);
+        await Assert.ThrowsAsync<ApiException>(() => service.AddResourceLinkAsync(new CreateResourceLinkDto
+        {
+            ModuleId = first.Id, Title = "Invalid", Url = "javascript:alert(1)"
+        }));
+        Assert.Empty(await db.ResourceLinks.ToListAsync());
     }
 }

@@ -71,6 +71,8 @@ jobs:
           Jwt__Issuer: VDCBD.Smoke
           Jwt__Audience: VDCBD.Smoke
           Seed__DemoData: "false"
+          Admin__Email: smoke-admin@example.invalid
+          Admin__Password: SmokeAdmin!123
         run: bash scripts/api-smoke.sh
 
       - name: Upload Test Results

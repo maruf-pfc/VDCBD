@@ -77,12 +77,11 @@ namespace VDCBD.API.Services
 
                 var enrollment = await EnsureEnrollmentAsync(userId, request.CourseId);
 
-                // Upgrade role to Student
+                await _context.SaveChangesAsync();
+
                 var user = await _userManager.FindByIdAsync(userId);
                 if (user != null)
                     await UpgradeUserToStudentRoleAsync(user);
-
-                await _context.SaveChangesAsync();
 
                 if (_emailNotificationService != null && user != null)
                 {
@@ -101,6 +100,13 @@ namespace VDCBD.API.Services
                 };
             }
 
+            var method = request.PaymentMethod?.Trim();
+            if (method is not ("bKash" or "Nagad" or "Rocket" or "Bank Transfer"))
+                throw new ApiException("Select a supported manual payment method.", 400);
+            var transactionId = request.TransactionId?.Trim();
+            if (string.IsNullOrWhiteSpace(transactionId) || string.IsNullOrWhiteSpace(request.PhoneNumber))
+                throw new ApiException("Transaction ID and sender phone number are required.", 400);
+
             // Check if user already purchased or has a pending payment for this course
             var existingUserPayment = await _context.Payments
                 .FirstOrDefaultAsync(p => p.UserId == userId && p.CourseId == request.CourseId && (p.Status == "Success" || p.Status == "Pending"));
@@ -114,7 +120,7 @@ namespace VDCBD.API.Services
 
             // Check if there is an active pending/success payment with this transaction ID
             var existingPayment = await _context.Payments
-                .FirstOrDefaultAsync(p => p.TransactionId == request.TransactionId);
+                .FirstOrDefaultAsync(p => p.TransactionId == transactionId);
             if (existingPayment != null)
                 throw new ApiException("This Transaction ID has already been submitted.", 400);
 
@@ -125,9 +131,9 @@ namespace VDCBD.API.Services
                 CourseId = request.CourseId,
                 Amount = course.Price,
                 Status = "Pending",
-                TransactionId = request.TransactionId,
-                PaymentMethod = request.PaymentMethod,
-                PhoneNumber = request.PhoneNumber,
+                TransactionId = transactionId,
+                PaymentMethod = method,
+                PhoneNumber = request.PhoneNumber.Trim(),
                 CreatedAt = DateTime.UtcNow
             };
             _context.Payments.Add(payment);
@@ -136,7 +142,7 @@ namespace VDCBD.API.Services
             InvalidatePaymentCache();
             return new PaymentResponseDto
             {
-                TransactionId = request.TransactionId,
+                TransactionId = transactionId,
                 Status = "Pending",
                 Message = "Your enrollment request has been submitted. An administrator will verify your payment shortly.",
                 IsEnrolled = false
@@ -459,10 +465,7 @@ namespace VDCBD.API.Services
 
             var enrollment = await EnsureEnrollmentAsync(payment.UserId, payment.CourseId);
 
-            // 3. Upgrade user role to Student if they are currently just a "User"
             var user = payment.User;
-            if (user != null)
-                await UpgradeUserToStudentRoleAsync(user);
 
             // 4. Create Invoice Record if not exists
             var course = await _context.Courses.FindAsync(payment.CourseId);
@@ -490,6 +493,9 @@ namespace VDCBD.API.Services
             }
 
             await _context.SaveChangesAsync();
+
+            if (user != null)
+                await UpgradeUserToStudentRoleAsync(user);
 
             // 5. Trigger Transactional Notification Emails
             if (_emailNotificationService != null && user != null && course != null && enrollment != null)
@@ -767,8 +773,6 @@ namespace VDCBD.API.Services
                 var enrollment = await EnsureEnrollmentAsync(payment.UserId, payment.CourseId);
 
                 var user = payment.User;
-                if (user != null)
-                    await UpgradeUserToStudentRoleAsync(user);
 
                 var course = await _context.Courses.FindAsync(payment.CourseId);
                 var invoice = await _context.Invoices.FirstOrDefaultAsync(i => i.PaymentId == payment.Id);
@@ -795,6 +799,9 @@ namespace VDCBD.API.Services
                 }
 
                 await _context.SaveChangesAsync();
+
+                if (user != null)
+                    await UpgradeUserToStudentRoleAsync(user);
 
                 if (_emailNotificationService != null && user != null && course != null && enrollment != null)
                 {
@@ -890,8 +897,11 @@ namespace VDCBD.API.Services
                 return enrollment;
             }
 
-            enrollment.IsActive = true;
-            enrollment.EnrolledAt = DateTime.UtcNow;
+            if (!enrollment.IsActive)
+            {
+                enrollment.IsActive = true;
+                enrollment.EnrolledAt = DateTime.UtcNow;
+            }
             return enrollment;
         }
 

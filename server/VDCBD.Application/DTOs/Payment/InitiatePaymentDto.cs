@@ -10,11 +10,11 @@ namespace VDCBD.API.DTOs.Payment
         [Required]
         public string PaymentMethod { get; set; } = string.Empty;
 
-        [Required]
-        public string TransactionId { get; set; } = string.Empty;
+        // Only manual paid enrollment requires a transaction reference and phone.
+        // The payment service validates these conditionally against the course price.
+        public string? TransactionId { get; set; }
 
-        [Required]
-        public string PhoneNumber { get; set; } = string.Empty;
+        public string? PhoneNumber { get; set; }
 
         [Required]
         public decimal Amount { get; set; }

@@ -74,6 +74,12 @@ namespace VDCBD.API.Configs
                 .IsUnique();
 
             builder.Entity<PaymentRecord>()
+                .Property(p => p.Status).IsConcurrencyToken();
+
+            builder.Entity<Enrollment>()
+                .Property(e => e.IsActive).IsConcurrencyToken();
+
+            builder.Entity<PaymentRecord>()
                 .HasIndex(p => p.TransactionId)
                 .IsUnique();
 

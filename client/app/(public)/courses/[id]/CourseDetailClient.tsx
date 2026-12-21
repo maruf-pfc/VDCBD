@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
-import { useQuery, useMutation } from "@tanstack/react-query";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 
 import { toast } from "sonner";
 import { useForm } from "react-hook-form";
@@ -94,6 +94,7 @@ function getCourseImage(title: string): string {
 
 export default function CourseDetailClient({ id, initialCourse }: { id: string; initialCourse: any }) {
   const router = useRouter();
+  const queryClient = useQueryClient();
   const { isAuthenticated, user } = useAuthStore();
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [previewLesson, setPreviewLesson] = useState<any | null>(null);
@@ -118,6 +119,12 @@ export default function CourseDetailClient({ id, initialCourse }: { id: string; 
     enabled: !!id,
   });
 
+  const { data: enrolledData } = useQuery({
+    queryKey: ["enrolled-courses"],
+    queryFn: () => courseService.getEnrolled(),
+    enabled: isAuthenticated,
+  });
+  const isEnrolled = isAuthenticated && (enrolledData?.data ?? []).some((item) => item.id === id);
   const feedbacks = feedbacksData?.data ?? [];
   const course = courseData?.data;
   const modules = modulesData?.data ?? [];
@@ -177,6 +184,11 @@ export default function CourseDetailClient({ id, initialCourse }: { id: string; 
       // Clear errors
     },
     mutationFn: async (formData: EnrollmentFormData) => {
+      if (course?.price === 0) {
+        return paymentService.requestEnrollment({
+          courseId: id, paymentMethod: "Free", phoneNumber: "", transactionId: "", amount: 0
+        });
+      }
       if (formData.paymentMethod === "SSLCommerz") {
         return paymentService.initiateSSLCommerz(id);
       } else {
@@ -202,6 +214,7 @@ export default function CourseDetailClient({ id, initialCourse }: { id: string; 
         );
         setIsModalOpen(false);
         reset();
+        refreshEnrollmentQueries();
         router.push("/dashboard");
       }
     },
@@ -210,7 +223,13 @@ export default function CourseDetailClient({ id, initialCourse }: { id: string; 
     }
   });
 
+  const refreshEnrollmentQueries = () => {
+    void queryClient.invalidateQueries({ queryKey: ["enrolled-courses"] });
+    void queryClient.invalidateQueries({ queryKey: ["course-modules", id] });
+  };
+
   const handleEnrollClick = () => {
+    if (isEnrolled) { router.push(`/learn/${id}`); return; }
     if (!isAuthenticated) {
       toast.info(language === "en" ? "Please log in to enroll." : "এনরোল করতে অনুগ্রহ করে লগইন করুন।");
       router.push("/auth/login");
@@ -316,7 +335,7 @@ export default function CourseDetailClient({ id, initialCourse }: { id: string; 
                   onClick={handleEnrollClick}
                   className="w-full py-3.5 rounded-xl bg-primary text-primary-foreground font-semibold text-sm hover:bg-primary/95 transition-all active:scale-[0.98] cursor-pointer shadow-sm"
                 >
-                  {language === "en" ? "Enroll Now" : "এনরোল করুন"}
+                  {isEnrolled ? (language === "en" ? "Continue Learning" : "শিখতে থাকুন") : (language === "en" ? "Enroll Now" : "এনরোল করুন")}
                 </button>
                 <ul className="space-y-3 text-sm text-muted-foreground pt-2 font-sans">
                   {[
@@ -376,8 +395,8 @@ export default function CourseDetailClient({ id, initialCourse }: { id: string; 
                 </div>
                 {module.videoLessons.length > 0 && (
                   <ul className="divide-y divide-border/40">
-                    {module.videoLessons.map((lesson, lessonIdx) => {
-                      const isFreePreview = lesson.title.toLowerCase().includes("free preview") || lessonIdx < 2;
+                    {module.videoLessons.map((lesson) => {
+                      const isFreePreview = idx === 0 && !!lesson.videoUrl;
                       return (
                         <li
                           key={lesson.id}
@@ -693,7 +712,7 @@ export default function CourseDetailClient({ id, initialCourse }: { id: string; 
                 {course.price === 0 ? (
                   <button
                     type="button"
-                    onClick={() => enrollMutation.mutate({ paymentMethod: "SSLCommerz" } as any)}
+                    onClick={() => enrollMutation.mutate({ paymentMethod: "SSLCommerz" })}
                     disabled={enrollMutation.isPending}
                     className="w-full py-3 rounded bg-primary text-primary-foreground font-heading font-bold text-xs hover:opacity-90 transition-opacity disabled:opacity-60 cursor-pointer"
                   >
