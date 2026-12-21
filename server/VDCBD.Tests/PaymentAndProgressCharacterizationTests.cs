@@ -1,6 +1,8 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Hosting;
+using VDCBD.API.Common.Exceptions;
 using Moq;
 using VDCBD.API.Configs;
 using VDCBD.API.DTOs.Payment;
@@ -45,6 +47,42 @@ public class PaymentAndProgressCharacterizationTests : IDisposable
     }
 
     public void Dispose() => _context.Dispose();
+
+    [Fact]
+    public async Task InitiateGateway_MissingConfiguration_DoesNotCreatePendingPayment()
+    {
+        var course = await SeedCourseAsync(price: 1500m);
+        var factory = new Mock<IHttpClientFactory>(MockBehavior.Strict);
+        var service = new PaymentService(_context, _userManager.Object,
+            new ConfigurationBuilder().Build(), factory.Object);
+
+        await Assert.ThrowsAsync<ApiException>(() =>
+            service.InitiateSSLCommerzPaymentAsync(UserId, course.Id, "https://api.example.com"));
+
+        Assert.Empty(await _context.Payments.ToListAsync());
+    }
+
+    [Fact]
+    public async Task InitiateGateway_ProductionSandboxWithoutOptIn_DoesNotCreatePendingPayment()
+    {
+        var course = await SeedCourseAsync(price: 1500m);
+        var environment = new Mock<IHostEnvironment>();
+        environment.SetupGet(e => e.EnvironmentName).Returns(Environments.Production);
+        var config = new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?>
+        {
+            ["SSLCommerz:StoreId"] = "testbox",
+            ["SSLCommerz:StorePassword"] = "qwerty",
+            ["SSLCommerz:BaseUrl"] = "https://sandbox.sslcommerz.com",
+            ["Backend:BaseUrl"] = "https://api.example.com"
+        }).Build();
+        var service = new PaymentService(_context, _userManager.Object, config,
+            new Mock<IHttpClientFactory>(MockBehavior.Strict).Object, environment: environment.Object);
+
+        await Assert.ThrowsAsync<ApiException>(() =>
+            service.InitiateSSLCommerzPaymentAsync(UserId, course.Id, "https://api.example.com"));
+
+        Assert.Empty(await _context.Payments.ToListAsync());
+    }
 
     [Fact]
     public async Task RequestEnrollmentAsync_FreeCourse_CreatesSuccessPaymentAndEnrollment()

@@ -14,6 +14,7 @@ import {
 } from "react-icons/ri";
 import { useTheme } from "next-themes";
 import { useAuth } from "@/hooks/use-auth";
+import { useMobileDrawer } from "@/hooks/use-mobile-drawer";
 import { useLanguageStore } from "@/stores/language.store";
 import { cn } from "@/lib/utils";
 
@@ -24,6 +25,7 @@ export function Navbar() {
   const { theme, setTheme, resolvedTheme } = useTheme();
   const [mounted, setMounted] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const drawerRef = useMobileDrawer(menuOpen, setMenuOpen, 1024);
   const [scrolled, setScrolled] = useState(false);
   const navRef = useRef<HTMLElement>(null);
 
@@ -81,17 +83,7 @@ export function Navbar() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  // Lock body scroll when mobile menu is open to prevent background scrolling
-  useEffect(() => {
-    if (menuOpen) {
-      document.body.style.overflow = "hidden";
-    } else {
-      document.body.style.overflow = "";
-    }
-    return () => {
-      document.body.style.overflow = "";
-    };
-  }, [menuOpen]);
+
 
   return (
     <>
@@ -277,6 +269,8 @@ export function Navbar() {
             className="w-9 h-9 flex flex-col justify-center items-center rounded-full hover:bg-muted text-foreground transition-colors active:scale-95"
             onClick={() => setMenuOpen(!menuOpen)}
             aria-label="Toggle navigation menu"
+            aria-expanded={menuOpen}
+            aria-controls="site-mobile-nav"
           >
             <span className={cn("w-4 h-0.5 bg-foreground rounded-full transition-all duration-300", menuOpen ? "rotate-45 translate-y-[2px]" : "-translate-y-1")} />
             <span className={cn("w-4 h-0.5 bg-foreground rounded-full transition-all duration-300", menuOpen ? "-rotate-45 -translate-y-[2px]" : "translate-y-1")} />
@@ -300,6 +294,13 @@ export function Navbar() {
         
         {/* Drawer container */}
         <aside
+        ref={drawerRef}
+        id="site-mobile-nav"
+        role="dialog"
+        aria-label="Site navigation"
+        aria-modal={menuOpen || undefined}
+        inert={!menuOpen}
+        aria-hidden={!menuOpen}
           data-lenis-prevent
           className={cn(
             "absolute top-0 right-0 bottom-0 w-80 max-w-[85vw] bg-card border-l border-border flex flex-col shadow-2xl transition-transform duration-300 ease-out z-10",
@@ -313,6 +314,7 @@ export function Navbar() {
               className="p-1.5 rounded-lg hover:bg-muted text-foreground transition-colors cursor-pointer active:scale-95"
               onClick={() => setMenuOpen(false)}
               aria-label="Close navigation menu"
+              data-drawer-close
             >
               <RiCloseLine className="text-xl" />
             </button>
