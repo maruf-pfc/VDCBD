@@ -6,6 +6,7 @@ using VDCBD.API.Models;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Hosting;
 using System.Globalization;
 
 using Microsoft.Extensions.Caching.Memory;
@@ -18,6 +19,7 @@ namespace VDCBD.API.Services
         private readonly UserManager<ApplicationUser> _userManager;
         private readonly IConfiguration _configuration;
         private readonly IHttpClientFactory _httpClientFactory;
+        private readonly IHostEnvironment? _environment;
         private readonly IMemoryCache? _cache;
         private readonly IEmailNotificationService? _emailNotificationService;
         private readonly IInvoicePdfService? _invoicePdfService;
@@ -30,7 +32,8 @@ namespace VDCBD.API.Services
             IHttpClientFactory httpClientFactory,
             IMemoryCache? cache = null,
             IEmailNotificationService? emailNotificationService = null,
-            IInvoicePdfService? invoicePdfService = null)
+            IInvoicePdfService? invoicePdfService = null,
+            IHostEnvironment? environment = null)
         {
             _context = context;
             _userManager = userManager;
@@ -39,6 +42,7 @@ namespace VDCBD.API.Services
             _cache = cache;
             _emailNotificationService = emailNotificationService;
             _invoicePdfService = invoicePdfService;
+            _environment = environment;
         }
 
         public void InvalidatePaymentCache()
@@ -574,6 +578,28 @@ namespace VDCBD.API.Services
             return true;
         }
 
+        private (string StoreId, string StorePassword, string BaseUrl) GetGatewaySettings()
+        {
+            var section = _configuration.GetSection("SSLCommerz");
+            var storeId = section["StoreId"];
+            var storePassword = section["StorePassword"];
+            var baseUrl = section["BaseUrl"]?.TrimEnd('/');
+            if (string.IsNullOrWhiteSpace(storeId) || string.IsNullOrWhiteSpace(storePassword) ||
+                !Uri.TryCreate(baseUrl, UriKind.Absolute, out var endpoint) ||
+                endpoint.Scheme != Uri.UriSchemeHttps || !endpoint.IsDefaultPort ||
+                endpoint.AbsolutePath != "/" || endpoint.Query.Length != 0 ||
+                endpoint.Fragment.Length != 0 || endpoint.UserInfo.Length != 0 ||
+                (endpoint.Host != "sandbox.sslcommerz.com" && endpoint.Host != "securepay.sslcommerz.com"))
+                throw new ApiException("Online payment gateway is not configured.", 503);
+
+            if (_environment?.IsProduction() == true &&
+                (endpoint.Host == "sandbox.sslcommerz.com" || storeId == "testbox" || storePassword == "qwerty") &&
+                !section.GetValue<bool>("AllowSandboxInProduction"))
+                throw new ApiException("Online payment is unavailable until live gateway credentials are configured.", 503);
+
+            return (storeId, storePassword, baseUrl!);
+        }
+
         public async Task<PaymentResponseDto> InitiateSSLCommerzPaymentAsync(string userId, Guid courseId, string backendBaseUrl)
         {
             var user = await _userManager.FindByIdAsync(userId);
@@ -595,7 +621,14 @@ namespace VDCBD.API.Services
                 throw new ApiException("You are already enrolled in this training.", 400);
 
             // A configured callback origin takes precedence over the incoming request host.
+            var (storeId, storePassword, baseUrl) = GetGatewaySettings();
             backendBaseUrl = (_configuration["Backend:BaseUrl"] ?? backendBaseUrl).TrimEnd('/');
+            if (_environment?.IsProduction() == true &&
+                (!Uri.TryCreate(_configuration["Backend:BaseUrl"], UriKind.Absolute, out var callbackOrigin) ||
+                 callbackOrigin.Scheme != Uri.UriSchemeHttps || callbackOrigin.IsLoopback ||
+                 callbackOrigin.UserInfo.Length != 0 || callbackOrigin.Query.Length != 0 ||
+                 callbackOrigin.Fragment.Length != 0))
+                throw new ApiException("Online payment callback origin is not configured.", 503);
 
             // Generate unique transaction ID
             var tranId = $"VDCBD_{Guid.NewGuid().ToString("N").Substring(0, 12)}".ToUpper();
@@ -615,17 +648,6 @@ namespace VDCBD.API.Services
             };
             _context.Payments.Add(payment);
             await _context.SaveChangesAsync();
-
-            // Load SSLCommerz settings from configuration
-            var sslSection = _configuration.GetSection("SSLCommerz");
-            var storeId = sslSection["StoreId"];
-            if (string.IsNullOrEmpty(storeId)) storeId = "testbox"; // default sandbox store ID
-            
-            var storePassword = sslSection["StorePassword"];
-            if (string.IsNullOrEmpty(storePassword)) storePassword = "qwerty"; // default sandbox password
-            
-            var baseUrl = sslSection["BaseUrl"];
-            if (string.IsNullOrEmpty(baseUrl)) baseUrl = "https://sandbox.sslcommerz.com";
 
             // Define callback URLs targeting the backend controller endpoints
             var successUrl = $"{backendBaseUrl}/api/payment/sslcommerz/callback?status=success";
@@ -692,7 +714,6 @@ namespace VDCBD.API.Services
 
         public async Task<string> HandleSSLCommerzCallbackAsync(string tranId, string valId, string status)
         {
-            var sslSection = _configuration.GetSection("SSLCommerz");
             var frontendSection = _configuration.GetSection("Frontend");
             var frontendUrl = (frontendSection["BaseUrl"] ?? "http://localhost:3000").TrimEnd('/');
             
@@ -727,14 +748,7 @@ namespace VDCBD.API.Services
                 return $"{frontendUrl}/{failTemplate.Replace("{reason}", Uri.EscapeDataString("Missing gateway validation ID."))}";
 
             // Success callback: validate the transaction using order validation API
-            var storeId = sslSection["StoreId"];
-            if (string.IsNullOrEmpty(storeId)) storeId = "testbox";
-            
-            var storePassword = sslSection["StorePassword"];
-            if (string.IsNullOrEmpty(storePassword)) storePassword = "qwerty";
-            
-            var baseUrl = sslSection["BaseUrl"];
-            if (string.IsNullOrEmpty(baseUrl)) baseUrl = "https://sandbox.sslcommerz.com";
+            var (storeId, storePassword, baseUrl) = GetGatewaySettings();
 
             var validationUrl = $"{baseUrl}/validator/api/validationserverAPI.php?val_id={Uri.EscapeDataString(valId)}&store_id={Uri.EscapeDataString(storeId)}&store_passwd={Uri.EscapeDataString(storePassword)}&format=json";
 

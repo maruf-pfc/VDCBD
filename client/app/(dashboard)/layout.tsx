@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useAuth } from "@/hooks/use-auth";
+import { useMobileDrawer } from "@/hooks/use-mobile-drawer";
 import { useTranslation } from "@/hooks/useTranslation";
 import {
   RiGraduationCapLine,
@@ -40,6 +41,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   }, [mounted, isAuthenticated, router, language]);
 
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const drawerRef = useMobileDrawer(mobileMenuOpen, setMobileMenuOpen, 768);
 
   if (!mounted || !isAuthenticated) return null;
 
@@ -127,6 +129,8 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
             onClick={() => setMobileMenuOpen(true)}
             className="p-2 -ml-2 rounded text-muted-foreground hover:text-foreground hover:bg-muted transition-colors cursor-pointer"
             aria-label="Open menu"
+            aria-expanded={mobileMenuOpen}
+            aria-controls="dashboard-mobile-nav"
           >
             <RiGraduationCapLine className="text-lg text-primary" />
           </button>
@@ -152,8 +156,15 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
 
       {/* Mobile Slide-Over Drawer */}
       <aside
+        ref={drawerRef}
+        id="dashboard-mobile-nav"
+        role="dialog"
+        aria-label="Dashboard navigation"
+        aria-modal={mobileMenuOpen || undefined}
+        inert={!mobileMenuOpen}
+        aria-hidden={!mobileMenuOpen}
         className={cn(
-          "md:hidden fixed inset-y-0 left-0 w-72 bg-card border-r border-border z-50 flex flex-col transition-transform duration-350 ease-out transform blueprint-corners",
+          "md:hidden fixed inset-y-0 left-0 w-72 max-w-[85vw] bg-card border-r border-border z-50 flex flex-col transition-transform duration-350 ease-out transform blueprint-corners",
           mobileMenuOpen ? "translate-x-0" : "-translate-x-full"
         )}
       >
@@ -170,6 +181,8 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
           </Link>
           <button
             onClick={() => setMobileMenuOpen(false)}
+            aria-label="Close navigation menu"
+            data-drawer-close
             className="p-1 rounded border border-border text-muted-foreground hover:text-foreground hover:bg-muted cursor-pointer"
           >
             <RiCloseLine className="text-lg" />
