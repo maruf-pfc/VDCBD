@@ -84,6 +84,8 @@ namespace VDCBD.API.Controllers
             CancellationToken cancellationToken = default)
         {
             var result = await _courseService.GetCourseByIdAsync(id, cancellationToken);
+            if (!result.IsPublished && !User.IsInRole("Admin"))
+                return NotFound(ApiResponse<object>.FailureResponse("Course not found."));
             return Ok(ApiResponse<CourseResponseDto>.SuccessResponse(result));
         }
 
