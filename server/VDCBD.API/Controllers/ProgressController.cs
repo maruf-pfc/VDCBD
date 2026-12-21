@@ -75,7 +75,9 @@ namespace VDCBD.API.Controllers
             }
             catch (Exception ex)
             {
-                return StatusCode(500, $"Failed to generate PDF: {ex.Message}");
+                HttpContext.RequestServices.GetRequiredService<ILogger<ProgressController>>()
+                    .LogError(ex, "Certificate PDF generation failed for {CertificateId}", id);
+                return StatusCode(500, "Failed to generate certificate PDF.");
             }
         }
     }
