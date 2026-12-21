@@ -157,7 +157,7 @@ public class PaymentAndProgressCharacterizationTests : IDisposable
     }
 
     [Fact]
-    public async Task RefundPaymentAsync_MarksPaymentRefundedAndRemovesEnrollment()
+    public async Task RefundPaymentAsync_MarksPaymentRefundedAndPreservesInactiveEnrollment()
     {
         var course = await SeedCourseAsync(price: 2000m);
         var payment = await SeedPaymentAsync(course.Id, "TXN-REFUND", "Success");
@@ -168,7 +168,7 @@ public class PaymentAndProgressCharacterizationTests : IDisposable
 
         Assert.True(result);
         Assert.Equal("Refunded", (await _context.Payments.SingleAsync(p => p.Id == payment.Id)).Status);
-        Assert.False(await _context.Enrollments.AnyAsync(e => e.UserId == UserId && e.CourseId == course.Id));
+        Assert.False((await _context.Enrollments.SingleAsync(e => e.UserId == UserId && e.CourseId == course.Id)).IsActive);
     }
 
     [Fact]
@@ -257,6 +257,56 @@ public class PaymentAndProgressCharacterizationTests : IDisposable
         var publicCertificate = await _progressService.GetCertificateByIdAsync(certificate.Id);
         Assert.NotNull(publicCertificate);
         Assert.Null(publicCertificate.CertificateUrl);
+        Assert.Null(await _progressService.GetCertificateByIdAsync(certificate.Id, "another-user"));
+    }
+
+    [Fact]
+    public async Task RefundedPayment_CannotBeApprovedAgain()
+    {
+        var course = await SeedCourseAsync(1000m);
+        var payment = await SeedPaymentAsync(course.Id, "REFUNDED", "Refunded");
+        await Assert.ThrowsAsync<VDCBD.API.Common.Exceptions.ApiException>(
+            () => _paymentService.ApprovePaymentAsync(payment.Id));
+        Assert.Equal("Refunded", payment.Status);
+    }
+
+    [Fact]
+    public async Task RefundPaymentAsync_OtherSuccessfulPurchase_PreservesAccess()
+    {
+        var course = await SeedCourseAsync(1000m);
+        var payment = await SeedPaymentAsync(course.Id, "REFUND-ONE", "Success");
+        await SeedPaymentAsync(course.Id, "KEEP-ONE", "Success");
+        _context.Enrollments.Add(new Enrollment { UserId = UserId, CourseId = course.Id, IsActive = true });
+        await _context.SaveChangesAsync();
+        await _paymentService.RefundPaymentAsync(payment.Id);
+        Assert.True((await _context.Enrollments.SingleAsync()).IsActive);
+    }
+
+    [Fact]
+    public async Task GatewayCallback_CannotModifyManualPaymentOrRefundedPayment()
+    {
+        var course = await SeedCourseAsync(1000m);
+        var manual = await SeedPaymentAsync(course.Id, "MANUAL", "Pending");
+        var refunded = await SeedPaymentAsync(course.Id, "REF-GATEWAY", "Refunded");
+        refunded.PaymentMethod = "SSLCommerz";
+        await _context.SaveChangesAsync();
+        await _paymentService.HandleSSLCommerzCallbackAsync(manual.TransactionId, "", "fail");
+        await _paymentService.HandleSSLCommerzCallbackAsync(refunded.TransactionId, "", "success");
+        Assert.Equal("Pending", manual.Status);
+        Assert.Equal("Refunded", refunded.Status);
+    }
+
+    [Fact]
+    public async Task CourseProgress_OnlyReturnsPublishedLessonsOfRequestedCourse()
+    {
+        var course = await SeedCourseWithLessonsAsync(1);
+        var other = await SeedCourseWithLessonsAsync(1);
+        var lesson = await _context.VideoLessons.SingleAsync(v => v.Module!.CourseId == other.Id);
+        _context.Enrollments.Add(new Enrollment { UserId = UserId, CourseId = other.Id, IsActive = true });
+        await _context.SaveChangesAsync();
+        await _progressService.MarkLessonCompleteAsync(UserId, new MarkLessonCompleteDto { LessonId = lesson.Id });
+        var progress = await _progressService.GetCourseProgressAsync(UserId, course.Id);
+        Assert.Empty(progress.CompletedLessonIds);
     }
 
     private static Mock<UserManager<ApplicationUser>> CreateUserManagerMock()

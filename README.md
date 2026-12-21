@@ -19,7 +19,7 @@
 
 *   **🤖 Google Gemini AI Chatbot & Context Manager**: Intelligent engineering assistant (`/api/chat`) powered by Google Gemini, capable of answering queries regarding structural engineering, project estimation, and mastercourses. Includes an admin portal (`/admin/chatbot-context`) to dynamically tune the AI's system knowledge base.
 *   **📅 Calendly Meeting & Consultation Scheduling**: Directly integrated 1-on-1 virtual or in-person engineering appointment scheduling on the Contact page (`/contact`) with dual-branch routing (Dhaka Head Office & Cumilla Branch).
-*   **🔒 Enterprise DRM Video Protection**: In-memory Blob URL obfuscation (`blob:`), anti-IDM downloader blocking, right-click & drag prevention, shifting student email telemetry watermarks, and focus-loss privacy guards.
+*   **Video access controls**: Enrollment-based API access, a free first-module preview, and client-side watermark/deterrence. These are not DRM and do not prevent reuse of an already disclosed public CDN URL.
 *   **🎓 Interactive Student Academy**: Video course player, free watchable video previews (2-3 lessons per course), modular curriculum syllabus, resource link downloads, and dynamic course completion progress.
 *   **📜 Automated Certificate Verification**: Immediate auto-issuance of unique, trackable PDF certificates upon 100% course completion, verifiable via public certificate IDs.
 *   **💼 Career & Recruitment Portal**: Public career listings (`/career`), job detail specifications (`/career/[id]`), and admin candidate/job posting manager (`/admin/careers`).
@@ -35,7 +35,7 @@
 *   **👤 User Profile & Cloudinary Avatar Management**: Secure profile picture upload system (`JPG`, `PNG`, `WEBP` up to 5MB) via Cloudinary storage, interactive drag & drop with live preview, removal control, and instant avatar synchronization across desktop/mobile navigation bars, student dashboard, and admin sidebar.
 *   **🛠️ Comprehensive Admin Control Suite (`/admin`)**: Unified administrative dashboard for Users (role promotion, status toggles), Courses & Curriculum, Blogs, Seminars, Projects, Careers, Payments, FAQs, Services, and AI Chatbot Context.
 *   **🚀 Production Security & SEO Infrastructure**: Google Schema.org JSON-LD structured data, dynamic `sitemap.ts`, `robots.ts`, and strict HTTP security headers (`X-Frame-Options`, `X-Content-Type-Options`, `X-XSS-Protection`).
-*   **⚡ Strict Code Quality & Clean Architecture**: Built with 4-Layer Clean Architecture, Repository Pattern, Unit of Work, Serilog, FluentValidation, fully typed with TypeScript, tested with **xUnit** (Backend - 86 tests) and **Vitest** (Frontend - 13 tests), with zero compiler warnings or lint errors.
+*   **⚡ Strict Code Quality & Clean Architecture**: Built with 4-Layer Clean Architecture, Repository Pattern, Unit of Work, Serilog, FluentValidation, fully typed with TypeScript, tested with **xUnit** (Backend) and **Vitest** (Frontend).
 *   **🎬 Dedicated Media Library & Video Streaming**: Comprehensive Cloudinary media management (`/admin/media`), chunked video uploads with H.264 transcoding, background workers with live Server-Sent Events (SSE) progress streaming, and instant course lesson assignment by searching filename or title.
 *   **🔑 Resilient JWT Authentication & Refresh**: Short-lived JWT access tokens backed by persistent refresh tokens (`/api/auth/refresh-token`) with seamless client Axios 401 retry interception.
 
@@ -83,7 +83,7 @@ graph LR
 | **Animations** | GSAP & Lenis | 3.15 / 1.3 | Fluid smooth scroll and micro-interactions |
 | **State Management** | Zustand & React Query | 5.0 / 5.100 | Client state and optimized server cache |
 | **Maps** | Leaflet & React-Leaflet | 1.9.4 | Interactive Bangladesh project geographic visualizer |
-| **Frontend Testing** | Vitest & React Testing Library | 4.1.7 | Unit and integration testing (13 tests) |
+| **Frontend Testing** | Vitest & React Testing Library | 4.1.7 | Unit and integration testing |
 | **Backend Architecture** | Clean Architecture (.NET 10) | 10.0 | Domain, Application, Infrastructure, API layers |
 | **Patterns & Logging** | Repo Pattern, UnitOfWork, Serilog, FluentValidation | Latest | SOLID clean separation & structured logging |
 | **ORM & Database** | Entity Framework Core & PostgreSQL | 10.0 / 16 | Relational persistence, migrations, and DbSeeder |
@@ -160,7 +160,7 @@ Run the complete automated environment check, dependency restoration, typecheck,
 ./scripts/setup.sh
 ```
 
-*This script verifies prerequisites (.NET 10 SDK, Bun/Node, Docker), initializes `.env` configurations, executes all 86 backend xUnit tests, verifies TypeScript types, runs 13 frontend Vitest tests, and verifies the production Next.js build.*
+*This script verifies prerequisites (.NET 10 SDK, Bun/Node, Docker), initializes `.env` configurations, executes the backend xUnit suite, verifies TypeScript types, runs the frontend Vitest suite, and verifies the production Next.js build.*
 
 ---
 
@@ -226,7 +226,7 @@ Launch the full containerized stack (PostgreSQL 16, ASP.NET Core 10 API, Next.js
 ```bash
 cd client
 
-# Run Vitest unit & integration test suite (13 tests)
+# Run Vitest unit & integration test suite
 bun run test
 
 # Run strict TypeScript typecheck
@@ -238,7 +238,7 @@ bun run lint
 
 ### Backend Verification
 ```bash
-# Run the complete xUnit test suite from the repository root (82 tests)
+# Run the complete xUnit test suite from the repository root
 dotnet test VDCBD.slnx
 ```
 
@@ -272,7 +272,7 @@ docker compose ps
 
 ## 🛡️ Seeded Accounts & Credentials
 
-On initial startup, `DbSeeder.cs` provisions default accounts for development and testing. Credentials can be customized via environment variables:
+On initial startup, `DbSeeder.cs` provisions a configured administrator only when the account does not already exist. Demo dashboard data is opt-in in Development (`Seed__DemoData=true`). Existing administrator passwords, roles, and activation status are not overwritten on restart.
 
 | Role | Email | Password | Purpose |
 | :--- | :--- | :--- | :--- |
@@ -294,9 +294,19 @@ The automated CI/CD pipeline is decomposed into dedicated, high-performance GitH
 2. **[Frontend CI (`frontend.yml`)](https://github.com/maruf-pfc/VDCBD/actions/workflows/frontend.yml)**:
    - Path-filtered on `client/**`.
    - Installs dependencies using Bun, verifies strict TypeScript types (`tsc --noEmit`), checks ESLint rules.
-   - Runs the complete Vitest test suite (13 tests) and compiles the production Next.js 16 build.
+   - Runs the complete Vitest test suite and compiles the production Next.js 16 build.
 3. **[Docker & DevOps CI (`docker.yml`)](https://github.com/maruf-pfc/VDCBD/actions/workflows/docker.yml)**:
    - Validates `docker-compose.yml` configuration syntax.
    - Executes multi-stage Docker builds for backend and frontend with GitHub Actions layer caching (`type=gha`).
 4. **[Auto PR Labeler (`labeler.yml`)](https://github.com/maruf-pfc/VDCBD/actions/workflows/labeler.yml)**:
    - Automatically tags pull requests with `backend`, `frontend`, `devops`, `ci-cd`, `documentation`, or `security` based on changed files defined in `.github/labeler.yml`.
+
+### Production upgrade checklist
+
+- Back up PostgreSQL (including a verified restore) before deploying. This remediation does not delete existing database records or reset production credentials.
+- Review existing demo accounts and their access, particularly privileged accounts created by older versions. Invalidate their credentials or deactivate them after confirming they are not legitimate users. Do not run demo seeding in production.
+- Configure exact client origins with `Cors__AllowedOrigins__0`, `Cors__AllowedOrigins__1`, etc. Vercel previews and arbitrary subdomains are not trusted automatically. Configure the IP address of your immediate trusted reverse proxy with `ForwardedHeaders__KnownProxies__0` and subsequent indexes; do not trust arbitrary forwarded headers. Set `Backend__BaseUrl` to the externally reachable HTTPS API origin for payment callbacks.
+- New refresh tokens are stored as hashes. Older active sessions are accepted and converted on rotation; revoked or expired legacy rows may still contain old raw tokens until retention cleanup. Password changes revoke refresh sessions, while already issued access tokens retain their configured lifetime.
+- SSLCommerz browser failure/cancel redirects do not blindly overwrite a pending order: reconcile unresolved payments against the gateway before taking action. Refund records represent administrator-recorded refunds, not an automatic transfer of money. Confirm settlement independently.
+- Certificates now require authenticated ownership or administrator access to download. Existing certificate records are retained.
+- Signed/private CDN delivery requires migrating existing paid assets at the provider and verifying old public URLs no longer work; API redaction alone cannot revoke previously shared URLs.

@@ -59,11 +59,12 @@ api.interceptors.response.use(
     const originalRequest = error.config;
 
     // Avoid infinite loop if the refresh request itself fails with 401
-    if (error.response?.status === 401 && !originalRequest._retry && !originalRequest.url?.includes("/auth/refresh-token")) {
+    if (error.response?.status === 401 && originalRequest && !originalRequest._retry && !/\/auth\/(login|google-login|register|refresh-token)$/.test(originalRequest.url ?? "")) {
       const authStore = useAuthStore.getState();
       const refreshToken = authStore.refreshToken;
 
       if (refreshToken) {
+        originalRequest._retry = true;
         if (isRefreshing) {
           return new Promise((resolve, reject) => {
             failedQueue.push({ resolve, reject });
@@ -75,7 +76,6 @@ api.interceptors.response.use(
             .catch((err) => Promise.reject(err));
         }
 
-        originalRequest._retry = true;
         isRefreshing = true;
 
         try {
@@ -83,17 +83,19 @@ api.interceptors.response.use(
           const res = await axios.post(refreshUrl, { refreshToken });
           const newAuthData = res.data?.data;
 
-          if (newAuthData?.token) {
+          if (newAuthData?.token && useAuthStore.getState().refreshToken === refreshToken) {
             authStore.setTokens(newAuthData.token, newAuthData.refreshToken);
+            authStore.updateUser({ role: newAuthData.role });
             processQueue(null, newAuthData.token);
             originalRequest.headers.Authorization = `Bearer ${newAuthData.token}`;
             return api(originalRequest);
           }
+          throw new Error("Invalid refresh response or changed session.");
         } catch (refreshErr) {
           processQueue(refreshErr, null);
-          authStore.logout();
-          if (typeof window !== "undefined") {
-            window.location.href = "/auth/login";
+          if (useAuthStore.getState().refreshToken === refreshToken) {
+            authStore.logout();
+            if (typeof window !== "undefined") window.location.href = "/auth/login";
           }
           return Promise.reject(new Error("Session expired. Please log in again."));
         } finally {

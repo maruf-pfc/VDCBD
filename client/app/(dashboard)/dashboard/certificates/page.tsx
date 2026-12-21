@@ -1,6 +1,8 @@
 "use client";
 
 import Link from "next/link";
+import { useState } from "react";
+import { toast } from "sonner";
 import { useQuery } from "@tanstack/react-query";
 import { courseService } from "@/services/course.service";
 import { progressService } from "@/services/progress.service";
@@ -28,6 +30,24 @@ function CertificateRow({ course }: { course: CourseResponseDto }) {
   });
 
   const cert = certRes?.data;
+  const [downloading, setDownloading] = useState(false);
+  const download = async () => {
+    if (!cert || downloading) return;
+    setDownloading(true);
+    try {
+      const blob = await progressService.downloadCertificate(cert.id);
+      const url = URL.createObjectURL(blob);
+      const anchor = document.createElement("a");
+      anchor.href = url;
+      anchor.download = `${cert.certificateNumber}.pdf`;
+      anchor.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    } catch {
+      toast.error(language === "en" ? "Certificate download failed. Please retry." : "সার্টিফিকেট ডাউনলোড করা যায়নি। আবার চেষ্টা করুন।");
+    } finally {
+      setDownloading(false);
+    }
+  };
 
   return (
     <div className="rounded border border-border bg-card p-6 flex flex-col md:flex-row gap-5 items-start md:items-center justify-between hover:border-primary/40 hover:shadow-sm transition-all group relative blueprint-corners">
@@ -65,14 +85,11 @@ function CertificateRow({ course }: { course: CourseResponseDto }) {
       <div className="relative z-10 w-full md:w-auto">
         {cert || isCompleted ? (
           cert ? (
-            <a
-              href={`${process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:5240/api"}/progress/certificate/download/${cert.id}`}
-              target="_blank"
-              rel="noreferrer"
+            <button type="button" disabled={downloading} onClick={download}
               className="w-full md:w-auto px-5 py-2.5 rounded bg-amber-500 text-white text-xs font-heading font-bold uppercase tracking-wider hover:bg-amber-600 transition-colors shadow-sm flex items-center justify-center gap-1.5 cursor-pointer"
             >
-              <RiExternalLinkLine className="text-base" /> {language === "en" ? "View Certificate" : "সার্টিফিকেট দেখুন"}
-            </a>
+              <RiExternalLinkLine className="text-base" /> {downloading ? (language === "en" ? "Downloading..." : "ডাউনলোড হচ্ছে...") : (language === "en" ? "Download Certificate" : "সার্টিফিকেট ডাউনলোড করুন")}
+            </button>
           ) : (
             <div className="px-4 py-2 rounded bg-amber-500/10 text-amber-600 text-xs font-heading font-bold uppercase tracking-wider flex items-center justify-center gap-1.5 border border-amber-500/20">
               <RiAwardLine className="text-base" /> {language === "en" ? "Certificate not available yet" : "সার্টিফিকেট এখনও প্রস্তুত হয়নি"}

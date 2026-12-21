@@ -396,14 +396,21 @@ namespace VDCBD.Tests
             Assert.NotEqual("valid-refresh-token-123", result.RefreshToken);
 
             // Old token should be revoked
-            var updatedOldToken = await _context.RefreshTokens.FirstAsync(rt => rt.Token == "valid-refresh-token-123");
+            var updatedOldToken = await _context.RefreshTokens.FirstAsync(rt => rt.Id == oldRefreshToken.Id);
             Assert.NotNull(updatedOldToken.RevokedAt);
             Assert.Equal("127.0.0.1", updatedOldToken.RevokedByIp);
-            Assert.Equal(result.RefreshToken, updatedOldToken.ReplacedByToken);
+            Assert.NotEqual(result.RefreshToken, updatedOldToken.ReplacedByToken);
+            Assert.StartsWith("sha256:", updatedOldToken.Token);
 
             // New token should be active in DB
-            var newDbToken = await _context.RefreshTokens.FirstAsync(rt => rt.Token == result.RefreshToken);
+            var newDbToken = await _context.RefreshTokens.FirstAsync(rt => rt.Id != oldRefreshToken.Id);
             Assert.True(newDbToken.IsActive);
+            Assert.StartsWith("sha256:", newDbToken.Token);
+            Assert.Equal(newDbToken.Token, updatedOldToken.ReplacedByToken);
+            Assert.NotEqual(result.RefreshToken, newDbToken.Token);
+            await Assert.ThrowsAsync<ApiException>(() => _authService.RefreshTokenAsync(newDbToken.Token));
+            var next = await _authService.RefreshTokenAsync(result.RefreshToken!);
+            Assert.NotEqual(result.RefreshToken, next.RefreshToken);
         }
 
         [Fact]
@@ -468,7 +475,7 @@ namespace VDCBD.Tests
 
             // Assert
             Assert.True(success);
-            var dbToken = await _context.RefreshTokens.FirstAsync(rt => rt.Token == "token-to-revoke");
+            var dbToken = await _context.RefreshTokens.FirstAsync(rt => rt.Id == token.Id);
             Assert.NotNull(dbToken.RevokedAt);
             Assert.Equal("10.0.0.1", dbToken.RevokedByIp);
         }
