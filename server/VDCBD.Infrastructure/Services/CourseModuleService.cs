@@ -19,26 +19,47 @@ namespace VDCBD.API.Services
 
         // ── Modules ──────────────────────────────────────────────────────────────
 
-        public async Task<IEnumerable<ModuleResponseDto>> GetModulesByCourseAsync(Guid courseId)
+        public async Task<IEnumerable<ModuleResponseDto>> GetModulesByCourseAsync(Guid courseId, string? userId = null, bool isAdmin = false)
         {
-            return await _context.CourseModules
-                .Where(m => m.CourseId == courseId)
-                .OrderBy(m => m.Order)
+            var course = await _context.Courses.AsNoTracking().FirstOrDefaultAsync(c => c.Id == courseId);
+            if (course == null || (!isAdmin && !course.IsPublished))
+                throw new NotFoundException("Course not found.");
+
+            var enrolled = isAdmin || (userId != null && await _context.Enrollments
+                .AnyAsync(e => e.CourseId == courseId && e.UserId == userId && e.IsActive));
+            var modules = await _context.CourseModules.AsNoTracking()
+                .Where(m => m.CourseId == courseId && (isAdmin || m.IsPublished))
+                .OrderBy(m => m.Order).ThenBy(m => m.Id)
                 .Include(m => m.VideoLessons)
                 .Include(m => m.ResourceLinks)
-                .Select(m => MapModuleToDto(m))
                 .ToListAsync();
+
+            return modules.Select((module, index) =>
+            {
+                var dto = MapModuleToDto(module);
+                if (!isAdmin)
+                    dto.VideoLessons.RemoveAll(v => !v.IsPublished);
+
+                // Preserve the existing first-module video preview, not private resources.
+                if (!enrolled && index != 0)
+                    foreach (var lesson in dto.VideoLessons)
+                        lesson.VideoUrl = string.Empty;
+
+                if (!enrolled)
+                    dto.ResourceLinks.Clear();
+
+                return dto;
+            }).ToList();
         }
 
-        public async Task<ModuleResponseDto> GetModuleByIdAsync(Guid id)
+        public async Task<ModuleResponseDto> GetModuleByIdAsync(Guid id, string? userId = null, bool isAdmin = false)
         {
-            var module = await _context.CourseModules
-                .Include(m => m.VideoLessons)
-                .Include(m => m.ResourceLinks)
-                .FirstOrDefaultAsync(m => m.Id == id);
-
+            var module = await _context.CourseModules.AsNoTracking().FirstOrDefaultAsync(m => m.Id == id);
             if (module == null) throw new NotFoundException("Module not found.");
-            return MapModuleToDto(module);
+
+            var modules = await GetModulesByCourseAsync(module.CourseId, userId, isAdmin);
+            return modules.FirstOrDefault(m => m.Id == id)
+                ?? throw new NotFoundException("Module not found.");
         }
 
         public async Task<ModuleResponseDto> CreateModuleAsync(CreateModuleDto request)
