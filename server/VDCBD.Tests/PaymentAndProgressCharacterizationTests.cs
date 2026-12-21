@@ -309,6 +309,34 @@ public class PaymentAndProgressCharacterizationTests : IDisposable
         Assert.Empty(progress.CompletedLessonIds);
     }
 
+    [Fact]
+    public async Task FreeReEnrollment_ReactivatesHistoricalEnrollment()
+    {
+        var course = await SeedCourseAsync(0m);
+        var enrollment = new Enrollment { UserId = UserId, CourseId = course.Id, IsActive = false };
+        _context.Enrollments.Add(enrollment);
+        await _context.SaveChangesAsync();
+        var result = await _paymentService.RequestEnrollmentAsync(UserId, new InitiatePaymentDto
+        {
+            CourseId = course.Id, PaymentMethod = "Free", TransactionId = "", PhoneNumber = ""
+        });
+        Assert.True(result.IsEnrolled);
+        Assert.Equal(enrollment.Id, (await _context.Enrollments.SingleAsync()).Id);
+        Assert.True(enrollment.IsActive);
+    }
+
+    [Fact]
+    public async Task PaidEnrollment_RejectsUnsupportedManualMethod()
+    {
+        var course = await SeedCourseAsync(1000m);
+        await Assert.ThrowsAsync<VDCBD.API.Common.Exceptions.ApiException>(
+            () => _paymentService.RequestEnrollmentAsync(UserId, new InitiatePaymentDto
+            {
+                CourseId = course.Id, PaymentMethod = "Free", TransactionId = "", PhoneNumber = ""
+            }));
+        Assert.Empty(await _context.Payments.ToListAsync());
+    }
+
     private static Mock<UserManager<ApplicationUser>> CreateUserManagerMock()
     {
         var userStore = new Mock<IUserStore<ApplicationUser>>();

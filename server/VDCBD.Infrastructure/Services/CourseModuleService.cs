@@ -173,6 +173,9 @@ namespace VDCBD.API.Services
             var module = await _context.CourseModules.FindAsync(request.ModuleId);
             if (module == null) throw new NotFoundException("Module not found.");
 
+            if (!IsWebUrl(request.Url))
+                throw new ApiException("Resource URL must use HTTP or HTTPS.", 400);
+
             var resource = new ResourceLink
             {
                 ModuleId = request.ModuleId,
@@ -192,6 +195,10 @@ namespace VDCBD.API.Services
             var modules = await _context.CourseModules
                 .Where(m => m.CourseId == request.CourseId)
                 .ToListAsync();
+
+            if (request.ModuleIds.Count != modules.Count ||
+                !request.ModuleIds.ToHashSet().SetEquals(modules.Select(m => m.Id)))
+                throw new ApiException("Provide every module of this course exactly once.", 400);
 
             for (int i = 0; i < request.ModuleIds.Count; i++)
             {
@@ -214,6 +221,10 @@ namespace VDCBD.API.Services
                 .Where(l => l.ModuleId == request.ModuleId)
                 .ToListAsync();
 
+            if (request.LessonIds.Count != lessons.Count ||
+                !request.LessonIds.ToHashSet().SetEquals(lessons.Select(l => l.Id)))
+                throw new ApiException("Provide every lesson of this module exactly once.", 400);
+
             for (int i = 0; i < request.LessonIds.Count; i++)
             {
                 var id = request.LessonIds[i];
@@ -235,7 +246,12 @@ namespace VDCBD.API.Services
             if (resource == null) throw new NotFoundException("Resource link not found.");
 
             if (request.Title != null) resource.Title = request.Title;
-            if (request.Url != null) resource.Url = request.Url;
+            if (request.Url != null)
+            {
+                if (!IsWebUrl(request.Url))
+                    throw new ApiException("Resource URL must use HTTP or HTTPS.", 400);
+                resource.Url = request.Url;
+            }
             if (request.Type != null) resource.Type = request.Type;
 
             await _context.SaveChangesAsync();
@@ -251,6 +267,10 @@ namespace VDCBD.API.Services
             await _context.SaveChangesAsync();
             return true;
         }
+
+        private static bool IsWebUrl(string? value) =>
+            Uri.TryCreate(value, UriKind.Absolute, out var uri) &&
+            (uri.Scheme == Uri.UriSchemeHttp || uri.Scheme == Uri.UriSchemeHttps);
 
         // ── Helpers ───────────────────────────────────────────────────────────────
 

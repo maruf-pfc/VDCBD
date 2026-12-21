@@ -41,6 +41,10 @@ namespace VDCBD.API.Middlewares
 
             switch (exception)
             {
+                case Microsoft.EntityFrameworkCore.DbUpdateConcurrencyException:
+                    statusCode = (int)HttpStatusCode.Conflict;
+                    message = "The record changed during this operation. Refresh and try again.";
+                    break;
                 case ApiException e:
                     statusCode = e.StatusCode;
                     message = e.Message;
