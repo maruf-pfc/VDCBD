@@ -45,7 +45,7 @@ jobs:
       - name: Build Clean Architecture Solution
         run: dotnet build VDCBD.slnx --configuration Release --no-restore
 
-      - name: Execute xUnit Test Suite (82 Unit & Characterization Tests)
+      - name: Execute xUnit Test Suite
         run: dotnet test VDCBD.slnx --configuration Release --no-build --verbosity normal --logger "trx;LogFileName=test_results.trx"
 
       - name: Upload Test Results

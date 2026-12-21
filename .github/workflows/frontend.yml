@@ -41,7 +41,7 @@ jobs:
       - name: Run ESLint Code Quality Checks
         run: bun run lint
 
-      - name: Execute Vitest Test Suite (13 Tests)
+      - name: Execute Vitest Test Suite
         run: bun run test
 
       - name: Compile Next.js Production Build

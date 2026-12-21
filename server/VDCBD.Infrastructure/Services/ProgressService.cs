@@ -20,9 +20,10 @@ namespace VDCBD.API.Services
         {
             var lesson = await _context.VideoLessons
                 .Include(v => v.Module)
+                .ThenInclude(m => m!.Course)
                 .FirstOrDefaultAsync(v => v.Id == request.LessonId);
 
-            if (lesson == null || !lesson.IsPublished || lesson.Module?.IsPublished != true)
+            if (lesson == null || !lesson.IsPublished || lesson.Module?.IsPublished != true || lesson.Module.Course?.IsPublished != true)
                 throw new NotFoundException("Lesson not found.");
 
             // Ensure student is enrolled in the course
@@ -47,7 +48,7 @@ namespace VDCBD.API.Services
                 };
                 _context.LessonProgresses.Add(progress);
             }
-            else
+            else if (!progress.IsCompleted)
             {
                 progress.IsCompleted = true;
                 progress.CompletedAt = DateTime.UtcNow;
@@ -73,10 +74,13 @@ namespace VDCBD.API.Services
                     .ThenInclude(m => m.VideoLessons)
                 .FirstOrDefaultAsync(c => c.Id == courseId);
 
-            if (course == null) throw new NotFoundException("Course not found.");
+            if (course == null || !course.IsPublished) throw new NotFoundException("Course not found.");
 
+            var publishedLessonIds = course.Modules.Where(m => m.IsPublished)
+                .SelectMany(m => m.VideoLessons.Where(v => v.IsPublished))
+                .Select(v => v.Id).ToList();
             var completedLessonIds = await _context.LessonProgresses
-                .Where(p => p.UserId == userId && p.IsCompleted)
+                .Where(p => p.UserId == userId && p.IsCompleted && publishedLessonIds.Contains(p.LessonId))
                 .Select(p => p.LessonId)
                 .ToListAsync();
 
@@ -131,12 +135,12 @@ namespace VDCBD.API.Services
             };
         }
 
-        public async Task<CertificateResponseDto?> GetCertificateByIdAsync(Guid id)
+        public async Task<CertificateResponseDto?> GetCertificateByIdAsync(Guid id, string? ownerId = null)
         {
             var cert = await _context.Certificates
                 .Include(c => c.User)
                 .Include(c => c.Course)
-                .FirstOrDefaultAsync(c => c.Id == id);
+                .FirstOrDefaultAsync(c => c.Id == id && (ownerId == null || c.UserId == ownerId));
 
             if (cert == null) return null;
 

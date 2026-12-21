@@ -99,20 +99,8 @@ builder.Services.AddCors(options =>
             if (configuredOrigins.Any(o => o.TrimEnd('/').Equals(origin.TrimEnd('/'), StringComparison.OrdinalIgnoreCase)))
                 return true;
 
-            if (Uri.TryCreate(origin, UriKind.Absolute, out var uri))
-            {
-                if (uri.Host.Equals("localhost", StringComparison.OrdinalIgnoreCase) || uri.Host.Equals("127.0.0.1", StringComparison.OrdinalIgnoreCase))
-                    return true;
-
-                if (uri.Host.EndsWith(".vercel.app", StringComparison.OrdinalIgnoreCase) || uri.Host.Equals("vercel.app", StringComparison.OrdinalIgnoreCase))
-                    return true;
-
-                if (uri.Host.Equals("vdcbd.com", StringComparison.OrdinalIgnoreCase) ||
-                    uri.Host.EndsWith(".vdcbd.com", StringComparison.OrdinalIgnoreCase) ||
-                    uri.Host.Equals("itsniloy.eu.org", StringComparison.OrdinalIgnoreCase) ||
-                    uri.Host.EndsWith(".itsniloy.eu.org", StringComparison.OrdinalIgnoreCase))
-                    return true;
-            }
+            if (builder.Environment.IsDevelopment() && Uri.TryCreate(origin, UriKind.Absolute, out var uri) && uri.IsLoopback)
+                return true;
 
             return false;
         })
@@ -332,8 +320,13 @@ var forwardedOptions = new ForwardedHeadersOptions
 {
     ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto
 };
-forwardedOptions.KnownIPNetworks.Clear();
-forwardedOptions.KnownProxies.Clear();
+// Trust the default loopback proxies and explicitly configured proxy addresses only.
+foreach (var address in builder.Configuration.GetSection("ForwardedHeaders:KnownProxies").Get<string[]>() ?? [])
+{
+    if (!System.Net.IPAddress.TryParse(address, out var proxy))
+        throw new InvalidOperationException("ForwardedHeaders:KnownProxies contains an invalid IP address.");
+    forwardedOptions.KnownProxies.Add(proxy);
+}
 app.UseForwardedHeaders(forwardedOptions);
 
 // Enable CORS at the top of the HTTP pipeline before redirects or auth

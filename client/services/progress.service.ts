@@ -8,6 +8,9 @@ export const progressService = {
   getCourseProgress: (courseId: string) =>
     api.get<ApiResponse<CourseProgressResponseDto>>(`/progress/course/${courseId}`).then((r) => r.data),
 
+  downloadCertificate: (id: string) =>
+    api.get<Blob>(`/progress/certificate/download/${id}`, { responseType: "blob" }).then((r) => r.data),
+
   getCertificate: (courseId: string) =>
     api.get<ApiResponse<CertificateResponseDto>>(`/progress/certificate/${courseId}`).then((r) => r.data),
 };

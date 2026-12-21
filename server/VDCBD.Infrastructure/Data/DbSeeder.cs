@@ -26,7 +26,7 @@ namespace VDCBD.API.Data
                 }
             }
 
-            // Provision admin account if configured and not yet existing, or sync password if already existing
+            // Provision admin account only if configured and not yet existing.
             var adminEmail = Environment.GetEnvironmentVariable("Admin__Email")
                 ?? Environment.GetEnvironmentVariable("Admin:Email")
                 ?? configuration["Admin:Email"]
@@ -73,35 +73,7 @@ namespace VDCBD.API.Data
                         logger.LogError("Failed to create admin user {Email}: {Errors}", adminEmail, errors);
                     }
                 }
-                else
-                {
-                    if (!existingAdmin.IsActive)
-                    {
-                        existingAdmin.IsActive = true;
-                        await userManager.UpdateAsync(existingAdmin);
-                    }
-                    if (!await userManager.IsInRoleAsync(existingAdmin, "Admin"))
-                    {
-                        await userManager.AddToRoleAsync(existingAdmin, "Admin");
-                    }
-                    if (existingAdmin.Role != "Admin")
-                    {
-                        existingAdmin.Role = "Admin";
-                        await userManager.UpdateAsync(existingAdmin);
-                    }
 
-                    var token = await userManager.GeneratePasswordResetTokenAsync(existingAdmin);
-                    var resetResult = await userManager.ResetPasswordAsync(existingAdmin, token, adminPassword);
-                    if (resetResult.Succeeded)
-                    {
-                        logger.LogInformation("Admin user {Email} password successfully synchronized.", adminEmail);
-                    }
-                    else
-                    {
-                        var errors = string.Join("; ", resetResult.Errors.Select(e => $"{e.Code}: {e.Description}"));
-                        logger.LogWarning("Admin password synchronization for {Email}: {Errors}", adminEmail, errors);
-                    }
-                }
             }
 
             var dbContext = serviceProvider.GetRequiredService<AppDbContext>();
@@ -109,7 +81,11 @@ namespace VDCBD.API.Data
             await SeedProjectsAsync(dbContext, logger);
             await SeedFaqsAsync(dbContext, logger);
             await SeedPartnersAsync(dbContext, logger);
-            await SeedDashboardDataAsync(dbContext, userManager, roleManager, logger);
+            // Demo users include privileged accounts and known passwords. Never provision them
+            // automatically in production; existing records are intentionally left untouched.
+            if (configuration["Seed:DemoData"] == "true" &&
+                Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT") == "Development")
+                await SeedDashboardDataAsync(dbContext, userManager, roleManager, logger);
         }
 
         private static async Task SeedServicesAsync(AppDbContext context, Microsoft.Extensions.Logging.ILogger logger)
