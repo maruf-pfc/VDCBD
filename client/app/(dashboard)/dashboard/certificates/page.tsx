@@ -24,7 +24,7 @@ function CertificateRow({ course }: { course: CourseResponseDto }) {
   const { data: certRes } = useQuery({
     queryKey: ["certificate", course.id],
     queryFn: () => progressService.getCertificate(course.id),
-    enabled: !!isCompleted,
+    enabled: !!course.id,
   });
 
   const cert = certRes?.data;
@@ -41,7 +41,7 @@ function CertificateRow({ course }: { course: CourseResponseDto }) {
             {course.title}
           </h3>
           <p className="text-[10px] text-muted-foreground font-sans">
-            {isCompleted ? (
+            {cert || isCompleted ? (
               <>
                 {language === "en" ? "Issued on: " : "প্রদানের তারিখ: "}
                 {cert ? new Date(cert.issuedAt).toLocaleDateString(language === "en" ? "en-US" : "bn-BD", { year: "numeric", month: "long", day: "numeric" }) : "..."}
@@ -63,8 +63,8 @@ function CertificateRow({ course }: { course: CourseResponseDto }) {
       </div>
 
       <div className="relative z-10 w-full md:w-auto">
-        {isCompleted ? (
-          cert?.certificateUrl ? (
+        {cert || isCompleted ? (
+          cert ? (
             <a
               href={`${process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:5240/api"}/progress/certificate/download/${cert.id}`}
               target="_blank"
@@ -75,7 +75,7 @@ function CertificateRow({ course }: { course: CourseResponseDto }) {
             </a>
           ) : (
             <div className="px-4 py-2 rounded bg-amber-500/10 text-amber-600 text-xs font-heading font-bold uppercase tracking-wider flex items-center justify-center gap-1.5 border border-amber-500/20">
-              <RiAwardLine className="text-base" /> {language === "en" ? "Certificate Issued ✓" : "সার্টিফিকেট প্রদান করা হয়েছে ✓"}
+              <RiAwardLine className="text-base" /> {language === "en" ? "Certificate not available yet" : "সার্টিফিকেট এখনও প্রস্তুত হয়নি"}
             </div>
           )
         ) : (
