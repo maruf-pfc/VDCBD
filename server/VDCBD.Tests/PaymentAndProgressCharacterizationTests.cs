@@ -242,6 +242,23 @@ public class PaymentAndProgressCharacterizationTests : IDisposable
         Assert.False(progress.IsCourseCompleted);
     }
 
+    [Fact]
+    public async Task IssuedCertificate_WithoutStoredPdf_DoesNotReturnMockupUrl()
+    {
+        var course = await SeedCourseWithLessonsAsync(1);
+        var lesson = await _context.VideoLessons.SingleAsync();
+        _context.Enrollments.Add(new Enrollment { UserId = UserId, CourseId = course.Id, IsActive = true });
+        await _context.SaveChangesAsync();
+
+        await _progressService.MarkLessonCompleteAsync(UserId, new MarkLessonCompleteDto { LessonId = lesson.Id });
+        var certificate = await _progressService.GetCertificateAsync(UserId, course.Id);
+        Assert.NotNull(certificate);
+        Assert.Null(certificate.CertificateUrl);
+        var publicCertificate = await _progressService.GetCertificateByIdAsync(certificate.Id);
+        Assert.NotNull(publicCertificate);
+        Assert.Null(publicCertificate.CertificateUrl);
+    }
+
     private static Mock<UserManager<ApplicationUser>> CreateUserManagerMock()
     {
         var userStore = new Mock<IUserStore<ApplicationUser>>();
