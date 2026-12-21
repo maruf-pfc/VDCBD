@@ -12,3 +12,11 @@ Implemented in this pass:
 - Baseline client CSP/HSTS headers.
 
 Deferred: refresh-token rotation, full ProblemDetails conversion, full rate-limit policy matrix, and full markdown sanitization.
+
+## Production safeguards
+
+Production SSLCommerz configuration now fails closed on missing, unsupported,
+or default test credentials unless an explicit sandbox testing opt-in is
+configured. Existing public CDN assets require a separate provider-side
+migration; see [Deployment](DEPLOYMENT.md). Do not delete production records,
+credentials, or media during routine deployment.
