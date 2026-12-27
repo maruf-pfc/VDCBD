@@ -39,13 +39,26 @@ cleanup() {
 }
 trap cleanup EXIT INT TERM
 
+run_client() {
+  local script="$1"
+  shift
+  case "${OSTYPE:-}" in
+    msys*|cygwin*|win32*)
+      (cd "$CLIENT_DIR" && PATH="$CLIENT_DIR/node_modules/.bin:$PATH" ./scripts/with-modern-node.sh "$@")
+      ;;
+    *)
+      (cd "$CLIENT_DIR" && if command -v bun &>/dev/null; then bun run "$script"; else npm run "$script"; fi)
+      ;;
+  esac
+}
+
 run_build() {
   echo -e "${CYAN}Building .NET Clean Architecture solution (VDCBD.slnx)...${NC}"
   dotnet build "$ROOT_DIR/VDCBD.slnx"
   echo -e "${GREEN}✓ Backend build succeeded.${NC}\n"
 
   echo -e "${CYAN}Checking Frontend TypeScript types...${NC}"
-  (cd "$CLIENT_DIR" && if command -v bun &>/dev/null; then bun run typecheck; else npm run typecheck; fi)
+  run_client typecheck tsc --noEmit --project tsconfig.typecheck.json
   echo -e "${GREEN}✓ Frontend typecheck succeeded.${NC}"
 }
 
@@ -55,7 +68,7 @@ run_tests() {
   echo -e "${GREEN}✓ All backend tests passed.${NC}\n"
 
   echo -e "${CYAN}Running Frontend Tests (Vitest)...${NC}"
-  (cd "$CLIENT_DIR" && if command -v bun &>/dev/null; then bun run test; else npm test; fi)
+  run_client test vitest run
   echo -e "${GREEN}✓ All frontend tests passed.${NC}"
 }
 
@@ -66,7 +79,7 @@ run_check() {
   run_build
   echo ""
   echo -e "${CYAN}Running Frontend ESLint check...${NC}"
-  (cd "$CLIENT_DIR" && if command -v bun &>/dev/null; then bun run lint; else npm run lint; fi)
+  run_client lint eslint
   echo -e "${GREEN}✓ Frontend ESLint passed.${NC}\n"
   run_tests
   echo ""
@@ -86,14 +99,11 @@ run_dev() {
 
   # 2. Start frontend (Next.js 16)
   echo -e "${GREEN}[Frontend]${NC} Starting Next.js Client on ${BLUE}http://localhost:3000${NC}..."
-  if command -v bun &>/dev/null; then
-    (cd "$CLIENT_DIR" && bun run dev) &
-  elif command -v npm &>/dev/null; then
-    (cd "$CLIENT_DIR" && npm run dev) &
-  else
+  if ! command -v bun &>/dev/null && ! command -v npm &>/dev/null; then
     echo -e "${RED}Error: Neither bun nor npm found in PATH.${NC}"
     exit 1
   fi
+  run_client dev next dev --turbopack -p 3000 &
 
   wait
 }
