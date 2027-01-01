@@ -48,11 +48,11 @@ Configure these in your production secret manager (or `server/VDCBD.API/.env.loc
 
 ```bash
 # Resend API Key (server-side ONLY; never expose to Next.js or browser)
-RESEND_API_KEY="re_xxxxxxxxxxxxxxxxxxxxxxxx"
+RESEND_API_KEY="<YOUR_RESEND_API_KEY>"
 RESEND_API_BASE_URL="https://api.resend.com"
 
 # Resend Webhook Signing Secret (starts with whsec_)
-RESEND_WEBHOOK_SECRET="whsec_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+RESEND_WEBHOOK_SECRET="<YOUR_RESEND_WEBHOOK_SECRET>"
 
 # Verified Domain Senders
 RESEND_FROM_AUTH="auth@contact.vdcbd.com"

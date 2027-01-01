@@ -40,7 +40,7 @@ namespace VDCBD.Tests
             {
                 ApiKey = "re_test_1234567890",
                 ApiBaseUrl = "https://api.resend.com",
-                WebhookSecret = "whsec_dGVzdF9zZWNyZXRfa2V5X2Zvcl9zdml4",
+                WebhookSecret = "whsec_" + Convert.ToBase64String(Encoding.UTF8.GetBytes("test_secret_key_for_svix")),
                 FromAuth = "auth@contact.vdcbd.com",
                 FromNotifications = "notifications@contact.vdcbd.com",
                 FromBilling = "billing@contact.vdcbd.com",
