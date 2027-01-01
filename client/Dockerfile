@@ -3,8 +3,8 @@ FROM node:22-alpine AS builder
 WORKDIR /app
 
 # Copy package descriptors
-COPY package*.json ./
-RUN npm install --legacy-peer-deps
+COPY package.json bun.lock ./
+RUN npm install -g bun@1.5.0 && bun install --frozen-lockfile
 
 # Copy application source
 COPY . .

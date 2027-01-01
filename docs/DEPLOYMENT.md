@@ -2,7 +2,26 @@
 
 ## Database
 
-Use Neon pooled connection string for the app and direct connection string for migrations. Apply EF migrations explicitly during deployment.
+Use Neon pooled connection string for the app and direct connection string for migrations. The API also applies pending EF migrations each time it starts,
+so take a backup before deploying a new version.
+
+## Backup, restore and rollback
+
+`DATABASE_URL` is the direct (not pooled) `postgresql://` connection URL. Use
+`pg_dump`/`pg_restore` at least as new as the database server.
+
+```bash
+# Before every deployment
+pg_dump "$DATABASE_URL" -Fc -f vdcbd-$(date +%F-%H%M).dump
+
+# Restore into a new, empty database, check it, then point the app at it
+pg_restore --no-owner -d "$NEW_DATABASE_URL" vdcbd-YYYY-MM-DD-HHMM.dump
+```
+
+To roll back, redeploy the previous Git commit. Redeploying does not undo
+migrations: if the release added one and the old code fails against the new
+schema, restore the backup as above. Data written after the backup is not in it.
+Dumps contain personal data, so store them encrypted and outside the repository.
 
 ## Docker
 

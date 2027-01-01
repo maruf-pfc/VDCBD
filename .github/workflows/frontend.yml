@@ -30,10 +30,10 @@ jobs:
       - name: Setup Bun Environment
         uses: oven-sh/setup-bun@v2
         with:
-          bun-version: latest
+          bun-version: 1.5.0
 
       - name: Install Frontend Dependencies
-        run: bun install
+        run: bun install --frozen-lockfile
 
       - name: Verify TypeScript Type Safety
         run: bun run typecheck
