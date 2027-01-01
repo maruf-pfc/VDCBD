@@ -22,6 +22,7 @@ export function getBaseUrl(): string {
 
 const api = axios.create({
   baseURL: getBaseUrl(),
+  timeout: 30000,
   headers: { "Content-Type": "application/json" },
 });
 
