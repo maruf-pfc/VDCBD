@@ -125,8 +125,8 @@ namespace VDCBD.API.Services
             };
 
             var totalCount = await query.CountAsync(cancellationToken);
-            var pageNumber = filterParams.PageNumber < 1 ? 1 : filterParams.PageNumber;
-            var pageSize = filterParams.PageSize < 1 ? 9 : filterParams.PageSize;
+            var pageNumber = Math.Max(1, filterParams.PageNumber);
+            var pageSize = filterParams.PageSize < 1 ? 9 : Math.Min(filterParams.PageSize, 100);
 
             var items = await query
                 .Skip((pageNumber - 1) * pageSize)

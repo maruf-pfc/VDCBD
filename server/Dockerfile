@@ -29,6 +29,8 @@ COPY --from=publish /app/publish .
 # Expose port and configure environment URLs (supports both Coolify 8080 and 5240)
 ENV ASPNETCORE_URLS=http://+:8080;http://+:5240
 ENV ASPNETCORE_ENVIRONMENT=Production
+RUN mkdir -p /app/logs && chown -R $APP_UID:$APP_UID /app
+USER $APP_UID
 EXPOSE 8080
 EXPOSE 5240
 

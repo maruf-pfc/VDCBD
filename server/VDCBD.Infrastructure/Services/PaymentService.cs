@@ -847,6 +847,9 @@ namespace VDCBD.API.Services
             if (!isAdmin && payment.UserId != userId)
                 throw new ApiException("You are not authorized to view this invoice.", 403);
 
+            if (payment.Status is not ("Success" or "Verified" or "Approved" or "Refunded"))
+                throw new ApiException("An invoice is only available for verified or refunded payments.", 400);
+
             var user = payment.User ?? await _userManager.FindByIdAsync(payment.UserId);
             var course = payment.Course ?? await _context.Courses.FindAsync(payment.CourseId);
 

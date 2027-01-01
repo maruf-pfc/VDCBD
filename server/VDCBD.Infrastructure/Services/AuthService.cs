@@ -100,9 +100,6 @@ namespace VDCBD.API.Services
             if (user == null)
                 throw new ApiException("Invalid credentials.", 401);
 
-            if (!user.IsActive)
-                throw new ApiException("Your account has been deactivated. Please contact support.", 403);
-
             if (await _userManager.IsLockedOutAsync(user))
                 throw new ApiException("This account is temporarily locked. Please try again later.", 423);
 
@@ -112,6 +109,9 @@ namespace VDCBD.API.Services
                 await _userManager.AccessFailedAsync(user);
                 throw new ApiException("Invalid credentials.", 401);
             }
+
+            if (!user.IsActive)
+                throw new ApiException("Your account has been deactivated. Please contact support.", 403);
 
             await _userManager.ResetAccessFailedCountAsync(user);
 

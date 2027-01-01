@@ -158,6 +158,8 @@ namespace VDCBD.Tests
 
             mockUserManager.Setup(m => m.FindByIdAsync("admin-1"))
                 .ReturnsAsync(adminUser);
+            mockUserManager.Setup(m => m.IsInRoleAsync(adminUser, "Admin"))
+                .ReturnsAsync(true);
             mockUserManager.Setup(m => m.GetUsersInRoleAsync("Admin"))
                 .ReturnsAsync(new List<ApplicationUser> { adminUser });
 

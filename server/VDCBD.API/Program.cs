@@ -57,7 +57,7 @@ foreach (var envFilePath in envFilesToLoad)
             if (envVal.StartsWith("\"") && envVal.EndsWith("\"") && envVal.Length >= 2) envVal = envVal[1..^1];
             else if (envVal.StartsWith("'") && envVal.EndsWith("'") && envVal.Length >= 2) envVal = envVal[1..^1];
             
-            if (!string.IsNullOrEmpty(envKey))
+            if (!string.IsNullOrEmpty(envKey) && string.IsNullOrEmpty(Environment.GetEnvironmentVariable(envKey)))
             {
                 Environment.SetEnvironmentVariable(envKey, envVal);
             }
@@ -110,8 +110,8 @@ builder.Services.AddCors(options =>
     });
 });
 
-// Configure FluentValidation
-builder.Services.AddValidatorsFromAssemblyContaining<Program>();
+// Configure FluentValidation (validators live in VDCBD.Application)
+builder.Services.AddValidatorsFromAssemblyContaining<VDCBD.API.Validators.RegisterRequestDtoValidator>();
 
 // Add services to the container.
 builder.Services.AddControllers(options =>
@@ -175,6 +175,17 @@ builder.Services.AddRateLimiter(options =>
                 PermitLimit = 15,
                 QueueLimit = 0,
                 Window = TimeSpan.FromMinutes(15)
+            }));
+
+    options.AddPolicy("auth-strict", httpContext =>
+        RateLimitPartition.GetFixedWindowLimiter(
+            partitionKey: httpContext.Connection.RemoteIpAddress?.ToString() ?? "auth-strict-ip",
+            factory: _ => new FixedWindowRateLimiterOptions
+            {
+                AutoReplenishment = true,
+                PermitLimit = 10,
+                QueueLimit = 0,
+                Window = TimeSpan.FromMinutes(1)
             }));
 });
 
@@ -252,7 +263,7 @@ builder.Services.AddAuthentication(options =>
                 return;
             }
             var stamp = principal?.FindFirst("security_stamp")?.Value;
-            if (stamp != null && !string.Equals(stamp, JwtHelper.HashSecurityStamp(user.SecurityStamp), StringComparison.Ordinal))
+            if (string.IsNullOrEmpty(stamp) || !string.Equals(stamp, JwtHelper.HashSecurityStamp(user.SecurityStamp), StringComparison.Ordinal))
                 context.Fail("Account credentials have changed.");
         }
     };
@@ -347,12 +358,21 @@ var forwardedOptions = new ForwardedHeadersOptions
 {
     ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto
 };
-// Trust the default loopback proxies and explicitly configured proxy addresses only.
+// Trust the default loopback proxies and explicitly configured proxy addresses/CIDRs only.
+var forwardLimit = builder.Configuration.GetValue<int?>("ForwardedHeaders:ForwardLimit");
+if (forwardLimit.HasValue && forwardLimit.Value > 0)
+    forwardedOptions.ForwardLimit = forwardLimit.Value;
 foreach (var address in builder.Configuration.GetSection("ForwardedHeaders:KnownProxies").Get<string[]>() ?? [])
 {
     if (!System.Net.IPAddress.TryParse(address, out var proxy))
         throw new InvalidOperationException("ForwardedHeaders:KnownProxies contains an invalid IP address.");
     forwardedOptions.KnownProxies.Add(proxy);
+}
+foreach (var cidr in builder.Configuration.GetSection("ForwardedHeaders:KnownNetworks").Get<string[]>() ?? [])
+{
+    if (!System.Net.IPNetwork.TryParse(cidr, out var network))
+        throw new InvalidOperationException("ForwardedHeaders:KnownNetworks contains an invalid CIDR network.");
+    forwardedOptions.KnownIPNetworks.Add(network);
 }
 app.UseForwardedHeaders(forwardedOptions);
 
@@ -376,13 +396,18 @@ if (app.Environment.IsDevelopment() && !string.IsNullOrEmpty(Environment.GetEnvi
     app.UseHttpsRedirection();
 }
 
+if (!app.Environment.IsDevelopment())
+{
+    app.UseHsts();
+}
+
 // Security Headers Middleware
 app.Use(async (context, next) =>
 {
-    context.Response.Headers.Append("X-Frame-Options", "DENY");
-    context.Response.Headers.Append("X-Content-Type-Options", "nosniff");
-    context.Response.Headers.Append("Referrer-Policy", "strict-origin-when-cross-origin");
-    context.Response.Headers.Append("Content-Security-Policy", "default-src 'self' https:; img-src 'self' data: https://res.cloudinary.com https://images.unsplash.com https://img.freepik.com https://images.freepik.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; frame-ancestors 'none';");
+    context.Response.Headers["X-Frame-Options"] = "DENY";
+    context.Response.Headers["X-Content-Type-Options"] = "nosniff";
+    context.Response.Headers["Referrer-Policy"] = "strict-origin-when-cross-origin";
+    context.Response.Headers["Content-Security-Policy"] = "default-src 'self' https:; img-src 'self' data: https://res.cloudinary.com https://images.unsplash.com https://img.freepik.com https://images.freepik.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; frame-ancestors 'none';";
     await next();
 });
 

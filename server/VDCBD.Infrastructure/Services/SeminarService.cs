@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using VDCBD.API.Common;
+using VDCBD.API.Common.Exceptions;
 using VDCBD.API.Configs;
 using VDCBD.API.DTOs.Seminar;
 using VDCBD.API.Interfaces;
@@ -83,8 +84,8 @@ namespace VDCBD.API.Services
 
             var totalCount = await query.CountAsync();
 
-            var pageNumber = parameters.Page <= 0 ? 1 : parameters.Page;
-            var pageSize = parameters.PageSize <= 0 ? 8 : parameters.PageSize;
+            var pageNumber = Math.Max(1, parameters.Page);
+            var pageSize = parameters.PageSize <= 0 ? 8 : Math.Min(parameters.PageSize, 100);
 
             var items = await query
                 .OrderBy(s => s.DisplayOrder)
@@ -114,10 +115,10 @@ namespace VDCBD.API.Services
                 UpcomingCount = upcoming,
                 CompletedCount = completed,
                 CancelledCount = cancelled,
-                TotalSparkline = new List<int> { 12, 14, 17, 19, 21, 23, total },
-                UpcomingSparkline = new List<int> { 3, 4, 5, 6, 7, 7, upcoming },
-                CompletedSparkline = new List<int> { 7, 9, 10, 11, 12, 13, completed },
-                CancelledSparkline = new List<int> { 1, 2, 1, 2, 3, 2, cancelled }
+                TotalSparkline = new List<int> { total },
+                UpcomingSparkline = new List<int> { upcoming },
+                CompletedSparkline = new List<int> { completed },
+                CancelledSparkline = new List<int> { cancelled }
             };
         }
 
@@ -126,7 +127,7 @@ namespace VDCBD.API.Services
             var seminar = await _context.Seminars.FindAsync(id);
             if (seminar == null)
             {
-                throw new KeyNotFoundException("Seminar session not found.");
+                throw new NotFoundException("Seminar session not found.");
             }
 
             return MapToDto(seminar);
@@ -177,7 +178,7 @@ namespace VDCBD.API.Services
             var seminar = await _context.Seminars.FindAsync(id);
             if (seminar == null)
             {
-                throw new KeyNotFoundException("Seminar session not found.");
+                throw new NotFoundException("Seminar session not found.");
             }
 
             seminar.Title = request.Title;

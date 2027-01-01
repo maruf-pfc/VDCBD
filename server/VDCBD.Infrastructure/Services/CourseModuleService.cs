@@ -120,6 +120,9 @@ namespace VDCBD.API.Services
             var module = await _context.CourseModules.FindAsync(request.ModuleId);
             if (module == null) throw new NotFoundException("Module not found.");
 
+            if (!string.IsNullOrWhiteSpace(request.VideoUrl) && !IsWebUrl(request.VideoUrl))
+                throw new ApiException("Video URL must use HTTP or HTTPS.", 400);
+
             var lesson = new VideoLesson
             {
                 ModuleId = request.ModuleId,
@@ -144,7 +147,12 @@ namespace VDCBD.API.Services
             if (lesson == null) throw new NotFoundException("Lesson not found.");
 
             if (request.Title != null) lesson.Title = request.Title;
-            if (request.VideoUrl != null) lesson.VideoUrl = request.VideoUrl;
+            if (request.VideoUrl != null)
+            {
+                if (!string.IsNullOrWhiteSpace(request.VideoUrl) && !IsWebUrl(request.VideoUrl))
+                    throw new ApiException("Video URL must use HTTP or HTTPS.", 400);
+                lesson.VideoUrl = request.VideoUrl;
+            }
             if (request.VideoPublicId != null) lesson.VideoPublicId = request.VideoPublicId;
             if (request.DurationInSeconds.HasValue) lesson.DurationInSeconds = request.DurationInSeconds.Value;
             if (request.Order.HasValue) lesson.Order = request.Order.Value;

@@ -37,10 +37,8 @@ namespace VDCBD.API.Controllers
             if (string.IsNullOrEmpty(userId))
                 return Unauthorized(ApiResponse<object>.FailureResponse("User ID not found in token."));
 
-            // Construct backend base URL dynamically from current request host
-            var backendBaseUrl = $"{Request.Scheme}://{Request.Host}";
-
-            var result = await _paymentService.InitiateSSLCommerzPaymentAsync(userId, request.CourseId, backendBaseUrl);
+            // Resolve backend base URL from validated configuration instead of untrusted Request.Host
+            var result = await _paymentService.InitiateSSLCommerzPaymentAsync(userId, request.CourseId, string.Empty);
             return Ok(ApiResponse<PaymentResponseDto>.SuccessResponse(result, "SSLCommerz session initiated."));
         }
 

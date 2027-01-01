@@ -19,6 +19,11 @@ namespace VDCBD.API.Services
 {
     public class UserService : IUserService
     {
+        private static readonly HashSet<string> AllowedRoles = new(StringComparer.Ordinal)
+        {
+            "Admin", "Instructor", "Student", "User"
+        };
+
         private readonly AppDbContext _context;
         private readonly UserManager<ApplicationUser> _userManager;
         private readonly RoleManager<IdentityRole> _roleManager;
@@ -70,7 +75,10 @@ namespace VDCBD.API.Services
             };
         }
 
-        public async Task<PagedResult<UserDetailDto>> GetPagedUsersAsync(UserFilterParams filterParams)
+        public Task<PagedResult<UserDetailDto>> GetPagedUsersAsync(UserFilterParams filterParams)
+            => GetPagedUsersInternalAsync(filterParams, maxPageSize: 100);
+
+        private async Task<PagedResult<UserDetailDto>> GetPagedUsersInternalAsync(UserFilterParams filterParams, int maxPageSize)
         {
             var query = _context.Users.AsNoTracking().AsQueryable();
 
@@ -132,7 +140,7 @@ namespace VDCBD.API.Services
 
             var totalCount = await query.CountAsync();
             var pageNumber = Math.Max(1, filterParams.PageNumber);
-            var pageSize = Math.Max(1, filterParams.PageSize);
+            var pageSize = Math.Clamp(filterParams.PageSize, 1, maxPageSize);
 
             var users = await query
                 .Skip((pageNumber - 1) * pageSize)
@@ -492,8 +500,12 @@ namespace VDCBD.API.Services
             if (user == null)
                 throw new NotFoundException("User not found.");
 
+            if (!AllowedRoles.Contains(newRole))
+                throw new ApiException("Invalid role. Allowed roles: Admin, Instructor, Student, User.", 400);
+
+            var isCurrentlyAdmin = await _userManager.IsInRoleAsync(user, "Admin");
             // Avoid demoting the last Admin
-            if (user.Role == "Admin" && newRole != "Admin")
+            if (isCurrentlyAdmin && newRole != "Admin")
             {
                 var admins = await _userManager.GetUsersInRoleAsync("Admin");
                 if (admins.Count <= 1)
@@ -522,6 +534,12 @@ namespace VDCBD.API.Services
             user.Role = newRole;
             user.UpdatedAt = DateTime.UtcNow;
             await _userManager.UpdateAsync(user);
+            await _userManager.UpdateSecurityStampAsync(user);
+
+            // Revoke existing refresh tokens so the new role takes effect immediately
+            var existingTokens = await _context.RefreshTokens.Where(rt => rt.UserId == userId).ToListAsync();
+            _context.RefreshTokens.RemoveRange(existingTokens);
+            await _context.SaveChangesAsync();
 
             return true;
         }
@@ -533,7 +551,7 @@ namespace VDCBD.API.Services
                 throw new NotFoundException("User not found.");
 
             // Prevent self-deactivation of the last Admin
-            if (user.Role == "Admin" && !isActive)
+            if (await _userManager.IsInRoleAsync(user, "Admin") && !isActive)
             {
                 var activeAdmins = (await _userManager.GetUsersInRoleAsync("Admin"))
                     .Where(u => u.IsActive)
@@ -551,6 +569,7 @@ namespace VDCBD.API.Services
 
             if (!isActive)
             {
+                await _userManager.UpdateSecurityStampAsync(user);
                 // Invalidate tokens for deactivated user
                 var tokens = await _context.RefreshTokens.Where(rt => rt.UserId == userId).ToListAsync();
                 _context.RefreshTokens.RemoveRange(tokens);
@@ -566,22 +585,29 @@ namespace VDCBD.API.Services
                 return false;
 
             var users = await _context.Users.Where(u => dto.UserIds.Contains(u.Id)).ToListAsync();
+            var targetedIds = users.Select(u => u.Id).ToHashSet();
+            var remainingActiveAdmins = dto.IsActive
+                ? 0
+                : await _context.Users.CountAsync(u => u.Role == "Admin" && u.IsActive && !targetedIds.Contains(u.Id));
+            var revokedIds = new List<string>();
+
             foreach (var user in users)
             {
-                if (user.Role == "Admin" && !dto.IsActive)
-                {
-                    var activeAdminsCount = await _context.Users.CountAsync(u => u.Role == "Admin" && u.IsActive);
-                    if (activeAdminsCount <= 1)
-                        continue; // skip deactivating the only admin
-                }
+                if (!dto.IsActive && user.Role == "Admin" && user.IsActive && remainingActiveAdmins <= 0)
+                    continue; // keep at least one active administrator
 
                 user.IsActive = dto.IsActive;
                 user.UpdatedAt = DateTime.UtcNow;
+                if (!dto.IsActive)
+                {
+                    await _userManager.UpdateSecurityStampAsync(user);
+                    revokedIds.Add(user.Id);
+                }
             }
 
-            if (!dto.IsActive)
+            if (revokedIds.Count > 0)
             {
-                var tokens = await _context.RefreshTokens.Where(rt => dto.UserIds.Contains(rt.UserId)).ToListAsync();
+                var tokens = await _context.RefreshTokens.Where(rt => revokedIds.Contains(rt.UserId)).ToListAsync();
                 _context.RefreshTokens.RemoveRange(tokens);
             }
 
@@ -704,7 +730,7 @@ namespace VDCBD.API.Services
             // Fetch all users matching filters up to 10000 records
             filterParams.PageNumber = 1;
             filterParams.PageSize = 10000;
-            var result = await GetPagedUsersAsync(filterParams);
+            var result = await GetPagedUsersInternalAsync(filterParams, maxPageSize: 10000);
 
             var sb = new StringBuilder();
             // UTF-8 BOM for Excel compatibility
@@ -739,7 +765,10 @@ namespace VDCBD.API.Services
         private static string EscapeCsv(string? field)
         {
             if (string.IsNullOrEmpty(field)) return string.Empty;
-            return field.Replace("\"", "\"\"");
+            var safe = field;
+            if (safe[0] is '=' or '+' or '-' or '@' or '\t' or '\r')
+                safe = "'" + safe;
+            return safe.Replace("\"", "\"\"");
         }
     }
 }

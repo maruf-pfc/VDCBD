@@ -18,8 +18,18 @@ namespace VDCBD.API.Services
             _logger = logger;
         }
 
+        private static readonly TimeSpan CompletedJobTtl = TimeSpan.FromMinutes(30);
+
         public BulkUploadResponseDto CreateJob(int totalFiles)
         {
+            // Evict finished jobs older than TTL to prevent unbounded singleton memory growth.
+            var cutoff = DateTime.UtcNow - CompletedJobTtl;
+            foreach (var kv in _jobs)
+            {
+                if (kv.Value.CompletedAt.HasValue && kv.Value.CompletedAt.Value < cutoff)
+                    _jobs.TryRemove(kv.Key, out _);
+            }
+
             var jobId = Guid.NewGuid().ToString("N");
             var state = new JobState
             {
