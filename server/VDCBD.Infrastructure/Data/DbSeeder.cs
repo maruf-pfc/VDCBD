@@ -516,25 +516,25 @@ namespace VDCBD.API.Data
                     IsActive = true,
                     CreatedAt = DateTime.UtcNow
                 },
-                new()
-                {
-                    Name = "Mahmodul Hoque Misho",
-                    NameBn = "মাহমুদুল হক মিশো",
-                    RoleOrSector = "Founder & Design Director",
-                    RoleOrSectorBn = "প্রতিষ্ঠাতা ও ডিজাইন ডিরেক্টর",
-                    Department = "Executive Leadership",
-                    DepartmentBn = "নির্বাহী নেতৃত্ব",
-                    Specialty = "CAD & BIM (Civil)",
-                    SpecialtyBn = "ক্যাড ও বিআইএম (সিভিল)",
-                    ImageUrl = "/partners/Mahmodul Hoque Misho.jpg",
-                    LinkedinUrl = "https://www.linkedin.com/in/mahmodul-hoque-790a1519a/",
-                    Email = "mahmodulhoque25@gmail.com",
-                    Level = "founder",
-                    Category = "Team",
-                    DisplayOrder = 2,
-                    IsActive = true,
-                    CreatedAt = DateTime.UtcNow
-                },
+                // new()
+                // {
+                //     Name = "Mahmodul Hoque Misho",
+                //     NameBn = "মাহমুদুল হক মিশো",
+                //     RoleOrSector = "Founder & Design Director",
+                //     RoleOrSectorBn = "প্রতিষ্ঠাতা ও ডিজাইন ডিরেক্টর",
+                //     Department = "Executive Leadership",
+                //     DepartmentBn = "নির্বাহী নেতৃত্ব",
+                //     Specialty = "CAD & BIM (Civil)",
+                //     SpecialtyBn = "ক্যাড ও বিআইএম (সিভিল)",
+                //     ImageUrl = "/partners/Mahmodul Hoque Misho.jpg",
+                //     LinkedinUrl = "https://www.linkedin.com/in/mahmodul-hoque-790a1519a/",
+                //     Email = "mahmodulhoque25@gmail.com",
+                //     Level = "founder",
+                //     Category = "Team",
+                //     DisplayOrder = 2,
+                //     IsActive = true,
+                //     CreatedAt = DateTime.UtcNow
+                // },
                 new()
                 {
                     Name = "Tushar Ahammed Khan",

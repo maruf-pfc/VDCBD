@@ -44,12 +44,14 @@ export default function TeamPage() {
     queryFn: () => partnerService.getAll("Team", true),
   });
 
-  const dbPartners: PartnerResponseDto[] = teamPartnersData?.data ?? [];
+  const dbPartners: PartnerResponseDto[] = (teamPartnersData?.data ?? []).filter(
+    (m) => !m.name.toLowerCase().includes("mahmodul")
+  );
   const activeTeamMembers: TeamMember[] = dbPartners.map((m) => {
     const lowerName = m.name.toLowerCase();
     let slug = "other";
     if (lowerName.includes("zahidul")) slug = "zahidul";
-    else if (lowerName.includes("misho")) slug = "misho";
+    // else if (lowerName.includes("misho")) slug = "misho";
     else if (lowerName.includes("tushar")) slug = "tushar";
     else if (lowerName.includes("nazmul")) slug = "nazmul";
     else if (lowerName.includes("ratul") || lowerName.includes("tanvir")) slug = "ratul";
@@ -73,7 +75,7 @@ export default function TeamPage() {
     };
   });
 
-  const founderMisho = activeTeamMembers.find((m) => m.id === "misho");
+  // const founderMisho = activeTeamMembers.find((m) => m.id === "misho");
   const directorZahidul = activeTeamMembers.find((m) => m.id === "zahidul");
   const headTushar = activeTeamMembers.find((m) => m.id === "tushar");
   const engineerMaruf = activeTeamMembers.find((m) => m.id === "maruf");
@@ -182,7 +184,7 @@ export default function TeamPage() {
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8 justify-center">
                       {directorZahidul && <TeamNodeCard member={directorZahidul} language={language} isRoot />}
-                      {founderMisho && <TeamNodeCard member={founderMisho} language={language} isRoot />}
+                      {/* {founderMisho && <TeamNodeCard member={founderMisho} language={language} isRoot />} */}
                       {headTushar && <TeamNodeCard member={headTushar} language={language} isRoot />}
                     </div>
                   </div>
@@ -254,7 +256,7 @@ export default function TeamPage() {
                     </div>
                     <div className="flex flex-col items-center gap-4">
                       {directorZahidul && <TeamNodeCard member={directorZahidul} language={language} isRoot />}
-                      {founderMisho && <TeamNodeCard member={founderMisho} language={language} isRoot />}
+                      {/* {founderMisho && <TeamNodeCard member={founderMisho} language={language} isRoot />} */}
                       {headTushar && <TeamNodeCard member={headTushar} language={language} isRoot />}
                     </div>
                   </div>

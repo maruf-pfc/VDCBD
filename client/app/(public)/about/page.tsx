@@ -114,14 +114,14 @@ const getTeam = (language: string) => [
     linkedin: "https://www.linkedin.com/in/engr-zahidul-islam-a83581434/",
     email: "zahidulislamshovo@gmail.com"
   },
-  {
-    name: "Mahmodul Hoque Misho",
-    role: language === "en" ? "Founder & Design Director" : "প্রতিষ্ঠাতা ও ডিজাইন ডিরেক্টর",
-    specialty: language === "en" ? "CAD & BIM (Civil)" : "ক্যাড ও বিআইএম (সিভিল)",
-    image: "/partners/Mahmodul Hoque Misho.jpg",
-    linkedin: "https://www.linkedin.com/in/mahmodul-hoque-790a1519a/",
-    email: "mahmodulhoque25@gmail.com"
-  },
+  // {
+  //   name: "Mahmodul Hoque Misho",
+  //   role: language === "en" ? "Founder & Design Director" : "প্রতিষ্ঠাতা ও ডিজাইন ডিরেক্টর",
+  //   specialty: language === "en" ? "CAD & BIM (Civil)" : "ক্যাড ও বিআইএম (সিভিল)",
+  //   image: "/partners/Mahmodul Hoque Misho.jpg",
+  //   linkedin: "https://www.linkedin.com/in/mahmodul-hoque-790a1519a/",
+  //   email: "mahmodulhoque25@gmail.com"
+  // },
   {
     name: "Tushar Ahammed Khan",
     role: language === "en" ? "Head of Business Development" : "হেড অব বিজনেস ডেভেলপমেন্ট",
@@ -183,7 +183,9 @@ export default function AboutPage() {
     queryKey: ["partners", "team"],
     queryFn: () => partnerService.getAll("Team", true),
   });
-  const dbTeamPartners: PartnerResponseDto[] = teamPartnersData?.data ?? [];
+  const dbTeamPartners: PartnerResponseDto[] = (teamPartnersData?.data ?? []).filter(
+    (p) => !p.name.toLowerCase().includes("mahmodul")
+  );
   const teamPartners = dbTeamPartners.map((p) => ({
     name: language === "bn" && p.nameBn ? p.nameBn : p.name,
     role: language === "bn" && p.roleOrSectorBn ? p.roleOrSectorBn : (p.roleOrSector || ""),
