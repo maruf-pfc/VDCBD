@@ -42,6 +42,11 @@ foreach (var dir in searchDirs)
     if (System.IO.File.Exists(envLocalPath) && !envFilesToLoad.Contains(envLocalPath)) envFilesToLoad.Add(envLocalPath);
 }
 
+// Real OS/container variables win over files; .env.local still overrides .env.
+var processEnvKeys = Environment.GetEnvironmentVariables().Keys.Cast<string>()
+    .Where(k => !string.IsNullOrEmpty(Environment.GetEnvironmentVariable(k)))
+    .ToHashSet();
+
 foreach (var envFilePath in envFilesToLoad)
 {
     foreach (var rawLine in System.IO.File.ReadAllLines(envFilePath))
@@ -57,7 +62,7 @@ foreach (var envFilePath in envFilesToLoad)
             if (envVal.StartsWith("\"") && envVal.EndsWith("\"") && envVal.Length >= 2) envVal = envVal[1..^1];
             else if (envVal.StartsWith("'") && envVal.EndsWith("'") && envVal.Length >= 2) envVal = envVal[1..^1];
             
-            if (!string.IsNullOrEmpty(envKey) && string.IsNullOrEmpty(Environment.GetEnvironmentVariable(envKey)))
+            if (!string.IsNullOrEmpty(envKey) && !processEnvKeys.Contains(envKey))
             {
                 Environment.SetEnvironmentVariable(envKey, envVal);
             }

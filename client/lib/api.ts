@@ -29,6 +29,8 @@ const api = axios.create({
 // Attach JWT token and dynamic base URL to every request
 api.interceptors.request.use((config) => {
   config.baseURL = getBaseUrl();
+  // Large uploads can legitimately outlast the default timeout.
+  if (config.data instanceof FormData) config.timeout = 0;
   const token = useAuthStore.getState().token;
   if (token) {
     config.headers.Authorization = `Bearer ${token}`;
