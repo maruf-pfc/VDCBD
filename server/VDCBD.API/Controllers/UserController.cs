@@ -59,7 +59,7 @@ namespace VDCBD.API.Controllers
         }
 
         [HttpGet("summary")]
-        [AllowAnonymous]
+        [Authorize(Roles = "Admin")]
         public async Task<ActionResult<ApiResponse<UserSummaryDto>>> GetUserSummary()
         {
             var summary = await _userService.GetUserSummaryAsync();
@@ -67,7 +67,7 @@ namespace VDCBD.API.Controllers
         }
 
         [HttpGet]
-        [AllowAnonymous]
+        [Authorize(Roles = "Admin")]
         public async Task<IActionResult> GetAllUsers([FromQuery] UserFilterParams filterParams)
         {
             var paged = await _userService.GetPagedUsersAsync(filterParams);
@@ -75,7 +75,7 @@ namespace VDCBD.API.Controllers
         }
 
         [HttpGet("{id}")]
-        [AllowAnonymous]
+        [Authorize(Roles = "Admin")]
         public async Task<ActionResult<ApiResponse<UserDetailDto>>> GetUserById(string id)
         {
             var user = await _userService.GetUserProfileAsync(id);
@@ -148,7 +148,7 @@ namespace VDCBD.API.Controllers
         }
 
         [HttpGet("export")]
-        [AllowAnonymous]
+        [Authorize(Roles = "Admin")]
         public async Task<IActionResult> ExportUsers([FromQuery] UserFilterParams filterParams)
         {
             var bytes = await _userService.ExportUsersCsvAsync(filterParams);

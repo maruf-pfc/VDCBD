@@ -26,6 +26,7 @@ namespace VDCBD.API.Controllers
         }
 
         [HttpPost("login")]
+        [EnableRateLimiting("auth-strict")]
         public async Task<ActionResult<ApiResponse<AuthResponseDto>>> Login([FromBody] LoginRequestDto request)
         {
             var ip = HttpContext.Connection.RemoteIpAddress?.ToString();
@@ -35,6 +36,7 @@ namespace VDCBD.API.Controllers
         }
 
         [HttpPost("google-login")]
+        [EnableRateLimiting("auth-strict")]
         public async Task<ActionResult<ApiResponse<AuthResponseDto>>> GoogleLogin([FromBody] GoogleLoginRequestDto request)
         {
             var ip = HttpContext.Connection.RemoteIpAddress?.ToString();
@@ -44,6 +46,7 @@ namespace VDCBD.API.Controllers
         }
 
         [HttpPost("verify-email")]
+        [EnableRateLimiting("auth-strict")]
         public async Task<ActionResult<ApiResponse<bool>>> VerifyEmail([FromBody] VerifyEmailRequestDto request)
         {
             var result = await _authService.VerifyEmailAsync(request);
@@ -67,6 +70,7 @@ namespace VDCBD.API.Controllers
         }
 
         [HttpPost("reset-password")]
+        [EnableRateLimiting("auth-strict")]
         public async Task<ActionResult<ApiResponse<string>>> ResetPassword([FromBody] ResetPasswordRequestDto request)
         {
             var result = await _authService.ResetPasswordAsync(request);
@@ -86,6 +90,7 @@ namespace VDCBD.API.Controllers
         }
 
         [HttpPost("refresh-token")]
+        [EnableRateLimiting("auth-strict")]
         public async Task<ActionResult<ApiResponse<AuthResponseDto>>> RefreshToken([FromBody] RefreshTokenRequestDto request)
         {
             var ipAddress = HttpContext.Connection.RemoteIpAddress?.ToString();
@@ -94,6 +99,7 @@ namespace VDCBD.API.Controllers
         }
 
         [HttpPost("revoke-token")]
+        [EnableRateLimiting("auth-strict")]
         public async Task<ActionResult<ApiResponse<bool>>> RevokeToken([FromBody] RevokeTokenRequestDto request)
         {
             var ipAddress = HttpContext.Connection.RemoteIpAddress?.ToString();

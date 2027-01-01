@@ -1,4 +1,6 @@
 using System.Net.Http.Headers;
+using System.Security.Cryptography;
+using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using Microsoft.AspNetCore.Mvc;
@@ -42,7 +44,8 @@ namespace VDCBD.API.Controllers
                 return Forbid();
             }
 
-            if (mode == "subscribe" && verifyToken == serverVerifyToken)
+            if (mode == "subscribe" && verifyToken != null &&
+                CryptographicOperations.FixedTimeEquals(Encoding.UTF8.GetBytes(verifyToken), Encoding.UTF8.GetBytes(serverVerifyToken)))
             {
                 return Ok(challenge);
             }
@@ -53,10 +56,20 @@ namespace VDCBD.API.Controllers
 
         // Receives incoming WhatsApp messages (POST /api/webhook/whatsapp)
         [HttpPost("whatsapp")]
-        public async Task<IActionResult> ReceiveMessage([FromBody] JsonElement payload)
+        public async Task<IActionResult> ReceiveMessage()
         {
             try
             {
+                using var reader = new StreamReader(Request.Body, Encoding.UTF8);
+                var rawBody = await reader.ReadToEndAsync();
+                if (!IsAuthorizedWebhookRequest(rawBody))
+                {
+                    _logger.LogWarning("Rejected unauthorized WhatsApp webhook request.");
+                    return Unauthorized(new { error = "Invalid webhook signature or secret." });
+                }
+
+                using var doc = JsonDocument.Parse(rawBody);
+                var payload = doc.RootElement;
                 string sender = "";
                 string message = "";
 
@@ -137,6 +150,29 @@ namespace VDCBD.API.Controllers
             }
         }
 
+        private bool IsAuthorizedWebhookRequest(string rawBody)
+        {
+            var appSecret = _configuration["WhatsApp:AppSecret"];
+            var sigHeader = Request.Headers["X-Hub-Signature-256"].ToString();
+            if (!string.IsNullOrEmpty(appSecret) && !string.IsNullOrEmpty(sigHeader) && sigHeader.StartsWith("sha256=", StringComparison.OrdinalIgnoreCase))
+            {
+                var expectedBytes = HMACSHA256.HashData(Encoding.UTF8.GetBytes(appSecret), Encoding.UTF8.GetBytes(rawBody));
+                var expectedHex = Convert.ToHexStringLower(expectedBytes);
+                var providedHex = sigHeader["sha256=".Length..].Trim().ToLowerInvariant();
+                if (CryptographicOperations.FixedTimeEquals(Encoding.UTF8.GetBytes(providedHex), Encoding.UTF8.GetBytes(expectedHex)))
+                    return true;
+            }
+
+            var webhookSecret = _configuration["WhatsApp:WebhookSecret"];
+            var providedSecret = Request.Headers["X-Webhook-Secret"].ToString();
+            if (!string.IsNullOrEmpty(webhookSecret) && !string.IsNullOrEmpty(providedSecret))
+            {
+                return CryptographicOperations.FixedTimeEquals(Encoding.UTF8.GetBytes(providedSecret), Encoding.UTF8.GetBytes(webhookSecret));
+            }
+
+            return false;
+        }
+
         private async Task<string> GenerateResponseAsync(string query, string context)
         {
             var apiKey = _configuration["Gemini:ApiKey"] ?? Environment.GetEnvironmentVariable("GEMINI_API_KEY");
@@ -156,9 +192,15 @@ namespace VDCBD.API.Controllers
                         }
                     };
 
-                    var response = await client.PostAsJsonAsync(
-                        $"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-lite:generateContent?key={apiKey}",
-                        requestBody);
+                    using var httpRequest = new HttpRequestMessage(
+                        HttpMethod.Post,
+                        "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-lite:generateContent")
+                    {
+                        Content = JsonContent.Create(requestBody)
+                    };
+                    httpRequest.Headers.Add("x-goog-api-key", apiKey);
+
+                    var response = await client.SendAsync(httpRequest);
 
                     if (response.IsSuccessStatusCode)
                     {

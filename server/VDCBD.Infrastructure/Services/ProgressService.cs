@@ -191,7 +191,15 @@ namespace VDCBD.API.Services
             };
 
             _context.Certificates.Add(certificate);
-            await _context.SaveChangesAsync();
+            try
+            {
+                await _context.SaveChangesAsync();
+            }
+            catch (DbUpdateException)
+            {
+                // Concurrent final-lesson completion already issued the certificate (unique UserId+CourseId index).
+                _context.Entry(certificate).State = EntityState.Detached;
+            }
         }
     }
 }

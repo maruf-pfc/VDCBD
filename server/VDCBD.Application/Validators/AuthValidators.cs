@@ -17,7 +17,7 @@ namespace VDCBD.API.Validators
 
             RuleFor(x => x.Password)
                 .NotEmpty().WithMessage("Password is required.")
-                .MinimumLength(6).WithMessage("Password must be at least 6 characters long.");
+                .MinimumLength(8).WithMessage("Password must be at least 8 characters long.");
         }
     }
 
@@ -75,7 +75,7 @@ namespace VDCBD.API.Validators
 
             RuleFor(x => x.NewPassword)
                 .NotEmpty().WithMessage("New password is required.")
-                .MinimumLength(6).WithMessage("New password must be at least 6 characters long.");
+                .MinimumLength(8).WithMessage("New password must be at least 8 characters long.");
         }
     }
 
@@ -88,7 +88,7 @@ namespace VDCBD.API.Validators
 
             RuleFor(x => x.NewPassword)
                 .NotEmpty().WithMessage("New password is required.")
-                .MinimumLength(6).WithMessage("New password must be at least 6 characters long.");
+                .MinimumLength(8).WithMessage("New password must be at least 8 characters long.");
         }
     }
 }

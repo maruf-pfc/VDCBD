@@ -128,6 +128,8 @@ namespace VDCBD.Tests
 
             _mockUserManager.Setup(m => m.FindByEmailAsync("inactive@example.com"))
                 .ReturnsAsync(testUser);
+            _mockUserManager.Setup(m => m.CheckPasswordAsync(testUser, "Password123!"))
+                .ReturnsAsync(true);
 
             var loginRequest = new LoginRequestDto
             {

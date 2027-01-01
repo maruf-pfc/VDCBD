@@ -322,7 +322,11 @@ namespace VDCBD.API.Services
             var expression = $"folder:{targetFolder}*";
             if (!string.IsNullOrWhiteSpace(query))
             {
-                expression += $" AND (public_id:*{query}* OR filename:*{query}*)";
+                var sanitized = System.Text.RegularExpressions.Regex.Replace(query.Trim(), @"[^a-zA-Z0-9._\-/ ]", "");
+                if (!string.IsNullOrEmpty(sanitized))
+                {
+                    expression += $" AND (public_id:*{sanitized}* OR filename:*{sanitized}*)";
+                }
             }
 
             var search = _cloudinary.Search()

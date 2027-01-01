@@ -51,7 +51,9 @@ namespace VDCBD.API.Services
             return dto;
         }
 
-        private static BlogCommentResponseDto MapToCommentDto(BlogComment comment, IEnumerable<BlogComment> allComments)
+        private const int MaxCommentDepth = 10;
+
+        private static BlogCommentResponseDto MapToCommentDto(BlogComment comment, IEnumerable<BlogComment> allComments, int depth = 0)
         {
             var dto = new BlogCommentResponseDto
             {
@@ -65,6 +67,9 @@ namespace VDCBD.API.Services
                 ParentCommentId = comment.ParentCommentId
             };
 
+            if (depth >= MaxCommentDepth)
+                return dto;
+
             // Find all replies belonging to this comment
             var replies = allComments
                 .Where(c => c.ParentCommentId == comment.Id)
@@ -73,7 +78,7 @@ namespace VDCBD.API.Services
 
             if (replies.Any())
             {
-                dto.Replies = replies.Select(r => MapToCommentDto(r, allComments)).ToList();
+                dto.Replies = replies.Select(r => MapToCommentDto(r, allComments, depth + 1)).ToList();
             }
 
             return dto;
