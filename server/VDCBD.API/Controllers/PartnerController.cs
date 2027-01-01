@@ -23,6 +23,7 @@ namespace VDCBD.API.Controllers
             [FromQuery] string? category = null,
             [FromQuery] bool activeOnly = true)
         {
+            if (User?.IsInRole("Admin") != true) activeOnly = true;
             var result = await _partnerService.GetAllAsync(category, activeOnly);
             return Ok(ApiResponse<IEnumerable<PartnerResponseDto>>.SuccessResponse(result));
         }
@@ -32,6 +33,8 @@ namespace VDCBD.API.Controllers
         public async Task<ActionResult<ApiResponse<PartnerResponseDto>>> GetById(Guid id)
         {
             var result = await _partnerService.GetByIdAsync(id);
+            if (!result.IsActive && User?.IsInRole("Admin") != true)
+                return NotFound();
             return Ok(ApiResponse<PartnerResponseDto>.SuccessResponse(result));
         }
 

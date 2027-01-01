@@ -19,7 +19,7 @@ concurrency:
 jobs:
   test:
     name: Build, Lint & Test (Bun, Vitest & Next.js 16)
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     defaults:
       run:
         working-directory: client
@@ -41,10 +41,29 @@ jobs:
       - name: Run ESLint Code Quality Checks
         run: bun run lint
 
-      - name: Execute Vitest Test Suite (13 Tests)
+      - name: Execute Vitest Test Suite
         run: bun run test
 
       - name: Compile Next.js Production Build
         env:
           NEXT_PUBLIC_API_URL: "http://localhost:5240/api"
         run: bun run build
+
+      - name: Install isolated browser test runner
+        run: |
+          npm install --prefix "$RUNNER_TEMP/vdcbd-browser" --no-save --package-lock=false playwright@1.51.1
+          "$RUNNER_TEMP/vdcbd-browser/node_modules/.bin/playwright" install --with-deps chromium
+
+      - name: Smoke test built app in Chromium
+        env:
+          NEXT_PUBLIC_API_URL: "http://localhost:5240/api"
+        run: |
+          bun run start > "$RUNNER_TEMP/vdcbd-next.log" 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true; cat "$RUNNER_TEMP/vdcbd-next.log"' EXIT
+          for i in {1..30}; do
+            if curl -fsS http://localhost:3000/ > /dev/null; then break; fi
+            sleep 2
+          done
+          curl -fsS http://localhost:3000/ > /dev/null
+          PLAYWRIGHT_MODULE="$RUNNER_TEMP/vdcbd-browser/node_modules/playwright/index.mjs" node scripts/browser-smoke.mjs

@@ -6,6 +6,7 @@ using VDCBD.API.Models;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Hosting;
 using System.Globalization;
 
 using Microsoft.Extensions.Caching.Memory;
@@ -18,6 +19,7 @@ namespace VDCBD.API.Services
         private readonly UserManager<ApplicationUser> _userManager;
         private readonly IConfiguration _configuration;
         private readonly IHttpClientFactory _httpClientFactory;
+        private readonly IHostEnvironment? _environment;
         private readonly IMemoryCache? _cache;
         private readonly IEmailNotificationService? _emailNotificationService;
         private readonly IInvoicePdfService? _invoicePdfService;
@@ -30,7 +32,8 @@ namespace VDCBD.API.Services
             IHttpClientFactory httpClientFactory,
             IMemoryCache? cache = null,
             IEmailNotificationService? emailNotificationService = null,
-            IInvoicePdfService? invoicePdfService = null)
+            IInvoicePdfService? invoicePdfService = null,
+            IHostEnvironment? environment = null)
         {
             _context = context;
             _userManager = userManager;
@@ -39,6 +42,7 @@ namespace VDCBD.API.Services
             _cache = cache;
             _emailNotificationService = emailNotificationService;
             _invoicePdfService = invoicePdfService;
+            _environment = environment;
         }
 
         public void InvalidatePaymentCache()
@@ -49,14 +53,14 @@ namespace VDCBD.API.Services
         public async Task<PaymentResponseDto> RequestEnrollmentAsync(string userId, InitiatePaymentDto request)
         {
             var course = await _context.Courses.FindAsync(request.CourseId);
-            if (course == null)
+            if (course == null || !course.IsPublished)
                 throw new NotFoundException("Course/Training not found.");
 
             // Check if already enrolled
             var existingEnrollment = await _context.Enrollments
                 .FirstOrDefaultAsync(e => e.UserId == userId && e.CourseId == request.CourseId);
 
-            if (existingEnrollment != null)
+            if (existingEnrollment?.IsActive == true)
                 throw new ApiException("You are already enrolled in this training.", 400);
 
             if (course.Price == 0)
@@ -75,21 +79,13 @@ namespace VDCBD.API.Services
                 };
                 _context.Payments.Add(freePayment);
 
-                var enrollment = new Enrollment
-                {
-                    UserId = userId,
-                    CourseId = request.CourseId,
-                    EnrolledAt = DateTime.UtcNow,
-                    IsActive = true
-                };
-                _context.Enrollments.Add(enrollment);
+                var enrollment = await EnsureEnrollmentAsync(userId, request.CourseId);
 
-                // Upgrade role to Student
+                await _context.SaveChangesAsync();
+
                 var user = await _userManager.FindByIdAsync(userId);
                 if (user != null)
                     await UpgradeUserToStudentRoleAsync(user);
-
-                await _context.SaveChangesAsync();
 
                 if (_emailNotificationService != null && user != null)
                 {
@@ -98,6 +94,7 @@ namespace VDCBD.API.Services
                     await _context.SaveChangesAsync();
                 }
 
+                InvalidatePaymentCache();
                 return new PaymentResponseDto
                 {
                     TransactionId = freePayment.TransactionId,
@@ -106,6 +103,13 @@ namespace VDCBD.API.Services
                     IsEnrolled = true
                 };
             }
+
+            var method = request.PaymentMethod?.Trim();
+            if (method is not ("bKash" or "Nagad" or "Rocket" or "Bank Transfer"))
+                throw new ApiException("Select a supported manual payment method.", 400);
+            var transactionId = request.TransactionId?.Trim();
+            if (string.IsNullOrWhiteSpace(transactionId) || string.IsNullOrWhiteSpace(request.PhoneNumber))
+                throw new ApiException("Transaction ID and sender phone number are required.", 400);
 
             // Check if user already purchased or has a pending payment for this course
             var existingUserPayment = await _context.Payments
@@ -120,7 +124,7 @@ namespace VDCBD.API.Services
 
             // Check if there is an active pending/success payment with this transaction ID
             var existingPayment = await _context.Payments
-                .FirstOrDefaultAsync(p => p.TransactionId == request.TransactionId);
+                .FirstOrDefaultAsync(p => p.TransactionId == transactionId);
             if (existingPayment != null)
                 throw new ApiException("This Transaction ID has already been submitted.", 400);
 
@@ -131,17 +135,18 @@ namespace VDCBD.API.Services
                 CourseId = request.CourseId,
                 Amount = course.Price,
                 Status = "Pending",
-                TransactionId = request.TransactionId,
-                PaymentMethod = request.PaymentMethod,
-                PhoneNumber = request.PhoneNumber,
+                TransactionId = transactionId,
+                PaymentMethod = method,
+                PhoneNumber = request.PhoneNumber.Trim(),
                 CreatedAt = DateTime.UtcNow
             };
             _context.Payments.Add(payment);
             await _context.SaveChangesAsync();
 
+            InvalidatePaymentCache();
             return new PaymentResponseDto
             {
-                TransactionId = request.TransactionId,
+                TransactionId = transactionId,
                 Status = "Pending",
                 Message = "Your enrollment request has been submitted. An administrator will verify your payment shortly.",
                 IsEnrolled = false
@@ -445,8 +450,10 @@ namespace VDCBD.API.Services
             if (payment == null)
                 throw new NotFoundException("Payment record not found.");
 
-            if (payment.Status == "Success" || payment.Status == "Verified" || payment.Status == "Approved")
-                throw new ApiException("Payment is already approved.", 400);
+            if (payment.Status != "Pending")
+                throw new ApiException("Only pending payments can be approved.", 400);
+            if (payment.PaymentMethod == "SSLCommerz")
+                throw new ApiException("Gateway payments must be verified by SSLCommerz.", 400);
 
             // 1. Update Payment Status
             payment.Status = "Success";
@@ -462,10 +469,7 @@ namespace VDCBD.API.Services
 
             var enrollment = await EnsureEnrollmentAsync(payment.UserId, payment.CourseId);
 
-            // 3. Upgrade user role to Student if they are currently just a "User"
             var user = payment.User;
-            if (user != null)
-                await UpgradeUserToStudentRoleAsync(user);
 
             // 4. Create Invoice Record if not exists
             var course = await _context.Courses.FindAsync(payment.CourseId);
@@ -494,6 +498,9 @@ namespace VDCBD.API.Services
 
             await _context.SaveChangesAsync();
 
+            if (user != null)
+                await UpgradeUserToStudentRoleAsync(user);
+
             // 5. Trigger Transactional Notification Emails
             if (_emailNotificationService != null && user != null && course != null && enrollment != null)
             {
@@ -521,19 +528,23 @@ namespace VDCBD.API.Services
             if (payment == null)
                 throw new NotFoundException("Payment record not found.");
 
-            if (payment.Status == "Refunded")
-                throw new ApiException("Payment is already refunded.", 400);
+            if (payment.Status is not ("Success" or "Verified" or "Approved"))
+                throw new ApiException("Only approved payments can be refunded.", 400);
 
             // 1. Update Payment Status
             payment.Status = "Refunded";
 
-            // 2. Remove Enrollment
+            // 2. Preserve enrollment history and any other successful purchase
             var enrollment = await _context.Enrollments
                 .FirstOrDefaultAsync(e => e.UserId == payment.UserId && e.CourseId == payment.CourseId);
-            if (enrollment != null)
+            if (enrollment != null && !await _context.Payments.AnyAsync(p =>
+                p.Id != payment.Id && p.UserId == payment.UserId && p.CourseId == payment.CourseId &&
+                (p.Status == "Success" || p.Status == "Verified" || p.Status == "Approved")))
             {
-                _context.Enrollments.Remove(enrollment);
+                enrollment.IsActive = false;
             }
+            var invoice = await _context.Invoices.FirstOrDefaultAsync(i => i.PaymentId == payment.Id);
+            if (invoice != null) invoice.Status = "Refunded";
 
             // 3. Create Refund Record
             var refundTranId = $"REF_{Guid.NewGuid().ToString("N")[..10].ToUpperInvariant()}";
@@ -567,6 +578,28 @@ namespace VDCBD.API.Services
             return true;
         }
 
+        private (string StoreId, string StorePassword, string BaseUrl) GetGatewaySettings()
+        {
+            var section = _configuration.GetSection("SSLCommerz");
+            var storeId = section["StoreId"];
+            var storePassword = section["StorePassword"];
+            var baseUrl = section["BaseUrl"]?.TrimEnd('/');
+            if (string.IsNullOrWhiteSpace(storeId) || string.IsNullOrWhiteSpace(storePassword) ||
+                !Uri.TryCreate(baseUrl, UriKind.Absolute, out var endpoint) ||
+                endpoint.Scheme != Uri.UriSchemeHttps || !endpoint.IsDefaultPort ||
+                endpoint.AbsolutePath != "/" || endpoint.Query.Length != 0 ||
+                endpoint.Fragment.Length != 0 || endpoint.UserInfo.Length != 0 ||
+                (endpoint.Host != "sandbox.sslcommerz.com" && endpoint.Host != "securepay.sslcommerz.com"))
+                throw new ApiException("Online payment gateway is not configured.", 503);
+
+            if (_environment?.IsProduction() == true &&
+                (endpoint.Host == "sandbox.sslcommerz.com" || storeId == "testbox" || storePassword == "qwerty") &&
+                !section.GetValue<bool>("AllowSandboxInProduction"))
+                throw new ApiException("Online payment is unavailable until live gateway credentials are configured.", 503);
+
+            return (storeId, storePassword, baseUrl!);
+        }
+
         public async Task<PaymentResponseDto> InitiateSSLCommerzPaymentAsync(string userId, Guid courseId, string backendBaseUrl)
         {
             var user = await _userManager.FindByIdAsync(userId);
@@ -574,7 +607,7 @@ namespace VDCBD.API.Services
                 throw new NotFoundException("User not found.");
 
             var course = await _context.Courses.FindAsync(courseId);
-            if (course == null)
+            if (course == null || !course.IsPublished)
                 throw new NotFoundException("Course/Training not found.");
 
             if (course.Price == 0)
@@ -584,8 +617,18 @@ namespace VDCBD.API.Services
             var existingEnrollment = await _context.Enrollments
                 .FirstOrDefaultAsync(e => e.UserId == userId && e.CourseId == courseId);
 
-            if (existingEnrollment != null)
+            if (existingEnrollment?.IsActive == true)
                 throw new ApiException("You are already enrolled in this training.", 400);
+
+            // A configured callback origin takes precedence over the incoming request host.
+            var (storeId, storePassword, baseUrl) = GetGatewaySettings();
+            backendBaseUrl = (_configuration["Backend:BaseUrl"] ?? backendBaseUrl).TrimEnd('/');
+            if (_environment?.IsProduction() == true &&
+                (!Uri.TryCreate(_configuration["Backend:BaseUrl"], UriKind.Absolute, out var callbackOrigin) ||
+                 callbackOrigin.Scheme != Uri.UriSchemeHttps || callbackOrigin.IsLoopback ||
+                 callbackOrigin.UserInfo.Length != 0 || callbackOrigin.Query.Length != 0 ||
+                 callbackOrigin.Fragment.Length != 0))
+                throw new ApiException("Online payment callback origin is not configured.", 503);
 
             // Generate unique transaction ID
             var tranId = $"VDCBD_{Guid.NewGuid().ToString("N").Substring(0, 12)}".ToUpper();
@@ -606,17 +649,6 @@ namespace VDCBD.API.Services
             _context.Payments.Add(payment);
             await _context.SaveChangesAsync();
 
-            // Load SSLCommerz settings from configuration
-            var sslSection = _configuration.GetSection("SSLCommerz");
-            var storeId = sslSection["StoreId"];
-            if (string.IsNullOrEmpty(storeId)) storeId = "testbox"; // default sandbox store ID
-            
-            var storePassword = sslSection["StorePassword"];
-            if (string.IsNullOrEmpty(storePassword)) storePassword = "qwerty"; // default sandbox password
-            
-            var baseUrl = sslSection["BaseUrl"];
-            if (string.IsNullOrEmpty(baseUrl)) baseUrl = "https://sandbox.sslcommerz.com";
-
             // Define callback URLs targeting the backend controller endpoints
             var successUrl = $"{backendBaseUrl}/api/payment/sslcommerz/callback?status=success";
             var failUrl = $"{backendBaseUrl}/api/payment/sslcommerz/callback?status=fail";
@@ -628,7 +660,7 @@ namespace VDCBD.API.Services
             {
                 { "store_id", storeId },
                 { "store_passwd", storePassword },
-                { "total_amount", course.Price.ToString("F2") },
+                { "total_amount", course.Price.ToString("F2", CultureInfo.InvariantCulture) },
                 { "currency", "BDT" },
                 { "tran_id", tranId },
                 { "success_url", successUrl },
@@ -682,7 +714,6 @@ namespace VDCBD.API.Services
 
         public async Task<string> HandleSSLCommerzCallbackAsync(string tranId, string valId, string status)
         {
-            var sslSection = _configuration.GetSection("SSLCommerz");
             var frontendSection = _configuration.GetSection("Frontend");
             var frontendUrl = (frontendSection["BaseUrl"] ?? "http://localhost:3000").TrimEnd('/');
             
@@ -694,43 +725,32 @@ namespace VDCBD.API.Services
                 .Include(p => p.User)
                 .FirstOrDefaultAsync(p => p.TransactionId == tranId);
 
-            if (payment == null)
+            if (payment == null || payment.PaymentMethod != "SSLCommerz")
             {
                 return $"{frontendUrl}/{failTemplate.Replace("{reason}", Uri.EscapeDataString("Transaction not found."))}";
             }
 
+            if (payment.Status is "Success" or "Verified" or "Approved")
+                return $"{frontendUrl}/{successTemplate.Replace("{tranId}", Uri.EscapeDataString(tranId))}";
+
+            if (payment.Status == "Refunded")
+                return $"{frontendUrl}/{failTemplate.Replace("{reason}", Uri.EscapeDataString("Payment has been refunded."))}";
+
             if (status == "fail" || status == "cancel")
             {
-                payment.Status = status == "fail" ? "Failed" : "Cancelled";
-                await _context.SaveChangesAsync();
-
-                if (_emailNotificationService != null && payment.User != null)
-                {
-                    var course = await _context.Courses.FindAsync(payment.CourseId);
-                    if (course != null)
-                    {
-                        var safeReason = status == "cancel" ? "Payment was cancelled." : "Payment transaction failed at gateway.";
-                        await _emailNotificationService.QueuePaymentFailureAsync(payment, course, payment.User, safeReason, frontendUrl);
-                        await _context.SaveChangesAsync();
-                    }
-                }
-
+                // Browser callback status is untrusted; only gateway validation can change payment state.
                 var template = status == "cancel" ? cancelTemplate : failTemplate;
                 var reason = status == "cancel" ? "Payment was cancelled." : "Payment was failed by gateway.";
                 return $"{frontendUrl}/{template.Replace("{reason}", Uri.EscapeDataString(reason))}";
             }
 
-            // Success callback: validate the transaction using order validation API
-            var storeId = sslSection["StoreId"];
-            if (string.IsNullOrEmpty(storeId)) storeId = "testbox";
-            
-            var storePassword = sslSection["StorePassword"];
-            if (string.IsNullOrEmpty(storePassword)) storePassword = "qwerty";
-            
-            var baseUrl = sslSection["BaseUrl"];
-            if (string.IsNullOrEmpty(baseUrl)) baseUrl = "https://sandbox.sslcommerz.com";
+            if (string.IsNullOrWhiteSpace(valId))
+                return $"{frontendUrl}/{failTemplate.Replace("{reason}", Uri.EscapeDataString("Missing gateway validation ID."))}";
 
-            var validationUrl = $"{baseUrl}/validator/api/validationserverAPI.php?val_id={valId}&store_id={storeId}&store_passwd={storePassword}&format=json";
+            // Success callback: validate the transaction using order validation API
+            var (storeId, storePassword, baseUrl) = GetGatewaySettings();
+
+            var validationUrl = $"{baseUrl}/validator/api/validationserverAPI.php?val_id={Uri.EscapeDataString(valId)}&store_id={Uri.EscapeDataString(storeId)}&store_passwd={Uri.EscapeDataString(storePassword)}&format=json";
 
             var client = _httpClientFactory.CreateClient();
             var response = await client.GetAsync(validationUrl);
@@ -747,19 +767,6 @@ namespace VDCBD.API.Services
 
             if (valRes == null || (valRes.Status != "VALID" && valRes.Status != "VALIDATED"))
             {
-                payment.Status = "Failed";
-                await _context.SaveChangesAsync();
-
-                if (_emailNotificationService != null && payment.User != null)
-                {
-                    var course = await _context.Courses.FindAsync(payment.CourseId);
-                    if (course != null)
-                    {
-                        await _emailNotificationService.QueuePaymentFailureAsync(payment, course, payment.User, "Gateway marked payment transaction as invalid.", frontendUrl);
-                        await _context.SaveChangesAsync();
-                    }
-                }
-
                 return $"{frontendUrl}/{failTemplate.Replace("{reason}", Uri.EscapeDataString("Gateway marked payment as invalid."))}";
             }
 
@@ -768,19 +775,6 @@ namespace VDCBD.API.Services
                 !string.Equals(valRes.Currency, payment.Currency, StringComparison.OrdinalIgnoreCase) ||
                 !string.Equals(valRes.Tran_id, payment.TransactionId, StringComparison.OrdinalIgnoreCase))
             {
-                payment.Status = "Failed";
-                await _context.SaveChangesAsync();
-
-                if (_emailNotificationService != null && payment.User != null)
-                {
-                    var course = await _context.Courses.FindAsync(payment.CourseId);
-                    if (course != null)
-                    {
-                        await _emailNotificationService.QueuePaymentFailureAsync(payment, course, payment.User, "Gateway payment details did not match the order.", frontendUrl);
-                        await _context.SaveChangesAsync();
-                    }
-                }
-
                 return $"{frontendUrl}/{failTemplate.Replace("{reason}", Uri.EscapeDataString("Gateway payment details did not match the order."))}";
             }
 
@@ -793,8 +787,6 @@ namespace VDCBD.API.Services
                 var enrollment = await EnsureEnrollmentAsync(payment.UserId, payment.CourseId);
 
                 var user = payment.User;
-                if (user != null)
-                    await UpgradeUserToStudentRoleAsync(user);
 
                 var course = await _context.Courses.FindAsync(payment.CourseId);
                 var invoice = await _context.Invoices.FirstOrDefaultAsync(i => i.PaymentId == payment.Id);
@@ -822,6 +814,9 @@ namespace VDCBD.API.Services
 
                 await _context.SaveChangesAsync();
 
+                if (user != null)
+                    await UpgradeUserToStudentRoleAsync(user);
+
                 if (_emailNotificationService != null && user != null && course != null && enrollment != null)
                 {
                     var backendUrl = _configuration["Backend:BaseUrl"] ?? "http://localhost:5237";
@@ -835,6 +830,7 @@ namespace VDCBD.API.Services
                 }
             }
 
+            InvalidatePaymentCache();
             return $"{frontendUrl}/{successTemplate.Replace("{tranId}", Uri.EscapeDataString(tranId))}";
         }
 
@@ -915,8 +911,11 @@ namespace VDCBD.API.Services
                 return enrollment;
             }
 
-            enrollment.IsActive = true;
-            enrollment.EnrolledAt = DateTime.UtcNow;
+            if (!enrollment.IsActive)
+            {
+                enrollment.IsActive = true;
+                enrollment.EnrolledAt = DateTime.UtcNow;
+            }
             return enrollment;
         }
 

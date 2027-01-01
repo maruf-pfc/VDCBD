@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState, useRef } from "react";
 import { useAuth } from "@/hooks/use-auth";
+import { useMobileDrawer } from "@/hooks/use-mobile-drawer";
 import { useTranslation } from "@/hooks/useTranslation";
 import { useTheme } from "next-themes";
 import {
@@ -67,6 +68,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   const adminNavItems = getAdminNavItems(language);
 
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const drawerRef = useMobileDrawer(mobileMenuOpen, setMobileMenuOpen, 768);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [searchDropdownOpen, setSearchDropdownOpen] = useState(false);
@@ -245,6 +247,8 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
               onClick={() => setMobileMenuOpen(true)}
               className="md:hidden p-2 rounded-xl text-slate-600 hover:text-[#0F172A] hover:bg-slate-100 dark:text-slate-400 dark:hover:text-white dark:hover:bg-slate-800 transition-colors cursor-pointer"
               aria-label="Open mobile menu"
+            aria-expanded={mobileMenuOpen}
+            aria-controls="admin-mobile-nav"
             >
               <RiMenuLine className="text-lg" />
             </button>
@@ -422,7 +426,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         </header>
 
         {/* ── Main Page Content ── */}
-        <main className="flex-1">
+        <main className="flex-1 min-w-0">
           {children}
         </main>
       </div>
@@ -436,8 +440,15 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
       )}
 
       <aside
+        ref={drawerRef}
+        id="admin-mobile-nav"
+        role="dialog"
+        aria-label="Admin navigation"
+        aria-modal={mobileMenuOpen || undefined}
+        inert={!mobileMenuOpen}
+        aria-hidden={!mobileMenuOpen}
         className={cn(
-          "fixed inset-y-0 left-0 w-72 bg-[#0C1B29] border-r border-[#14283A] text-slate-300 z-[60] flex flex-col transition-transform duration-300 ease-out md:hidden overflow-hidden",
+          "fixed inset-y-0 left-0 w-72 max-w-[85vw] bg-[#0C1B29] border-r border-[#14283A] text-slate-300 z-[60] flex flex-col transition-transform duration-300 ease-out md:hidden overflow-hidden",
           mobileMenuOpen ? "translate-x-0" : "-translate-x-full"
         )}
       >
@@ -451,6 +462,8 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
           <button
             type="button"
             onClick={() => setMobileMenuOpen(false)}
+            aria-label="Close navigation menu"
+            data-drawer-close
             className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 cursor-pointer"
           >
             <RiCloseLine className="text-xl" />

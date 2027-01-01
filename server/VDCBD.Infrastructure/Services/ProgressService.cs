@@ -20,13 +20,15 @@ namespace VDCBD.API.Services
         {
             var lesson = await _context.VideoLessons
                 .Include(v => v.Module)
+                .ThenInclude(m => m!.Course)
                 .FirstOrDefaultAsync(v => v.Id == request.LessonId);
 
-            if (lesson == null) throw new NotFoundException("Lesson not found.");
+            if (lesson == null || !lesson.IsPublished || lesson.Module?.IsPublished != true || lesson.Module.Course?.IsPublished != true)
+                throw new NotFoundException("Lesson not found.");
 
             // Ensure student is enrolled in the course
             var enrolled = await _context.Enrollments
-                .AnyAsync(e => e.UserId == userId && e.CourseId == lesson.Module!.CourseId);
+                .AnyAsync(e => e.UserId == userId && e.CourseId == lesson.Module!.CourseId && e.IsActive);
 
             if (!enrolled)
                 throw new ApiException("You must be enrolled in the course to track progress.", 403);
@@ -46,7 +48,7 @@ namespace VDCBD.API.Services
                 };
                 _context.LessonProgresses.Add(progress);
             }
-            else
+            else if (!progress.IsCompleted)
             {
                 progress.IsCompleted = true;
                 progress.CompletedAt = DateTime.UtcNow;
@@ -72,17 +74,20 @@ namespace VDCBD.API.Services
                     .ThenInclude(m => m.VideoLessons)
                 .FirstOrDefaultAsync(c => c.Id == courseId);
 
-            if (course == null) throw new NotFoundException("Course not found.");
+            if (course == null || !course.IsPublished) throw new NotFoundException("Course not found.");
 
+            var publishedLessonIds = course.Modules.Where(m => m.IsPublished)
+                .SelectMany(m => m.VideoLessons.Where(v => v.IsPublished))
+                .Select(v => v.Id).ToList();
             var completedLessonIds = await _context.LessonProgresses
-                .Where(p => p.UserId == userId && p.IsCompleted)
+                .Where(p => p.UserId == userId && p.IsCompleted && publishedLessonIds.Contains(p.LessonId))
                 .Select(p => p.LessonId)
                 .ToListAsync();
 
-            var moduleDtos = course.Modules.OrderBy(m => m.Order).Select(m =>
+            var moduleDtos = course.Modules.Where(m => m.IsPublished).OrderBy(m => m.Order).Select(m =>
             {
-                var totalInModule = m.VideoLessons.Count(v => v.IsPublished);
-                var completedInModule = m.VideoLessons.Count(v => completedLessonIds.Contains(v.Id));
+                var totalInModule = m.IsPublished ? m.VideoLessons.Count(v => v.IsPublished) : 0;
+                var completedInModule = m.IsPublished ? m.VideoLessons.Count(v => v.IsPublished && completedLessonIds.Contains(v.Id)) : 0;
                 return new ModuleProgressDto
                 {
                     ModuleId = m.Id,
@@ -126,18 +131,16 @@ namespace VDCBD.API.Services
                 StudentName = cert.User?.FullName ?? string.Empty,
                 CourseTitle = cert.Course?.Title ?? string.Empty,
                 IssuedAt = cert.IssuedAt,
-                CertificateUrl = !string.IsNullOrEmpty(cert.CertificateUrl) 
-                    ? cert.CertificateUrl 
-                    : $"https://res.cloudinary.com/dniosv5ot/image/upload/v1779370284/certificate_mockup.png"
+                CertificateUrl = cert.CertificateUrl
             };
         }
 
-        public async Task<CertificateResponseDto?> GetCertificateByIdAsync(Guid id)
+        public async Task<CertificateResponseDto?> GetCertificateByIdAsync(Guid id, string? ownerId = null)
         {
             var cert = await _context.Certificates
                 .Include(c => c.User)
                 .Include(c => c.Course)
-                .FirstOrDefaultAsync(c => c.Id == id);
+                .FirstOrDefaultAsync(c => c.Id == id && (ownerId == null || c.UserId == ownerId));
 
             if (cert == null) return null;
 
@@ -148,9 +151,7 @@ namespace VDCBD.API.Services
                 StudentName = cert.User?.FullName ?? string.Empty,
                 CourseTitle = cert.Course?.Title ?? string.Empty,
                 IssuedAt = cert.IssuedAt,
-                CertificateUrl = !string.IsNullOrEmpty(cert.CertificateUrl) 
-                    ? cert.CertificateUrl 
-                    : $"https://res.cloudinary.com/dniosv5ot/image/upload/v1779370284/certificate_mockup.png"
+                CertificateUrl = cert.CertificateUrl
             };
         }
 
@@ -168,7 +169,7 @@ namespace VDCBD.API.Services
 
             // Find course completion date (max lesson completion date)
             var courseLessonIds = await _context.VideoLessons
-                .Where(v => v.Module!.CourseId == courseId && v.IsPublished)
+                .Where(v => v.Module!.CourseId == courseId && v.Module.IsPublished && v.IsPublished)
                 .Select(v => v.Id)
                 .ToListAsync();
 

@@ -22,6 +22,20 @@ jobs:
   test:
     name: Build & Test (.NET 10 & xUnit)
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: smoke
+          POSTGRES_PASSWORD: smoke-test-only
+          POSTGRES_DB: vdcbd_smoke
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U smoke -d vdcbd_smoke"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
     steps:
       - name: Checkout Source Code
         uses: actions/checkout@v4
@@ -45,8 +59,21 @@ jobs:
       - name: Build Clean Architecture Solution
         run: dotnet build VDCBD.slnx --configuration Release --no-restore
 
-      - name: Execute xUnit Test Suite (82 Unit & Characterization Tests)
+      - name: Execute xUnit Test Suite
         run: dotnet test VDCBD.slnx --configuration Release --no-build --verbosity normal --logger "trx;LogFileName=test_results.trx"
+
+      - name: PostgreSQL API smoke test
+        env:
+          ASPNETCORE_ENVIRONMENT: Development
+          ASPNETCORE_URLS: http://127.0.0.1:5240
+          ConnectionStrings__DefaultConnection: Host=127.0.0.1;Port=5432;Database=vdcbd_smoke;Username=smoke;Password=smoke-test-only
+          Jwt__Key: isolated-smoke-test-not-a-production-secret
+          Jwt__Issuer: VDCBD.Smoke
+          Jwt__Audience: VDCBD.Smoke
+          Seed__DemoData: "false"
+          Admin__Email: smoke-admin@example.invalid
+          Admin__Password: SmokeAdmin!123
+        run: bash scripts/api-smoke.sh
 
       - name: Upload Test Results
         if: always()

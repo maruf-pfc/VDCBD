@@ -7,6 +7,7 @@ import { TextAnimationProvider } from "@/components/text-animation-provider";
 import { Toaster } from "sonner";
 import { useState, useEffect } from "react";
 import { useLanguageStore } from "@/stores/language.store";
+import { useAuthStore } from "@/stores/auth.store";
 
 export function Providers({ children }: { children: React.ReactNode }) {
   const language = useLanguageStore((state) => state.language);
@@ -32,6 +33,14 @@ export function Providers({ children }: { children: React.ReactNode }) {
         },
       })
   );
+
+  useEffect(() => useAuthStore.subscribe((state, previous) => {
+    if (state.isAuthenticated !== previous.isAuthenticated ||
+        state.user?.email !== previous.user?.email ||
+        state.user?.role !== previous.user?.role) {
+      queryClient.clear();
+    }
+  }), [queryClient]);
 
   return (
     <QueryClientProvider client={queryClient}>

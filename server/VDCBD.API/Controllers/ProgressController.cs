@@ -52,10 +52,11 @@ namespace VDCBD.API.Controllers
         }
 
         [HttpGet("certificate/download/{id}")]
-        [AllowAnonymous]
         public async Task<IActionResult> DownloadCertificate(Guid id)
         {
-            var cert = await _progressService.GetCertificateByIdAsync(id);
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (string.IsNullOrEmpty(userId)) return Unauthorized();
+            var cert = await _progressService.GetCertificateByIdAsync(id, User.IsInRole("Admin") ? null : userId);
             if (cert == null)
                 return NotFound("Certificate not found.");
 
@@ -75,7 +76,9 @@ namespace VDCBD.API.Controllers
             }
             catch (Exception ex)
             {
-                return StatusCode(500, $"Failed to generate PDF: {ex.Message}");
+                HttpContext.RequestServices.GetRequiredService<ILogger<ProgressController>>()
+                    .LogError(ex, "Certificate PDF generation failed for {CertificateId}", id);
+                return StatusCode(500, "Failed to generate certificate PDF.");
             }
         }
     }

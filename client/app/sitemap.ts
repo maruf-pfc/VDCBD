@@ -14,12 +14,6 @@ const STATIC_SERVICE_IDS = [
   "51890d2d-73c5-4c4d-8e11-c41f87b3c255",
 ];
 
-const STATIC_COURSE_IDS = [
-  "modern-interior-design-mastery",
-  "structural-engineering-revit",
-  "site-engineering-supervision",
-];
-
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://vdcbd.com";
   const lastModified = new Date();
@@ -111,6 +105,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.8,
     },
     {
+      url: `${baseUrl}/seminars`,
+      changeFrequency: "weekly",
+      priority: 0.75,
+    },
+    {
       url: `${baseUrl}/career`,
       lastModified,
       changeFrequency: "weekly",
@@ -138,18 +137,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.8,
   }));
 
-  // Dynamic Course Detail Pages
-  const courseRoutes: MetadataRoute.Sitemap = STATIC_COURSE_IDS.map((id) => ({
-    url: `${baseUrl}/courses/${id}`,
-    lastModified,
-    changeFrequency: "weekly",
-    priority: 0.75,
-  }));
-
-  // Dynamic Blog & Job URLs fetched if API is reachable
+  // Dynamic published public content fetched if API is reachable
   const dynamicBlogRoutes: MetadataRoute.Sitemap = [];
+  const apiUrl = process.env.NEXT_PUBLIC_API_URL || process.env.NEXT_PUBLIC_LOCAL_API_URL || "http://localhost:5240/api";
   try {
-    const apiUrl = process.env.NEXT_PUBLIC_LOCAL_API_URL || process.env.NEXT_PUBLIC_API_URL || "http://localhost:5240/api";
     const res = await fetch(`${apiUrl}/blog?publishedOnly=true`, { next: { revalidate: 3600 } });
     if (res.ok) {
       const data = await res.json();
@@ -170,5 +161,24 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     // Gracefully continue with static routes if API offline during build
   }
 
-  return [...staticRoutes, ...serviceRoutes, ...courseRoutes, ...dynamicBlogRoutes];
+  const dynamicRoutes = (await Promise.all([
+    { endpoint: "course?publishedOnly=true", path: "courses" },
+    { endpoint: "project?publishedOnly=true", path: "projects" },
+    { endpoint: "jobpost?publishedOnly=true", path: "career" },
+    { endpoint: "seminar?activeOnly=true", path: "seminars" },
+  ].map(async ({ endpoint, path }): Promise<MetadataRoute.Sitemap> => {
+    try {
+      const res = await fetch(`${apiUrl}/${endpoint}`, { next: { revalidate: 3600 } });
+      if (!res.ok) return [];
+      const payload = await res.json();
+      return Array.isArray(payload?.data) ? payload.data.filter((item: { id?: string }) => typeof item.id === "string").map((item: { id: string }) => ({
+        url: `${baseUrl}/${path}/${encodeURIComponent(item.id)}`,
+        changeFrequency: "weekly",
+        priority: 0.7,
+      })) : [];
+    } catch {
+      return [];
+    }
+  }))).flat();
+  return [...staticRoutes, ...serviceRoutes, ...dynamicRoutes, ...dynamicBlogRoutes];
 }

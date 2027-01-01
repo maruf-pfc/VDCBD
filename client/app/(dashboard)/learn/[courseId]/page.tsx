@@ -11,7 +11,6 @@ import {
   RiCheckboxCircleLine,
   RiCheckboxBlankCircleLine,
   RiLinkM,
-  RiFileTextLine,
   RiMedalLine,
   RiArrowRightLine,
   RiStarFill,
@@ -56,14 +55,14 @@ export default function LearnPage() {
   });
 
   // Fetch Course details
-  const { data: courseRes, isLoading: courseLoading } = useQuery({
+  const { data: courseRes, isLoading: courseLoading, isError: courseError } = useQuery({
     queryKey: ["course", courseId],
     queryFn: () => courseService.getById(courseId),
     enabled: !!courseId,
   });
 
   // Fetch Modules + Lessons
-  const { data: modulesRes, isLoading: modulesLoading } = useQuery({
+  const { data: modulesRes, isLoading: modulesLoading, isError: modulesError } = useQuery({
     queryKey: ["course-modules", courseId],
     queryFn: () => courseService.getModules(courseId),
     enabled: !!courseId,
@@ -76,7 +75,7 @@ export default function LearnPage() {
     enabled: !!courseId,
   });
 
-  const { data: enrolledCoursesRes, isLoading: enrolledLoading } = useQuery({
+  const { data: enrolledCoursesRes, isLoading: enrolledLoading, isError: enrolledError } = useQuery({
     queryKey: ["enrolled-courses"],
     queryFn: () => courseService.getEnrolled(),
   });
@@ -88,8 +87,10 @@ export default function LearnPage() {
   const isEnrolled = enrolledCourses.some((c: any) => c.id === courseId);
 
   // Flatten lessons for navigation
-  const allLessons = modules.flatMap((m) => m.videoLessons);
+  const allLessons = modules.flatMap((m) => m.videoLessons).filter((lesson) => !!lesson.videoUrl);
   const activeLesson = allLessons.find((l) => l.id === activeLessonId) || allLessons[0];
+  const activeModule = modules.find((m) => m.videoLessons.some((lesson) => lesson.id === activeLesson?.id));
+  const resources = isEnrolled ? (activeModule?.resourceLinks ?? []).filter((resource) => /^https?:\/\//i.test(resource.url)) : [];
 
   // Set initial active lesson
   useEffect(() => {
@@ -123,6 +124,13 @@ export default function LearnPage() {
     );
   }
 
+  if (courseError || modulesError || enrolledError) {
+    return <div role="alert" className="p-6 text-center space-y-4">
+      <p>{language === "en" ? "Unable to load the classroom. Please try again." : "ক্লাসরুম লোড করা যায়নি। আবার চেষ্টা করুন।"}</p>
+      <button className="px-4 py-2 rounded border border-border" onClick={() => queryClient.refetchQueries({ type: "active" })}>{language === "en" ? "Retry" : "আবার চেষ্টা করুন"}</button>
+    </div>;
+  }
+
   if (!course) {
     return (
       <div className="min-h-screen flex flex-col items-center justify-center bg-background text-center px-4">
@@ -138,17 +146,17 @@ export default function LearnPage() {
 
   // Find if active lesson is completed
   const completedLessonIds = progress?.completedLessonIds || [];
-  const isLessonCompleted = activeLessonId ? completedLessonIds.includes(activeLessonId) : false;
+  const isLessonCompleted = activeLesson ? completedLessonIds.includes(activeLesson.id) : false;
 
   return (
     <div className="min-h-screen flex flex-col bg-background text-foreground">
       <title>{course.title} | {language === "en" ? "Classroom Player" : "ক্লাসরুম প্লেয়ার"}</title>
       
       {/* Header Bar */}
-      <header className="h-16 border-b border-border bg-card px-6 flex items-center justify-between z-30 shrink-0 sticky top-0 blueprint-corners">
+      <header className="min-h-16 border-b border-border bg-card px-3 sm:px-6 py-2 flex flex-wrap items-center justify-between gap-2 z-30 shrink-0 sticky top-0 blueprint-corners">
         <div className="blueprint-corners-inner" />
-        <div className="flex items-center gap-4 relative z-10">
-          <Link href="/dashboard" className="p-2 rounded border border-border hover:bg-muted transition-colors text-muted-foreground hover:text-foreground cursor-pointer bg-background">
+        <div className="min-w-0 flex-1 flex items-center gap-2 sm:gap-4 relative z-10">
+          <Link href="/dashboard" aria-label={language === "en" ? "Back to dashboard" : "ড্যাশবোর্ডে ফিরে যান"} className="shrink-0 p-2 rounded border border-border hover:bg-muted transition-colors text-muted-foreground hover:text-foreground cursor-pointer bg-background">
             <RiArrowLeftLine className="text-base" />
           </Link>
           <div className="min-w-0">
@@ -160,7 +168,7 @@ export default function LearnPage() {
         </div>
 
         {/* Progress Bar & Actions */}
-        <div className="flex items-center gap-4 relative z-10">
+        <div className="flex flex-wrap items-center gap-2 sm:gap-4 relative z-10">
           <div className="hidden md:flex flex-col items-end gap-1">
             <span className="text-[10px] font-mono font-bold text-heading">
               {Math.round(progress?.progressPercentage ?? 0)}% {language === "en" ? "Complete" : "সম্পন্ন"}
@@ -220,7 +228,7 @@ export default function LearnPage() {
       <div className="flex-1 flex flex-col lg:flex-row lg:overflow-hidden min-h-0">
         
         {/* Left: Video Player & Details */}
-        <div className="flex-1 lg:overflow-y-auto p-6 space-y-6">
+        <div className="flex-1 min-w-0 lg:overflow-y-auto p-3 sm:p-6 space-y-6">
           {activeLesson ? (
             <>
               {/* Premium Video Embed */}
@@ -275,9 +283,7 @@ export default function LearnPage() {
                     {language === "en" ? "About this lesson" : "লেসন সম্পর্কে বিস্তারিত"}
                   </h3>
                   <p className="text-muted-foreground text-xs leading-relaxed font-sans">
-                    {language === "en"
-                      ? "Welcome to this module. In this section, we study core workflows, expert blueprints, and practical execution checklists for the topic."
-                      : "এই মডিউলে আপনাকে স্বাগতম। এখানে আমরা মূল কাজের ধারা, ব্লুপ্রিন্ট ও বাস্তব নকশা প্রণয়ন সম্পর্কে জানবো।"}
+                    {activeModule?.description || activeModule?.title}
                   </p>
                 </div>
 
@@ -288,17 +294,15 @@ export default function LearnPage() {
                     {language === "en" ? "Downloadable Resources" : "ডাউনলোডযোগ্য রিসোর্স"}
                   </h4>
                   <div className="space-y-2 relative z-10">
-                    {[
-                      { title: language === "en" ? "Course Blueprint.pdf" : "কোর্স ব্লুপ্রিন্ট.pdf", type: "PDF" },
-                      { title: language === "en" ? "Reference Blueprint.dwg" : "রেফারেন্স ব্লুপ্রিন্ট.dwg", type: "CAD" },
-                    ].map((res, i) => (
-                      <div key={i} className="flex items-center justify-between p-2.5 rounded bg-background border border-border hover:border-primary/30 transition-colors cursor-pointer group">
+                    {resources.length === 0 && <p className="text-xs text-muted-foreground">{language === "en" ? "No resources available." : "কোনো রিসোর্স নেই।"}</p>}
+                    {resources.map((res) => (
+                      <a key={res.id} href={res.url} target="_blank" rel="noopener noreferrer" className="flex items-center justify-between p-2.5 rounded bg-background border border-border hover:border-primary/30 transition-colors group">
                         <div className="flex items-center gap-2 min-w-0">
-                          {res.type === "PDF" ? <RiFileTextLine className="text-primary shrink-0" /> : <RiLinkM className="text-primary shrink-0" />}
+                          <RiLinkM className="text-primary shrink-0" />
                           <span className="text-[10px] font-mono font-bold uppercase tracking-wider truncate group-hover:text-primary transition-colors">{res.title}</span>
                         </div>
                         <RiArrowRightLine className="text-muted-foreground text-xs shrink-0" />
-                      </div>
+                      </a>
                     ))}
                   </div>
                 </div>

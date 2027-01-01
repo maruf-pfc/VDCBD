@@ -11,6 +11,7 @@ export default function robots(): MetadataRoute.Robots {
         disallow: [
           "/admin/",
           "/dashboard/",
+          "/learn/",
           "/api/",
           "/auth/reset-password",
           "/auth/forgot-password",
@@ -23,6 +24,7 @@ export default function robots(): MetadataRoute.Robots {
         disallow: [
           "/admin/",
           "/dashboard/",
+          "/learn/",
           "/api/",
           "/auth/reset-password",
           "/auth/forgot-password",

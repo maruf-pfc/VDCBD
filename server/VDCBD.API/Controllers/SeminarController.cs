@@ -22,11 +22,13 @@ namespace VDCBD.API.Controllers
         public async Task<ActionResult<ApiResponse<IEnumerable<SeminarResponseDto>>>> GetAll(
             [FromQuery] bool activeOnly = false)
         {
+            if (User?.IsInRole("Admin") != true) activeOnly = true;
             var result = await _seminarService.GetAllAsync(activeOnly);
             return Ok(ApiResponse<IEnumerable<SeminarResponseDto>>.SuccessResponse(result));
         }
 
         /// <summary>GET /api/seminar/filter [Admin & Filtered]</summary>
+        [Authorize(Roles = "Admin")]
         [HttpGet("filter")]
         public async Task<ActionResult<ApiResponse<PagedResult<SeminarResponseDto>>>> GetFiltered(
             [FromQuery] SeminarFilterParams parameters)
@@ -36,6 +38,7 @@ namespace VDCBD.API.Controllers
         }
 
         /// <summary>GET /api/seminar/summary [Admin]</summary>
+        [Authorize(Roles = "Admin")]
         [HttpGet("summary")]
         public async Task<ActionResult<ApiResponse<SeminarSummaryDto>>> GetSummary()
         {
@@ -48,6 +51,8 @@ namespace VDCBD.API.Controllers
         public async Task<ActionResult<ApiResponse<SeminarResponseDto>>> GetById(Guid id)
         {
             var result = await _seminarService.GetByIdAsync(id);
+            if (!result.IsActive && User?.IsInRole("Admin") != true)
+                return NotFound();
             return Ok(ApiResponse<SeminarResponseDto>.SuccessResponse(result));
         }
 

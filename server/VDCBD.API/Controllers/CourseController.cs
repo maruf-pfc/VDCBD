@@ -33,14 +33,15 @@ namespace VDCBD.API.Controllers
             if (page.HasValue)
             {
                 var pagination = new PaginationParams { PageNumber = page.Value, PageSize = pageSize ?? 20 };
-                var paged = await _courseService.GetPagedCoursesAsync(pagination, publishedOnly, cancellationToken);
+                var paged = await _courseService.GetPagedCoursesAsync(pagination, publishedOnly || !User.IsInRole("Admin"), cancellationToken);
                 return Ok(ApiResponse<PagedResult<CourseResponseDto>>.SuccessResponse(paged));
             }
 
-            var result = await _courseService.GetAllCoursesAsync(publishedOnly, cancellationToken);
+            var result = await _courseService.GetAllCoursesAsync(publishedOnly || !User.IsInRole("Admin"), cancellationToken);
             return Ok(ApiResponse<IEnumerable<CourseResponseDto>>.SuccessResponse(result));
         }
 
+        [Authorize(Roles = "Admin")]
         [HttpGet("summary")]
         [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(ApiResponse<CourseSummaryDto>))]
         public async Task<ActionResult<ApiResponse<CourseSummaryDto>>> GetCourseSummary(CancellationToken cancellationToken = default)
@@ -49,6 +50,7 @@ namespace VDCBD.API.Controllers
             return Ok(ApiResponse<CourseSummaryDto>.SuccessResponse(result));
         }
 
+        [Authorize(Roles = "Admin")]
         [HttpGet("admin")]
         [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(ApiResponse<PagedResult<CourseResponseDto>>))]
         public async Task<ActionResult<ApiResponse<PagedResult<CourseResponseDto>>>> GetAdminCourses(
@@ -82,6 +84,8 @@ namespace VDCBD.API.Controllers
             CancellationToken cancellationToken = default)
         {
             var result = await _courseService.GetCourseByIdAsync(id, cancellationToken);
+            if (!result.IsPublished && !User.IsInRole("Admin"))
+                return NotFound(ApiResponse<object>.FailureResponse("Course not found."));
             return Ok(ApiResponse<CourseResponseDto>.SuccessResponse(result));
         }
 

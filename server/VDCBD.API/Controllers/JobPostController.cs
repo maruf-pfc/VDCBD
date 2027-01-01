@@ -24,6 +24,7 @@ namespace VDCBD.API.Controllers
         [AllowAnonymous]
         public async Task<ActionResult<ApiResponse<IEnumerable<JobResponseDto>>>> GetAllJobs([FromQuery] bool publishedOnly = false)
         {
+            if (User?.IsInRole("Admin") != true) publishedOnly = true;
             var result = await _jobService.GetAllJobsAsync(publishedOnly);
             return Ok(ApiResponse<IEnumerable<JobResponseDto>>.SuccessResponse(result));
         }
@@ -33,6 +34,8 @@ namespace VDCBD.API.Controllers
         public async Task<ActionResult<ApiResponse<JobResponseDto>>> GetJobById(Guid id)
         {
             var result = await _jobService.GetJobByIdAsync(id);
+            if (!result.IsPublished && User?.IsInRole("Admin") != true)
+                return NotFound();
             return Ok(ApiResponse<JobResponseDto>.SuccessResponse(result));
         }
 

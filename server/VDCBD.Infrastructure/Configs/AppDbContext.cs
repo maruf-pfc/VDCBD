@@ -45,6 +45,9 @@ namespace VDCBD.API.Configs
             builder.Entity<RefreshToken>()
                 .HasIndex(rt => rt.UserId);
 
+            builder.Entity<RefreshToken>()
+                .Property(rt => rt.RevokedAt).IsConcurrencyToken();
+
             // Prevent duplicate progress entries per user per lesson
             builder.Entity<LessonProgress>()
                 .HasIndex(lp => new { lp.UserId, lp.LessonId })
@@ -69,6 +72,12 @@ namespace VDCBD.API.Configs
             builder.Entity<Certificate>()
                 .HasIndex(c => c.CertificateNumber)
                 .IsUnique();
+
+            builder.Entity<PaymentRecord>()
+                .Property(p => p.Status).IsConcurrencyToken();
+
+            builder.Entity<Enrollment>()
+                .Property(e => e.IsActive).IsConcurrencyToken();
 
             builder.Entity<PaymentRecord>()
                 .HasIndex(p => p.TransactionId)

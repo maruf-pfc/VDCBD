@@ -1,3 +1,5 @@
+using System.Security.Cryptography;
+using System.Text;
 using VDCBD.API.Common.Exceptions;
 using VDCBD.API.Configs;
 using VDCBD.API.DTOs.Auth;
@@ -114,7 +116,7 @@ namespace VDCBD.API.Services
             await _userManager.ResetAccessFailedCountAsync(user);
 
             var roles = await _userManager.GetRolesAsync(user);
-            var role = roles.FirstOrDefault() ?? user.Role;
+            var role = roles.Contains("Admin") ? "Admin" : roles.Contains("Student") ? "Student" : roles.Contains("Instructor") ? "Instructor" : "User";
 
             var token = _jwtHelper.GenerateToken(user, role);
             var refreshToken = await GenerateAndSaveRefreshTokenAsync(user.Id);
@@ -201,7 +203,7 @@ namespace VDCBD.API.Services
                 throw new ApiException("Your account has been deactivated. Please contact support.", 403);
 
             var roles = await _userManager.GetRolesAsync(user);
-            var role = roles.FirstOrDefault() ?? user.Role;
+            var role = roles.Contains("Admin") ? "Admin" : roles.Contains("Student") ? "Student" : roles.Contains("Instructor") ? "Instructor" : "User";
 
             var token = _jwtHelper.GenerateToken(user, role);
             var refreshToken = await GenerateAndSaveRefreshTokenAsync(user.Id);
@@ -229,9 +231,13 @@ namespace VDCBD.API.Services
             if (_context == null)
                 throw new ApiException("Database context is not available for refresh tokens.", 500);
 
+            if (refreshToken.StartsWith("sha256:", StringComparison.Ordinal))
+                throw new ApiException("Invalid refresh token.", 401);
+
+            var tokenHash = HashRefreshToken(refreshToken);
             var existingToken = await _context.RefreshTokens
                 .Include(rt => rt.User)
-                .FirstOrDefaultAsync(rt => rt.Token == refreshToken);
+                .FirstOrDefaultAsync(rt => rt.Token == tokenHash || rt.Token == refreshToken);
 
             if (existingToken == null)
             {
@@ -268,21 +274,29 @@ namespace VDCBD.API.Services
             var newRefreshTokenString = _jwtHelper.GenerateRefreshToken();
             existingToken.RevokedAt = DateTime.UtcNow;
             existingToken.RevokedByIp = ipAddress;
-            existingToken.ReplacedByToken = newRefreshTokenString;
+            existingToken.Token = tokenHash;
+            existingToken.ReplacedByToken = HashRefreshToken(newRefreshTokenString);
 
             var newRefreshToken = new RefreshToken
             {
                 UserId = user.Id,
-                Token = newRefreshTokenString,
+                Token = HashRefreshToken(newRefreshTokenString),
                 CreatedAt = DateTime.UtcNow,
                 ExpiresAt = DateTime.UtcNow.AddDays(7),
                 CreatedByIp = ipAddress
             };
             _context.RefreshTokens.Add(newRefreshToken);
-            await _context.SaveChangesAsync();
+            try
+            {
+                await _context.SaveChangesAsync();
+            }
+            catch (DbUpdateConcurrencyException)
+            {
+                throw new ApiException("Refresh token is no longer valid. Please log in again.", 401);
+            }
 
             var roles = await _userManager.GetRolesAsync(user);
-            var role = roles.FirstOrDefault() ?? user.Role;
+            var role = roles.Contains("Admin") ? "Admin" : roles.Contains("Student") ? "Student" : roles.Contains("Instructor") ? "Instructor" : "User";
             var newJwt = _jwtHelper.GenerateToken(user, role);
 
             return new AuthResponseDto
@@ -298,18 +312,34 @@ namespace VDCBD.API.Services
 
         public async Task<bool> RevokeTokenAsync(string refreshToken, string? ipAddress = null)
         {
-            if (_context == null) return false;
+            if (_context == null || refreshToken.StartsWith("sha256:", StringComparison.Ordinal)) return false;
 
+            var tokenHash = HashRefreshToken(refreshToken);
             var existingToken = await _context.RefreshTokens
-                .FirstOrDefaultAsync(rt => rt.Token == refreshToken);
+                .FirstOrDefaultAsync(rt => rt.Token == tokenHash || rt.Token == refreshToken);
 
             if (existingToken == null || !existingToken.IsActive)
                 return false;
 
+            existingToken.Token = tokenHash;
             existingToken.RevokedAt = DateTime.UtcNow;
             existingToken.RevokedByIp = ipAddress;
             await _context.SaveChangesAsync();
             return true;
+        }
+
+        private static string HashRefreshToken(string token) =>
+            "sha256:" + Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(token)));
+
+        private async Task RevokeUserSessionsAsync(string userId)
+        {
+            if (_context == null) return;
+            var tokens = await _context.RefreshTokens
+                .Where(t => t.UserId == userId && t.RevokedAt == null)
+                .ToListAsync();
+            foreach (var token in tokens)
+                token.RevokedAt = DateTime.UtcNow;
+            await _context.SaveChangesAsync();
         }
 
         private async Task<string?> GenerateAndSaveRefreshTokenAsync(string userId, string? ipAddress = null)
@@ -320,7 +350,7 @@ namespace VDCBD.API.Services
             var refreshToken = new RefreshToken
             {
                 UserId = userId,
-                Token = tokenString,
+                Token = HashRefreshToken(tokenString),
                 CreatedAt = DateTime.UtcNow,
                 ExpiresAt = DateTime.UtcNow.AddDays(7),
                 CreatedByIp = ipAddress
@@ -402,7 +432,7 @@ namespace VDCBD.API.Services
 
             if (user.EmailConfirmed)
             {
-                return "Email is already verified.";
+                return "If your email is registered and unverified, a verification link has been sent.";
             }
 
             var token = await _userManager.GenerateEmailConfirmationTokenAsync(user);
@@ -434,6 +464,7 @@ namespace VDCBD.API.Services
                 throw new ApiException($"Password reset failed: {errors}", 400);
             }
 
+            await RevokeUserSessionsAsync(user.Id);
             return "Password has been reset successfully.";
         }
 
@@ -450,6 +481,7 @@ namespace VDCBD.API.Services
                 throw new ApiException(errors, 400);
             }
 
+            await RevokeUserSessionsAsync(user.Id);
             return true;
         }
 

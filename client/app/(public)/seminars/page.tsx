@@ -44,7 +44,7 @@ export default function SeminarsPage() {
 
   const { data, isLoading } = useQuery({
     queryKey: ["public-seminars-all"],
-    queryFn: () => seminarService.getAll(false),
+    queryFn: () => seminarService.getAll(true),
   });
 
   const allSeminars: SeminarResponseDto[] = data?.data ?? [];

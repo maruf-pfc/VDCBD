@@ -46,7 +46,6 @@ namespace VDCBD.API.Services
                     // Landscape A4
                     page.Size(PageSizes.A4.Landscape());
                     page.Margin(36);
-                    page.DefaultTextStyle(t => t.FontFamily("Helvetica"));
 
                     page.Background()
                         .Padding(20)

@@ -22,6 +22,7 @@ namespace VDCBD.API.Controllers
         public async Task<ActionResult<ApiResponse<IEnumerable<FaqResponseDto>>>> GetAll(
             [FromQuery] bool publishedOnly = false)
         {
+            if (User?.IsInRole("Admin") != true) publishedOnly = true;
             var result = await _faqService.GetAllAsync(publishedOnly);
             return Ok(ApiResponse<IEnumerable<FaqResponseDto>>.SuccessResponse(result));
         }
@@ -31,6 +32,8 @@ namespace VDCBD.API.Controllers
         public async Task<ActionResult<ApiResponse<FaqResponseDto>>> GetById(Guid id)
         {
             var result = await _faqService.GetByIdAsync(id);
+            if (!result.IsPublished && User?.IsInRole("Admin") != true)
+                return NotFound();
             return Ok(ApiResponse<FaqResponseDto>.SuccessResponse(result));
         }
 
